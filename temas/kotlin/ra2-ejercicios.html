@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kotlin · RA-2 — 22 Ejercicios Progresivos y Labs Android Studio</title>
+  <title>Kotlin · RA-2 — 26 Ejercicios Progresivos y Labs Android Studio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" />
@@ -374,19 +374,19 @@
   <link rel="icon" type="image/svg+xml" href="../../favicon.svg?v=2" />
   <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../dam2-neobrutal.css" />
-  <script src="../dam2-neobrutal.js" data-back="../../asignatura.html?id=kotlin" data-back-label="← VOLVER A KOTLIN (RA-2)" data-tag="KOTLIN · RA-2 · 22 EJERCICIOS + LABS"></script>
+  <script src="../dam2-neobrutal.js" data-back="../../asignatura.html?id=kotlin" data-back-label="← VOLVER A KOTLIN (RA-2)" data-tag="KOTLIN · RA-2 · 26 EJERCICIOS + LABS"></script>
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <a class="brand" href="PMDM-Android-Kotlin-Java-Guia-Interactiva.html">
+      <a class="brand" href="./ra2-guia.html">
         <span class="brand-mark" aria-hidden="true">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
         </span>
         Kotlin RA-2 Dojo · Ejercicios Progresivos
       </a>
       <div class="controls">
-        <div class="stat-pill"><span id="st-done">0 / 22</span> · <span class="stat-xp" id="st-xp">0 XP</span></div>
+        <div class="stat-pill"><span id="st-done">0 / 26</span> · <span class="stat-xp" id="st-xp">0 XP</span></div>
         <button id="btn-pomo" class="pill-btn" type="button" title="Sprint 10 min (doble clic reinicia)">10:00</button>
         <button id="btn-theme" class="pill-btn" type="button">Claro</button>
       </div>
@@ -403,14 +403,14 @@
         <span class="chip c-n4">Nivel 4 · Retos Guiados</span>
         <span class="chip c-n5">Nivel 5 · Código Real en Android Studio</span>
       </div>
-      <h1>22 Ejercicios Progresivos: Teoría Interactiva + Código Real en Android Studio</h1>
+      <h1>26 Ejercicios Progresivos: Teoría Interactiva + Código Real en Android Studio</h1>
       <p>Sube desde el <strong>Nivel 1</strong> (cazar errores en 30 s) hasta el <strong>Nivel 5</strong> (6 prácticas reales con código base <code>// TODO</code> para escribir, compilar y depurar en Android Studio).</p>
     </section>
 
     <section class="filter-panel" aria-label="Filtros de ejercicios">
       <div class="filter-row" id="f-level">
         <span class="filter-label">Nivel</span>
-        <button class="f-btn active" data-lvl="all" type="button">Todos (22)</button>
+        <button class="f-btn active" data-lvl="all" type="button">Todos (26)</button>
         <button class="f-btn" data-lvl="1" type="button">N1 · Calentamiento</button>
         <button class="f-btn" data-lvl="2" type="button">N2 · Construye</button>
         <button class="f-btn" data-lvl="3" type="button">N3 · Caza el Bug</button>
@@ -547,6 +547,34 @@
         <button class="btn ex-reset" type="button">Reintentar</button>
       </div>
       <div class="hint-box">Pista: <code>StateFlow</code> lleva <code>distinctUntilChanged()</code> integrado. Si el objeto lista sigue siendo el mismo, no emite.</div>
+      <div class="fb-box"></div>
+    </article>
+
+    <!-- EX 23 (AMPLIACIÓN N1: SIDE-EFFECT EN ONCLICK) -->
+    <article class="ex-card" data-ex="e23" data-lvl="1" data-top="compose" data-xp="20">
+      <div class="ex-head">
+        <div>
+          <div class="chips"><span class="chip c-n1">N1 · +20 XP</span><span class="chip c-topic">Compose · Side-Effects</span><span class="chip c-danger">Toca la línea con bug</span></div>
+          <h3 class="ex-title">E23 · Quiero mostrar un Snackbar al pulsar un botón y no compila</h3>
+        </div>
+        <span class="ex-status">Pendiente</span>
+      </div>
+      <p class="ex-prompt">Intentamos lanzar un <code>Snackbar</code> desde el <code>onClick</code> de un botón en Compose. <strong>Toca la línea que provoca el error de compilación.</strong></p>
+      <div class="ide-box">
+        <div class="ide-bar"><span>PantallaAviso.kt</span><span>Haz clic en 1 línea</span></div>
+        <div class="code-lines" data-bug="2" data-ok-msg="¡Exacto! LaunchedEffect es una función @Composable y NO puede llamarse dentro de un callback normal como onClick. Usa rememberCoroutineScope() y lanza scope.launch { snackbarHostState.showSnackbar(...) }." data-bad-msg="Esa línea compila sin problemas. Fíjate en qué llamada intenta invocar un @Composable dentro de un onClick.">
+          <button class="code-line" type="button" data-i="0"><span class="ln">1</span><span>@Composable fun BotonGuardar(snackbar: SnackbarHostState) {</span></button>
+          <button class="code-line" type="button" data-i="1"><span class="ln">2</span><span>    Button(onClick = {</span></button>
+          <button class="code-line" type="button" data-i="2"><span class="ln">3</span><span>        LaunchedEffect(Unit) { snackbar.showSnackbar("Guardado") }</span></button>
+          <button class="code-line" type="button" data-i="3"><span class="ln">4</span><span>    }) { Text("Guardar") }</span></button>
+          <button class="code-line" type="button" data-i="4"><span class="ln">5</span><span>}</span></button>
+        </div>
+      </div>
+      <div class="act-row">
+        <button class="btn hint-toggle" type="button">Ver pista</button>
+        <button class="btn ex-reset" type="button">Reintentar</button>
+      </div>
+      <div class="hint-box">Pista: <code>onClick</code> NO es un contexto <code>@Composable</code>; para lanzar corrutinas desde clics existe <code>rememberCoroutineScope()</code>.</div>
       <div class="fb-box"></div>
     </article>
 
@@ -715,6 +743,38 @@ val puntos by vm.puntos.<select class="blank-sel" data-ans="collectAsStateWithLi
       <div class="fb-box" data-ok-msg="¡De diez! asStateFlow() protege la escritura, update {} es seguro entre hilos y collectAsStateWithLifecycle() respeta el ciclo de vida."></div>
     </article>
 
+    <!-- EX 24 (AMPLIACIÓN N2: stateIn + WhileSubscribed + LazyColumn key) -->
+    <article class="ex-card" data-ex="e24" data-lvl="2" data-top="stateflow" data-xp="35">
+      <div class="ex-head">
+        <div>
+          <div class="chips"><span class="chip c-n2">N2 · +35 XP</span><span class="chip c-topic">StateFlow + Compose</span><span class="chip c-topic">Rellena huecos</span></div>
+          <h3 class="ex-title">E24 · Convierte un Flow de Room a StateFlow con <code>stateIn</code> y pinta con <code>key</code></h3>
+        </div>
+        <span class="ex-status">Pendiente</span>
+      </div>
+      <p class="ex-prompt">Completa los 3 huecos siguiendo la recomendación oficial de Android Architecture (sobrevivir al giro + detener el flujo en segundo plano + identidad estable en <code>LazyColumn</code>).</p>
+      <div class="ide-box">
+        <div class="ide-bar"><span>RutasViewModel.kt + ListaRutas.kt</span><span>3 huecos</span></div>
+        <pre class="fill-pre">val rutas: StateFlow&lt;List&lt;Ruta&gt;&gt; = repo.todasFlow.<select class="blank-sel" data-ans="stateIn"><option value="">-- 1 --</option><option value="stateIn">stateIn</option><option value="postValue">postValue</option><option value="commit">commit</option></select>(
+    scope = viewModelScope,
+    started = SharingStarted.<select class="blank-sel" data-ans="WhileSubscribed(5_000)"><option value="">-- 2 --</option><option value="Eagerly">Eagerly</option><option value="WhileSubscribed(5_000)">WhileSubscribed(5_000)</option><option value="Lazily">Lazily</option></select>,
+    initialValue = emptyList()
+)
+
+// En la pantalla Compose:
+LazyColumn {
+    items(lista, <select class="blank-sel" data-ans="key = { it.id }"><option value="">-- 3 --</option><option value="tag = { it.id }">tag = { it.id }</option><option value="key = { it.id }">key = { it.id }</option><option value="index = { it.id }">index = { it.id }</option></select>) { ruta -&gt; FilaRuta(ruta) }
+}</pre>
+      </div>
+      <div class="act-row">
+        <button class="btn primary fill-check" type="button">Comprobar huecos</button>
+        <button class="btn hint-toggle" type="button">Ver pista</button>
+        <button class="btn ex-reset" type="button">Reiniciar</button>
+      </div>
+      <div class="hint-box">Pista: <code>WhileSubscribed(5_000)</code> aguanta 5 s tras desconectarse la vista para no reiniciar la consulta al girar; en <code>LazyColumn</code> el parámetro de identidad estable es <code>key</code>.</div>
+      <div class="fb-box" data-ok-msg="¡Brutal! stateIn + WhileSubscribed(5_000) optimiza batería y rotaciones, y key = { it.id } evita bugs de estado en listas dinámicas."></div>
+    </article>
+
     <!-- ===================== NIVEL 3 ===================== -->
     <div class="level-sep" data-sep="3">
       <h2><span class="chip c-n3">Nivel 3</span> Caza el Bug: casos reales de examen</h2>
@@ -787,6 +847,52 @@ val puntos by vm.puntos.<select class="blank-sel" data-ans="collectAsStateWithLi
         <button class="btn ex-reset" type="button">Reintentar</button>
       </div>
       <div class="hint-box">Pista: <code>ViewModel</code> sobrevive al giro, pero NO a la muerte del proceso por el sistema; <code>SavedStateHandle</code> y <code>rememberSaveable</code> SÍ.</div>
+      <div class="fb-box"></div>
+    </article>
+
+    <!-- EX 25 (AMPLIACIÓN N3: WorkManager PeriodicWorkRequest + Backoff) -->
+    <article class="ex-card" data-ex="e25" data-lvl="3" data-top="threads" data-xp="50">
+      <div class="ex-head">
+        <div>
+          <div class="chips"><span class="chip c-n3">N3 · +50 XP</span><span class="chip c-topic">WorkManager</span><span class="chip c-topic">Diagnóstico</span></div>
+          <h3 class="ex-title">E25 · Trabajo periódico cada 5 minutos que nunca se dispara cada 5 minutos</h3>
+        </div>
+        <span class="ex-status">Pendiente</span>
+      </div>
+      <p class="ex-prompt">Un alumno programa un <code>PeriodicWorkRequest</code> con <code>5, TimeUnit.MINUTES</code> esperando que sincronice exactamente cada 5 minutos y que reintente con espera creciente si falla la red. <strong>¿Qué explicación y diseño son correctos según la documentación oficial de Android?</strong></p>
+      <div class="opts" data-ans="1" data-ok-msg="¡Clavado! WorkManager impone un mínimo de 15 minutos en PeriodicWorkRequest (por ahorro de batería/Doze) y gestiona reintentos con Result.retry() + BackoffPolicy.EXPONENTIAL (mínimo 10 s).">
+        <button class="opt-btn" type="button" data-i="0">WorkManager permite intervalos de 1 minuto siempre que actives setExpedited() en el Builder.</button>
+        <button class="opt-btn" type="button" data-i="1">El intervalo mínimo oficial de PeriodicWorkRequest es 15 minutos y los reintentos usan Result.retry() con BackoffPolicy.EXPONENTIAL.</button>
+        <button class="opt-btn" type="button" data-i="2">Hay que sustituir PeriodicWorkRequest por un bucle while + Thread.sleep(300_000) dentro del ViewModel.</button>
+      </div>
+      <div class="act-row">
+        <button class="btn hint-toggle" type="button">Ver pista</button>
+        <button class="btn ex-reset" type="button">Reintentar</button>
+      </div>
+      <div class="hint-box">Pista: recuerda el límite de <code>JobScheduler</code>/<code>WorkManager</code> en tareas periódicas (15 min) y la política de reintento exponencial al devolver <code>Result.retry()</code>.</div>
+      <div class="fb-box"></div>
+    </article>
+
+    <!-- EX 26 (AMPLIACIÓN N3: Room 2.8 vs Room 3.0 + Android 17 colorMode) -->
+    <article class="ex-card" data-ex="e26" data-lvl="3" data-top="room" data-xp="50">
+      <div class="ex-head">
+        <div>
+          <div class="chips"><span class="chip c-n3">N3 · +50 XP</span><span class="chip c-topic">Room 2.8 vs 3.0 · API 37</span><span class="chip c-topic">Diagnóstico</span></div>
+          <h3 class="ex-title">E26 · Migración a Room 3 en proyecto Java y confusión con Android 17</h3>
+        </div>
+        <span class="ex-status">Pendiente</span>
+      </div>
+      <p class="ex-prompt">En una revisión técnica, alguien propone subir el proyecto Java de clase de <code>androidx.room:2.8.5</code> a <code>androidx.room3:3.0.3</code> manteniendo <code>annotationProcessor</code> y consultas bloqueantes, y además afirma que en Android 17 el modo oscuro ya no recrea la Activity. <strong>¿Qué veredicto es 100% correcto?</strong></p>
+      <div class="opts" data-ans="0" data-ok-msg="¡Precisión total! Room 3.0 (androidx.room3) elimina annotationProcessor/KAPT y exige KSP + DAOs suspend; y en Android 17 lo que deja de recrear es colorMode (HDR) y modo escritorio, NO el modo oscuro (UI_MODE_NIGHT).">
+        <button class="opt-btn" type="button" data-i="0">Ambas afirmaciones fallan: Room 3 exige KSP + Kotlin con DAOs suspend, y en Android 17 el modo oscuro (UI_MODE_NIGHT) sí sigue recreando.</button>
+        <button class="opt-btn" type="button" data-i="1">Room 3 mantiene annotationProcessor para Java, pero en Android 17 el modo oscuro efectivamente deja de recrear la Activity.</button>
+        <button class="opt-btn" type="button" data-i="2">Solo falla Room 3 porque eliminó SQLite; Android 17 sí deja de recrear la Activity en todos los cambios de tema y rotación.</button>
+      </div>
+      <div class="act-row">
+        <button class="btn hint-toggle" type="button">Ver pista</button>
+        <button class="btn ex-reset" type="button">Reintentar</button>
+      </div>
+      <div class="hint-box">Pista: revisa las notas oficiales de <code>androidx.room3</code> (KSP + <code>suspend</code>) y la diferencia en API 37 entre <code>CONFIG_COLOR_MODE</code> (HDR) y <code>UI_MODE_NIGHT</code> (modo oscuro).</div>
       <div class="fb-box"></div>
     </article>
 

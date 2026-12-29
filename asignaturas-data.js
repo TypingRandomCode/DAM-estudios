@@ -145,73 +145,73 @@ window.DAM2_ASIGNATURAS = {
           {
             id: 'kt-ra2-t1',
             tag: 'TEMA 01 · ARQUITECTURA',
-            title: 'MVC vs MVVM y Flujo Unidireccional',
-            summary: 'Entiende por qué separar pantalla y datos evita perder el estado al girar el móvil. Incluye simulador interactivo de dos móviles a la vez, flashcards 3D y mini-quiz.',
-            keywords: ['MVC', 'MVVM', 'ViewModel', 'UDF'],
+            title: 'MVC vs MVVM, 3 Capas y SavedStateHandle',
+            summary: 'Separación MVC vs MVVM, arquitectura oficial en 3 capas (UI/Domain/Data), Flujo Unidireccional, SavedStateHandle y viewModelFactory. Incluye simulador de giro, flashcards 3D y mini-quiz.',
+            keywords: ['MVC', 'MVVM', 'SavedStateHandle', 'UDF'],
             href: './temas/kotlin/ra2-guia.html?view=m1'
           },
           {
             id: 'kt-ra2-t2',
             tag: 'TEMA 02 · ANDROID CORE',
-            title: 'Actividades, Ciclo de Vida e Intents',
-            summary: 'AndroidManifest, permisos, diagrama interactivo de onCreate → onDestroy, Intents explícitos/implícitos, Activity Result API y Back Stack.',
-            keywords: ['Activity', 'Lifecycle', 'Intent', 'Manifest'],
+            title: 'Actividades, Ciclo de Vida, Intents y API 35–37',
+            summary: 'AndroidManifest, permisos, diagrama interactivo onCreate → onDestroy, Activity Result API, Back Stack y evolución verificada Android 15–17 (edge-to-edge, sw ≥ 600dp y recreateOnConfigChanges).',
+            keywords: ['Activity', 'Lifecycle', 'Intent', 'API 35-37'],
             href: './temas/kotlin/ra2-guia.html?view=m2'
           },
           {
             id: 'kt-ra2-t3',
             tag: 'TEMA 03 · UI DECLARATIVA',
-            title: 'Jetpack Compose y el Kotlin justo',
-            summary: 'Funciones @Composable, manejo de estado con remember, layouts Row/Column/Box y laboratorio visual para dominar el orden de los Modifiers.',
-            keywords: ['Compose', '@Composable', 'Modifier', 'remember'],
+            title: 'Jetpack Compose, State Hoisting y Side-Effects',
+            summary: 'Funciones @Composable, State Hoisting, LazyColumn con key, Side-Effects (LaunchedEffect/DisposableEffect/rememberCoroutineScope), layouts Row/Column/Box y laboratorio de Modifiers.',
+            keywords: ['Compose', 'State Hoisting', 'LazyColumn key', 'Side-Effects'],
             href: './temas/kotlin/ra2-guia.html?view=m3'
           },
           {
             id: 'kt-ra2-t4',
             tag: 'TEMA 04 · INTEROP',
-            title: 'Puente Java ↔ Kotlin (ViewModel + UI)',
-            summary: 'Cómo conectar paso a paso lógica de negocio y ViewModels escritos en Java con pantallas declarativas modernas hechas en Kotlin y Compose.',
-            keywords: ['Java + Kotlin', 'Interop', 'LiveData', 'ViewModel'],
+            title: 'Puente Java ↔ Kotlin, Interop y Depuración',
+            summary: 'Conexión ViewModel Java + Compose con observeAsState(), @JvmStatic/@JvmOverloads, ComposeView, anotaciones de nulabilidad y depuración con Breakpoints (F7/F8/F9) y Logcat.',
+            keywords: ['Java + Kotlin', 'observeAsState', 'ComposeView', 'Debug'],
             href: './temas/kotlin/ra2-guia.html?view=m4'
           },
           {
             id: 'kt-ra2-t5',
             tag: 'TEMA 05 · CONCURRENCIA',
-            title: 'Hilos en Android (Java)',
-            summary: 'Evita bloqueos y errores ANR sacando trabajo pesado del hilo principal (UI Thread) con ExecutorService, Handler y actualizaciones seguras de pantalla.',
-            keywords: ['UI Thread', 'ANR', 'ExecutorService', 'Handler'],
+            title: 'Hilos en Android: Executor, WorkManager y Corrutinas',
+            summary: 'Evita ANR con ExecutorService + postValue(), WorkManager (Constraints, PeriodicWorkRequest ≥ 15 min, BackoffPolicy), Handler + Looper, puente a Corrutinas (viewModelScope) y StrictMode.',
+            keywords: ['WorkManager', 'ANR', 'Corrutinas', 'StrictMode'],
             href: './temas/kotlin/ra2-guia.html?view=m5'
           },
           {
             id: 'kt-ra2-t6',
             tag: 'TEMA 06 · PERSISTENCIA',
-            title: 'Persistencia de Datos y Room 2.8',
-            summary: 'Almacenamiento local moderno en Android con SQLite sobre Room: entidades @Entity, consultas @Dao, @Database y depuración paso a paso.',
-            keywords: ['Room 2.8', '@Entity', '@Dao', 'SQLite'],
+            title: 'Persistencia, Room 2.8 vs 3.0 y DataStore',
+            summary: 'Supervivencia de datos, SharedPreferences vs Preferences/Proto DataStore, Room 2.8 (Java) vs Room 3.0 (KSP/suspend), @ForeignKey/@Relation, @TypeConverter, Migraciones e inMemoryDatabaseBuilder.',
+            keywords: ['Room 2.8 vs 3', 'DataStore', 'TypeConverter', 'Migraciones'],
             href: './temas/kotlin/ra2-guia.html?view=m6'
           },
           {
             id: 'kt-ra2-t7',
             tag: 'TEMA 07 · GUÍA VISUAL',
-            title: 'StateFlow Explicado en Imágenes',
-            summary: 'Diferencias visuales entre StateFlow, Flow, SharedFlow y LiveData, con simulador en vivo del filtro de igualdad y comportamiento ante el ciclo de vida.',
-            keywords: ['StateFlow', 'SharedFlow', 'Flow', 'LiveData'],
+            title: 'StateFlow, stateIn y Eventos UI en Imágenes',
+            summary: 'Diferencias visuales StateFlow/Flow/SharedFlow, simulador del filtro == y ciclo de vida, patrón oficial stateIn(WhileSubscribed(5_000)) y eventos puntuales seguros en UiState.',
+            keywords: ['StateFlow', 'stateIn 5s', 'UiState Events', 'LiveData'],
             href: './temas/kotlin/ra2-stateflow.html'
           },
           {
             id: 'kt-ra2-t8',
             tag: 'TEMA 08 · REPASO GLOBAL',
             title: 'Chuleta Express + Examen Global (20 Q)',
-            summary: 'Resumen de bolsillo de todo el RA-2 y simulacro interactivo de 20 preguntas con corrección al instante para comprobar si vas listo al examen.',
-            keywords: ['Chuleta', 'Examen 20 Q', 'Repaso Rápido'],
+            summary: 'Las 12 trampas clásicas de examen verificadas contra docs oficiales y simulacro interactivo de 20 preguntas con mezcla aleatoria y corrección inmediata.',
+            keywords: ['Chuleta', 'Examen 20 Q', '12 Trampas'],
             href: './temas/kotlin/ra2-guia.html?view=m7'
           },
           {
             id: 'kt-ra2-t9',
             tag: 'TEMA 09 · PRÁCTICA + IDE',
-            title: '22 Ejercicios Progresivos y Labs Android Studio',
-            summary: '5 niveles incrementales: desde tocar la línea culpable y cazar bugs de examen hasta retos reales para programar código desde cero en Android Studio.',
-            keywords: ['22 Ejercicios', 'Caza el Bug', 'Android Studio'],
+            title: '26 Ejercicios Progresivos y Labs Android Studio',
+            summary: '5 niveles incrementales: caza el bug en la línea culpable, huecos de stateIn/Compose, diagnósticos de WorkManager/Room 3/API 37 y 6 prácticas reales en Android Studio.',
+            keywords: ['26 Ejercicios', 'Caza el Bug', 'Android Studio'],
             href: './temas/kotlin/ra2-ejercicios.html'
           }
         ]

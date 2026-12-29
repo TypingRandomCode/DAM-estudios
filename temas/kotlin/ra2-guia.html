@@ -1265,6 +1265,11 @@ public void alPulsarSumar() {
                 <li><strong>Patrón Repositorio (CodingWithMitch):</strong> aísla al ViewModel de saber si los datos vienen de Room o de Internet.</li>
               </ul>
               <div class="alert trap"><strong>Regla de oro:</strong> el <code>ViewModel</code> <strong>NUNCA</strong> guarda una referencia a la <code>Activity</code>, sus vistas ni su <code>Context</code>.</div>
+              <div class="g3" style="margin-top:0.85rem;">
+                <div class="card-sm c-bridge"><h4>3 Capas Oficiales</h4><p><strong>UI Layer</strong> (UI + <code>ViewModel</code> con <code>UiState</code>) → <strong>Domain Layer</strong> (<em>opcional</em>: <em>Use Cases</em> reutilizables) → <strong>Data Layer</strong> (<code>Repository</code> + fuentes Room/Red como única fuente de verdad).</p></div>
+                <div class="card-sm c-kotlin"><h4>SavedStateHandle</h4><p><code>ViewModel</code> sobrevive al giro, pero muere si Android mata el proceso en segundo plano. Inyectar <code>SavedStateHandle</code> guarda datos pequeños (IDs, filtros) en un <code>Bundle</code> que sobrevive a <em>process death</em>.</p></div>
+                <div class="card-sm c-accent"><h4>viewModelFactory</h4><p>Para pasar un <code>Repository</code> al <code>ViewModel</code> sin hacks, usa <code>viewModelFactory { initializer { ... } }</code> con <code>CreationExtras</code> (o <code>@HiltViewModel</code> si usas Hilt).</p></div>
+              </div>
               <div class="tbl-wrap">
                 <table>
                   <thead><tr><th>Aspecto</th><th>MVC</th><th>MVVM (Jetpack)</th></tr></thead>
@@ -1465,7 +1470,11 @@ finish();</code></pre>
                 <li><strong>Back Stack:</strong> <code>startActivity()</code> apila; Atrás o <code>finish()</code> desapilan. <code>onBackPressed()</code> está obsoleto → usa <code>getOnBackPressedDispatcher().addCallback(this, callback)</code> (retroceso predictivo).</li>
                 <li><strong>launchMode:</strong> <code>standard</code> (nueva siempre) · <code>singleTop</code> (reutiliza si está en cima → <code>onNewIntent()</code>) · <code>singleTask</code> (única en la tarea, destruye las de arriba) · <code>singleInstance</code> (sola en su tarea) · <code>singleInstancePerTask</code> (raíz por tarea).</li>
                 <li><strong>Cambios de configuración:</strong> Atributo = muere al girar · <code>ViewModel</code> = sobrevive al giro · <code>onSaveInstanceState</code> / <code>SavedStateHandle</code> = giro + muerte de proceso (pequeños) · BD/DataStore = siempre.</li>
-                <li><strong>Novedad Android 17 (API 37):</strong> teclado, navegación y modo de color ya <strong>no recrean</strong> la actividad (llega <code>onConfigurationChanged()</code>), salvo que declares <code>android:recreateOnConfigChanges</code>. En pantallas grandes (<code>sw ≥ 600dp</code>) se ignora <code>screenOrientation</code>.</li>
+                <li><strong>Evolución Android 15 → 16 → 17 (docs oficiales):</strong>
+                  <br />• <strong>Android 15 (API 35):</strong> <em>edge-to-edge</em> obligatorio (usa <code>enableEdgeToEdge()</code> / <code>EdgeToEdge.enable(this)</code> + <code>innerPadding</code> / <code>safeDrawingPadding()</code>); existía un <em>opt-out</em> temporal.
+                  <br />• <strong>Android 16 (API 36):</strong> elimina el <em>opt-out</em> de <em>edge-to-edge</em> y empieza a ignorar <code>screenOrientation</code> / <code>resizeableActivity</code> en pantallas grandes (<code>sw ≥ 600dp</code>, salvo juegos).
+                  <br />• <strong>Android 17 (API 37):</strong> elimina el <em>opt-out</em> en pantallas grandes y <strong>deja de recrear</strong> la Activity en cambios de teclado, navegación, pantalla táctil, <code>colorMode</code> (<strong>HDR / gama amplia, NO modo oscuro</strong>) y <code>UI_MODE_TYPE_DESK</code> (modo escritorio), salvo que pidas <code>android:recreateOnConfigChanges</code>. <strong>El modo oscuro (<code>UI_MODE_NIGHT</code>) SÍ sigue recreando</strong> por defecto.
+                </li>
               </ul>
             </article>
 
@@ -1618,6 +1627,11 @@ finish();</code></pre>
                 <li><strong>Los 5 botones M3:</strong> <code>Button</code> (<strong>solo uno lleno por pantalla</strong>) → <code>FilledTonalButton</code> / <code>ElevatedButton</code> → <code>OutlinedButton</code> → <code>TextButton</code>. Sus hijos van en <strong>Row</strong>.</li>
                 <li><strong><code>Scaffold</code>:</strong> huecos <code>topBar</code>, <code>bottomBar</code>, <code>floatingActionButton</code> y <code>content</code> que recibe <strong><code>innerPadding</code></strong>. Tema en <code>ui/theme/</code> (<code>Color.kt</code>, <code>Type.kt</code>, <code>Theme.kt</code>).</li>
               </ul>
+              <div class="g3" style="margin-top:0.85rem;">
+                <div class="card-sm c-kotlin"><h4>State Hoisting (Elevación)</h4><p>Convierte un composable en <em>stateless</em> (reusable y fácil de testear) sustituyendo su estado interno por 2 parámetros: <code>value: T</code> (dato que baja) y <code>onValueChange: (T) -&gt; Unit</code> (evento que sube).</p></div>
+                <div class="card-sm c-bridge"><h4>LazyColumn + <code>key</code></h4><p>Por defecto los ítems se rastrean por posición. Pasa siempre <code>items(lista, key = { it.id })</code> (clave única y estable) para evitar recomposiciones extra y que un checkbox quede en el ítem equivocado al insertar o borrar.</p></div>
+                <div class="card-sm c-accent"><h4>Side-Effects oficiales</h4><p><strong><code>LaunchedEffect(clave)</code></strong>: corrutina ligada al composable.<br /><strong><code>DisposableEffect(clave)</code></strong>: registra listeners y obliga a limpiar en <code>onDispose { }</code>.<br /><strong><code>rememberCoroutineScope()</code></strong>: lanzar corrutinas desde <code>onClick</code> (fuera de <code>@Composable</code>).</p></div>
+              </div>
             </article>
 
             <article class="chunk" id="m3-b5" data-block="m3:5" data-keywords="quiz compose modifier scaffold weight">
@@ -1731,6 +1745,7 @@ fun PantallaContador(vm: ContadorViewModel, onCompartir: Runnable) {
                 <li><strong>Java ↔ Kotlin:</strong> funciones top-level Kotlin = métodos estáticos de <code>PantallasKt</code> (o <code>@file:JvmName</code>); <code>getClics()</code> de Java = <code>vm.clics</code> en Kotlin; <code>void</code> de Java = <code>Unit</code> en Kotlin.</li>
                 <li><strong>Campos de texto:</strong> usa <code>rememberTextFieldState()</code> (sobrevive al giro) y pasa <code>campo.text.toString()</code> a Java.</li>
                 <li><strong>Nulos y <code>safeDrawingPadding()</code>:</strong> nuestros <code>LiveData</code> nunca guardan <code>null</code>; <code>safeDrawingPadding()</code> protege las barras cuando no hay <code>Scaffold</code>.</li>
+                <li><strong>Anotaciones Interop + <code>ComposeView</code> (docs oficiales):</strong> <code>@JvmStatic</code> expone métodos <code>static</code> en <code>object</code>/<code>companion</code>; <code>@JvmOverloads</code> genera sobrecargas para defaults en Java; anota siempre <code>@NonNull</code> / <code>@Nullable</code> en Java para evitar <em>platform types</em> (<code>String!</code>) en Kotlin. Si necesitas incrustar Compose dentro de un XML/Fragment existente, usa <code>ComposeView</code> con <code>setContent { ... }</code>.</li>
               </ul>
             </article>
 
@@ -1890,7 +1905,7 @@ public void calcular(int n) {
                 <div class="card-sm c-accent">
                   <h4>WorkManager (debe terminar siempre)</h4>
                   <p>Guarda el encargo en SQLite interna: sobrevive a cierres y reinicios. Heredas de <code>Worker</code> (nunca haces <code>new SubidaWorker()</code>) e implementas <code>doWork()</code> (síncrono en fondo) devolviendo <code>Result.success()</code>, <code>failure()</code> o <code>retry()</code>.</p>
-                  <p style="margin-top:0.45rem;">Usa <code>Constraints</code> (<code>CONNECTED</code>, <code>UNMETERED</code>, batería, carga), <code>Data</code> (<code>getInputData()</code>), <code>enqueueUniqueWork("subida", ExistingWorkPolicy.KEEP, req)</code> y observa <code>LiveData&lt;WorkInfo&gt;</code>. Límite: <strong>10 min</strong> (más → <code>setForegroundAsync</code>; urgente corto → <code>setExpedited</code>; hora exacta → <code>AlarmManager</code>).</p>
+                  <p style="margin-top:0.45rem;">Usa <code>Constraints</code> (<code>CONNECTED</code>, <code>UNMETERED</code>, batería, carga), <code>Data</code> (<code>getInputData()</code>), <code>enqueueUniqueWork("subida", ExistingWorkPolicy.KEEP, req)</code> y observa <code>LiveData&lt;WorkInfo&gt;</code>. Límite: <strong>10 min</strong> (más → <code>setForegroundAsync</code>; urgente corto → <code>setExpedited</code>; hora exacta → <code>AlarmManager</code>). En tareas periódicas (<code>PeriodicWorkRequest</code>) el intervalo mínimo obligatorio es <strong>15 min</strong>; al devolver <code>Result.retry()</code> configura <code>BackoffPolicy.EXPONENTIAL</code> o <code>LINEAR</code> (retardo mínimo <strong>10 s</strong>).</p>
                 </div>
                 <div class="card-sm c-bridge">
                   <h4>Handler + Looper (efectos de interfaz)</h4>
@@ -1909,6 +1924,10 @@ public void calcular(int n) {
                     <tr><td><strong>Se cancela en</strong></td><td><code>onCleared()</code></td><td><code>cancelUniqueWork()</code></td><td><code>onStop()</code></td></tr>
                   </tbody>
                 </table>
+              </div>
+              <div class="g2" style="margin-top:0.85rem;">
+                <div class="card-sm c-kotlin"><h4>Equivalente en Kotlin: Corrutinas</h4><p>En Kotlin puro, <code>viewModelScope.launch</code> sustituye a <code>ExecutorService</code> + <code>onCleared()</code> (cancela solo al morir el ViewModel). Dispatchers oficiales: <strong><code>Dispatchers.Main</code></strong> (UI), <strong><code>Dispatchers.IO</code></strong> (disco/red) y <strong><code>Dispatchers.Default</code></strong> (cálculo pesado de CPU).</p></div>
+                <div class="card-sm c-danger"><h4>StrictMode (caza bloqueos en debug)</h4><p>Activar <code>StrictMode.ThreadPolicy</code> (<code>detectDiskReads</code>, <code>detectDiskWrites</code>, <code>detectNetwork</code>, <code>penaltyLog</code>) en modo desarrollo te avisa en Logcat si tocas SQLite, ficheros o red en el hilo principal antes de que aparezca un ANR.</p></div>
               </div>
             </article>
 
@@ -1991,7 +2010,7 @@ public void calcular(int n) {
                 <div><span class="chunk-kicker">Bloque 2 · Base de datos local</span><h2>Room 2.8: Entity, DAO, Database y Singleton</h2></div>
                 <button class="check-pill" type="button">Marcar visto</button>
               </div>
-              <p>Room es una capa sobre SQLite, <strong>NO un ORM completo como JPA/Hibernate</strong>: SQL a la vista, sin carga perezosa y <strong>comprobado al compilar</strong>. Usamos <strong>Room 2.8</strong> (admite Java con <code>annotationProcessor</code>; Room 3 exige Kotlin + corrutinas).</p>
+              <p>Room es una capa sobre SQLite, <strong>NO un ORM completo como JPA/Hibernate</strong>: SQL a la vista, sin carga perezosa y <strong>comprobado al compilar</strong>. Existen dos ramas oficiales: <strong>Room 2.8 (<code>androidx.room</code>, <code>minSdk 23</code>)</strong> mantiene soporte Java con <code>annotationProcessor</code>, consultas bloqueantes y <code>LiveData</code> de serie; <strong>Room 3.0 (<code>androidx.room3</code>)</strong> elimina Java <code>annotationProcessor</code>/KAPT, exige <strong>KSP + Kotlin</strong> y obliga a que las consultas DAO no reactivas sean <code>suspend</code> (con <code>@DaoReturnTypeConverters</code> para <code>LiveData</code>/RxJava).</p>
               <div class="code-win">
                 <div class="code-bar">
                   <div class="code-file"><span class="code-dots"><i></i><i></i><i></i></span>Ruta.java · RutaDao.java · BaseDatos.java <span class="chip chip-java" style="padding:0.06rem 0.4rem;">JAVA · ROOM 2.8</span></div>
@@ -2065,6 +2084,21 @@ public abstract class BaseDatos extends RoomDatabase {
                   <p style="margin-top:0.45rem;">En Java con <code>datastore-preferences-rxjava3</code>: instancia única con <code>RxPreferenceDataStoreBuilder</code>, claves tipadas (<code>PreferencesKeys.intKey("playa")</code>), escritura <code>updateDataAsync</code> (<code>Single</code>) y lectura <code>Flowable</code> → <code>LiveDataReactiveStreams.fromPublisher(...)</code>. <strong>RxJava NO admite <code>null</code></strong> → pon valor por defecto.</p>
                 </div>
               </div>
+              <div class="g3" style="margin-top:0.85rem;">
+                <div class="card-sm c-bridge"><h4>@ForeignKey y @Relation</h4><p><code>@ForeignKey</code> garantiza integridad referencial en SQLite (ej. <code>onDelete = CASCADE</code>). Para leer relaciones 1:N sin JOIN manuales, usa un POJO con <code>@Embedded</code> + <code>@Relation</code> y <code>@Transaction</code> en el DAO.</p></div>
+                <div class="card-sm c-java"><h4>@TypeConverter</h4><p>SQLite solo guarda <code>INTEGER</code>, <code>REAL</code>, <code>TEXT</code> y <code>BLOB</code>. Para guardar <code>Date</code>, <code>Instant</code> o <code>UUID</code>, declara conversores <code>@TypeConverter</code> y regístralos en la BD con <code>@TypeConverters(...)</code>.</p></div>
+                <div class="card-sm c-accent"><h4>Testing sin disco</h4><p>Para tests rápidos de DAO y consultas sin ensuciar el dispositivo, crea la base en RAM con <code>Room.inMemoryDatabaseBuilder(ctx, BaseDatos.class).build()</code>.</p></div>
+              </div>
+              <div class="tbl-wrap" style="margin-top:0.85rem;">
+                <table>
+                  <thead><tr><th>Criterio oficial</th><th>SharedPreferences</th><th>Preferences DataStore</th><th>Proto DataStore</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>Seguro en hilo UI</strong></td><td>No (carga inicial y <code>fsync()</code> en <code>onStop</code>)</td><td><strong>Sí</strong> (<code>Dispatchers.IO</code>)</td><td><strong>Sí</strong> (<code>Dispatchers.IO</code>)</td></tr>
+                    <tr><td><strong>Seguridad de tipos</strong></td><td>Ninguna (riesgo <code>ClassCastException</code>)</td><td>Claves tipadas, sin esquema</td><td><strong>Total</strong> (esquema <code>.proto</code>)</td></tr>
+                    <tr><td><strong>Transacciones / Errores</strong></td><td>No transaccional · errores sin contrato</td><td>Atómico + <code>IOException</code> / <code>CorruptionHandler</code></td><td>Atómico + <code>IOException</code> / <code>CorruptionHandler</code></td></tr>
+                  </tbody>
+                </table>
+              </div>
             </article>
 
             <article class="chunk" id="m6-b5" data-block="m6:5" data-keywords="quiz room persistencia datastore migraciones">
@@ -2127,7 +2161,7 @@ public abstract class BaseDatos extends RoomDatabase {
                 <div class="alert trap"><strong>3. Orden de Modifiers:</strong> <code>.background().padding()</code> pinta el relleno; <code>.padding().background()</code> deja margen transparente. Igual con <code>clickable</code>.</div>
                 <div class="alert trap"><strong>4. Scroll anidado:</strong> NUNCA pongas un scroll vertical dentro de otro en Compose (cierra la app).</div>
                 <div class="alert trap"><strong>5. Girar el móvil:</strong> <code>onPause → onStop → onDestroy → onCreate → onStart → onResume</code>. Atributos mueren; <code>ViewModel</code> sobrevive.</div>
-                <div class="alert trap"><strong>6. Android 12+ y 17:</strong> Atrás en la 1.ª actividad hace <code>onPause → onStop</code>. En Android 17 (API 37), teclado/modo oscuro no recrean salvo <code>recreateOnConfigChanges</code>.</div>
+                <div class="alert trap"><strong>6. Android 12+ y 17:</strong> Atrás en la 1.ª actividad hace <code>onPause → onStop</code>. En Android 17 (API 37), teclado, navegación, <code>colorMode</code> (HDR, <strong>NO modo oscuro</strong>) y modo escritorio no recrean salvo <code>recreateOnConfigChanges</code>.</div>
                 <div class="alert trap"><strong>7. Manifest vs Gradle:</strong> <code>minSdk</code> y <code>targetSdk</code> van en <code>app/build.gradle.kts</code>, NO en <code>AndroidManifest.xml</code>.</div>
                 <div class="alert trap"><strong>8. AsyncTask y ANR:</strong> <code>AsyncTask</code> retirado en API 30. <code>Thread.sleep()</code> o <code>future.get()</code> en hilo principal causan <strong>ANR</strong> (5 s).</div>
                 <div class="alert trap"><strong>9. Handler y tick:</strong> usa <code>new Handler(Looper.getMainLooper())</code>. Guarda el <code>Runnable</code> en un campo para quitarlo en <code>onStop()</code> con <code>removeCallbacks(tick)</code>.</div>
@@ -2575,7 +2609,7 @@ public abstract class BaseDatos extends RoomDatabase {
         { q: 'En Android 12+, ¿qué ocurre al pulsar el botón Atrás en la primera actividad?', o: ['Ejecuta onPause, onStop y onDestroy cerrando el proceso.', 'Ejecuta onPause y onStop, enviándola al fondo sin destruirla.', 'Ejecuta onRestart seguido de onCreate limpiando los atributos.'], a: 1, e: 'Desde Android 12+, pulsar Atrás en la raíz la deja detenida en segundo plano.' },
         { q: '¿Qué API moderna sustituye a startActivityForResult() y onActivityResult()?', o: ['Activity Result API con registerForActivityResult() y contratos.', 'El método onBackPressed() sobrescrito dentro de MainActivity.', 'La clase AsyncTask invocada con execute() desde el hilo principal.'], a: 0, e: 'registerForActivityResult() con StartActivityForResult o RequestPermission.' },
         { q: '¿Qué launchMode reutiliza la actividad si ya está en la cima y llama a onNewIntent()?', o: ['standard', 'singleTop', 'singleInstance'], a: 1, e: 'singleTop evita duplicar la cima y entrega el nuevo Intent en onNewIntent().' },
-        { q: 'En Android 17 (API 37), ¿qué atributo pide volver a recrear la actividad ante cambios de configuración?', o: ['android:recreateOnConfigChanges', 'android:allowMainThreadQueries', 'android:exported="false"'], a: 0, e: 'En Android 17 teclado/navegación/modo color ya no recrean salvo recreateOnConfigChanges.' },
+        { q: 'En Android 17 (API 37), ¿qué atributo pide volver a recrear la actividad ante cambios de configuración?', o: ['android:recreateOnConfigChanges', 'android:allowMainThreadQueries', 'android:exported="false"'], a: 0, e: 'En Android 17 teclado, navegación, colorMode (HDR) y modo escritorio ya no recrean salvo recreateOnConfigChanges (el modo oscuro UI_MODE_NIGHT sí sigue recreando).' },
         { q: 'En Compose, ¿qué produce Modifier.padding(16.dp).background(Color.Yellow)?', o: ['Fondo amarillo grande que pinta también los 16 dp de relleno.', 'Margen transparente de 16 dp rodeando un fondo amarillo interno.', 'Un fallo en tiempo de ejecución por orden no permitido.'], a: 1, e: 'El orden importa: primero padding deja margen fuera; luego background pinta dentro.' },
         { q: '¿Qué ocurre si metes una Column con verticalScroll dentro de otra con verticalScroll?', o: ['Compose fusiona ambos desplazamientos de forma automática.', 'La aplicación se cierra con error por scroll anidado infinito.', 'Solo se desplaza la columna interna y la externa queda fija.'], a: 1, e: 'Nunca se mete un scroll vertical dentro de otro en Compose.' },
         { q: '¿Para qué sirve innerPadding dentro de un Scaffold en Jetpack Compose?', o: ['Para respetar el espacio que ocupan las barras del sistema y del Scaffold.', 'Para redondear las esquinas de todas las Card internas del tema.', 'Para convertir un LiveData de Java en un State de Kotlin.'], a: 0, e: 'Evita que topBar, bottomBar o barras del sistema tapen tu contenido.' },

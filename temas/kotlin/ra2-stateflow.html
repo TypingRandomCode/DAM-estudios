@@ -295,12 +295,12 @@
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <a class="brand" href="../../PMDM-Android-Kotlin-Java-Guia-Interactiva.html">
+      <a class="brand" href="./ra2-guia.html">
         <span class="brand-dot" aria-hidden="true"></span>
         Lección 0001 · StateFlow Visual
       </a>
       <div class="controls">
-        <span id="prog-txt" class="chip chip-accent">0 / 4 bloques</span>
+        <span id="prog-txt" class="chip chip-accent">0 / 5 bloques</span>
         <button id="btn-theme" class="pill-btn" type="button">Claro</button>
       </div>
     </div>
@@ -359,9 +359,9 @@
           <text x="687" y="42" text-anchor="middle" fill="#f59e0b" font-family="JetBrains Mono,monospace" font-size="13" font-weight="700">SharedFlow (Caliente)</text>
           <text x="687" y="64" text-anchor="middle" fill="#cbd5e1" font-size="12">Altavoz / Radio</text>
           <rect x="595" y="84" width="184" height="30" rx="15" fill="#0f172a" stroke="#f59e0b"/>
-          <text x="687" y="103" text-anchor="middle" fill="#fbbf24" font-family="JetBrains Mono,monospace" font-size="11">"¡Toast: Guardado!"</text>
-          <text x="687" y="142" text-anchor="middle" fill="#94a3b8" font-size="11">Eventos puntuales sin</text>
-          <text x="687" y="158" text-anchor="middle" fill="#94a3b8" font-size="11">valor inicial obligatorio</text>
+          <text x="687" y="103" text-anchor="middle" fill="#fbbf24" font-family="JetBrains Mono,monospace" font-size="11">"Emitido en vivo"</text>
+          <text x="687" y="142" text-anchor="middle" fill="#94a3b8" font-size="11">Difusión a múltiples lectores</text>
+          <text x="687" y="158" text-anchor="middle" fill="#94a3b8" font-size="11">(para UI events usa UiState)</text>
         </svg>
       </div>
 
@@ -492,11 +492,65 @@ fun sumar() {
       </div>
     </article>
 
-    <!-- BLOQUE 4: QUIZ DE RECUERDO ACTIVO -->
+    <!-- BLOQUE 4: PATRONES OFICIALES DE PRODUCCIÓN (stateIn + UI EVENTS) -->
     <article class="chunk" data-chunk="4">
       <div class="chunk-top">
         <div>
-          <span class="kicker">Bloque 4 · Fija el conocimiento</span>
+          <span class="kicker">Referencia visual 4 · Guía oficial Android Architecture</span>
+          <h2><code>stateIn(WhileSubscribed(5_000))</code> y Eventos Puntuales en <code>UiState</code></h2>
+        </div>
+        <button class="check-pill" type="button">Marcar visto</button>
+      </div>
+
+      <div class="g2">
+        <div class="code-win">
+          <div class="code-bar"><span>RutasViewModel.kt · De Flow frío (Room) a StateFlow</span><span class="chip chip-kotlin" style="padding:0.05rem 0.4rem;">PATRÓN OFICIAL</span></div>
+          <pre><code>val uiState: StateFlow&lt;RutasUiState&gt; = repo.todasFlow
+    .map { RutasUiState(rutas = it) }
+    .stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = RutasUiState(cargando = true)
+    )</code></pre>
+        </div>
+
+        <div class="code-win">
+          <div class="code-bar"><span>Eventos puntuales (Snackbar / Navegación) en UiState</span><span class="chip chip-accent" style="padding:0.05rem 0.4rem;">SIN PERDER EVENTOS</span></div>
+          <pre><code>data class RutasUiState(
+    val rutas: List&lt;Ruta&gt; = emptyList(),
+    val userMessage: String? = null // evento como estado
+)
+// En Compose:
+LaunchedEffect(uiState.userMessage) {
+    uiState.userMessage?.let { msg -&gt;
+        snackbarHostState.showSnackbar(msg)
+        vm.userMessageShown() // limpia userMessage = null
+    }
+}</code></pre>
+        </div>
+      </div>
+
+      <div class="g3" style="margin-top:0.85rem;">
+        <div class="card-sm c-kotlin">
+          <h4>¿Por qué <code>5_000</code> ms?</h4>
+          <p>Al girar el móvil, la UI tarda milisegundos en reconectarse: <strong>5 s</strong> mantienen vivo el flujo sin relanzar la consulta a Room/red. Si el usuario minimiza la app, a los 5 s se apaga y ahorra batería.</p>
+        </div>
+        <div class="card-sm c-bridge">
+          <h4>3 formas de recolectar</h4>
+          <p><strong>Compose Android:</strong> <code>collectAsStateWithLifecycle()</code> (para en <code>ON_STOP</code>).<br /><strong>Compose genérico:</strong> <code>collectAsState()</code> (no para en fondo).<br /><strong>Views/XML:</strong> <code>repeatOnLifecycle(STARTED)</code>.</p>
+        </div>
+        <div class="card-sm c-accent">
+          <h4>¿Por qué NO <code>SharedFlow</code> para Snackbars?</h4>
+          <p>Con <code>SharedFlow(replay = 0)</code> o <code>Channel</code>, si el evento se emite justo durante un giro o en segundo plano, <strong>puede perderse</strong>. Modelarlo dentro de <code>UiState</code> + callback garantiza la entrega.</p>
+        </div>
+      </div>
+    </article>
+
+    <!-- BLOQUE 5: QUIZ DE RECUERDO ACTIVO -->
+    <article class="chunk" data-chunk="5">
+      <div class="chunk-top">
+        <div>
+          <span class="kicker">Bloque 5 · Fija el conocimiento</span>
           <h2>Mini-Quiz: comprueba que lo dominas</h2>
         </div>
         <button class="check-pill" type="button">Marcar visto</button>
@@ -543,22 +597,42 @@ fun sumar() {
           <div class="q-fb"></div>
         </div>
 
+        <div class="q-card" data-exp="WhileSubscribed(5_000) mantiene el flujo activo 5 segundos tras desconectarse la vista: sobrevive a giros de pantalla sin reiniciar consultas y se detiene al pasar a segundo plano.">
+          <p class="q-title">5. Al convertir un Flow de Room a StateFlow con stateIn(), ¿por qué se usa SharingStarted.WhileSubscribed(5_000)?</p>
+          <div class="q-opts">
+            <button class="q-opt" type="button" data-ok="1">Sobrevive a giros rápidos y apaga el flujo en segundo plano.</button>
+            <button class="q-opt" type="button" data-ok="0">Obliga a repetir la consulta SQL cada cinco segundos exactos.</button>
+            <button class="q-opt" type="button" data-ok="0">Desactiva el filtro Any.equals para emitir siempre duplicados.</button>
+          </div>
+          <div class="q-fb"></div>
+        </div>
+
+        <div class="q-card" data-exp="La guía oficial de arquitectura de Android recomienda modelar eventos puntuales (como Snackbars) dentro del UiState y limpiarlos con un callback tras mostrarlos para no perderlos al girar o pausar.">
+          <p class="q-title">6. Según la guía oficial de Android, ¿cuál es el patrón más seguro para lanzar un Snackbar desde el ViewModel?</p>
+          <div class="q-opts">
+            <button class="q-opt" type="button" data-ok="0">Usar un SharedFlow con replay = 0 sin guardar estado previo.</button>
+            <button class="q-opt" type="button" data-ok="0">Llamar a Toast.makeText pasando la Activity dentro del ViewModel.</button>
+            <button class="q-opt" type="button" data-ok="1">Guardar el mensaje en UiState y limpiarlo tras mostrarlo.</button>
+          </div>
+          <div class="q-fb"></div>
+        </div>
+
         <div class="q-bar">
-          <span id="q-score">Aciertos: 0 / 4</span>
+          <span id="q-score">Aciertos: 0 / 6</span>
           <button class="btn" id="q-reset" type="button">Repetir quiz</button>
         </div>
       </div>
     </article>
 
     <div class="alert tip">
-      <strong>Fuentes primarias verificadas en esta sesión:</strong>
-      <a href="https://developer.android.com/kotlin/flow/stateflow-and-sharedflow" target="_blank" rel="noopener" style="color:inherit;">Android Developers — StateFlow and SharedFlow</a> ·
-      <a href="https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines.flow/-state-flow/" target="_blank" rel="noopener" style="color:inherit;">Kotlin Coroutines API — StateFlow</a>.<br />
-      <strong>¿Te queda alguna duda?</strong> Pregúntame en el chat (por ejemplo: cómo pasar de <code>StateFlow</code> a una pantalla con <code>UiState</code> data class, o cuándo usar <code>SharedFlow</code> para un Snackbar).
+      <strong>Fuentes primarias verificadas:</strong>
+      <a href="https://developer.android.com/kotlin/flow/stateflow-and-sharedflow" target="_blank" rel="noopener" style="color:inherit;">Android Developers — StateFlow &amp; SharedFlow</a> ·
+      <a href="https://developer.android.com/topic/architecture/ui-layer/events" target="_blank" rel="noopener" style="color:inherit;">Android Architecture — UI Events</a> ·
+      <a href="https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines.flow/-state-flow/" target="_blank" rel="noopener" style="color:inherit;">Kotlin Coroutines API — StateFlow</a>.
     </div>
 
     <nav class="footer-nav">
-      <a class="btn link-btn" href="../../PMDM-Android-Kotlin-Java-Guia-Interactiva.html">← Volver a tu Guía Interactiva PMDM</a>
+      <a class="btn link-btn" href="./ra2-guia.html">← Volver a tu Guía Interactiva Kotlin RA-2</a>
     </nav>
   </main>
 
