@@ -519,7 +519,7 @@
                   ? `<div class="tc-kws">${t.keywords.map(k => `<span class="tc-kw">${esc(k)}</span>`).join('')}</div>`
                   : '';
                 const actionHtml = t.href
-                  ? `<a class="tc-open" href="${esc(t.href)}" target="_blank" rel="noopener noreferrer">ESTUDIAR TEMA →</a>`
+                  ? `<a class="tc-open" href="${esc(t.href)}">ESTUDIAR TEMA →</a>`
                   : `<span class="tc-open pending">CONTENIDO EN PREPARACIÓN</span>`;
                 return `
                   <article class="topic-card${isDone ? ' done' : ''}">
