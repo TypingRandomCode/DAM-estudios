@@ -2639,15 +2639,15 @@ public class Maraton {
         const hasGsap = typeof window.gsap !== 'undefined' && typeof window.ScrollTrigger !== 'undefined';
         const hasLenis = typeof window.Lenis !== 'undefined';
 
-        // 1. Lenis Smooth Inertial Scroll
+        // 1. Lenis Smooth Inertial Scroll (ágil y suave, sin pesadez)
         let lenis = null;
         if (hasLenis) {
           lenis = new window.Lenis({
-            duration: 1.35,
+            duration: 0.85,
             easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
             smoothWheel: true,
-            wheelMultiplier: 0.88,
-            touchMultiplier: 1.35
+            wheelMultiplier: 1.25,
+            touchMultiplier: 1.5
           });
           globalLenis = lenis;
           if (hasGsap) {
@@ -2708,7 +2708,7 @@ public class Maraton {
             onLeaveBack: () => floatTop && floatTop.classList.remove('show')
           });
 
-          // #1 HORIZONTAL SCROLL PIN IN "QUÉ ES DAM" (Desktop >= 960px, lento y sedoso)
+          // #1 HORIZONTAL SCROLL PIN IN "QUÉ ES DAM" (Desktop >= 960px, fluido sin exigir demasiado scroll)
           const mm = gsap.matchMedia();
           mm.add('(min-width: 960px)', () => {
             if (!archTrack || !archViewport) return;
@@ -2719,9 +2719,9 @@ public class Maraton {
               scrollTrigger: {
                 trigger: '#arquitectura',
                 pin: true,
-                scrub: 1.65,
+                scrub: 0.7,
                 start: 'top 52px',
-                end: () => '+=' + Math.round(getDist() * 1.95 + 620),
+                end: () => '+=' + Math.round(getDist() * 1.05),
                 invalidateOnRefresh: true,
                 anticipatePin: 1,
                 onUpdate: self => {
@@ -2736,19 +2736,19 @@ public class Maraton {
 
           // #3 PHYSICAL VELOCITY SKEW INERTIA ON NEO-BRUTALIST CARDS
           const skewEls = gsap.utils.toArray('.b-card, .cal-card, .tool-box, .radar-box, .cd-card');
-          const skewTo = gsap.quickTo(skewEls, 'skewY', { duration: 0.32, ease: 'power3.out' });
+          const skewTo = gsap.quickTo(skewEls, 'skewY', { duration: 0.22, ease: 'power3.out' });
           let skewReset = null;
           ScrollTrigger.create({
             onUpdate: self => {
               const vel = self.getVelocity();
-              const clamped = gsap.utils.clamp(-3.2, 3.2, vel / -460);
+              const clamped = gsap.utils.clamp(-2.8, 2.8, vel / -520);
               skewTo(clamped);
               clearTimeout(skewReset);
-              skewReset = setTimeout(() => skewTo(0), 110);
+              skewReset = setTimeout(() => skewTo(0), 75);
             }
           });
 
-          // #4 OUTLINE -> FILL KINETIC SECTION TITLES
+          // #4 OUTLINE -> FILL KINETIC SECTION TITLES (rápido y temprano)
           document.querySelectorAll('.sec-title').forEach(title => {
             title.classList.add('fill-ready');
             gsap.to(title, {
@@ -2756,9 +2756,9 @@ public class Maraton {
               ease: 'none',
               scrollTrigger: {
                 trigger: title,
-                start: 'top 88%',
-                end: 'top 46%',
-                scrub: 0.45
+                start: 'top 96%',
+                end: 'top 66%',
+                scrub: 0.28
               }
             });
           });
@@ -2766,65 +2766,65 @@ public class Maraton {
           // Hero Collage Parallax Scrub
           gsap.to('#collage-bg', {
             y: 44, rotation: 6,
-            scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 0.8 }
+            scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 0.5 }
           });
           gsap.to('#collage-sticker', {
             y: -36, rotation: -6,
-            scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 0.6 }
+            scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 0.45 }
           });
           gsap.to('#dev-phone', {
             y: -26, rotation: -4,
-            scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 0.9 }
+            scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 0.55 }
           });
           gsap.to('#dev-wpf', {
             y: 22, rotation: 4,
-            scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 0.9 }
+            scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 0.55 }
           });
 
           // Diagonal Hazard Ribbon Scroll Shift
           gsap.to('#hazard-ribbon', {
             backgroundPosition: '360px 0px',
             ease: 'none',
-            scrollTrigger: { trigger: '#hazard-ribbon', start: 'top bottom', end: 'bottom top', scrub: 0.4 }
+            scrollTrigger: { trigger: '#hazard-ribbon', start: 'top bottom', end: 'bottom top', scrub: 0.3 }
           });
 
-          // Live Next-Deadline Countdown Reveal
+          // Live Next-Deadline Countdown Reveal (temprano y ágil)
           gsap.from('#cd-card', {
-            y: 44, scale: 0.96, opacity: 0, duration: 0.7, ease: 'back.out(1.25)',
-            scrollTrigger: { trigger: '#countdown-band', start: 'top 84%', once: true }
+            y: 28, scale: 0.97, opacity: 0, duration: 0.45, ease: 'back.out(1.2)',
+            scrollTrigger: { trigger: '#countdown-band', start: 'top 95%', once: true }
           });
           gsap.from('#cd-digits .cd-unit', {
-            y: 26, opacity: 0, duration: 0.5, stagger: 0.08, ease: 'back.out(1.5)',
-            scrollTrigger: { trigger: '#countdown-band', start: 'top 82%', once: true }
+            y: 18, opacity: 0, duration: 0.38, stagger: 0.05, ease: 'back.out(1.4)',
+            scrollTrigger: { trigger: '#countdown-band', start: 'top 95%', once: true }
           });
 
-          // Staggered Neo-Brutalist Reveals across sections
+          // Staggered Neo-Brutalist Reveals across sections (arrancan nada más asomar)
           gsap.from('.cal-card', {
-            x: -44, opacity: 0, rotation: -1.5, duration: 0.7, ease: 'power3.out',
-            scrollTrigger: { trigger: '.cal-grid', start: 'top 84%', once: true }
+            x: -28, opacity: 0, duration: 0.45, ease: 'power3.out',
+            scrollTrigger: { trigger: '.cal-grid', start: 'top 95%', once: true }
           });
           gsap.from('.cal-side', {
-            x: 44, opacity: 0, rotation: 1.5, duration: 0.7, delay: 0.1, ease: 'power3.out',
-            scrollTrigger: { trigger: '.cal-grid', start: 'top 84%', once: true }
+            x: 28, opacity: 0, duration: 0.45, delay: 0.05, ease: 'power3.out',
+            scrollTrigger: { trigger: '.cal-grid', start: 'top 95%', once: true }
           });
           gsap.from('#sub-bento .b-card', {
-            y: 52, opacity: 0, scale: 0.96, duration: 0.65, stagger: 0.08, ease: 'back.out(1.25)',
-            scrollTrigger: { trigger: '#sub-bento', start: 'top 84%', once: true }
+            y: 32, opacity: 0, scale: 0.97, duration: 0.45, stagger: 0.05, ease: 'back.out(1.15)',
+            scrollTrigger: { trigger: '#sub-bento', start: 'top 95%', once: true }
           });
           gsap.from('.aim-panel', {
-            y: 50, scale: 0.95, opacity: 0, duration: 0.75, ease: 'back.out(1.3)',
-            scrollTrigger: { trigger: '.aim-panel', start: 'top 85%', once: true }
+            y: 30, scale: 0.97, opacity: 0, duration: 0.48, ease: 'back.out(1.15)',
+            scrollTrigger: { trigger: '.aim-panel', start: 'top 95%', once: true }
           });
           gsap.from('.tool-box', {
-            x: -40, opacity: 0, duration: 0.68, ease: 'power3.out',
-            scrollTrigger: { trigger: '.geek-grid', start: 'top 85%', once: true }
+            x: -26, opacity: 0, duration: 0.45, ease: 'power3.out',
+            scrollTrigger: { trigger: '.geek-grid', start: 'top 95%', once: true }
           });
           gsap.from('.radar-box', {
-            x: 40, opacity: 0, duration: 0.68, delay: 0.1, ease: 'power3.out',
-            scrollTrigger: { trigger: '.geek-grid', start: 'top 85%', once: true }
+            x: 26, opacity: 0, duration: 0.45, delay: 0.05, ease: 'power3.out',
+            scrollTrigger: { trigger: '.geek-grid', start: 'top 95%', once: true }
           });
 
-          // SECTION-TO-SECTION CHAPTER TRANSITIONS (Depth scale-in / shutter wipe + gentle exit recede)
+          // SECTION-TO-SECTION CHAPTER TRANSITIONS (rápidas y presentes sin esperar medio scroll)
           const sceneIds = ['calendario', 'asignaturas', 'countdown-band', 'aimlab', 'terminal'];
           sceneIds.forEach(id => {
             const sec = document.getElementById(id);
@@ -2833,19 +2833,17 @@ public class Maraton {
             if (!inner) return;
             inner.classList.add('scene-inner');
 
-            // Smooth shutter-expand + depth rise on entrance
             gsap.fromTo(inner,
-              { y: 46, scale: 0.955, opacity: 0.35, clipPath: 'inset(0% 3.5% 0% 3.5%)' },
+              { y: 24, scale: 0.975, opacity: 0.65, clipPath: 'inset(0% 1.8% 0% 1.8%)' },
               {
                 y: 0, scale: 1, opacity: 1, clipPath: 'inset(0% 0% 0% 0%)', ease: 'power2.out',
-                scrollTrigger: { trigger: sec, start: 'top 94%', end: 'top 42%', scrub: 0.85 }
+                scrollTrigger: { trigger: sec, start: 'top 98%', end: 'top 72%', scrub: 0.35 }
               }
             );
 
-            // Subtle depth recede when scrolling past the section
             gsap.to(inner, {
-              scale: 0.965, opacity: 0.72, y: -18, ease: 'none', immediateRender: false,
-              scrollTrigger: { trigger: sec, start: 'bottom 42%', end: 'bottom top', scrub: 0.85 }
+              scale: 0.975, opacity: 0.82, y: -12, ease: 'none', immediateRender: false,
+              scrollTrigger: { trigger: sec, start: 'bottom 24%', end: 'bottom top', scrub: 0.35 }
             });
           });
 
