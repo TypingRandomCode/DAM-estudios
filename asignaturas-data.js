@@ -513,6 +513,77 @@ window.DAM2_ASIGNATURAS = {
             href: './temas/sge/ra1-ejercicios.html'
           }
         ]
+      },
+      {
+        id: 'RA-2',
+        title: 'Odoo en Linux (systemd), Suite RRHH, Ausencias, Nóminas PGC, Calendario y Ciclo ERP',
+        summary: 'Unificación de todos los manuales y prácticas de RA-2 (Linux systemd, RRHH, Empleados, Ausencias + Automatizaciones, Nóminas, Calendario y Manual Básico UJI) actualizada a Odoo 18/19 y PGC España.',
+        topics: [
+          {
+            id: 'sge-ra2-t1',
+            tag: 'TEMA 01 · LINUX SYSTEMD',
+            title: 'Odoo como Servicio Linux, Instancia Test y odoo.conf',
+            summary: '/etc/systemd/system, prefijo + (adiós PermissionsStartOnly), http_port (8069), gevent_port (8072 WebSockets), Nginx /websocket, dbfilter, list_db=False y auditor interactivo.',
+            keywords: ['systemd', 'gevent_port', 'dbfilter', 'Nginx /websocket'],
+            href: './temas/sge/ra2-guia.html?view=m1'
+          },
+          {
+            id: 'sge-ra2-t2',
+            tag: 'TEMA 02 · SUITE RRHH',
+            title: 'Contratación, Empleados, Contratos (v18→v19) y Flota',
+            summary: 'Disponibilidad Community vs Enterprise (hr_appraisal y hr_payroll), hr.employee/department/job, evolución hr.contract → hr.version en Odoo 19, organigrama e inspector RRHH.',
+            keywords: ['hr.employee', 'hr.version', 'Contratación', 'Flota'],
+            href: './temas/sge/ra2-guia.html?view=m2'
+          },
+          {
+            id: 'sge-ra2-t3',
+            tag: 'TEMA 03 · AUSENCIAS + AUTO',
+            title: 'hr_holidays, Validaciones y Reglas base.automation (QWeb)',
+            summary: '4 modos de validación, asignaciones regulares vs devengadas (Accrual), Pivot a Excel y corrección crítica en mail.template: Jinja2 ${...} → {{ ... }} + QWeb t-out.',
+            keywords: ['hr_holidays', 'Accrual', 'base.automation', 'QWeb'],
+            href: './temas/sge/ra2-guia.html?view=m3'
+          },
+          {
+            id: 'sge-ra2-t4',
+            tag: 'TEMA 04 · NÓMINAS Y API',
+            title: 'hr_payroll, Asientos PGC España y API JSON-2 / XML-RPC',
+            summary: 'Flujo Contrato → Recibo → Asiento, corrección Ecuador → PGC España (640/642/4751/476/465/460), OCA/payroll, API Externa DAM y calculadora de nómina con asiento en vivo.',
+            keywords: ['PGC 640/465', 'OCA payroll', 'JSON-2 API', 'XML-RPC'],
+            href: './temas/sge/ra2-guia.html?view=m4'
+          },
+          {
+            id: 'sge-ra2-t5',
+            tag: 'TEMA 05 · CALENDARIO',
+            title: 'calendar.event, Vista Lista y Sync Google / Outlook',
+            summary: 'Vistas Día/Semana/Mes/Lista, acciones masivas (Archivar, Suprimir, Exportar), asistentes partner_ids, recordatorios calendar.alarm y sincronización OAuth 2.0 bidireccional.',
+            keywords: ['calendar.event', 'Vista Lista', 'calendar.alarm', 'Google/Outlook'],
+            href: './temas/sge/ra2-guia.html?view=m5'
+          },
+          {
+            id: 'sge-ra2-t6',
+            tag: 'TEMA 06 · MANUAL BÁSICO ERP',
+            title: 'Productos Odoo 18, BoM (Kit), MTS vs MTO y Embudo CRM',
+            summary: 'Goods + Rastrear inventario (is_storable), mrp.bom Fabricar vs Kit, ruta MTO archivada por defecto, facturas PGC (430/477), etapas CRM y simulador interactivo MTS vs MTO.',
+            keywords: ['Goods/Combo', 'BoM Kit', 'MTS vs MTO', 'CRM Pipeline'],
+            href: './temas/sge/ra2-guia.html?view=m6'
+          },
+          {
+            id: 'sge-ra2-t7',
+            tag: 'TEMA 07 · REPASO GLOBAL',
+            title: 'Top 12 Trampas SGE RA-2 + Examen Global (20 Q)',
+            summary: 'Las 12 correcciones clave de Odoo 18/19 (Linux, RRHH, QWeb, PGC y MTO) y simulacro interactivo de 20 preguntas mezclables con corrección inmediata.',
+            keywords: ['Top 12 Trampas', 'Odoo 18/19', 'Examen 20 Q'],
+            href: './temas/sge/ra2-guia.html?view=m7'
+          },
+          {
+            id: 'sge-ra2-t8',
+            tag: 'TEMA 08 · PRÁCTICA + LABS',
+            title: '20 Ejercicios Progresivos: systemd, RRHH, PGC y API',
+            summary: '5 niveles progresivos: caza errores de odoo.conf/QWeb/PGC, rellena modelos y cuentas, guías resueltas de las 5 prácticas y 3 labs con journalctl, Pivot y Python XML-RPC.',
+            keywords: ['20 Ejercicios', 'Prácticas DAM', 'Labs Linux/API'],
+            href: './temas/sge/ra2-ejercicios.html'
+          }
+        ]
       }
     ]
   }

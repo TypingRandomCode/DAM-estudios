@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SGE · RA-2 — Guía Interactiva Odoo 18/19 (Linux systemd, RRHH, Ausencias, Nóminas PGC, Calendario y ERP)</title>
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg?v=2" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../dam2-neobrutal.css" />
+  <script src="../dam2-neobrutal.js" data-back="../../asignatura.html?id=sge" data-back-label="← VOLVER A SGE (RA-2)" data-tag="SGE · RA-2 · ODOO LINUX, RRHH Y ERP"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html { font-size: 16px; scroll-behavior: smooth; }
+    body { margin: 0; line-height: 1.6; min-height: 100vh; }
+    button, input, select { font-family: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 3px solid var(--nb-accent-2); outline-offset: 2px; }
+
+    .app-frame { display: grid; grid-template-columns: 276px minmax(0, 1fr); min-height: calc(100vh - 46px); }
+    body.focus-mode .app-frame { grid-template-columns: minmax(0, 1fr); }
+    body.focus-mode .rail { display: none; }
+    body.focus-mode .stage-inner { max-width: 900px; }
+
+    .rail {
+      position: sticky; top: 46px; height: calc(100vh - 46px); overflow-y: auto;
+      padding: 1.1rem 0.95rem 1.5rem; display: flex; flex-direction: column; gap: 1rem; z-index: 30;
+    }
+    .rail-brand { display: flex; align-items: center; gap: 0.65rem; padding: 0.3rem; }
+    .rail-logo {
+      width: 38px; height: 38px; display: grid; place-items: center;
+      background: var(--nb-accent); color: #111111; border: 2.5px solid var(--nb-border);
+      box-shadow: 3px 3px 0 var(--nb-accent-2); font-family: 'Archivo Black', sans-serif; font-size: 0.88rem;
+    }
+    .rail-title { font-family: 'Archivo Black', sans-serif; font-size: 0.92rem; line-height: 1.1; }
+    .rail-sub { font-family: 'Space Mono', monospace; font-size: 0.67rem; color: var(--text-muted); }
+
+    .xp-card {
+      background: var(--nb-surface-alt); border: 2.5px solid var(--nb-border); box-shadow: 4px 4px 0 var(--nb-border);
+      padding: 0.75rem; display: flex; flex-direction: column; gap: 0.45rem;
+    }
+    .xp-top { display: flex; justify-content: space-between; align-items: baseline; font-family: 'Space Mono', monospace; font-weight: 800; font-size: 0.78rem; }
+    .xp-bar { height: 12px; border: 2px solid var(--nb-border); background: var(--nb-bg); overflow: hidden; }
+    .xp-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--nb-accent-2), var(--nb-accent)); transition: width 260ms ease; }
+    .xp-sub { font-family: 'Space Mono', monospace; font-size: 0.66rem; color: var(--text-muted); }
+
+    .rail-label { font-family: 'Space Mono', monospace; font-size: 0.66rem; font-weight: 800; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.35rem; }
+    .nav-list { display: flex; flex-direction: column; gap: 0.34rem; }
+    .nav-item {
+      width: 100%; display: flex; align-items: center; gap: 0.55rem; padding: 0.48rem 0.6rem;
+      background: transparent; color: var(--text); text-align: left; font-size: 0.82rem; font-weight: 700;
+      transition: transform 90ms ease;
+    }
+    .nav-badge {
+      width: 24px; height: 24px; flex-shrink: 0; display: grid; place-items: center;
+      background: var(--nb-ink); color: var(--nb-accent); font-family: 'Space Mono', monospace; font-size: 0.7rem; font-weight: 800;
+    }
+    .nav-text { flex: 1; min-width: 0; line-height: 1.2; }
+    .nav-stat { font-family: 'Space Mono', monospace; font-size: 0.66rem; opacity: 0.8; }
+
+    .main-col { min-width: 0; display: flex; flex-direction: column; }
+    .topbar {
+      position: sticky; top: 46px; z-index: 25;
+      padding: 0.62rem 1.2rem; display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap;
+    }
+    .search-box { position: relative; flex: 1; min-width: 210px; max-width: 440px; }
+    .search-box input { width: 100%; padding: 0.46rem 0.75rem; font-size: 0.84rem; font-weight: 600; }
+    .search-results {
+      position: absolute; top: calc(100% + 6px); left: 0; right: 0; max-height: 300px; overflow-y: auto;
+      background: var(--nb-surface); border: 2.5px solid var(--nb-border); box-shadow: 6px 6px 0 var(--nb-border);
+      display: none; z-index: 60;
+    }
+    .search-results.open { display: block; }
+    .search-hit {
+      width: 100%; text-align: left; padding: 0.55rem 0.75rem; background: transparent; color: var(--text);
+      border: 0; border-bottom: 1.5px solid var(--nb-border); display: flex; justify-content: space-between; gap: 0.5rem; font-size: 0.8rem;
+    }
+    .search-hit:hover { background: var(--nb-accent); color: #111111; }
+
+    .tb-actions { display: flex; align-items: center; gap: 0.45rem; margin-left: auto; flex-wrap: wrap; }
+    .pill-btn {
+      padding: 0.36rem 0.68rem; font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 800;
+      text-transform: uppercase; background: var(--nb-surface); color: var(--nb-ink);
+    }
+    .pill-btn.running { background: var(--nb-accent-2) !important; color: #ffffff !important; }
+
+    .stage { padding: 1.5rem 1.35rem 4rem; }
+    .stage-inner { max-width: 1020px; margin: 0 auto; }
+    .view { display: none; animation: fadeIn 180ms ease; }
+    .view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .hero-panel { padding: 1.7rem 1.85rem; margin-bottom: 1.4rem; }
+    .hero-panel h1 { margin: 0.45rem 0 0.55rem; font-size: clamp(1.55rem, 3.1vw, 2.3rem); line-height: 1.05; }
+    .hero-panel p { margin: 0; font-size: 0.96rem; max-width: 68ch; }
+    .chips { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+    .chip { padding: 0.18rem 0.55rem; font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 800; }
+
+    .bento { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 1rem; margin-top: 1.2rem; }
+    .bento-card { padding: 1.15rem; display: flex; flex-direction: column; gap: 0.5rem; text-align: left; color: var(--text); }
+    .bento-card h3 { margin: 0; font-family: 'Archivo Black', sans-serif; font-size: 1.02rem; }
+    .bento-card p { margin: 0; font-size: 0.85rem; color: var(--text-soft); flex: 1; }
+    .bento-foot { display: flex; justify-content: space-between; align-items: center; font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 800; margin-top: 0.4rem; }
+
+    .chunk { padding: 1.35rem 1.45rem; margin-bottom: 1.2rem; }
+    .chunk-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.8rem; flex-wrap: wrap; margin-bottom: 0.8rem; }
+    .chunk-kicker { font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 800; text-transform: uppercase; color: var(--text-muted); display: block; }
+    .chunk-title { margin: 0.15rem 0 0; font-size: 1.22rem; line-height: 1.15; }
+    .done-btn {
+      padding: 0.34rem 0.68rem; font-family: 'Space Mono', monospace; font-size: 0.7rem; font-weight: 800;
+      background: var(--nb-surface-alt); color: var(--nb-ink); border: 2px solid var(--nb-border); box-shadow: 2px 2px 0 var(--nb-border);
+    }
+    .done-btn.is-done { background: var(--nb-accent); color: #111111; }
+
+    .g2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 0.9rem; margin: 0.75rem 0; }
+    .g3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.8rem; margin: 0.75rem 0; }
+    .card-sm { padding: 0.95rem 1rem; }
+    .card-sm h4 { margin: 0 0 0.35rem; font-family: 'Archivo Black', sans-serif; font-size: 0.94rem; }
+    .card-sm p, .card-sm li { margin: 0; font-size: 0.86rem; color: var(--text-soft); }
+    .card-sm ul { margin: 0.35rem 0 0; padding-left: 1.1rem; }
+
+    .alert { padding: 0.85rem 1rem; margin: 0.85rem 0; font-size: 0.88rem; }
+    .alert strong { font-weight: 800; }
+
+    .code-win { margin: 0.85rem 0; overflow: hidden; }
+    .code-bar {
+      padding: 0.45rem 0.85rem; display: flex; justify-content: space-between; align-items: center;
+      font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 700; color: #f4f4f0;
+    }
+    .copy-btn {
+      padding: 0.2rem 0.55rem; background: var(--nb-accent); color: #111111;
+      border: 2px solid #000000; font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 800;
+    }
+    .code-win pre {
+      margin: 0; padding: 0.95rem 1rem; overflow-x: auto; font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem; line-height: 1.55; color: #f4f4f0;
+    }
+
+    .tbl-wrap { overflow-x: auto; margin: 0.85rem 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { padding: 0.58rem 0.72rem; text-align: left; border: 2px solid var(--nb-border); vertical-align: top; }
+
+    .lab { padding: 1.05rem; margin: 0.9rem 0; }
+    .lab-head { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.7rem; }
+    .lab-title { font-family: 'Space Mono', monospace; font-size: 0.74rem; font-weight: 800; text-transform: uppercase; background: #111111; color: var(--nb-accent); padding: 0.2rem 0.55rem; }
+    .lab-btns { display: flex; gap: 0.45rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+    .btn { padding: 0.42rem 0.78rem; font-size: 0.76rem; background: var(--nb-surface); color: var(--nb-ink); }
+    .lab-out {
+      padding: 0.9rem 1rem; background: #111111; color: #f4f4f0; border: 2.5px solid var(--nb-border);
+      font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; line-height: 1.55; white-space: pre-wrap;
+    }
+    .lab-out .hi { color: #c6ff00; font-weight: 700; }
+    .lab-out .err { color: #ff6b4a; font-weight: 700; }
+    .lab-out .ok { color: #4ade80; font-weight: 700; }
+
+    .fm-row { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: flex-end; margin-bottom: 0.75rem; }
+    .fm-field { display: flex; flex-direction: column; gap: 0.25rem; flex: 1; min-width: 140px; }
+    .fm-field label { font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 800; text-transform: uppercase; }
+    .fm-field input, .fm-field select { padding: 0.44rem 0.62rem; border: 2.5px solid var(--nb-border); background: var(--nb-surface); color: var(--nb-ink); font-weight: 700; font-size: 0.84rem; }
+
+    .fc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.85rem; margin: 0.85rem 0; }
+    .fc { perspective: 900px; height: 158px; cursor: pointer; background: transparent; border: 0; padding: 0; text-align: left; }
+    .fc-inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 380ms cubic-bezier(.2,.8,.2,1); }
+    .fc.flipped .fc-inner { transform: rotateY(180deg); }
+    .fc-face {
+      position: absolute; inset: 0; backface-visibility: hidden; padding: 0.9rem;
+      display: flex; flex-direction: column; justify-content: space-between;
+      border: 2.5px solid var(--nb-border); box-shadow: 4px 4px 0 var(--nb-border);
+    }
+    .fc-front { background: var(--nb-surface); color: var(--nb-ink); }
+    .fc-back { background: #111111; color: #f4f4f0; transform: rotateY(180deg); }
+    .fc-tag { font-family: 'Space Mono', monospace; font-size: 0.64rem; font-weight: 800; text-transform: uppercase; opacity: 0.75; }
+    .fc-q { font-weight: 800; font-size: 0.88rem; line-height: 1.3; }
+    .fc-a { font-size: 0.82rem; line-height: 1.38; color: var(--nb-accent); font-weight: 700; }
+
+    .quiz-box { display: flex; flex-direction: column; gap: 0.85rem; margin-top: 0.7rem; }
+    .q-card { padding: 1rem; border: 2.5px solid var(--nb-border); background: var(--nb-surface); box-shadow: 4px 4px 0 var(--nb-border); }
+    .q-stem { font-weight: 800; font-size: 0.92rem; margin: 0 0 0.65rem; }
+    .q-opts { display: grid; gap: 0.45rem; }
+    .q-opt {
+      width: 100%; text-align: left; padding: 0.55rem 0.75rem; font-size: 0.84rem; font-weight: 600;
+      background: var(--nb-surface-alt); color: var(--nb-ink); border: 2px solid var(--nb-border);
+    }
+    .q-opt:hover:not(:disabled) { background: var(--nb-accent); color: #111111; }
+    .q-opt.ok { background: #c6ff00 !important; color: #111111 !important; font-weight: 800; }
+    .q-opt.bad { background: #ff4500 !important; color: #ffffff !important; }
+    .q-fb { margin-top: 0.55rem; font-size: 0.82rem; font-weight: 700; display: none; padding: 0.48rem 0.65rem; border-left: 4px solid var(--nb-border); background: var(--nb-surface-alt); }
+    .q-fb.show { display: block; }
+
+    .mod-footer { display: flex; justify-content: space-between; align-items: center; gap: 0.7rem; flex-wrap: wrap; margin-top: 1.4rem; padding-top: 1rem; border-top: 2.5px solid var(--nb-border); }
+    .mob-menu-btn { display: none; }
+    .sr-ref { font-size: 0.76rem; color: var(--text-muted); margin-top: 0.75rem; border-top: 1.5px dashed var(--nb-border); padding-top: 0.55rem; }
+    .sr-ref a { color: inherit; font-weight: 700; }
+
+    @media (max-width: 900px) {
+      .app-frame { grid-template-columns: 1fr; }
+      .rail { position: fixed; left: 0; top: 46px; bottom: 0; width: 280px; transform: translateX(-105%); transition: transform 180ms ease; z-index: 60; }
+      .rail.open { transform: translateX(0); }
+      .mob-menu-btn { display: inline-flex; }
+      .stage { padding: 1rem 0.85rem 3.5rem; }
+      .hero-panel { padding: 1.2rem; }
+      .chunk { padding: 1.05rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-frame">
+    <aside class="rail" id="rail" aria-label="Navegación de módulos SGE RA-2">
+      <div class="rail-brand">
+        <div class="rail-logo">RA2</div>
+        <div>
+          <div class="rail-title">SGE · RA-2</div>
+          <div class="rail-sub">SYSTEMD · RRHH · ERP</div>
+        </div>
+      </div>
+
+      <div class="xp-card">
+        <div class="xp-top"><span>PROGRESO RA-2</span><span id="xp-val">0 XP</span></div>
+        <div class="xp-bar"><div class="xp-fill" id="xp-fill"></div></div>
+        <div class="xp-sub" id="xp-sub">0 de 24 bloques dominados</div>
+      </div>
+
+      <div>
+        <div class="rail-label">Mapa de Módulos (0–7)</div>
+        <div class="nav-list">
+          <button class="nav-item active" data-view="home" type="button"><span class="nav-badge">0</span><span class="nav-text">Panel Bento RA-2</span></button>
+          <button class="nav-item" data-view="m1" type="button"><span class="nav-badge">1</span><span class="nav-text">Linux systemd y odoo.conf</span><span class="nav-stat" data-stat="m1">0/4</span></button>
+          <button class="nav-item" data-view="m2" type="button"><span class="nav-badge">2</span><span class="nav-text">Suite RRHH y Empleados</span><span class="nav-stat" data-stat="m2">0/4</span></button>
+          <button class="nav-item" data-view="m3" type="button"><span class="nav-badge">3</span><span class="nav-text">Ausencias y Automatización</span><span class="nav-stat" data-stat="m3">0/4</span></button>
+          <button class="nav-item" data-view="m4" type="button"><span class="nav-badge">4</span><span class="nav-text">Nóminas PGC y API Externa</span><span class="nav-stat" data-stat="m4">0/4</span></button>
+          <button class="nav-item" data-view="m5" type="button"><span class="nav-badge">5</span><span class="nav-text">Calendario y Productividad</span><span class="nav-stat" data-stat="m5">0/4</span></button>
+          <button class="nav-item" data-view="m6" type="button"><span class="nav-badge">6</span><span class="nav-text">Ciclo ERP: Ventas, MRP y CRM</span><span class="nav-stat" data-stat="m6">0/4</span></button>
+          <button class="nav-item" data-view="m7" type="button"><span class="nav-badge">7</span><span class="nav-text">Chuleta + Examen 20 Q</span></button>
+        </div>
+      </div>
+
+      <div style="margin-top:auto;">
+        <a class="btn primary" href="./ra2-ejercicios.html" style="display:block;text-align:center;text-decoration:none;width:100%;">IR A 20 EJERCICIOS →</a>
+      </div>
+    </aside>
+
+    <div class="main-col">
+      <header class="topbar">
+        <button class="pill-btn mob-menu-btn" id="btn-menu" type="button">☰ TEMAS</button>
+        <div class="search-box">
+          <input id="search-input" type="search" placeholder="Buscar en SGE RA-2 (atajo /): systemd, gevent_port, hr.version, QWeb, 640, MTO, calendar.event..." autocomplete="off" />
+          <div class="search-results" id="search-results"></div>
+        </div>
+        <div class="tb-actions">
+          <button class="pill-btn" id="btn-pomo" type="button" title="Sprint TDAH 10 min (doble clic reinicia)">⏱ <span id="pomo-txt">10:00</span></button>
+          <button class="pill-btn" id="btn-focus" type="button">MODO FOCO</button>
+          <button class="pill-btn" id="btn-resume" type="button">REANUDAR</button>
+        </div>
+      </header>
+
+      <main class="stage">
+        <div class="stage-inner">
+
+          <!-- ==================== HOME ==================== -->
+          <section class="view active" id="view-home">
+            <div class="hero-panel">
+              <div class="chips">
+                <span class="chip">SGE · RA-2 · IMPLANTACIÓN Y OPERACIÓN ODOO</span>
+                <span class="chip">LINUX SYSTEMD + RRHH + NÓMINAS + MANUAL BÁSICO</span>
+                <span class="chip">ACTUALIZADO ODOO 18/19 + PGC ESPAÑA</span>
+              </div>
+              <h1>Odoo como Servicio Linux, Suite RRHH y Ciclo ERP Completo</h1>
+              <p>Todos los apuntes y prácticas de <strong>RA-2</strong> (<code>systemd</code>, RRHH, Empleados, Ausencias + Automatizaciones, Nóminas, Calendario y el <em>Manual Básico de Odoo</em>) unificados y <strong>corregidos frente a las guías antiguas de Odoo 13 / Ecuador</strong> con <strong>6 simuladores en vivo</strong>.</p>
+              <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:1rem;">
+                <button class="btn primary" data-goto="m1" type="button">EMPEZAR POR MÓDULO 01 →</button>
+                <a class="btn" href="./ra2-ejercicios.html" style="text-decoration:none;">20 EJERCICIOS PROGRESIVOS</a>
+                <button class="btn" data-goto="m7" type="button">CHULETA + EXAMEN 20 Q</button>
+              </div>
+            </div>
+
+            <div class="bento">
+              <button class="bento-card" data-goto="m1" type="button">
+                <span class="chip">MÓDULO 01 · LINUX SYSTEMD</span>
+                <h3>Odoo como Servicio, Instancia Test y <code>odoo.conf</code></h3>
+                <p><code>/etc/systemd/system</code>, prefijo <code>+</code> (adiós <code>PermissionsStartOnly</code>), <strong><code>http_port</code> / <code>gevent_port</code></strong>, Nginx <code>/websocket</code>, <code>dbfilter</code> y <strong>Auditor interactivo</strong>.</p>
+                <div class="bento-foot"><span>4 bloques · 1 sim</span><span data-stat="m1">0/4</span></div>
+              </button>
+              <button class="bento-card" data-goto="m2" type="button">
+                <span class="chip">MÓDULO 02 · SUITE RRHH</span>
+                <h3>Contratación, Empleados, Contratos, Flota y Valoración</h3>
+                <p>Qué es Community vs Enterprise, <code>hr.employee</code>/<code>department</code>/<code>job</code>, cambio <strong><code>hr.contract</code> (v18) → <code>hr.version</code> (v19)</strong> e <strong>Inspector RRHH</strong>.</p>
+                <div class="bento-foot"><span>4 bloques · 1 sim</span><span data-stat="m2">0/4</span></div>
+              </button>
+              <button class="bento-card" data-goto="m3" type="button">
+                <span class="chip">MÓDULO 03 · AUSENCIAS + AUTO</span>
+                <h3><code>hr_holidays</code>, Validaciones y Reglas <code>base.automation</code></h3>
+                <p>4 modos de validación, asignaciones regulares/devengadas (<em>accrual</em>), corrección crítica <strong>Jinja2 <code>${...}</code> → <code>{{ ... }}</code> y QWeb</strong> + <strong>Laboratorio</strong>.</p>
+                <div class="bento-foot"><span>4 bloques · 1 sim</span><span data-stat="m3">0/4</span></div>
+              </button>
+              <button class="bento-card" data-goto="m4" type="button">
+                <span class="chip">MÓDULO 04 · NÓMINAS Y API</span>
+                <h3><code>hr_payroll</code>, Asientos PGC España y JSON-2 / XML-RPC</h3>
+                <p>Flujo Contrato → Recibo → Asiento, corrección Ecuador → <strong>PGC España (<code>640/642/4751/476/465/460</code>)</strong>, OCA <code>payroll</code>, API DAM + <strong>Calculadora de Nómina</strong>.</p>
+                <div class="bento-foot"><span>4 bloques · 1 sim</span><span data-stat="m4">0/4</span></div>
+              </button>
+              <button class="bento-card" data-goto="m5" type="button">
+                <span class="chip">MÓDULO 05 · CALENDARIO</span>
+                <h3><code>calendar.event</code>, Acciones Masivas y Sync Google/Outlook</h3>
+                <p>Vistas Día/Semana/Mes/Lista, asistentes <code>partner_ids</code>, recordatorios <code>calendar.alarm</code>, calendarios compartidos y <strong>Simulador de Agenda</strong>.</p>
+                <div class="bento-foot"><span>4 bloques · 1 sim</span><span data-stat="m5">0/4</span></div>
+              </button>
+              <button class="bento-card" data-goto="m6" type="button">
+                <span class="chip">MÓDULO 06 · MANUAL BÁSICO ERP</span>
+                <h3>Productos Odoo 18, BoM (Kit), MTS vs MTO y Flujo CRM</h3>
+                <p><code>Goods</code> + <em>Rastrear inventario</em>, <code>mrp.bom</code> Fabricar vs Kit, <strong>MTO archivada por defecto</strong>, facturas <code>430/477</code>, etapas CRM + <strong>Simulador MTS vs MTO</strong>.</p>
+                <div class="bento-foot"><span>4 bloques · 1 sim</span><span data-stat="m6">0/4</span></div>
+              </button>
+              <button class="bento-card" data-goto="m7" type="button">
+                <span class="chip">MÓDULO 07 · REPASO GLOBAL</span>
+                <h3>Top 12 Trampas SGE RA-2 + Examen Global (20 Q)</h3>
+                <p>Mapa maestro de modelos técnicos, las 12 correcciones clave de Odoo 18/19 y simulacro mezclable de 20 preguntas.</p>
+                <div class="bento-foot"><span>Chuleta + Test 20 Q</span><span>ABRIR →</span></div>
+              </button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 1: LINUX SYSTEMD Y ODOO.CONF ==================== -->
+          <section class="view" id="view-m1">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 01 · ODOO COMO SERVICIO LINUX</span><span class="chip">SYSTEMD · ODOO.CONF · INSTANCIA TEST</span><span class="chip">~8 MIN</span></div>
+              <h1>Odoo como Servicio <code>systemd</code>, Instancia de Test y <code>odoo.conf</code></h1>
+              <p>En producción e instalaciones On-Premise, Odoo nunca se deja abierto en una terminal a mano: se gestiona como un demonio <strong><code>systemd</code></strong> con usuario sin privilegios, puertos diferenciados para producción/test y proxy inverso HTTPS.</p>
+            </div>
+
+            <article class="chunk" data-block="m1:1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 1.1 · Unidad systemd oficial (Corregida)</span><h2 class="chunk-title"><code>/etc/systemd/system/odoo.service</code>, prefijo <code>+</code> y <code>systemctl</code></h2></div>
+                <button class="done-btn" data-done="m1:1" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="alert">
+                <strong>2 correcciones clave sobre el documento de clase:</strong> (1) Coloca tus servicios personalizados en <strong><code>/etc/systemd/system/</code></strong> (máxima prioridad), <em>no</em> en <code>/lib/systemd/system/</code> (reservado a paquetes del SO). (2) <code>PermissionsStartOnly=true</code> está <strong>obsoleto</strong> en <code>systemd</code> moderno: sustitúyelo por el prefijo <strong><code>+</code></strong> en la línea que requiera <code>root</code> (ej. <code>ExecStartPre=+/bin/mkdir -p /run/odoo</code>).
+              </div>
+              <div class="code-win">
+                <div class="code-bar"><span>/etc/systemd/system/odoo.service (Odoo 18/19 · Linux moderno)</span><button class="copy-btn" type="button">COPIAR</button></div>
+                <pre><code>[Unit]
+Description=Odoo 18 ERP &amp; CRM
+Requires=postgresql.service
+After=network.target postgresql.service
+
+[Service]
+Type=simple
+SyslogIdentifier=odoo
+User=odoo
+Group=odoo
+ExecStartPre=+/bin/mkdir -p /run/odoo
+ExecStartPre=+/bin/chown odoo:odoo /run/odoo
+ExecStart=/opt/odoo/venv/bin/python3 /opt/odoo/odoo-bin -c /etc/odoo/odoo.conf
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
+
+# Comandos obligatorios tras crear/editar el .service:
+# sudo systemctl daemon-reload
+# sudo systemctl enable --now odoo
+# sudo systemctl status odoo   |   sudo journalctl -u odoo -f</code></pre>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m1:2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 1.2 · Actualización crítica de odoo.conf (Odoo 16–19 vs Odoo 13)</span><h2 class="chunk-title"><code>http_port</code>, <code>gevent_port</code> (WebSockets), <code>dbfilter</code> y Seguridad</h2></div>
+                <button class="done-btn" data-done="m1:2" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Parámetro antiguo (Odoo 13)</th><th>Parámetro oficial (Odoo 16–19)</th><th>Valor y función real</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>xmlrpc_port</code></td><td><strong><code>http_port</code></strong></td><td><code>8069</code> (prod) / <code>8070</code> (test). Puerto HTTP principal de Odoo.</td></tr>
+                    <tr><td><code>longpolling_port</code></td><td><strong><code>gevent_port</code></strong></td><td><code>8072</code> (prod) / <code>8073</code> (test). Desde Odoo 16 el chat/bus usa <strong>WebSockets</strong> (<code>/websocket</code> en Nginx).</td></tr>
+                    <tr><td><code>xmlrpcs_port</code></td><td><strong>Eliminado</strong></td><td>HTTPS se termina siempre en proxy inverso (Nginx/Caddy) con <code>proxy_mode = True</code> y <code>http_interface = 127.0.0.1</code>.</td></tr>
+                    <tr><td><code>dbfilter</code></td><td><strong><code>dbfilter</code></strong></td><td>Regex para aislar BDs entre producción y test (ej. <code>^%h$</code> o <code>^odoo_test$</code>).</td></tr>
+                    <tr><td><code>list_db = True</code></td><td><strong><code>list_db = False</code></strong> (prod)</td><td>Oculta <code>/web/database/manager</code> al público. Combínalo con <code>workers = (2 × CPU) + 1</code>.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m1:3">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 1.3 · Simulador 1</span><h2 class="chunk-title">Auditor Interactivo de <code>odoo.conf</code> + <code>systemd</code></h2></div>
+                <button class="done-btn" data-done="m1:3" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="lab">
+                <div class="lab-head"><span class="lab-title">SIMULADOR 1 · AUDITA TU CONFIGURACIÓN ON-PREMISE</span></div>
+                <div class="lab-btns" id="cfg-btns">
+                  <button class="btn primary" data-cfg="old" type="button">Config antigua (Odoo 13)</button>
+                  <button class="btn" data-cfg="prod" type="button">Producción segura (Odoo 18/19)</button>
+                  <button class="btn" data-cfg="test" type="button">Instancia Test paralela</button>
+                  <button class="btn" data-cfg="nginx" type="button">Proxy Nginx /websocket</button>
+                </div>
+                <div class="lab-out" id="cfg-out"></div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m1:4">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 1.4 · Mini-Quiz M1</span><h2 class="chunk-title">Comprobación de Linux <code>systemd</code> y <code>odoo.conf</code></h2></div>
+                <button class="done-btn" data-done="m1:4" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="quiz-box" id="quiz-m1"></div>
+              <p class="sr-ref">Fuentes verificadas: <a href="https://www.odoo.com/documentation/18.0/administration/on_premise/deploy.html" target="_blank" rel="noopener">Odoo 18 Deploy Docs</a> · <a href="https://www.freedesktop.org/software/systemd/man/systemd.service.html" target="_blank" rel="noopener">systemd.service(5)</a></p>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-goto="home" type="button">← PANEL BENTO</button>
+              <button class="btn primary" data-goto="m2" type="button">MÓDULO 02: SUITE RRHH Y EMPLEADOS →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 2: SUITE RRHH Y EMPLEADOS ==================== -->
+          <section class="view" id="view-m2">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 02 · RRHH Y EMPLEADOS</span><span class="chip">HR · HR.CONTRACT / HR.VERSION · RECRUITMENT · FLEET</span><span class="chip">~8 MIN</span></div>
+              <h1>Suite de Recursos Humanos, Empleados y Contratos (Odoo 18 → 19)</h1>
+              <p>Odoo integra todo el ciclo de vida laboral en torno a <code>hr.employee</code>: desde que un candidato envía su CV en <strong>Contratación</strong> hasta su contrato, organigrama, habilidades, vehículo de <strong>Flota</strong> y <strong>Valoración</strong>.</p>
+            </div>
+
+            <article class="chunk" data-block="m2:1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 2.1 · Mapa de la Suite RRHH (Community vs Enterprise)</span><h2 class="chunk-title">Qué módulos son gratuitos en Community y cuáles son exclusivos Enterprise</h2></div>
+                <button class="done-btn" data-done="m2:1" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>App RRHH</th><th>Módulo / Modelo principal</th><th>Community</th><th>Enterprise</th><th>Función en clase</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>Empleados</strong></td><td><code>hr</code> (<code>hr.employee</code>, <code>hr.department</code>, <code>hr.job</code>)</td><td><strong>Sí</strong></td><td><strong>Sí</strong></td><td>Directorio central, organigrama (<code>parent_id</code>), pestañas Trabajo/Privado/RRHH.</td></tr>
+                    <tr><td><strong>Contratos</strong></td><td><code>hr_contract</code> (v18) → <strong><code>hr.version</code></strong> (v19)</td><td><strong>Sí</strong></td><td><strong>Sí</strong></td><td>Salario, horario, fechas y estados (<code>draft</code>, <code>open</code>, <code>close</code>, <code>cancel</code>).</td></tr>
+                    <tr><td><strong>Habilidades / CV</strong></td><td><code>hr_skills</code> (<code>hr.skill</code>, <code>hr.resume.line</code>)</td><td><strong>Sí</strong></td><td><strong>Sí</strong></td><td>Idiomas, titulaciones, experiencia y niveles de competencia.</td></tr>
+                    <tr><td><strong>Contratación</strong></td><td><code>hr_recruitment</code> (<code>hr.applicant</code>)</td><td><strong>Sí</strong></td><td><strong>Sí</strong></td><td>Bolsa de trabajo, Kanban de entrevistas y botón <em>Crear empleado</em>.</td></tr>
+                    <tr><td><strong>Flota</strong></td><td><code>fleet</code> (<code>fleet.vehicle</code>, contratos, odómetro)</td><td><strong>Sí</strong></td><td><strong>Sí</strong></td><td>Vehículos de empresa, leasing, seguros, costes y avisos de renovación.</td></tr>
+                    <tr><td><strong>Ausencias</strong></td><td><code>hr_holidays</code> (<code>hr.leave</code>, <code>hr.leave.allocation</code>)</td><td><strong>Sí</strong></td><td><strong>Sí</strong></td><td>Vacaciones, bajas, aprobaciones y planes de devengo.</td></tr>
+                    <tr><td><strong>Valoración</strong></td><td><code>hr_appraisal</code> (<code>hr.appraisal</code>)</td><td><strong>No</strong></td><td><strong>Exclusivo</strong></td><td>Evaluaciones periódicas, metas y feedback 360°.</td></tr>
+                    <tr><td><strong>Nóminas</strong></td><td><code>hr_payroll</code> (<code>hr.payslip</code>)</td><td><strong>No</strong> <em>(OCA payroll)</em></td><td><strong>Exclusivo</strong></td><td>Cálculo de salarios, reglas salariales y asientos contables.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m2:2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 2.2 · Relaciones técnicas y gran cambio Odoo 18 → 19</span><h2 class="chunk-title"><code>hr.employee</code> ↔ <code>res.users</code> y la fusión <code>hr.contract</code> → <code>hr.version</code></h2></div>
+                <button class="done-btn" data-done="m2:2" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4><code>hr.employee</code> NO obliga a tener licencia de usuario</h4>
+                  <ul>
+                    <li>Un empleado de fábrica/almacén puede existir en <code>hr.employee</code> con <code>user_id</code> vacío sin consumir licencia Enterprise.</li>
+                    <li>Si inicia sesión, se vincula a <code>res.users</code> (<code>user_id</code>). Su contacto laboral está en <code>work_contact_id</code> y sus datos privados (domicilio, cuenta bancaria) viven en campos privados restringidos a RRHH.</li>
+                  </ul>
+                </div>
+                <div class="card-sm">
+                  <h4>Odoo 18 (<code>hr.contract</code>) vs Odoo 19 (<code>hr.version</code>)</h4>
+                  <ul>
+                    <li><strong>Odoo 18:</strong> módulo separado <code>hr_contract</code> con 4 estados: <code>draft</code> (Nuevo), <code>open</code> (En proceso — obligatorio para nóminas), <code>close</code> (Expirado) y <code>cancel</code> (Cancelado).</li>
+                    <li><strong>Odoo 19:</strong> desaparece <code>hr_contract</code> y se fusiona en <code>hr</code> mediante <strong><code>hr.version</code></strong> (versionado temporal del empleado con <code>_inherits</code>, programando ascensos/cambios salariales a fecha futura).</li>
+                  </ul>
+                </div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m2:3">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 2.3 · Simulador 2</span><h2 class="chunk-title">Ciclo de Vida Completo de RRHH (Candidato → Flota → Valoración)</h2></div>
+                <button class="done-btn" data-done="m2:3" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="lab">
+                <div class="lab-head"><span class="lab-title">SIMULADOR 2 · FLUJO INTEGRADO DE RECURSOS HUMANOS</span></div>
+                <div class="lab-btns" id="rrhh-btns">
+                  <button class="btn primary" data-rh="rec" type="button">1. Vacante y Contratación</button>
+                  <button class="btn" data-rh="emp" type="button">2. Ficha Empleado y Organigrama</button>
+                  <button class="btn" data-rh="con" type="button">3. Contrato (v18 vs v19)</button>
+                  <button class="btn" data-rh="flt" type="button">4. Vehículo en Flota</button>
+                  <button class="btn" data-rh="app" type="button">5. Valoración (Enterprise)</button>
+                </div>
+                <div class="lab-out" id="rrhh-out"></div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m2:4">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 2.4 · Mini-Quiz M2</span><h2 class="chunk-title">Comprobación de RRHH, Empleados y Contratos</h2></div>
+                <button class="done-btn" data-done="m2:4" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="quiz-box" id="quiz-m2"></div>
+              <p class="sr-ref">Fuentes verificadas: <a href="https://www.odoo.com/documentation/18.0/applications/hr/employees.html" target="_blank" rel="noopener">Odoo 18 Employees</a> · <a href="https://www.odoo.com/documentation/19.0/applications/hr/employees.html" target="_blank" rel="noopener">Odoo 19 Employees (hr.version)</a> · <a href="https://www.odoo.com/page/editions" target="_blank" rel="noopener">Editions Matrix</a></p>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-goto="m1" type="button">← MÓDULO 01</button>
+              <button class="btn primary" data-goto="m3" type="button">MÓDULO 03: AUSENCIAS Y AUTOMATIZACIÓN →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 3: AUSENCIAS Y AUTOMATIZACIONES ==================== -->
+          <section class="view" id="view-m3">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 03 · AUSENCIAS + BASE_AUTOMATION</span><span class="chip">HR_HOLIDAYS · ACCRUAL · QWEB vs JINJA2</span><span class="chip">~7 MIN</span></div>
+              <h1>Módulo Ausencias (<code>hr_holidays</code>) y Reglas de Automatización</h1>
+              <p>Gestiona vacaciones, bajas y permisos con trazabilidad total, exporta informes Pivot a Excel y automatiza avisos al responsable del departamento con la <strong>sintaxis moderna QWeb / inline de Odoo 15–19</strong>.</p>
+            </div>
+
+            <article class="chunk" data-block="m3:1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 3.1 · Tipos, Validación y Asignaciones</span><h2 class="chunk-title"><code>hr.leave.type</code>, 4 Modos de Validación y Planes de Devengo</h2></div>
+                <button class="done-btn" data-done="m3:1" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4>4 Modos de Validación (<code>leave_validation_type</code>)</h4>
+                  <ul>
+                    <li><strong><code>no_validation</code>:</strong> se aprueba sola al crearla.</li>
+                    <li><strong><code>hr</code>:</strong> valida el Oficial de Ausencias (por defecto).</li>
+                    <li><strong><code>manager</code>:</strong> valida el Aprobador asignado al empleado.</li>
+                    <li><strong><code>both</code> (Doble validación):</strong> 1.º responsable del empleado → 2.º oficial de ausencias.</li>
+                  </ul>
+                </div>
+                <div class="card-sm">
+                  <h4>Asignaciones (<code>hr.leave.allocation</code>) e Informes</h4>
+                  <ul>
+                    <li><strong>Regular:</strong> concede el saldo completo de golpe (ej. 22 días laborables al año) por empleado, departamento o compañía.</li>
+                    <li><strong>Devengada (<em>Accrual Plan</em>):</strong> acumula días/horas progresivamente (ej. 2,5 días/mes trabajado) con límites y arrastre anual.</li>
+                    <li><strong>Informes:</strong> vista Gráfico y tabla dinámica <strong>Pivot</strong> exportable directamente a Excel (<code>.xlsx</code>).</li>
+                  </ul>
+                </div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m3:2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 3.2 · Corrección crítica en Automatizaciones (Odoo 15–19)</span><h2 class="chunk-title">Reglas de Automatización (<code>base.automation</code>) y Adiós a Jinja2 <code>${...}</code></h2></div>
+                <button class="done-btn" data-done="m3:2" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="alert">
+                <strong>¡Error mortal de los apuntes de Odoo 13!</strong> En la práctica aparecía <code>${object.department_id.manager_id.user_id.email}</code> (Jinja2). <strong>Desde Odoo 15 esa sintaxis dejó de existir</strong> y envía texto literal sin evaluar.<br />
+                En <strong>Odoo 17–19</strong> el menú se llama <em>Reglas de automatización</em> (<code>base.automation</code>) y las plantillas <code>mail.template</code> usan:
+                <br />• <strong>Campos inline (Para / Asunto):</strong> doble llave <code>{{ object.department_id.manager_id.user_id.email or '' }}</code>.
+                <br />• <strong>Cuerpo HTML:</strong> QWeb <code>&lt;t t-out="object.employee_id.name"/&gt;</code> (o paleta visual <code>/</code>).
+              </div>
+              <div class="code-win">
+                <div class="code-bar"><span>Regla base.automation en Ausencias (hr.leave) — Odoo 18/19</span><button class="copy-btn" type="button">COPIAR</button></div>
+                <pre><code>Modelo:             hr.leave (Ausencias)
+Disparador:         Al crear / Valores actualizados (campo: state)
+Dominio (Aplicar):  [('state', '=', 'confirm')]
+Acción a realizar:  Enviar correo electrónico (mail.template)
+
+# Plantilla de correo (Odoo 15–19 — ¡SIN ${...}!):
+Para (email_to):    {{ object.department_id.manager_id.user_id.email or '' }}
+Asunto (subject):   Nueva solicitud de ausencia: {{ object.employee_id.name }}
+Cuerpo HTML (QWeb): &lt;p&gt;El empleado &lt;strong&gt;&lt;t t-out="object.employee_id.name"/&gt;&lt;/strong&gt;
+                    solicita &lt;t t-out="object.holiday_status_id.name"/&gt;
+                    (&lt;t t-out="object.number_of_days"/&gt; días).&lt;/p&gt;</code></pre>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m3:3">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 3.3 · Simulador 3</span><h2 class="chunk-title">Simulador de Aprobación de Ausencias + Plantilla Correo</h2></div>
+                <button class="done-btn" data-done="m3:3" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="lab">
+                <div class="lab-head"><span class="lab-title">SIMULADOR 3 · VALIDACIÓN HR_HOLIDAYS Y PLANTILLAS</span></div>
+                <div class="lab-btns" id="aus-btns">
+                  <button class="btn primary" data-aus="both" type="button">Doble validación (both)</button>
+                  <button class="btn" data-aus="accrual" type="button">Asignación devengada (Accrual)</button>
+                  <button class="btn" data-aus="jinja" type="button">Plantilla rota (${...} Jinja2)</button>
+                  <button class="btn" data-aus="qweb" type="button">Plantilla Odoo 18/19 (QWeb)</button>
+                </div>
+                <div class="lab-out" id="aus-out"></div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m3:4">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 3.4 · Mini-Quiz M3</span><h2 class="chunk-title">Comprobación de Ausencias y Automatizaciones</h2></div>
+                <button class="done-btn" data-done="m3:4" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="quiz-box" id="quiz-m3"></div>
+              <p class="sr-ref">Fuentes verificadas: <a href="https://www.odoo.com/documentation/18.0/applications/hr/time_off.html" target="_blank" rel="noopener">Odoo 18 Time Off</a> · <a href="https://www.odoo.com/documentation/18.0/applications/studio/automated_actions.html" target="_blank" rel="noopener">Automation Rules</a></p>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-goto="m2" type="button">← MÓDULO 02</button>
+              <button class="btn primary" data-goto="m4" type="button">MÓDULO 04: NÓMINAS PGC Y API →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 4: NÓMINAS, PGC ESPAÑA Y API EXTERNA ==================== -->
+          <section class="view" id="view-m4">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 04 · HR_PAYROLL + PGC ESPAÑA</span><span class="chip">CUENTAS 640/642/4751/476/465 · JSON-2 / XML-RPC</span><span class="chip">~8 MIN</span></div>
+              <h1>Módulo Nóminas, Contabilidad PGC España y API Externa (DAM)</h1>
+              <p>Odoo automatiza el cálculo salarial desde el contrato activo y las entradas de trabajo hasta el <strong>asiento contable cuadrado</strong> y el PDF de nómina — y en DAM puedes integrarlo con apps externas por API.</p>
+            </div>
+
+            <article class="chunk" data-block="m4:1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 4.1 · Flujo en Odoo + Corrección Ecuador → España</span><h2 class="chunk-title">De <code>hr.contract</code> a <code>hr.payslip</code> y Asiento PGC (RD 1514/2007)</h2></div>
+                <button class="done-btn" data-done="m4:1" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="alert">
+                <strong>2 precisiones clave frente a las diapositivas de clase:</strong> (1) <code>hr_payroll</code> oficial es exclusivo de <strong>Odoo Enterprise</strong> (en Community existe <strong>OCA <code>payroll</code></strong>). (2) Las capturas de clase mostraban un caso de <em>Ecuador</em> (IESS/décimos); en <strong>España</strong> se aplican las cuentas del <strong>PGC (RD 1514/2007)</strong> mostradas abajo, y el asiento <code>account.move</code> debe <strong>Publicarse (Post)</strong> antes de registrar el pago.
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Cuenta PGC</th><th>Nombre oficial</th><th>Lado</th><th>Qué refleja en la nómina española</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong><code>640</code></strong></td><td>Sueldos y salarios</td><td><strong>DEBE</strong></td><td>Salario bruto total (base + pluses/horas extra).</td></tr>
+                    <tr><td><strong><code>642</code></strong></td><td>Seguridad Social a cargo empresa</td><td><strong>DEBE</strong></td><td>Cuota patronal (~30 % sobre base de cotización).</td></tr>
+                    <tr><td><strong><code>4751</code></strong></td><td>HP, acreedora por retenciones</td><td><strong>HABER</strong></td><td>Retención de <strong>IRPF</strong> descontada al trabajador.</td></tr>
+                    <tr><td><strong><code>476</code></strong></td><td>Organismos SS, acreedores</td><td><strong>HABER</strong></td><td>Suma de SS empresa (<code>642</code>) + SS trabajador (~6,35 %).</td></tr>
+                    <tr><td><strong><code>460</code></strong></td><td>Anticipos de remuneraciones</td><td><strong>HABER</strong></td><td>Solo si se descuenta un anticipo entregado antes.</td></tr>
+                    <tr><td><strong><code>465</code></strong></td><td>Remuneraciones pendientes pago</td><td><strong>HABER</strong></td><td><strong>Salario neto</strong> a transferir al banco del empleado.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m4:2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 4.2 · Simulador 4</span><h2 class="chunk-title">Calculadora de Nómina + Asiento Contable PGC en Vivo</h2></div>
+                <button class="done-btn" data-done="m4:2" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="lab">
+                <div class="lab-head"><span class="lab-title">SIMULADOR 4 · RECIBO HR.PAYSLIP → ASIENTO ACCOUNT.MOVE (PGC)</span></div>
+                <div class="fm-row">
+                  <div class="fm-field">
+                    <label for="nom-bruto">Salario Bruto (€)</label>
+                    <input id="nom-bruto" type="number" value="2200" step="50" />
+                  </div>
+                  <div class="fm-field">
+                    <label for="nom-irpf">Retención IRPF (%)</label>
+                    <input id="nom-irpf" type="number" value="15" min="0" max="47" step="1" />
+                  </div>
+                  <div class="fm-field">
+                    <label for="nom-ant">Anticipo previo (€)</label>
+                    <input id="nom-ant" type="number" value="200" min="0" step="50" />
+                  </div>
+                  <button class="btn primary" id="nom-calc" type="button">CALCULAR HOJA Y ASIENTO</button>
+                </div>
+                <div class="lab-out" id="nom-out"></div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m4:3">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 4.3 · Integración DAM por API Externa (Actividad 12)</span><h2 class="chunk-title">XML-RPC / JSON-RPC (Odoo 18) vs External JSON-2 API (Odoo 19)</h2></div>
+                <button class="done-btn" data-done="m4:3" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="code-win">
+                <div class="code-bar"><span>Consulta de nóminas vía External JSON-2 API (Odoo 19) vs XML-RPC (Odoo 18)</span><button class="copy-btn" type="button">COPIAR</button></div>
+                <pre><code># === ODOO 19 — Nueva External JSON-2 API (REST/JSON moderno con API Key) ===
+# Documentación interactiva en tu instancia: https://tu-odoo.com/doc
+curl -X POST "https://tu-odoo.com/json/2/hr.payslip/search_read" \
+  -H "Authorization: Bearer TU_API_KEY" \
+  -H "X-Odoo-Database: edu-dam2-empresa" \
+  -H "Content-Type: application/json" \
+  -d '{"domain": [["state", "=", "done"]], "fields": ["name", "employee_id", "date_from", "date_to"]}'
+
+# === ODOO 18 — XML-RPC (/xmlrpc/2/common y /xmlrpc/2/object) ===
+# 1) common.authenticate(db, user, api_key, {}) -> uid
+# 2) models.execute_kw(db, uid, api_key, 'hr.payslip', 'search_read', [[['state','=','done']]], {'fields':['name']})</code></pre>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m4:4">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 4.4 · Mini-Quiz M4</span><h2 class="chunk-title">Comprobación de Nóminas, PGC España y API de Odoo</h2></div>
+                <button class="done-btn" data-done="m4:4" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="quiz-box" id="quiz-m4"></div>
+              <p class="sr-ref">Fuentes verificadas: <a href="https://www.odoo.com/documentation/18.0/applications/hr/payroll.html" target="_blank" rel="noopener">Odoo 18 Payroll</a> · <a href="https://www.odoo.com/documentation/19.0/developer/reference/external_api.html" target="_blank" rel="noopener">Odoo 19 External JSON-2 API</a> · <a href="https://github.com/OCA/payroll" target="_blank" rel="noopener">OCA/payroll</a> · <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2007-19884" target="_blank" rel="noopener">PGC RD 1514/2007</a></p>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-goto="m3" type="button">← MÓDULO 03</button>
+              <button class="btn primary" data-goto="m5" type="button">MÓDULO 05: CALENDARIO Y AGENDA →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 5: CALENDARIO ==================== -->
+          <section class="view" id="view-m5">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 05 · MÓDULO CALENDARIO</span><span class="chip">CALENDAR.EVENT · ACCIONES MASIVAS · GOOGLE/OUTLOOK</span><span class="chip">~6 MIN</span></div>
+              <h1>Módulo Calendario (<code>calendar.event</code>) y Sincronización Externa</h1>
+              <p>Planifica reuniones, entrevistas y revisiones de proyecto vinculadas directamente a empleados y contactos, opera en bloque desde la vista Lista y sincroniza en doble sentido con <strong>Google Calendar</strong> y <strong>Microsoft Outlook</strong>.</p>
+            </div>
+
+            <article class="chunk" data-block="m5:1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 5.1 · Vistas, creación y atributos clave</span><h2 class="chunk-title">Día / Semana / Mes / Lista y Campos de <code>calendar.event</code></h2></div>
+                <button class="done-btn" data-done="m5:1" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4>Creación y edición rápida</h4>
+                  <ul>
+                    <li>Arrastra sobre cualquier franja horaria en vista Día/Semana o pulsa un día en Mes → <em>Resumen de la reunión</em> → <strong>Crear</strong> o <strong>Editar</strong>.</li>
+                    <li>Campos clave: <strong>Asistentes</strong> (<code>partner_ids</code>), <strong>Etiquetas</strong>, <strong>Ubicación</strong> / enlace videollamada, <strong>Recordatorios</strong> (<code>calendar.alarm</code>: notificación/email/SMS), <strong>Recurrencia</strong> y <strong>Privacidad</strong> (público / privado / solo usuarios internos).</li>
+                  </ul>
+                </div>
+                <div class="card-sm">
+                  <h4>Vista Lista y Acciones Masivas</h4>
+                  <ul>
+                    <li>El icono de <strong>Vista Lista</strong> (esquina superior derecha) permite aplicar <strong>Filtros</strong>, <strong>Agrupar por</strong> y seleccionar múltiples reuniones para ejecutar <strong>Acción</strong>: <em>Archivar</em>, <em>Desarchivar</em>, <em>Suprimir</em>, <em>Enviar SMS</em> o <em>Exportar a Excel/CSV</em>.</li>
+                    <li>En el panel lateral derecho puedes activar/desactivar calendarios de otros empleados para comprobar disponibilidad en tiempo real.</li>
+                  </ul>
+                </div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m5:2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 5.2 · Integración con Google y Microsoft</span><h2 class="chunk-title">Sincronización bidireccional oficial (OAuth 2.0)</h2></div>
+                <button class="done-btn" data-done="m5:2" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4>Google Calendar (<code>google_calendar</code>)</h4>
+                  <p>Se activa en <em>Ajustes → Integraciones</em> con <code>Client ID</code> y <code>Client Secret</code> de Google Cloud Console (URI de redirección <code>/google_account/authentication</code>). Sincroniza eventos creados en Odoo y en Google en ambos sentidos.</p>
+                </div>
+                <div class="card-sm">
+                  <h4>Microsoft Outlook (<code>microsoft_calendar</code>)</h4>
+                  <p>Se conecta mediante Azure / Microsoft Entra ID (<code>/microsoft_account/authentication</code>) manteniendo sincronizados reuniones, asistentes y cambios de horario con Outlook/Teams.</p>
+                </div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m5:3">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 5.3 · Simulador 5</span><h2 class="chunk-title">Explorador Operativo de <code>calendar.event</code></h2></div>
+                <button class="done-btn" data-done="m5:3" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="lab">
+                <div class="lab-head"><span class="lab-title">SIMULADOR 5 · OPERACIONES CLAVE EN CALENDARIO</span></div>
+                <div class="lab-btns" id="cal-btns">
+                  <button class="btn primary" data-cal="crear" type="button">Crear + Asistentes + Alarma</button>
+                  <button class="btn" data-cal="lista" type="button">Vista Lista + Exportar/Suprimir</button>
+                  <button class="btn" data-cal="comp" type="button">Calendarios compartidos</button>
+                  <button class="btn" data-cal="sync" type="button">Sync Google / Outlook</button>
+                </div>
+                <div class="lab-out" id="cal-out"></div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m5:4">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 5.4 · Mini-Quiz M5</span><h2 class="chunk-title">Comprobación del módulo Calendario</h2></div>
+                <button class="done-btn" data-done="m5:4" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="quiz-box" id="quiz-m5"></div>
+              <p class="sr-ref">Fuentes verificadas: <a href="https://www.odoo.com/documentation/18.0/applications/productivity/calendar.html" target="_blank" rel="noopener">Odoo 18 Calendar Docs</a></p>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-goto="m4" type="button">← MÓDULO 04</button>
+              <button class="btn primary" data-goto="m6" type="button">MÓDULO 06: CICLO ERP (MANUAL BÁSICO) →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 6: CICLO ERP (MANUAL BÁSICO ACTUALIZADO ODOO 18/19) ==================== -->
+          <section class="view" id="view-m6">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 06 · MANUAL BÁSICO ODOO (UJI)</span><span class="chip">PRODUCTOS 18 · BOM · MTS vs MTO · FACTURAS · CRM</span><span class="chip">~8 MIN</span></div>
+              <h1>Ciclo ERP Completo: Productos, Fabricación (MTS/MTO), Facturas y CRM</h1>
+              <p>Toda la operativa central del <em>Manual Básico de Odoo</em> (85 páginas) condensada y <strong>actualizada a los cambios reales de Odoo 18/19</strong>: nuevos tipos de producto, ruta MTO archivada, facturas PGC y embudo CRM.</p>
+            </div>
+
+            <article class="chunk" data-block="m6:1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 6.1 · Productos (cambio Odoo 18) y Listas de Materiales (BoM)</span><h2 class="chunk-title">De «Almacenable/Consumible» a <code>Goods</code> + <em>Rastrear inventario</em></h2></div>
+                <button class="done-btn" data-done="m6:1" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4>Tipos de producto en Odoo 18/19 (<code>product.template</code>)</h4>
+                  <ul>
+                    <li><strong>Bienes (<code>consu</code>) + casilla <code>Rastrear inventario</code> (<code>is_storable</code>):</strong> activada = antiguo <em>Almacenable</em> (controla stock); desactivada = antiguo <em>Consumible</em>.</li>
+                    <li><strong>Servicios (<code>service</code>):</strong> consultoría, mantenimiento, sin entregas físicas.</li>
+                    <li><strong>Combo (<code>combo</code>):</strong> paquetes/menús con opciones elegibles.</li>
+                  </ul>
+                </div>
+                <div class="card-sm">
+                  <h4>Listas de Materiales (<code>mrp.bom</code>): Fabricar vs Kit</h4>
+                  <ul>
+                    <li><strong>Fabricar este producto (<code>normal</code>):</strong> genera una Orden de Producción (MO) que consume componentes y da de alta el producto terminado.</li>
+                    <li><strong>Kit (<code>phantom</code>):</strong> <em>no</em> genera MO; al confirmar un pedido de venta, el albarán explota automáticamente los componentes sueltos para empaquetarlos.</li>
+                  </ul>
+                </div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m6:2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 6.2 · MTS vs MTO, Facturación y Embudo CRM</span><h2 class="chunk-title">Contra Stock vs Bajo Pedido (MTO archivada), Cuentas <code>430/477</code> y Etapas CRM</h2></div>
+                <button class="done-btn" data-done="m6:2" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="g3">
+                <div class="card-sm">
+                  <h4>MTS vs MTO (¡Ojo en Odoo 18/19!)</h4>
+                  <p><strong>MTS (Contra Stock):</strong> trabaja con stock mínimo/máximo (<em>Reglas de Reabastecimiento</em> + <em>Ejecutar Planificadores</em>). <strong>MTO (Bajo Pedido):</strong> al confirmar la venta sin stock lanza MO/Compra directa — pero <strong>viene ARCHIVADA por defecto</strong> (activar <em>Rutas multietapa</em> y desarchivarla en <em>Inventario → Rutas</em>).</p>
+                </div>
+                <div class="card-sm">
+                  <h4>Ventas → Albarán → Factura (PGC)</h4>
+                  <p>Un alta en Ventas nace como <strong>Presupuesto</strong> → se envía → <strong>Confirmar</strong> lo pasa a <strong>Pedido de Venta</strong> → <strong>Validar Entrega</strong> → <strong>Crear Factura</strong> (Borrador → Publicar). En España: <strong><code>430</code></strong> Clientes, <strong><code>477</code></strong> IVA Repercutido (21 %).</p>
+                </div>
+                <div class="card-sm">
+                  <h4>CRM: Iniciativas → Oportunidades</h4>
+                  <p>Activar <em>Iniciativas</em> (leads fríos sin cualificar) antes de pasar al pipeline Kanban de Oportunidades: <strong>Nuevo (10 %) → Calificado (30 %) → Propuesta (70 %) → Ganado (100 %)</strong> (personalizable con etapas como <em>Negociación</em>).</p>
+                </div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m6:3">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 6.3 · Simulador 6</span><h2 class="chunk-title">Simulador del Flujo ERP: MTS vs MTO vs Kit vs CRM</h2></div>
+                <button class="done-btn" data-done="m6:3" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="lab">
+                <div class="lab-head"><span class="lab-title">SIMULADOR 6 · CONFIRMA UN PEDIDO CON STOCK = 0 EN ODOO 18/19</span></div>
+                <div class="lab-btns" id="erp-btns">
+                  <button class="btn primary" data-erp="mts" type="button">Fabricación Contra Stock (MTS)</button>
+                  <button class="btn" data-erp="mto" type="button">Fabricación Bajo Pedido (MTO)</button>
+                  <button class="btn" data-erp="kit" type="button">BoM tipo Kit (phantom)</button>
+                  <button class="btn" data-erp="crm" type="button">Embudo CRM → Factura</button>
+                </div>
+                <div class="lab-out" id="erp-out"></div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m6:4">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 6.4 · Flashcards + Mini-Quiz M6</span><h2 class="chunk-title">6 Tarjetas Flash de SGE RA-2 y comprobación rápida</h2></div>
+                <button class="done-btn" data-done="m6:4" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="fc-grid">
+                <button class="fc" type="button"><div class="fc-inner"><div class="fc-face fc-front"><span class="fc-tag">LINUX · ODOO.CONF</span><div class="fc-q">¿Qué reemplaza hoy a <code>xmlrpc_port</code> y <code>longpolling_port</code> en Odoo 16–19?</div><span class="fc-tag">TOCA PARA VER ↻</span></div><div class="fc-face fc-back"><span class="fc-tag">RESPUESTA</span><div class="fc-a"><code>http_port</code> (8069) y <code>gevent_port</code> (8072 para WebSockets en <code>/websocket</code>).</div></div></div></button>
+                <button class="fc" type="button"><div class="fc-inner"><div class="fc-face fc-front"><span class="fc-tag">RRHH · EDICIONES</span><div class="fc-q">¿Qué dos módulos de RRHH del temario son exclusivos de Odoo Enterprise?</div><span class="fc-tag">TOCA PARA VER ↻</span></div><div class="fc-face fc-back"><span class="fc-tag">RESPUESTA</span><div class="fc-a">Valoración (<code>hr_appraisal</code>) y Nóminas (<code>hr_payroll</code>; en Community existe OCA <code>payroll</code>).</div></div></div></button>
+                <button class="fc" type="button"><div class="fc-inner"><div class="fc-face fc-front"><span class="fc-tag">AUTOMATIZACIÓN</span><div class="fc-q">¿Por qué falla <code>${object.employee_id.name}</code> en un email de Odoo 18/19?</div><span class="fc-tag">TOCA PARA VER ↻</span></div><div class="fc-face fc-back"><span class="fc-tag">RESPUESTA</span><div class="fc-a">Jinja2 fue eliminado en Odoo 15. Usa <code>{{ object.employee_id.name }}</code> en campos inline y <code>&lt;t t-out="..."/&gt;</code> en cuerpo HTML QWeb.</div></div></div></button>
+                <button class="fc" type="button"><div class="fc-inner"><div class="fc-face fc-front"><span class="fc-tag">NÓMINAS · PGC</span><div class="fc-q">¿Qué dos cuentas van al DEBE en un asiento de nómina española (PGC)?</div><span class="fc-tag">TOCA PARA VER ↻</span></div><div class="fc-face fc-back"><span class="fc-tag">RESPUESTA</span><div class="fc-a"><code>640</code> (Sueldos y salarios — bruto) y <code>642</code> (Seguridad Social a cargo de la empresa).</div></div></div></button>
+                <button class="fc" type="button"><div class="fc-inner"><div class="fc-face fc-front"><span class="fc-tag">PRODUCTOS 18</span><div class="fc-q">¿Cómo se crea hoy un «Producto Almacenable» en Odoo 18/19?</div><span class="fc-tag">TOCA PARA VER ↻</span></div><div class="fc-face fc-back"><span class="fc-tag">RESPUESTA</span><div class="fc-a">Tipo <strong>Bienes (<code>consu</code>)</strong> + activar la casilla <strong>Rastrear inventario (<code>is_storable</code>)</strong>.</div></div></div></button>
+                <button class="fc" type="button"><div class="fc-inner"><div class="fc-face fc-front"><span class="fc-tag">INVENTARIO · MTO</span><div class="fc-q">No encuentras la ruta Bajo Pedido (MTO) en la ficha del producto en Odoo 18. ¿Por qué?</div><span class="fc-tag">TOCA PARA VER ↻</span></div><div class="fc-face fc-back"><span class="fc-tag">RESPUESTA</span><div class="fc-a">Viene <strong>archivada por defecto</strong>. Hay que activar Rutas multietapa y desarchivarla en Inventario → Configuración → Rutas.</div></div></div></button>
+              </div>
+              <div class="quiz-box" id="quiz-m6"></div>
+              <p class="sr-ref">Fuentes verificadas: <a href="https://www.odoo.com/documentation/18.0/applications/inventory_and_mrp/inventory/warehouses_storage/replenishment/mto.html" target="_blank" rel="noopener">Odoo 18 MTO Docs</a> · <a href="https://www.odoo.com/documentation/18.0/applications/inventory_and_mrp/manufacturing/basic_setup/bill_configuration.html" target="_blank" rel="noopener">Odoo 18 BoM</a></p>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-goto="m5" type="button">← MÓDULO 05</button>
+              <button class="btn primary" data-goto="m7" type="button">MÓDULO 07: CHULETA + EXAMEN 20 Q →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 7: TOP 12 TRAMPAS + EXAMEN 20 Q ==================== -->
+          <section class="view" id="view-m7">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 07 · REPASO GLOBAL</span><span class="chip">TOP 12 TRAMPAS · EXAMEN 20 Q</span><span class="chip">MODO EXAMEN</span></div>
+              <h1>Chuleta Maestra SGE RA-2 + Simulacro Global (20 Preguntas)</h1>
+              <p>Repasa las 12 trampas técnicas de Linux/systemd, RRHH, Ausencias, Nóminas PGC y ciclo ERP en Odoo 18/19 y ponte a prueba con 20 preguntas mezclables.</p>
+            </div>
+
+            <article class="chunk">
+              <div class="chunk-head"><div><span class="chunk-kicker">Top 12 Trampas de Examen SGE RA-2</span><h2 class="chunk-title">Las 12 reglas que separan el aprobado del 10 en Odoo 18/19</h2></div></div>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4>Linux, RRHH y Automatización (1–6)</h4>
+                  <ul>
+                    <li><strong>1.</strong> Servicios propios en <code>/etc/systemd/system/</code> (no <code>/lib/</code>) + <code>systemctl daemon-reload</code> + prefijo <code>+</code> (no <code>PermissionsStartOnly</code>).</li>
+                    <li><strong>2.</strong> En <code>odoo.conf</code>: <code>http_port</code> (8069), <code>gevent_port</code> (8072 WebSockets), <code>list_db = False</code> y <code>proxy_mode = True</code>.</li>
+                    <li><strong>3.</strong> <code>hr_appraisal</code> y <code>hr_payroll</code> son exclusivos Enterprise (en Community existe <code>OCA/payroll</code>).</li>
+                    <li><strong>4.</strong> Contratos: <code>hr.contract</code> en Odoo 18 (<code>draft/open/close/cancel</code>) → fusionado en <code>hr.version</code> en Odoo 19.</li>
+                    <li><strong>5.</strong> <code>hr.employee</code> NO obliga a crear <code>res.users</code> (empleados sin login no consumen licencia).</li>
+                    <li><strong>6.</strong> En <code>mail.template</code> murió Jinja2 <code>${...}</code>: usa <code>{{ ... }}</code> en campos inline y <code>&lt;t t-out="..."/&gt;</code> en cuerpo HTML QWeb.</li>
+                  </ul>
+                </div>
+                <div class="card-sm">
+                  <h4>Nóminas, Calendario y ERP (7–12)</h4>
+                  <ul>
+                    <li><strong>7.</strong> Asiento de nómina PGC España: Debe <code>640 + 642</code> = Haber <code>4751 + 476 + 465 (+ 460)</code>; publicar antes de pagar.</li>
+                    <li><strong>8.</strong> API Externa DAM: XML-RPC/JSON-RPC (Odoo 18) y nueva <strong>External JSON-2 API</strong> (<code>/json/2/&lt;model&gt;/&lt;method&gt;</code>, Odoo 19).</li>
+                    <li><strong>9.</strong> En Calendario, la <strong>Vista Lista</strong> habilita filtros, Archivar, Suprimir y Exportar en bloque.</li>
+                    <li><strong>10.</strong> En Odoo 18/19 no existe <code>type='product'</code>: es <code>Bienes (consu)</code> + <code>Rastrear inventario</code>.</li>
+                    <li><strong>11.</strong> BoM tipo <strong>Kit (<code>phantom</code>)</strong> explota componentes en el albarán sin crear orden de fabricación.</li>
+                    <li><strong>12.</strong> La ruta <strong>MTO (Bajo Pedido)</strong> viene <strong>archivada por defecto</strong> en Odoo 18/19.</li>
+                  </ul>
+                </div>
+              </div>
+            </article>
+
+            <article class="chunk">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Simulacro Interactivo</span><h2 class="chunk-title">Examen Global SGE RA-2 (20 Preguntas)</h2></div>
+                <div style="display:flex;gap:0.45rem;align-items:center;flex-wrap:wrap;">
+                  <span class="chip" id="exam-score">0 / 20</span>
+                  <button class="btn" id="exam-shuffle" type="button">MEZCLAR ORDEN</button>
+                  <button class="btn primary" id="exam-reset" type="button">REINICIAR</button>
+                </div>
+              </div>
+              <div class="quiz-box" id="exam-container"></div>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-goto="m6" type="button">← MÓDULO 06</button>
+              <a class="btn primary" href="./ra2-ejercicios.html" style="text-decoration:none;">IR A LOS 20 EJERCICIOS PRÁCTICOS →</a>
+            </div>
+          </section>
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const STORE = 'dam2_sge_ra2_v1';
+      const loadState = () => { try { return JSON.parse(localStorage.getItem(STORE)) || { done: {}, last: 'home' }; } catch { return { done: {}, last: 'home' }; } };
+      const saveState = (s) => { try { localStorage.setItem(STORE, JSON.stringify(s)); } catch {} };
+      const state = loadState();
+
+      const views = Array.from(document.querySelectorAll('.view'));
+      const navItems = Array.from(document.querySelectorAll('.nav-item[data-view]'));
+      const rail = document.getElementById('rail');
+
+      function showView(id, pushUrl = true) {
+        const target = document.getElementById('view-' + id) ? id : 'home';
+        views.forEach(v => v.classList.toggle('active', v.id === 'view-' + target));
+        navItems.forEach(n => n.classList.toggle('active', n.dataset.view === target));
+        rail.classList.remove('open');
+        state.last = target;
+        saveState(state);
+        if (pushUrl && history.replaceState) {
+          const u = new URL(location.href);
+          if (target === 'home') u.searchParams.delete('view'); else u.searchParams.set('view', target);
+          history.replaceState(null, '', u);
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      document.querySelectorAll('[data-view]').forEach(el => el.addEventListener('click', () => showView(el.dataset.view)));
+      document.querySelectorAll('[data-goto]').forEach(el => el.addEventListener('click', () => showView(el.dataset.goto)));
+      document.getElementById('btn-menu').addEventListener('click', () => rail.classList.toggle('open'));
+      document.getElementById('btn-focus').addEventListener('click', () => document.body.classList.toggle('focus-mode'));
+      document.getElementById('btn-resume').addEventListener('click', () => showView(state.last || 'm1'));
+
+      const initView = new URLSearchParams(location.search).get('view');
+      if (initView && document.getElementById('view-' + initView)) showView(initView, false);
+
+      // ===== XP Y PROGRESO =====
+      const blocks = Array.from(document.querySelectorAll('.chunk[data-block]'));
+      function syncProgress() {
+        let total = 0;
+        const perMod = { m1: 0, m2: 0, m3: 0, m4: 0, m5: 0, m6: 0 };
+        blocks.forEach(b => {
+          const key = b.dataset.block;
+          const ok = Boolean(state.done[key]);
+          const btn = b.querySelector('.done-btn');
+          if (btn) { btn.classList.toggle('is-done', ok); btn.textContent = ok ? '[✓] DOMINADO' : '[ ] MARCAR DOMINADO'; }
+          if (ok) { total++; const m = key.split(':')[0]; if (perMod[m] !== undefined) perMod[m]++; }
+        });
+        const pct = Math.round((total / blocks.length) * 100);
+        document.getElementById('xp-val').textContent = (total * 50) + ' XP';
+        document.getElementById('xp-fill').style.width = pct + '%';
+        document.getElementById('xp-sub').textContent = `${total} de ${blocks.length} bloques dominados (${pct}%)`;
+        Object.keys(perMod).forEach(m => {
+          document.querySelectorAll(`[data-stat="${m}"]`).forEach(el => { el.textContent = `${perMod[m]}/4`; });
+        });
+      }
+      document.querySelectorAll('.done-btn[data-done]').forEach(btn => btn.addEventListener('click', () => {
+        state.done[btn.dataset.done] = !state.done[btn.dataset.done];
+        saveState(state); syncProgress();
+      }));
+      syncProgress();
+
+      // ===== POMODORO 10 MIN =====
+      let pomoSec = 600, pomoTimer = null;
+      const pomoBtn = document.getElementById('btn-pomo'), pomoTxt = document.getElementById('pomo-txt');
+      const paintPomo = () => {
+        pomoTxt.textContent = `${String(Math.floor(pomoSec / 60)).padStart(2, '0')}:${String(pomoSec % 60).padStart(2, '0')}`;
+      };
+      pomoBtn.addEventListener('click', () => {
+        if (pomoTimer) { clearInterval(pomoTimer); pomoTimer = null; pomoBtn.classList.remove('running'); return; }
+        pomoBtn.classList.add('running');
+        pomoTimer = setInterval(() => {
+          if (pomoSec > 0) { pomoSec--; paintPomo(); }
+          else { clearInterval(pomoTimer); pomoTimer = null; pomoBtn.classList.remove('running'); pomoTxt.textContent = '¡SPRINT!'; }
+        }, 1000);
+      });
+      pomoBtn.addEventListener('dblclick', () => { clearInterval(pomoTimer); pomoTimer = null; pomoBtn.classList.remove('running'); pomoSec = 600; paintPomo(); });
+
+      // ===== BUSCADOR INSTANTÁNEO (/) =====
+      const searchIn = document.getElementById('search-input'), searchRes = document.getElementById('search-results');
+      const index = [
+        { t: 'Servicio systemd (/etc/systemd/system, prefijo +, systemctl)', v: 'm1', k: 'systemd service systemctl daemon-reload permissionsstartonly postgresql' },
+        { t: 'odoo.conf moderno (http_port, gevent_port, dbfilter, list_db)', v: 'm1', k: 'odoo.conf http_port gevent_port longpolling xmlrpc_port dbfilter workers proxy_mode websocket' },
+        { t: 'Suite RRHH (Community vs Enterprise: hr_appraisal, hr_payroll)', v: 'm2', k: 'rrhh community enterprise hr_recruitment fleet hr_appraisal hr_skills' },
+        { t: 'Empleados (hr.employee) y Contratos (hr.contract v18 → hr.version v19)', v: 'm2', k: 'hr.employee hr.department hr.job hr.contract hr.version organigrama parent_id' },
+        { t: 'Ausencias (hr_holidays), 4 validaciones y Accrual Plans', v: 'm3', k: 'ausencias vacaciones hr_holidays hr.leave allocation accrual devengada pivot' },
+        { t: 'Reglas de automatización (base.automation) y QWeb vs Jinja2', v: 'm3', k: 'base_automation automatizacion mail.template qweb jinja2 t-out' },
+        { t: 'Nóminas (hr_payroll), OCA payroll y PGC España (640/642/4751/476/465)', v: 'm4', k: 'nominas payslip pgc espana 640 642 4751 476 465 460 asiento contable oca' },
+        { t: 'API Externa DAM: XML-RPC (v18) vs External JSON-2 API (v19)', v: 'm4', k: 'api xmlrpc jsonrpc json-2 bearer curl external api' },
+        { t: 'Calendario (calendar.event), Vista Lista y Sync Google/Outlook', v: 'm5', k: 'calendario calendar.event lista acciones masivas alarm google outlook' },
+        { t: 'Productos Odoo 18 (Goods + is_storable) y BoM (Fabricar vs Kit)', v: 'm6', k: 'productos goods is_storable combo bom ldm kit phantom fabricacion' },
+        { t: 'Rutas MTS vs MTO (archivada), Facturas 430/477 y Pipeline CRM', v: 'm6', k: 'mts mto bajo pedido contra stock 430 477 crm iniciativas oportunidades' },
+        { t: 'Top 12 Trampas + Examen Global SGE RA-2 (20 Q)', v: 'm7', k: 'chuleta trampas examen 20 preguntas repaso' }
+      ];
+      searchIn.addEventListener('input', () => {
+        const q = searchIn.value.trim().toLowerCase();
+        if (!q) { searchRes.classList.remove('open'); return; }
+        const hits = index.filter(it => (it.t + ' ' + it.k).toLowerCase().includes(q));
+        searchRes.innerHTML = hits.length
+          ? hits.map(h => `<button class="search-hit" type="button" data-go="${h.v}"><span>${h.t}</span><strong>${h.v.toUpperCase()}</strong></button>`).join('')
+          : '<div class="search-hit"><span>Sin resultados en SGE RA-2</span></div>';
+        searchRes.classList.add('open');
+        searchRes.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => {
+          showView(b.dataset.go); searchRes.classList.remove('open'); searchIn.value = '';
+        }));
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === '/' && document.activeElement !== searchIn && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) {
+          e.preventDefault(); searchIn.focus();
+        } else if (e.key === 'Escape') { searchRes.classList.remove('open'); searchIn.blur(); }
+      });
+
+      document.querySelectorAll('.copy-btn').forEach(btn => btn.addEventListener('click', () => {
+        const pre = btn.closest('.code-win').querySelector('pre');
+        if (pre && navigator.clipboard) navigator.clipboard.writeText(pre.textContent).catch(() => {});
+        const old = btn.textContent; btn.textContent = '¡COPIADO!';
+        setTimeout(() => { btn.textContent = old; }, 1200);
+      }));
+      document.querySelectorAll('.fc').forEach(fc => fc.addEventListener('click', () => fc.classList.toggle('flipped')));
+
+      // ===== SIM 1: AUDITOR ODOO.CONF + SYSTEMD =====
+      const cfgData = {
+        old: '<span class="err">[AUDITORÍA FALLIDA — CONFIGURACIÓN ANTIGUA ODOO 13]:</span>\n  ✘ /lib/systemd/system/odoo.service → sobrescrito en actualizaciones (mover a /etc/systemd/system/).\n  ✘ PermissionsStartOnly=true → obsoleto en systemd moderno (usar prefijo + en ExecStartPre).\n  ✘ xmlrpc_port=8069 y longpolling_port=8072 → DeprecationWarning en Odoo 16–19.\n  ✘ list_db=True expuesto sin proxy → cualquiera puede ver/atacar /web/database/manager.',
+        prod: '<span class="ok">[AUDITORÍA APROBADA — PRODUCCIÓN ODOO 18/19]:</span>\n  ✓ /etc/systemd/system/odoo.service con User=odoo y Requires+After=postgresql.service\n  ✓ http_interface = 127.0.0.1 · http_port = 8069 · gevent_port = 8072 · proxy_mode = True\n  ✓ list_db = False · dbfilter = ^%h$ · workers = 5 (para 2 vCPU: 2×2+1)',
+        test: '<span class="hi">[INSTANCIA TEST PARALELA EN EL MISMO SERVIDOR]:</span>\n  ✓ Unidad separada: /etc/systemd/system/odoo-test.service con su propio .odoo-test.conf\n  ✓ Puertos sin colisión: http_port = 8070 y gevent_port = 8073\n  ✓ dbfilter = ^odoo_test$ (impide tocar accidentalmente la BD de producción!)\n  ✓ logfile = /var/log/odoo/odoo-test.log · addons_path apuntando a rama de pruebas.',
+        nginx: '<span class="ok">[ENRUTAMIENTO NGINX PARA WEBSOCKETS (ODOO 16–19)]:</span>\n  • location /websocket → proxy_pass http://127.0.0.1:8072  (Upgrade + Connection "upgrade")\n  • location /          → proxy_pass http://127.0.0.1:8069  (X-Forwarded-Proto https)\n  ✓ TLS/HTTPS se termina en Nginx (443) y Odoo recibe las cabeceras confiables con proxy_mode=True.'
+      };
+      const cfgOut = document.getElementById('cfg-out'), cfgBtns = Array.from(document.querySelectorAll('#cfg-btns .btn'));
+      function showCfg(k) { cfgOut.innerHTML = cfgData[k]; cfgBtns.forEach(b => b.classList.toggle('primary', b.dataset.cfg === k)); }
+      cfgBtns.forEach(b => b.addEventListener('click', () => showCfg(b.dataset.cfg)));
+      showCfg('old');
+
+      // ===== SIM 2: CICLO RRHH =====
+      const rhData = {
+        rec: '<span class="ok">1. CONTRATACIÓN (hr_recruitment · Community y Enterprise):</span>\n  Vacante en hr.job ("Desarrollador DAM") → candidatura hr.applicant con CV adjunto.\n  Avanza en Kanban: Cualificación → 1.ª Entrevista → Prueba técnica → Contrato firmado.\n  Al pulsar "Crear empleado" Odoo vuelca sus datos directamente a hr.employee.',
+        emp: '<span class="ok">2. EMPLEADOS (hr · Community y Enterprise):</span>\n  Ficha hr.employee con 3 pestañas: Información de trabajo (dept, puesto, parent_id organigrama),\n  Información privada (domicilio, DNI, banco — restringido a RRHH) y Configuración RRHH.\n  Opcional: vincular user_id si inicia sesión (si no, 0 € licencia).',
+        con: '<span class="hi">3. CONTRATO (hr_contract en Odoo 18 → hr.version en Odoo 19):</span>\n  Define salario bruto, tipo de jornada, periodo de prueba y fechas inicio/fin.\n  En Odoo 18 debe pasar de Borrador (draft) a En proceso (open) para generar nóminas.\n  En Odoo 19 se integra en el historial versionado hr.version dentro de hr.',
+        flt: '<span class="ok">4. FLOTA (fleet · Community y Enterprise):</span>\n  Asigna vehículo (fleet.vehicle) al empleado/conductor con control de matrícula,\n  odómetro, contrato de renting/seguro con alertas de vencimiento y costes de taller.',
+        app: '<span class="hi">5. VALORACIÓN (hr_appraisal · EXCLUSIVO ENTERPRISE):</span>\n  Programa evaluaciones periódicas (autoevaluación + responsable + feedback 360°),\n  define metas (hr.appraisal.goal) y actualiza competencias en hr_skills.'
+      };
+      const rhOut = document.getElementById('rrhh-out'), rhBtns = Array.from(document.querySelectorAll('#rrhh-btns .btn'));
+      function showRh(k) { rhOut.innerHTML = rhData[k]; rhBtns.forEach(b => b.classList.toggle('primary', b.dataset.rh === k)); }
+      rhBtns.forEach(b => b.addEventListener('click', () => showRh(b.dataset.rh)));
+      showRh('rec');
+
+      // ===== SIM 3: AUSENCIAS Y AUTOMATIZACIÓN =====
+      const ausData = {
+        both: '<span class="ok">DOBLE VALIDACIÓN (leave_validation_type = "both"):</span>\n  1) Empleado solicita 5 días de Vacaciones → estado = "confirm" (Por aprobar).\n  2) Aprobador del empleado valida → estado = "validate1" (Segunda aprobación pendiente).\n  3) Oficial de Ausencias valida → estado = "validate" (Aprobado) y se descuenta del saldo.',
+        accrual: '<span class="hi">ASIGNACIÓN DEVENGADA (hr.leave.accrual.plan):</span>\n  En vez de dar 22 días de golpe el 1 de enero, el plan suma +2,5 días al final de cada mes\n  trabajado, respetando topes máximos y reglas de arrastre al año siguiente.',
+        jinja: '<span class="err">ERROR ODOO 15–19 (SINTAXIS ANTIGUA JINJA2):</span>\n  email_to = ${object.department_id.manager_id.user_id.email}\n  Resultado real: NO se evalúa → correo fallido o enviado con texto literal "${object...}"!',
+        qweb: '<span class="ok">CORRECTO EN ODOO 17–19 (base.automation + mail.template):</span>\n  email_to = {{ object.department_id.manager_id.user_id.email or \'\' }}\n  body_html = &lt;p&gt;Solicitud de &lt;t t-out="object.employee_id.name"/&gt;&lt;/p&gt;\n  ✓ El responsable del departamento recibe el aviso dinámico al instante.'
+      };
+      const ausOut = document.getElementById('aus-out'), ausBtns = Array.from(document.querySelectorAll('#aus-btns .btn'));
+      function showAus(k) { ausOut.innerHTML = ausData[k]; ausBtns.forEach(b => b.classList.toggle('primary', b.dataset.aus === k)); }
+      ausBtns.forEach(b => b.addEventListener('click', () => showAus(b.dataset.aus)));
+      showAus('both');
+
+      // ===== SIM 4: CALCULADORA DE NÓMINA + ASIENTO PGC ESPAÑA =====
+      function calcNomina() {
+        const bruto = Math.max(0, Number(document.getElementById('nom-bruto').value) || 0);
+        const irpfPct = Math.max(0, Math.min(47, Number(document.getElementById('nom-irpf').value) || 0));
+        const ant = Math.max(0, Number(document.getElementById('nom-ant').value) || 0);
+        const ssEmp = +(bruto * 0.30).toFixed(2);
+        const ssTrab = +(bruto * 0.0635).toFixed(2);
+        const irpf = +(bruto * (irpfPct / 100)).toFixed(2);
+        const neto = Math.max(0, +(bruto - ssTrab - irpf - ant).toFixed(2));
+        const totDebe = +(bruto + ssEmp).toFixed(2);
+        const ssTotal = +(ssEmp + ssTrab).toFixed(2);
+        const totHaber = +(irpf + ssTotal + ant + neto).toFixed(2);
+        const f = n => n.toFixed(2).padStart(9, ' ') + ' €';
+        document.getElementById('nom-out').innerHTML =
+          `<span class="hi">RECIBO HR.PAYSLIP (PGC ESPAÑA · RD 1514/2007):</span>\n` +
+          `  Salario Bruto: ${bruto.toFixed(2)} € · SS Trabajador (6,35%): -${ssTrab.toFixed(2)} € · IRPF (${irpfPct}%): -${irpf.toFixed(2)} € · Anticipo: -${ant.toFixed(2)} €\n` +
+          `  <span class="ok">SALARIO NETO A TRANSFERIR (465): ${neto.toFixed(2)} €</span> · Coste total empresa: ${totDebe.toFixed(2)} €\n` +
+          `────────────────────────────────────────────────────────────────────\n` +
+          `<span class="hi">ASIENTO CONTABLE AUTOMÁTICO (account.move · DEBE = HABER):</span>\n` +
+          `  DEBE  640  Sueldos y salarios              ${f(bruto)}\n` +
+          `  DEBE  642  Seguridad Social empresa (30%)  ${f(ssEmp)}\n` +
+          `  HABER 4751 HP acreedora retenciones IRPF   ${f(irpf)}\n` +
+          `  HABER 476  Organismos SS acreedores        ${f(ssTotal)}\n` +
+          (ant > 0 ? `  HABER 460  Anticipos de remuneraciones     ${f(ant)}\n` : '') +
+          `  HABER 465  Remuneraciones pendientes pago  ${f(neto)}\n` +
+          `────────────────────────────────────────────────────────────────────\n` +
+          `  <span class="ok">CUADRE: Total DEBE = ${totDebe.toFixed(2)} €  |  Total HABER = ${totHaber.toFixed(2)} € ✓</span>`;
+      }
+      document.getElementById('nom-calc').addEventListener('click', calcNomina);
+      calcNomina();
+
+      // ===== SIM 5: CALENDARIO =====
+      const calData = {
+        crear: '<span class="ok">CREAR EVENTO (calendar.event):</span>\n  Arrastra de 10:00 a 11:00 → "Revisión Sprint DAM" → Editar:\n  • Asistentes (partner_ids): Ana, Luis · Ubicación: Sala 2 / Meet\n  • Alarma (calendar.alarm): Notificación 15 min antes + Email 1 h antes.',
+        lista: '<span class="hi">VISTA LISTA → ACCIONES MASIVAS:</span>\n  Cambia a icono Lista → filtra por Mes/Etiqueta → marca 10 eventos → menú Acción:\n  Archivar · Desarchivar · Suprimir · Enviar SMS · Exportar a Excel/CSV.',
+        comp: '<span class="ok">CALENDARIOS COMPARTIDOS Y PRIVACIDAD:</span>\n  En la barra lateral derecha añade a tus compañeros para detectar huecos libres.\n  Los eventos marcados como "Privados" muestran ocupado sin revelar detalles a terceros.',
+        sync: '<span class="ok">SINCRONIZACIÓN BIDIRECCIONAL NATIVA (OAuth 2.0):</span>\n  • Google Calendar: Ajustes → Integraciones → /google_account/authentication\n  • Microsoft Outlook: Ajustes → Integraciones → /microsoft_account/authentication\n  Cambios hechos en el móvil aparecen al instante en Odoo y viceversa.'
+      };
+      const calOut = document.getElementById('cal-out'), calBtns = Array.from(document.querySelectorAll('#cal-btns .btn'));
+      function showCal(k) { calOut.innerHTML = calData[k]; calBtns.forEach(b => b.classList.toggle('primary', b.dataset.cal === k)); }
+      calBtns.forEach(b => b.addEventListener('click', () => showCal(b.dataset.cal)));
+      showCal('crear');
+
+      // ===== SIM 6: FLUJO ERP MTS vs MTO vs KIT vs CRM =====
+      const erpData = {
+        mts: '<span class="hi">MTS — FABRICACIÓN CONTRA STOCK (Stock inicial = 0, Regla min=5 / max=20):</span>\n  1) Confirmas Pedido de Venta (10 uds) → Albarán queda "En espera".\n  2) Al ejecutar Planificadores (Inventario), Odoo detecta stock proyectado (-10 &lt; min 5)\n     y lanza automáticamente Orden de Fabricación (MO) por 30 uds (hasta max 20).\n  3) Si faltan componentes de la BoM, las reglas de los componentes generan Solicitud de Compra.',
+        mto: '<span class="ok">MTO — FABRICACIÓN BAJO PEDIDO (¡Ruta archivada por defecto en Odoo 18/19!):</span>\n  Prerrequisito: activar Rutas multietapa + desarchivar "Reabastecer bajo pedido (MTO)".\n  1) Confirmas Pedido de Venta (10 uds) → SIN esperar planificadores, Odoo crea al instante\n     una Orden de Fabricación (MO) vinculada exactamente por 10 uds!\n  2) Comprobar disponibilidad → Producir → Hecho → Validar Entrega al cliente.',
+        kit: '<span class="hi">BOM TIPO KIT (mrp.bom type="phantom"):</span>\n  Pack "PC + Monitor + Teclado": NO crea ninguna Orden de Fabricación (MO).\n  Al confirmar la venta del Pack, el albarán de salida explota automáticamente\n  los 3 componentes físicos para que almacén los prepare y descuente su stock.',
+        crm: '<span class="ok">EMBUDO CRM → PEDIDO → FACTURA PGC ESPAÑA:</span>\n  Iniciativa (lead frío) → Convertir en Oportunidad: Nuevo (10%) → Calificado (30%)\n  → Propuesta (70%, Nuevo Presupuesto) → Ganado (100%, Pedido confirmado)\n  → Validar Albarán → Crear Factura (Borrador → Publicar: 430 Clientes / 477 IVA 21%).'
+      };
+      const erpOut = document.getElementById('erp-out'), erpBtns = Array.from(document.querySelectorAll('#erp-btns .btn'));
+      function showErp(k) { erpOut.innerHTML = erpData[k]; erpBtns.forEach(b => b.classList.toggle('primary', b.dataset.erp === k)); }
+      erpBtns.forEach(b => b.addEventListener('click', () => showErp(b.dataset.erp)));
+      showErp('mts');
+
+      // ===== MINI-QUIZZES + EXAMEN GLOBAL 20 Q =====
+      function renderQuiz(containerId, list, onAnswer) {
+        const el = document.getElementById(containerId);
+        el.innerHTML = list.map((q, qi) => `
+          <div class="q-card" data-qi="${qi}">
+            <p class="q-stem">${qi + 1}. ${q.q}</p>
+            <div class="q-opts">${q.opts.map((o, oi) => `<button class="q-opt" type="button" data-oi="${oi}">${o}</button>`).join('')}</div>
+            <div class="q-fb"></div>
+          </div>`).join('');
+        el.querySelectorAll('.q-card').forEach(card => {
+          const qi = Number(card.dataset.qi), q = list[qi];
+          const btns = Array.from(card.querySelectorAll('.q-opt'));
+          const fb = card.querySelector('.q-fb');
+          btns.forEach(btn => btn.addEventListener('click', () => {
+            if (card.dataset.done) return;
+            card.dataset.done = '1';
+            const oi = Number(btn.dataset.oi), ok = oi === q.ans;
+            btns.forEach((b, idx) => { b.disabled = true; if (idx === q.ans) b.classList.add('ok'); else if (idx === oi) b.classList.add('bad'); });
+            fb.textContent = (ok ? '✓ CORRECTO: ' : '✗ FALLO: ') + q.exp;
+            fb.classList.add('show');
+            if (onAnswer) onAnswer(ok);
+          }));
+        });
+      }
+
+      renderQuiz('quiz-m1', [
+        { q: 'En Odoo 16–19, ¿qué parámetro de `odoo.conf` sustituye al antiguo `longpolling_port` para WebSockets?', opts: ['xmlrpcs_port = 8072', 'gevent_port = 8072', 'http_port = 8072', 'socket_port = 8072'], ans: 1, exp: 'Desde Odoo 16 el bus en tiempo real usa WebSockets sobre gevent_port (8072) enrutado a /websocket en Nginx.' },
+        { q: '¿En qué directorio debes guardar tu unidad personalizada `odoo.service` para que no se pierda al actualizar paquetes?', opts: ['/usr/lib/systemd/system/', '/etc/systemd/system/', '/run/systemd/system/', '/tmp/systemd/'], ans: 1, exp: '/etc/systemd/system/ tiene la máxima prioridad y pertenece al administrador local.' }
+      ]);
+
+      renderQuiz('quiz-m2', [
+        { q: '¿Qué dos aplicaciones de la suite de RRHH de Odoo son exclusivas de la edición Enterprise?', opts: ['Empleados y Flota', 'Valoración y Nóminas', 'Contratación y Ausencias', 'Contratos y Habilidades'], ans: 1, exp: 'hr_appraisal (Valoración) y hr_payroll (Nóminas) son exclusivos Enterprise; en Community existe OCA/payroll.' },
+        { q: '¿Qué gran cambio introduce Odoo 19 respecto al antiguo módulo `hr_contract` de Odoo 18?', opts: ['Elimina los salarios del ERP', 'Se fusiona en hr como hr.version', 'Solo funciona con Oracle DB', 'Pasa a ser un módulo de Flota'], ans: 1, exp: 'En Odoo 19 desaparece el módulo independiente hr_contract y pasa a gestionarse como versiones temporales en hr.version.' }
+      ]);
+
+      renderQuiz('quiz-m3', [
+        { q: 'En Odoo 18/19, quieres enviar un email automático al responsable del departamento desde `mail.template`. ¿Qué sintaxis debes escribir en el campo `Para` (`email_to`)?', opts: ['${object.department_id.manager_id.user_id.email}', '{{ object.department_id.manager_id.user_id.email or "" }}', '#{object.manager.email}', '%(email)s'], ans: 1, exp: 'Jinja2 (${...}) murió en Odoo 15; los campos inline usan doble llave {{ ... }} y el cuerpo HTML usa QWeb <t t-out="..."/>.' },
+        { q: '¿Qué ocurre en una ausencia configurada con validación `both` (Doble validación)?', opts: ['Se aprueba sola al crearla', 'Aprueba responsable y luego oficial', 'Solo valida el departamento de IT', 'Se rechaza si dura más de 1 día'], ans: 1, exp: 'Doble validación exige aprobación en dos fases: primero el aprobador del empleado y luego el oficial de ausencias.' }
+      ]);
+
+      renderQuiz('quiz-m4', [
+        { q: 'En el Plan General de Contabilidad español (RD 1514/2007), ¿en qué cuenta se registra la retención de IRPF descontada en nómina?', opts: ['Cuenta 640 (Debe)', 'Cuenta 4751 (Haber)', 'Cuenta 642 (Debe)', 'Cuenta 430 (Debe)'], ans: 1, exp: '4751 (HP, acreedora por retenciones practicadas) va al Haber; 640 y 642 van al Debe y 465 recoge el neto.' },
+        { q: '¿Qué nueva API externa introduce Odoo 19 dejando XML-RPC y JSON-RPC como legacy?', opts: ['SOAP-XML 1.1', 'External JSON-2 API (/json/2/)', 'FTP directo sobre PostgreSQL', 'CORBA binario'], ans: 1, exp: 'Odoo 19 introduce POST /json/2/<model>/<method> con Bearer <api-key> y documentación interactiva en /doc.' }
+      ]);
+
+      renderQuiz('quiz-m5', [
+        { q: 'En el módulo Calendario de Odoo, ¿desde qué vista puedes seleccionar 15 reuniones a la vez para Archivarlas, Suprimirlas o Exportarlas a Excel?', opts: ['Vista Día arrastrando', 'Vista Lista con menú Acción', 'Vista Mes con doble clic', 'Solo desde PostgreSQL'], ans: 1, exp: 'La Vista Lista permite filtros avanzados, selección múltiple y acciones masivas (Archivar, Suprimir, Exportar).' },
+        { q: '¿Qué dos plataformas externas se sincronizan bidireccionalmente de forma nativa con `calendar.event`?', opts: ['Google Calendar y Outlook', 'Jira y Jenkins', 'GitHub y Docker', 'MySQL y Redis'], ans: 0, exp: 'Odoo incluye conectores OAuth 2.0 nativos para Google Calendar y Microsoft Outlook.' }
+      ]);
+
+      renderQuiz('quiz-m6', [
+        { q: 'En Odoo 18/19, ¿cómo se configura un producto cuyo stock quieres controlar en almacén?', opts: ['Tipo Almacenable (type=product)', 'Bienes (consu) + Rastrear inventario', 'Tipo Servicio + BoM Kit', 'Tipo Combo sin inventario'], ans: 1, exp: 'Odoo 18 eliminó type=product: ahora es Bienes (consu) activando la casilla Rastrear inventario (is_storable).' },
+        { q: '¿Qué ocurre al confirmar un pedido de venta de un producto cuya BoM es de tipo `Kit` (`phantom`)?', opts: ['Crea una orden de fabricación MO', 'Explota sus componentes en el albarán', 'Lanza un error de validación', 'Crea automáticamente una nómina'], ans: 1, exp: 'Una BoM tipo Kit no crea orden de fabricación; el albarán lista los componentes para su envío directo.' }
+      ]);
+
+      const globalExam = [
+        { q: 'Tras editar `/etc/systemd/system/odoo.service`, ¿qué comando es obligatorio antes de reiniciar el servicio?', opts: ['systemctl daemon-reload', 'systemctl format-db', 'apt purge odoo', 'chmod 777 /etc'], ans: 0, exp: 'systemd cachea los archivos .service; daemon-reload recarga la definición modificada.' },
+        { q: '¿Qué directiva moderna de `systemd` sustituye al obsoleto `PermissionsStartOnly=true`?', opts: ['Prefijo + en ExecStartPre', 'Usar User=root en todo', 'Eliminar la sección [Unit]', 'Añadir Type=forking'], ans: 0, exp: 'Anteponer + (ej. ExecStartPre=+/bin/mkdir ...) eleva privilegios solo para ese comando concreto.' },
+        { q: '¿Para qué sirve configurar `list_db = False` en `odoo.conf` en un servidor de producción?', opts: ['Borra todas las bases de datos', 'Oculta el gestor web /web/database/manager', 'Desactiva el módulo de ventas', 'Impide usar PostgreSQL'], ans: 1, exp: 'list_db = False bloquea el acceso público al gestor de bases de datos por seguridad.' },
+        { q: '¿Qué regla empírica oficial recomienda Odoo para calcular `workers` en modo multiproceso?', opts: ['workers = 0 siempre', 'workers = (2 × CPU) + 1', 'workers = 100 fijos', 'workers = CPU / 2'], ans: 1, exp: 'En producción, workers > 0 evita el cuello de botella del GIL y levanta el worker gevent; la guía parte de (2 × núcleos) + 1.' },
+        { q: '¿Qué parámetro de `odoo.conf` permite aislar una instancia de test para que no vea las BDs de producción?', opts: ['addons_path', 'dbfilter', 'logfile', 'proxy_mode'], ans: 1, exp: 'dbfilter aplica una expresión regular (ej. ^odoo_test$) limitando las bases de datos visibles por esa instancia.' },
+        { q: '¿Qué sucede si creas un empleado en `hr.employee` sin asignarle ningún `res.users`?', opts: ['Odoo impide guardarlo', 'Existe en RRHH sin consumir licencia', 'Se borra automáticamente a las 2 h', 'No puede pertenecer a un departamento'], ans: 1, exp: 'Solo los Usuarios Internos (res.users) consumen licencia; un empleado sin login existe perfectamente en RRHH.' },
+        { q: '¿Qué campo de `hr.employee` construye la jerarquía del organigrama de la empresa?', opts: ['parent_id', 'gevent_port', 'list_db', 'partner_ids'], ans: 0, exp: 'parent_id referencia al empleado responsable (mando directo), generando el árbol del organigrama.' },
+        { q: 'En Odoo 18, ¿en qué estado debe estar un `hr.contract` para que Odoo genere entradas de trabajo y nóminas?', opts: ['draft (Nuevo)', 'open (En proceso)', 'close (Expirado)', 'cancel (Cancelado)'], ans: 1, exp: 'Solo los contratos en estado open (En proceso) se consideran vigentes para nóminas.' },
+        { q: 'Si una empresa usa Odoo Community y necesita gestionar nóminas, ¿qué alternativa open source existe?', opts: ['Usar el módulo OCA/payroll', 'Activar hr_payroll gratis', 'Usar el módulo Flota', 'No existe ninguna alternativa'], ans: 0, exp: 'hr_payroll oficial es Enterprise; la Odoo Community Association mantiene el repositorio comunitario OCA/payroll.' },
+        { q: 'En `hr_holidays`, ¿qué diferencia a una asignación devengada (Accrual) de una regular?', opts: ['La devengada acumula días progresivamente', 'La regular requiere Enterprise obligatoriamente', 'La devengada no permite vacaciones pagadas', 'No tienen ninguna diferencia'], ans: 0, exp: 'Un Accrual Plan va sumando saldo por mes/horas trabajadas frente a la asignación regular que otorga todo de golpe.' },
+        { q: '¿Qué modelo técnico respalda las Reglas de Automatización en Odoo 17–19?', opts: ['base.automation', 'hr.version', 'mrp.bom', 'fleet.vehicle'], ans: 0, exp: 'El módulo base_automation (modelo base.automation) ejecuta acciones al crear, actualizar o por tiempo/webhook.' },
+        { q: 'En el cuerpo HTML (`body_html`) de una plantilla `mail.template` en Odoo 18/19, ¿qué etiqueta imprime un campo dinámico?', opts: ['<t t-out="object.employee_id.name"/>', '${object.employee_id.name}', '<%= object.name %>', '#{object.name}'], ans: 0, exp: 'El cuerpo HTML de mail.template usa el motor QWeb con <t t-out="..."/> (y los campos inline usan {{ ... }}).' },
+        { q: 'En el asiento contable español (PGC) de una nómina, ¿qué cuenta recoge la suma de Seguridad Social de empresa + trabajador?', opts: ['640 (Debe)', '642 (Debe)', '476 (Haber)', '465 (Haber)'], ans: 2, exp: '476 (Organismos de la Seguridad Social, acreedores) agrupa en el Haber tanto la cuota patronal (642) como la obrera.' },
+        { q: 'En una nómina de 2.000 € brutos con 120 € de SS trabajador, 300 € de IRPF y 100 € de anticipo, ¿cuánto va a la cuenta `465` (Neto)?', opts: ['1.480 €', '1.580 €', '2.000 €', '1.880 €'], ans: 0, exp: '2.000 − 120 (SS) − 300 (IRPF) − 100 (Anticipo 460) = 1.480 € en la cuenta 465.' },
+        { q: 'En `hr_payroll`, ¿qué paso contable es imprescindible antes de marcar una nómina como Pagada?', opts: ['Borrar el contrato', 'Publicar (Post) el asiento account.move', 'Desactivar PostgreSQL', 'Cambiar el idioma a inglés'], ans: 1, exp: 'El asiento generado por la nómina nace en borrador y debe confirmarse/publicarse (Post) para contabilizarse y pagarse.' },
+        { q: 'En `calendar.event`, ¿qué campo almacena los recordatorios de notificación o email antes de una reunión?', opts: ['alarm_ids (calendar.alarm)', 'addons_path', 'dbfilter', 'salary_rule_ids'], ans: 0, exp: 'alarm_ids enlaza con calendar.alarm (avisos X minutos/horas antes por notificación, correo o SMS).' },
+        { q: 'En el Manual Básico de Odoo, al dar de alta una venta nueva y pulsar Guardar, ¿en qué estado nace realmente?', opts: ['Factura pagada', 'Presupuesto (cotización)', 'Orden de compra', 'Asiento publicado'], ans: 1, exp: 'En Odoo toda venta nace como Presupuesto hasta enviarlo y confirmarlo como Pedido de Venta.' },
+        { q: '¿Qué ruta de Inventario debes desarchivar manualmente en Odoo 18/19 para fabricar o comprar automáticamente cada pedido sin stock?', opts: ['Contra Stock (MTS)', 'Reabastecer bajo pedido (MTO)', 'Solo Comprar', 'Drop-shipping interno'], ans: 1, exp: 'MTO (Make To Order / Replenish on Order) viene archivada por defecto en Odoo 18/19 y requiere activar Rutas multietapa.' },
+        { q: 'En una factura de venta española en Odoo (PGC), ¿qué cuentas corresponden a Clientes e IVA repercutido?', opts: ['430 (Clientes) y 477 (IVA repercutido)', '640 (Clientes) y 642 (IVA)', '465 (Clientes) y 4751 (IVA)', '100 (Clientes) y 200 (IVA)'], ans: 0, exp: 'En el PGC español las cuentas de clientes comienzan por 430 y el IVA repercutido se contabiliza en la 477.' },
+        { q: 'En Odoo CRM, ¿para qué sirve activar la opción «Iniciativas» (*Leads*) en los ajustes?', opts: ['Para emitir nóminas automáticas', 'Añadir un paso previo de cualificación antes de crear Oportunidades', 'Desactivar las etapas del Kanban', 'Eliminar el correo electrónico'], ans: 1, exp: 'Las Iniciativas actúan como filtro previo para prospectos fríos antes de convertirlos en Oportunidades del embudo.' }
+      ];
+
+      let examOrder = globalExam.map((_, i) => i), examOk = 0;
+      function mountExam() {
+        examOk = 0;
+        document.getElementById('exam-score').textContent = `0 / ${globalExam.length}`;
+        renderQuiz('exam-container', examOrder.map(i => globalExam[i]), (ok) => {
+          if (ok) examOk++;
+          document.getElementById('exam-score').textContent = `${examOk} / ${globalExam.length}`;
+        });
+      }
+      mountExam();
+      document.getElementById('exam-reset').addEventListener('click', mountExam);
+      document.getElementById('exam-shuffle').addEventListener('click', () => {
+        for (let i = examOrder.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [examOrder[i], examOrder[j]] = [examOrder[j], examOrder[i]];
+        }
+        mountExam();
+      });
+    })();
+  </script>
+</body>
+</html>
