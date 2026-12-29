@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PSP · RA-3 — 20 Ejercicios Progresivos de Red (TCP, Multihilo, UDP y LAN/WSL)</title>
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg?v=2" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../dam2-neobrutal.css" />
+  <script src="../dam2-neobrutal.js" data-back="../../asignatura.html?id=psp" data-back-label="← VOLVER A PSP (RA-3)" data-tag="PSP · RA-3 · 20 EJERCICIOS"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; line-height: 1.58; min-height: 100vh; }
+    button, input, select { font-family: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 3px solid var(--nb-accent-2); outline-offset: 2px; }
+
+    .topbar {
+      position: sticky; top: 46px; z-index: 30;
+      padding: 0.65rem 1.25rem; display: flex; justify-content: space-between; align-items: center; gap: 0.7rem; flex-wrap: wrap;
+    }
+    .tb-brand { font-family: 'Archivo Black', sans-serif; font-size: 0.96rem; }
+    .tb-stats { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; font-family: 'Space Mono', monospace; font-size: 0.74rem; font-weight: 800; }
+    .stat-pill { padding: 0.3rem 0.65rem; background: var(--nb-surface-alt); border: 2.5px solid var(--nb-border); }
+    .prog-track { height: 5px; background: #27272a; }
+    .prog-fill { height: 100%; width: 0%; transition: width 260ms ease; }
+
+    .wrap { max-width: 1060px; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
+    .hero { padding: 1.65rem 1.8rem; margin-bottom: 1.35rem; }
+    .hero h1 { margin: 0.45rem 0 0.5rem; font-size: clamp(1.5rem, 3vw, 2.2rem); line-height: 1.06; }
+    .hero p { margin: 0; max-width: 68ch; font-size: 0.95rem; }
+    .chips { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+    .chip { padding: 0.18rem 0.55rem; font-family: 'Space Mono', monospace; font-size: 0.67rem; font-weight: 800; }
+
+    .filters { display: flex; gap: 0.45rem; flex-wrap: wrap; margin-bottom: 1.3rem; }
+    .filter-btn { padding: 0.38rem 0.72rem; background: var(--nb-surface); color: var(--nb-ink); font-size: 0.72rem; }
+
+    .level-banner {
+      padding: 0.85rem 1.15rem; margin: 1.6rem 0 0.9rem;
+      background: #111111; color: #ffffff;
+      display: flex; justify-content: space-between; align-items: center; gap: 0.7rem; flex-wrap: wrap;
+    }
+    .level-banner h2 { margin: 0; font-size: 1.12rem; color: var(--nb-accent); text-transform: uppercase; }
+    .level-banner span { font-family: 'Space Mono', monospace; font-size: 0.7rem; color: #d4d4d8; }
+
+    .ex-card { padding: 1.25rem 1.35rem; margin-bottom: 1rem; transition: transform 110ms ease; }
+    .ex-card.hidden { display: none; }
+    .ex-top { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 0.55rem; }
+    .ex-badge {
+      padding: 0.16rem 0.55rem; background: var(--nb-accent); color: #111111;
+      border: 2px solid var(--nb-border); font-family: 'Space Mono', monospace; font-size: 0.67rem; font-weight: 800;
+    }
+    .ex-status { font-family: 'Space Mono', monospace; font-size: 0.7rem; font-weight: 800; padding: 0.16rem 0.5rem; border: 2px solid var(--nb-border); background: var(--nb-surface-alt); }
+    .ex-status.ok { background: var(--nb-accent); color: #111111; }
+    .ex-card h3 { margin: 0.2rem 0 0.45rem; font-family: 'Archivo Black', sans-serif; font-size: 1.08rem; }
+    .ex-prompt { margin: 0 0 0.75rem; font-size: 0.89rem; color: var(--text-soft); }
+
+    .bug-code { border: 2.5px solid var(--nb-border); background: #111111; padding: 0.5rem 0; margin: 0.6rem 0; }
+    .bug-line {
+      width: 100%; text-align: left; display: flex; gap: 0.75rem; align-items: baseline;
+      padding: 0.34rem 0.85rem; background: transparent; border: 0; color: #f4f4f0;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.8rem;
+    }
+    .bug-line:hover { background: rgba(198,255,0,0.14); }
+    .bug-line.ok { background: #c6ff00 !important; color: #111111 !important; font-weight: 800; }
+    .bug-line.bad { background: #ff4500 !important; color: #ffffff !important; }
+    .ln { opacity: 0.45; min-width: 18px; user-select: none; }
+
+    .fill-box {
+      padding: 0.9rem 1rem; background: #111111; color: #f4f4f0; border: 2.5px solid var(--nb-border);
+      font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; line-height: 1.75; overflow-x: auto; white-space: pre-wrap;
+    }
+    .fill-in {
+      width: 175px; padding: 0.16rem 0.42rem; border: 2px solid var(--nb-accent); background: #1c1c20; color: #c6ff00;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; font-weight: 700;
+    }
+
+    .opts { display: grid; gap: 0.45rem; margin: 0.6rem 0; }
+    .opt-btn {
+      width: 100%; text-align: left; padding: 0.55rem 0.75rem; font-size: 0.84rem; font-weight: 600;
+      background: var(--nb-surface-alt); color: var(--nb-ink); border: 2px solid var(--nb-border);
+    }
+    .opt-btn:hover:not(:disabled) { background: var(--nb-accent); color: #111111; }
+    .opt-btn.ok { background: #c6ff00 !important; color: #111111 !important; font-weight: 800; }
+    .opt-btn.bad { background: #ff4500 !important; color: #ffffff !important; }
+
+    .ex-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.75rem; }
+    .btn { padding: 0.42rem 0.78rem; font-size: 0.75rem; background: var(--nb-surface); color: var(--nb-ink); }
+    .fb { margin-top: 0.65rem; padding: 0.6rem 0.8rem; font-size: 0.84rem; font-weight: 700; display: none; border-left: 4px solid var(--nb-border); background: var(--nb-surface-alt); }
+    .fb.show { display: block; }
+
+    .sol-box { display: none; margin-top: 0.75rem; border: 2.5px solid var(--nb-border); background: #111111; color: #f4f4f0; }
+    .sol-box.open { display: block; }
+    .sol-bar { padding: 0.42rem 0.8rem; background: #1c1c20; display: flex; justify-content: space-between; align-items: center; font-family: 'Space Mono', monospace; font-size: 0.7rem; color: var(--nb-accent); font-weight: 800; }
+    .sol-box pre { margin: 0; padding: 0.85rem 1rem; overflow-x: auto; font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; line-height: 1.5; }
+    .copy-sol { padding: 0.18rem 0.5rem; background: var(--nb-accent); color: #111; border: 2px solid #000; font-family: 'Space Mono', monospace; font-size: 0.66rem; font-weight: 800; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="tb-brand">PSP · RA-3 · DOJO 20 EJERCICIOS</div>
+    <div class="tb-stats">
+      <span class="stat-pill" id="stat-done">0 / 20 RESUELTOS</span>
+      <span class="stat-pill" id="stat-xp">0 XP</span>
+      <a class="btn" href="./ra3-guia.html" style="text-decoration:none;">← VOLVER A GUÍA RA-3</a>
+    </div>
+  </header>
+  <div class="prog-track"><div class="prog-fill" id="prog-fill"></div></div>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="chips">
+        <span class="chip">5 NIVELES PROGRESIVOS</span>
+        <span class="chip">TCP · MULTIHILO · MINI-CHAT · UDP</span>
+        <span class="chip">LAN 2 PCs · WSL 2 · WIRESHARK</span>
+      </div>
+      <h1>20 Ejercicios Progresivos PSP RA-3 (Sockets en Java 21)</h1>
+      <p>Entrena exactamente los fallos y retos de las 4 sesiones de clase y las guías prácticas: <strong>trampas de <code>PrintWriter</code> y <code>DatagramPacket</code></strong>, <strong>Mini-Chat seguro</strong>, <strong>protocolos TCP</strong>, <strong>reintentos UDP</strong> y <strong>laboratorios reales en LAN/WSL 2</strong>.</p>
+    </section>
+
+    <div class="filters" role="group" aria-label="Filtrar ejercicios por nivel">
+      <button class="filter-btn active" data-lvl="all" type="button">TODOS (20)</button>
+      <button class="filter-btn" data-lvl="1" type="button">N1 · CAZA EL BUG (4)</button>
+      <button class="filter-btn" data-lvl="2" type="button">N2 · COMPLETA CÓDIGO (4)</button>
+      <button class="filter-btn" data-lvl="3" type="button">N3 · DIAGNÓSTICO RED (4)</button>
+      <button class="filter-btn" data-lvl="4" type="button">N4 · RETOS JAVA 21 (5)</button>
+      <button class="filter-btn" data-lvl="5" type="button">N5 · LABS LAN / WIRESHARK (3)</button>
+    </div>
+
+    <!-- ==================== NIVEL 1 ==================== -->
+    <div class="level-banner" data-banner="1"><h2>Nivel 1 · Caza la línea culpable</h2><span>Toca el fallo exacto de TCP, Mini-Chat y UDP (+50 XP c/u)</span></div>
+
+    <article class="ex-card" data-ex="e01" data-lvl="1">
+      <div class="ex-top"><span class="ex-badge">E01 · TCP AUTOFLUSH</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>El cliente envía un mensaje con <code>\n</code> pero ambos se quedan congelados</h3>
+      <p class="ex-prompt">Aunque <code>autoFlush = true</code> está activado, el servidor nunca sale de <code>readLine()</code>. Toca la línea culpable.</p>
+      <div class="bug-code" data-bug="3" data-ok="Exacto: en PrintWriter, autoFlush=true SOLO vacía el búfer en println(), printf() y format(), NUNCA en print() (aunque lleve \\n). Cambia a out.println(\"Hola\")." data-bad="Esa línea es correcta; revisa qué método de escritura no dispara el autoFlush en PrintWriter.">
+        <button class="bug-line" data-i="1" type="button"><span class="ln">1</span>PrintWriter out = new PrintWriter(</button>
+        <button class="bug-line" data-i="2" type="button"><span class="ln">2</span>    socket.getOutputStream(), true, StandardCharsets.UTF_8);</button>
+        <button class="bug-line" data-i="3" type="button"><span class="ln">3</span>out.print("Hola servidor\n");</button>
+        <button class="bug-line" data-i="4" type="button"><span class="ln">4</span>String resp = in.readLine();</button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e02" data-lvl="1">
+      <div class="ex-top"><span class="ex-badge">E02 · SO_REUSEADDR</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Al reiniciar rápido el servidor sigue saltando <code>BindException</code></h3>
+      <p class="ex-prompt">El alumno quiso activar <code>SO_REUSEADDR</code> contra <code>TIME_WAIT</code>, pero no surte efecto. Toca la línea culpable.</p>
+      <div class="bug-code" data-bug="2" data-ok="¡Bingo! new ServerSocket(50000) ya enlaza (bind) el puerto en el constructor. setReuseAddress(true) DEBE llamarse antes de bind() usando new ServerSocket() sin argumentos." data-bad="Fíjate en el orden: el constructor ServerSocket(50000) ya ejecutó bind() antes de configurar la opción.">
+        <button class="bug-line" data-i="1" type="button"><span class="ln">1</span>ServerSocket srv = new ServerSocket(50000);</button>
+        <button class="bug-line" data-i="2" type="button"><span class="ln">2</span>srv.setReuseAddress(true);</button>
+        <button class="bug-line" data-i="3" type="button"><span class="ln">3</span>Socket cli = srv.accept();</button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e03" data-lvl="1">
+      <div class="ex-top"><span class="ex-badge">E03 · MINI-CHAT BROADCAST</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>El Mini-Chat lanza <code>ConcurrentModificationException</code> cuando alguien sale</h3>
+      <p class="ex-prompt">La lista está envuelta con <code>Collections.synchronizedList</code>, pero falla al difundir. Toca la línea donde estalla.</p>
+      <div class="bug-code" data-bug="3" data-ok="Exacto: recorrer Collections.synchronizedList con for-each sin synchronized(clientes) NO es thread-safe y lanza CME. Usa ConcurrentHashMap.newKeySet() o CopyOnWriteArrayList." data-bad="La creación de la lista o el println no son el punto donde falla el iterador concurrente.">
+        <button class="bug-line" data-i="1" type="button"><span class="ln">1</span>static List&lt;PrintWriter&gt; clientes = Collections.synchronizedList(new ArrayList&lt;&gt;());</button>
+        <button class="bug-line" data-i="2" type="button"><span class="ln">2</span>static void difundir(String msg) {</button>
+        <button class="bug-line" data-i="3" type="button"><span class="ln">3</span>    for (PrintWriter pw : clientes) {</button>
+        <button class="bug-line" data-i="4" type="button"><span class="ln">4</span>        pw.println(msg);</button>
+        <button class="bug-line" data-i="5" type="button"><span class="ln">5</span>    }</button>
+        <button class="bug-line" data-i="6" type="button"><span class="ln">6</span>}</button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e04" data-lvl="1">
+      <div class="ex-top"><span class="ex-badge">E04 · UDP TRAMPA DE BUCLE</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Tras recibir <code>"OK"</code> (2 B), todos los paquetes siguientes llegan cortados a 2 letras</h3>
+      <p class="ex-prompt">El servidor UDP funciona bien al principio, pero tras un paquete corto se trunca todo sin excepción. Toca la línea culpable.</p>
+      <div class="bug-code" data-bug="2" data-ok="¡Genial! Declarar DatagramPacket fuera del while y reutilizarlo sin pet.setLength(buf.length) hace que receive() encoja su longitud interna a 2 B permanentemente. Crea un new DatagramPacket dentro del bucle o llama a setLength()." data-bad="Mira qué objeto se declara fuera del bucle y conserva la longitud del último datagrama recibido.">
+        <button class="bug-line" data-i="1" type="button"><span class="ln">1</span>byte[] buf = new byte[1024];</button>
+        <button class="bug-line" data-i="2" type="button"><span class="ln">2</span>DatagramPacket pet = new DatagramPacket(buf, buf.length);</button>
+        <button class="bug-line" data-i="3" type="button"><span class="ln">3</span>while (true) {</button>
+        <button class="bug-line" data-i="4" type="button"><span class="ln">4</span>    socket.receive(pet);</button>
+        <button class="bug-line" data-i="5" type="button"><span class="ln">5</span>    String s = new String(pet.getData(), pet.getOffset(), pet.getLength(), StandardCharsets.UTF_8);</button>
+        <button class="bug-line" data-i="6" type="button"><span class="ln">6</span>}</button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <!-- ==================== NIVEL 2 ==================== -->
+    <div class="level-banner" data-banner="2"><h2>Nivel 2 · Completa el código exacto</h2><span>Rellena los huecos clave de java.net (+60 XP c/u)</span></div>
+
+    <article class="ex-card" data-ex="e05" data-lvl="2">
+      <div class="ex-top"><span class="ex-badge">E05 · FLUJOS TCP UTF-8</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Abre flujos de texto UTF-8 con autoFlush y comprueba cierre limpio</h3>
+      <div class="fill-box">PrintWriter out = new PrintWriter(
+    socket.getOutputStream(), <input class="fill-in" data-ans="true" placeholder="boolean" />, StandardCharsets.<input class="fill-in" data-ans="UTF_8" placeholder="charset" />);
+String linea;
+while ((linea = in.<input class="fill-in" data-ans="readLine()" placeholder="método" />) != null) {
+    out.println("ECO: " + linea);
+}</div>
+      <div class="ex-actions"><button class="btn primary check-fill" type="button">COMPROBAR HUECOS</button></div>
+      <div class="fb" data-ok="Perfecto: autoFlush=true, StandardCharsets.UTF_8 y in.readLine() devolviendo null al cierre TCP limpio (FIN)."></div>
+    </article>
+
+    <article class="ex-card" data-ex="e06" data-lvl="2">
+      <div class="ex-top"><span class="ex-badge">E06 · SERVIDOR MULTIHILO JAVA 21</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Acepta conexiones y delégalas a Virtual Threads (JEP 444)</h3>
+      <div class="fill-box">try (ServerSocket srv = new ServerSocket(50000);
+     ExecutorService pool = Executors.<input class="fill-in" data-ans="newVirtualThreadPerTaskExecutor" placeholder="método Executors" />()) {
+    while (true) {
+        Socket cli = srv.<input class="fill-in" data-ans="accept()" placeholder="bloquea hasta cliente" />;
+        pool.submit(new Trabajador(cli));
+    }
+}</div>
+      <div class="ex-actions"><button class="btn primary check-fill" type="button">COMPROBAR HUECOS</button></div>
+      <div class="fb" data-ok="¡Exacto! newVirtualThreadPerTaskExecutor() + srv.accept() combina código sencillo con escalabilidad a miles de sockets."></div>
+    </article>
+
+    <article class="ex-card" data-ex="e07" data-lvl="2">
+      <div class="ex-top"><span class="ex-badge">E07 · RESPUESTA ECO UDP</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Decodifica solo los bytes válidos y responde al remitente exacto</h3>
+      <div class="fill-box">String msg = new String(
+    pet.getData(), pet.getOffset(), pet.<input class="fill-in" data-ans="getLength()" placeholder="bytes reales" />, StandardCharsets.UTF_8);
+byte[] respBytes = ("ECO: " + msg).getBytes(StandardCharsets.UTF_8);
+DatagramPacket resp = new DatagramPacket(
+    respBytes, respBytes.length, pet.<input class="fill-in" data-ans="getAddress()" placeholder="IP cliente" />, pet.<input class="fill-in" data-ans="getPort()" placeholder="puerto cliente" />);</div>
+      <div class="ex-actions"><button class="btn primary check-fill" type="button">COMPROBAR HUECOS</button></div>
+      <div class="fb" data-ok="Clave en UDP: pet.getLength() evita leer basura del buffer y pet.getAddress()/getPort() responde al puerto efímero del cliente."></div>
+    </article>
+
+    <article class="ex-card" data-ex="e08" data-lvl="2">
+      <div class="ex-top"><span class="ex-badge">E08 · TIMEOUT CLIENTE UDP</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Evita que <code>receive()</code> se bloquee eternamente en UDP</h3>
+      <div class="fill-box">try (DatagramSocket socket = new DatagramSocket()) {
+    socket.<input class="fill-in" data-ans="setSoTimeout" placeholder="configurar plazo" />(2000);
+    socket.send(envio);
+    try {
+        socket.receive(resp);
+    } catch (<input class="fill-in" data-ans="SocketTimeoutException" placeholder="excepción" /> e) {
+        System.out.println("Sin respuesta en 2 s — reintentando...");
+    }
+}</div>
+      <div class="ex-actions"><button class="btn primary check-fill" type="button">COMPROBAR HUECOS</button></div>
+      <div class="fb" data-ok="Bien hecho: setSoTimeout(2000) lanza SocketTimeoutException pero deja el socket abierto y listo para reintentar."></div>
+    </article>
+
+    <!-- ==================== NIVEL 3 ==================== -->
+    <div class="level-banner" data-banner="3"><h2>Nivel 3 · Diagnóstico de Excepciones, MTU y Red</h2><span>Elige el diagnóstico exacto (+70 XP c/u)</span></div>
+
+    <article class="ex-card" data-ex="e09" data-lvl="3">
+      <div class="ex-top"><span class="ex-badge">E09 · REFUSED vs TIMEOUT</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Tu compañero ejecuta <code>java ClienteEcoTCP 192.168.1.34</code> y la consola se queda congelada 30 s sin error inmediato</h3>
+      <p class="ex-prompt">Si el servidor estuviera apagado y sin firewall, habría saltado <code>Connection refused</code> en 1 ms. ¿Cuál es la causa más probable del cuelgue largo?</p>
+      <div class="opts" data-ans="1" data-ok="Windows Defender Firewall descarta (DROP) en silencio los paquetes entrantes al puerto 50000 sin responder RST, por eso el cliente reintenta SYN hasta agotar el timeout.">
+        <button class="opt-btn" data-i="0" type="button">A) El servidor olvidó llamar a <code>setReuseAddress(true)</code> antes de <code>bind()</code></button>
+        <button class="opt-btn" data-i="1" type="button">B) El Firewall de Windows en el servidor está bloqueando (DROP) el puerto 50000</button>
+        <button class="opt-btn" data-i="2" type="button">C) El cliente usó <code>UTF_8</code> y el servidor usó ISO-8859-1</button>
+        <button class="opt-btn" data-i="3" type="button">D) El puerto 50000 pertenece al rango privilegiado <code>0–1023</code></button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e10" data-lvl="3">
+      <div class="ex-top"><span class="ex-badge">E10 · CÁLCULO MTU ETHERNET</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Diseñas un protocolo de telemetría por UDP IPv4 sobre Ethernet (MTU = 1.500 B)</h3>
+      <p class="ex-prompt">¿Cuál es el tamaño máximo de carga útil (<em>payload</em>) por datagrama para garantizar que NO haya fragmentación IP?</p>
+      <div class="opts" data-ans="2" data-ok="1.500 B (MTU Ethernet) − 20 B (cabecera IPv4) − 8 B (cabecera UDP) = 1.472 B. Si se fragmenta en IP y se pierde 1 fragmento, se pierde el datagrama completo.">
+        <button class="opt-btn" data-i="0" type="button">A) 65.507 bytes (máximo teórico IPv4)</button>
+        <button class="opt-btn" data-i="1" type="button">B) 1.500 bytes (igual al MTU completo)</button>
+        <button class="opt-btn" data-i="2" type="button">C) 1.472 bytes (1.500 − 20 IP − 8 UDP)</button>
+        <button class="opt-btn" data-i="3" type="button">D) 1.460 bytes (como el MSS de TCP)</button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e11" data-lvl="3">
+      <div class="ex-top"><span class="ex-badge">E11 · TRAMPA WSL 2 + UDP</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Arrancas <code>ServidorEcoUDP</code> dentro de WSL 2 y tu compañero intenta enviarle datagramas desde otro PC</h3>
+      <p class="ex-prompt">Ya configuraste <code>netsh interface portproxy add v4tov4 ...</code> y regla Firewall, pero UDP sigue sin llegar. ¿Por qué?</p>
+      <div class="opts" data-ans="0" data-ok="Exacto: según Microsoft Learn, netsh interface portproxy SOLO soporta TCP (nunca reenvía UDP). Para UDP en 2 PCs activa networkingMode=mirrored en .wslconfig o ejecuta Java directamente en Windows.">
+        <button class="opt-btn" data-i="0" type="button">A) <code>netsh interface portproxy</code> solo reenvía TCP y no soporta UDP; hace falta <code>networkingMode=mirrored</code> o Windows</button>
+        <button class="opt-btn" data-i="1" type="button">B) UDP nunca puede salir de una red local hacia otro ordenador de la misma subred</button>
+        <button class="opt-btn" data-i="2" type="button">C) <code>DatagramSocket(50000)</code> en Java solo escucha en <code>127.0.0.1</code></button>
+        <button class="opt-btn" data-i="3" type="button">D) Falta llamar a <code>servidor.accept()</code> antes de <code>receive()</code></button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e12" data-lvl="3">
+      <div class="ex-top"><span class="ex-badge">E12 · FIN vs RST</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Un cliente TCP envía su consulta, llama a <code>socket.shutdownOutput()</code> y luego espera respuesta en <code>in.readLine()</code></h3>
+      <p class="ex-prompt">¿Qué recibe el servidor al llegar al final de la consulta del cliente?</p>
+      <div class="opts" data-ans="3" data-ok="shutdownOutput() hace un half-close TCP enviando FIN: el servidor ve EOF (readLine() == null), procesa la petición y todavía puede enviar su respuesta por el canal inverso.">
+        <button class="opt-btn" data-i="0" type="button">A) Salta <code>SocketException: Connection reset</code> de inmediato</button>
+        <button class="opt-btn" data-i="1" type="button">B) El servidor ya no puede responder porque ambos canales se cerraron</button>
+        <button class="opt-btn" data-i="2" type="button">C) Salta <code>SocketTimeoutException</code> al cabo de 1 segundo</button>
+        <button class="opt-btn" data-i="3" type="button">D) El servidor recibe <code>in.readLine() == null</code> (FIN) y puede enviar su respuesta</button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <!-- ==================== NIVEL 4 ==================== -->
+    <div class="level-banner" data-banner="4"><h2>Nivel 4 · Retos Java 21 con Solución Comentada</h2><span>Todos los retos de taller de las Sesiones 2, 3 y 4 (+100 XP c/u)</span></div>
+
+    <article class="ex-card" data-ex="e13" data-lvl="4">
+      <div class="ex-top"><span class="ex-badge">E13 · RETO SESIÓN 2</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Mini-protocolo TCP: <code>MAYUS</code>, <code>INVERTIR</code>, <code>CONTAR</code>, <code>HORA</code> y <code>FIN</code></h3>
+      <p class="ex-prompt">Unifica los 4 primeros retos de la Sesión 2 en un único bucle de servidor TCP usando <code>switch</code> moderno de Java 21 y UTF-8 explícito.</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER SOLUCIÓN COMENTADA</button>
+        <button class="btn primary mark-lab" type="button">MARCAR HECHO (+100 XP)</button>
+      </div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>DespachadorProtocoloTCP.java</span><button class="copy-sol" type="button">Copiar</button></div>
+        <pre><code>String linea;
+while ((linea = in.readLine()) != null) {
+    String[] partes = linea.trim().split("\\s+", 2);
+    String cmd = partes[0].toUpperCase();
+    String arg = (partes.length &gt; 1) ? partes[1] : "";
+
+    String resp = switch (cmd) {
+        case "MAYUS"    -&gt; arg.toUpperCase();
+        case "INVERTIR" -&gt; new StringBuilder(arg).reverse().toString();
+        case "CONTAR"   -&gt; "chars=" + arg.length()
+                         + " palabras=" + (arg.isBlank() ? 0 : arg.split("\\s+").length);
+        case "HORA"     -&gt; java.time.LocalTime.now().withNano(0).toString();
+        case "FIN"      -&gt; "ADIOS";
+        default         -&gt; "ERR comando no reconocido: " + cmd;
+    };
+    out.println(resp); // println dispara autoFlush
+    if ("FIN".equals(cmd)) break;
+}</code></pre>
+      </div>
+    </article>
+
+    <article class="ex-card" data-ex="e14" data-lvl="4">
+      <div class="ex-top"><span class="ex-badge">E14 · RETO SESIÓN 3</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Servidor TCP Multihilo con Virtual Threads (Java 21) + <code>AtomicInteger</code></h3>
+      <p class="ex-prompt">Atiende clientes concurrentes con <code>Executors.newVirtualThreadPerTaskExecutor()</code> manteniendo un contador global de mensajes sin condición de carrera.</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER SOLUCIÓN COMENTADA</button>
+        <button class="btn primary mark-lab" type="button">MARCAR HECHO (+100 XP)</button>
+      </div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>ServidorVirtualTCP.java</span><button class="copy-sol" type="button">Copiar</button></div>
+        <pre><code>AtomicInteger mensajes = new AtomicInteger(0);
+try (ServerSocket srv = new ServerSocket();
+     ExecutorService pool = Executors.newVirtualThreadPerTaskExecutor()) {
+    srv.setReuseAddress(true);
+    srv.bind(new InetSocketAddress(50000), 50);
+
+    while (true) {
+        Socket cli = srv.accept();
+        pool.submit(() -&gt; {
+            try (Socket s = cli;
+                 BufferedReader in = new BufferedReader(
+                     new InputStreamReader(s.getInputStream(), StandardCharsets.UTF_8));
+                 PrintWriter out = new PrintWriter(
+                     s.getOutputStream(), true, StandardCharsets.UTF_8)) {
+                String l;
+                while ((l = in.readLine()) != null) {
+                    if ("FIN".equalsIgnoreCase(l)) break;
+                    int n = mensajes.incrementAndGet(); // atómico sin synchronized (sin pinning!)
+                    out.println("[#" + n + "] " + l);
+                }
+            } catch (IOException ignored) {}
+        });
+    }
+}</code></pre>
+      </div>
+    </article>
+
+    <article class="ex-card" data-ex="e15" data-lvl="4">
+      <div class="ex-top"><span class="ex-badge">E15 · RETO ESTRELLA SESIÓN 3</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Mini-Chat Broadcast TCP Seguro (sin <code>CME</code> ni clientes fantasma)</h3>
+      <p class="ex-prompt">Cada línea escrita por un cliente llega a todos los demás usando <code>ConcurrentHashMap.newKeySet()</code>, borrado garantizado en <code>finally</code> y detección de sockets caídos con <code>checkError()</code>.</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER SOLUCIÓN COMENTADA</button>
+        <button class="btn primary mark-lab" type="button">MARCAR HECHO (+100 XP)</button>
+      </div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>MiniChatServidor.java</span><button class="copy-sol" type="button">Copiar</button></div>
+        <pre><code>private static final Set&lt;PrintWriter&gt; sala = ConcurrentHashMap.newKeySet();
+
+static void broadcast(String msg) {
+    for (PrintWriter pw : sala) { // iterador weakly-consistent: jamás lanza CME
+        pw.println(msg);
+        if (pw.checkError()) sala.remove(pw); // PrintWriter silencia IOException → usa checkError()
+    }
+}
+
+static void atender(Socket cli, String nick) {
+    try (Socket s = cli;
+         BufferedReader in = new BufferedReader(
+             new InputStreamReader(s.getInputStream(), StandardCharsets.UTF_8));
+         PrintWriter out = new PrintWriter(s.getOutputStream(), true, StandardCharsets.UTF_8)) {
+        sala.add(out);
+        broadcast("*** " + nick + " ha entrado (" + sala.size() + " conectados)");
+        try {
+            String l;
+            while ((l = in.readLine()) != null) {
+                if ("FIN".equalsIgnoreCase(l)) break;
+                broadcast(nick + ": " + l);
+            }
+        } finally {
+            sala.remove(out); // SIEMPRE se limpia aunque el cliente cierre con Ctrl+C
+            broadcast("*** " + nick + " ha salido");
+        }
+    } catch (IOException ignored) {}
+}</code></pre>
+      </div>
+    </article>
+
+    <article class="ex-card" data-ex="e16" data-lvl="4">
+      <div class="ex-top"><span class="ex-badge">E16 · RETO SESIÓN 4</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Cliente UDP con <code>setSoTimeout(2000)</code> y 3 reintentos automáticos</h3>
+      <p class="ex-prompt">Implementa fiabilidad mínima en capa de aplicación sobre UDP: si vence el timeout, reenvía hasta 3 veces aprovechando que <code>SocketTimeoutException</code> deja el <code>DatagramSocket</code> vivo.</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER SOLUCIÓN COMENTADA</button>
+        <button class="btn primary mark-lab" type="button">MARCAR HECHO (+100 XP)</button>
+      </div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>ClienteUDPConReintentos.java</span><button class="copy-sol" type="button">Copiar</button></div>
+        <pre><code>try (DatagramSocket socket = new DatagramSocket()) {
+    socket.setSoTimeout(2_000);
+    InetAddress ip = InetAddress.getByName(args.length &gt; 0 ? args[0] : "localhost");
+    byte[] datos = "PING".getBytes(StandardCharsets.UTF_8);
+    DatagramPacket envio = new DatagramPacket(datos, datos.length, ip, 50000);
+
+    boolean recibido = false;
+    byte[] buf = new byte[1024];
+    for (int intento = 1; intento &lt;= 3 &amp;&amp; !recibido; intento++) {
+        socket.send(envio);
+        DatagramPacket resp = new DatagramPacket(buf, buf.length); // nuevo en cada intento
+        try {
+            socket.receive(resp);
+            String txt = new String(resp.getData(), resp.getOffset(), resp.getLength(), StandardCharsets.UTF_8);
+            System.out.println("Respuesta (intento " + intento + "): " + txt);
+            recibido = true;
+        } catch (SocketTimeoutException e) {
+            System.out.println("Timeout en intento " + intento + "/3...");
+        }
+    }
+    if (!recibido) System.out.println("Servidor inalcanzable tras 3 intentos.");
+}</code></pre>
+      </div>
+    </article>
+
+    <article class="ex-card" data-ex="e17" data-lvl="4">
+      <div class="ex-top"><span class="ex-badge">E17 · RETO GUÍA LAN</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Cliente TCP robusto para 2 PCs (<code>args[0]</code> + timeout de handshake y lectura)</h3>
+      <p class="ex-prompt">Acepta la IP por argumento, limita el tiempo de conexión a 5 s (para detectar un firewall rápidamente en vez de esperar 60 s) y la lectura a 10 s.</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER SOLUCIÓN COMENTADA</button>
+        <button class="btn primary mark-lab" type="button">MARCAR HECHO (+100 XP)</button>
+      </div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>ClienteTCPRobustoLAN.java</span><button class="copy-sol" type="button">Copiar</button></div>
+        <pre><code>String host = (args.length &gt; 0) ? args[0] : "localhost";
+int puerto = (args.length &gt; 1) ? Integer.parseInt(args[1]) : 50000;
+
+try (Socket s = new Socket()) {
+    s.connect(new InetSocketAddress(host, puerto), 5_000); // detecta firewall en 5 s!
+    s.setSoTimeout(10_000); // plazo máximo por cada readLine()
+    System.out.println("Conectado a " + s.getRemoteSocketAddress());
+    // Abrir BufferedReader + PrintWriter UTF-8 aquí...
+} catch (UnknownHostException e) {
+    System.err.println("Host desconocido: " + host);
+} catch (ConnectException e) {
+    System.err.println("Conexión rechazada (servidor apagado o puerto cerrado).");
+} catch (SocketTimeoutException e) {
+    System.err.println("Timeout (posible firewall DROP o IP WSL NAT aislada).");
+}</code></pre>
+      </div>
+    </article>
+
+    <!-- ==================== NIVEL 5 ==================== -->
+    <div class="level-banner" data-banner="5"><h2>Nivel 5 · Laboratorios Reales de Red, Wireshark y WSL 2</h2><span>Ejecútalos en tu máquina o con un compañero (+120 XP c/u)</span></div>
+
+    <article class="ex-card" data-ex="e18" data-lvl="5">
+      <div class="ex-top"><span class="ex-badge">E18 · LAB SS -TULNP + PUERTO 80</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Audita tus puertos abiertos con <code>ss -tulnp</code> y reproduce <code>BindException</code></h3>
+      <p class="ex-prompt">Arranca <code>ServidorEcoTCP</code>, comprueba que aparece en <code>0.0.0.0:50000</code> (o <code>*:50000</code>) y luego intenta abrir el puerto <code>80</code> sin <code>sudo</code> (Experimento 3 de <code>LEEME.md</code>).</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER COMANDOS DEL LAB</button>
+        <button class="btn primary mark-lab" type="button">MARCAR HECHO (+120 XP)</button>
+      </div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>Terminal Linux / WSL (ss reemplaza a netstat)</span><button class="copy-sol" type="button">Copiar</button></div>
+        <pre><code># 1) Ver todos los puertos TCP/UDP en escucha y el proceso Java asociado:
+ss -tulnp | grep java
+
+# 2) Ver direcciones IP reales de tus interfaces:
+ip addr
+
+# 3) En Windows PowerShell equivalente:
+netstat -ano | findstr 50000
+ipconfig</code></pre>
+      </div>
+    </article>
+
+    <article class="ex-card" data-ex="e19" data-lvl="5">
+      <div class="ex-top"><span class="ex-badge">E19 · LAB WIRESHARK</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Captura el 3-way handshake y comprueba el texto plano en Wireshark</h3>
+      <p class="ex-prompt">Abre Wireshark en la interfaz Wi-Fi/Ethernet (o <em>Adapter for loopback</em> en local), aplica el filtro de puerto y observa <code>SYN → SYN-ACK → ACK</code>, los datos sin cifrar y <code>FIN → ACK</code>.</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER FILTROS DEL LAB</button>
+        <button class="btn primary mark-lab" type="button">MARCAR HECHO (+120 XP)</button>
+      </div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>Filtros de visualización en Wireshark</span><button class="copy-sol" type="button">Copiar</button></div>
+        <pre><code># Para tu servidor TCP:
+tcp.port == 50000
+# Haz clic derecho en un paquete → Follow → TCP Stream para leer la conversación completa en claro.
+
+# Para tu servidor UDP:
+udp.port == 50000
+# Comprueba que NO hay SYN/ACK ni FIN: solo datagramas sueltos con cabecera de 8 bytes.</code></pre>
+      </div>
+    </article>
+
+    <article class="ex-card" data-ex="e20" data-lvl="5">
+      <div class="ex-top"><span class="ex-badge">E20 · LAB 2 ORDENADORES EN LAN (WSL 2)</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Conecta dos ordenadores reales (TCP y UDP) atravesando WSL 2 y Windows Firewall</h3>
+      <p class="ex-prompt">Configura <code>networkingMode=mirrored</code> en <code>.wslconfig</code>, abre TCP y UDP en Windows Defender Firewall, comprueba con <code>ping</code> y lanza el cliente desde el segundo PC.</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER COMANDOS DEL LAB</button>
+        <button class="btn primary mark-lab" type="button">MARCAR HECHO (+120 XP)</button>
+      </div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>PowerShell (Admin) + Cliente en PC 2</span><button class="copy-sol" type="button">Copiar</button></div>
+        <pre><code># PC 1 (Servidor) — PowerShell como Administrador:
+New-NetFirewallRule -DisplayName "PSP Lab TCP 50000" -Direction Inbound -LocalPort 50000 -Protocol TCP -Action Allow
+New-NetFirewallRule -DisplayName "PSP Lab UDP 50000" -Direction Inbound -LocalPort 50000 -Protocol UDP -Action Allow
+
+# Al acabar la práctica, elimina las reglas temporales:
+Remove-NetFirewallRule -DisplayName "PSP Lab TCP 50000"
+Remove-NetFirewallRule -DisplayName "PSP Lab UDP 50000"
+
+# PC 2 (Cliente) — verifica visibilidad y conecta usando la IP LAN real del PC 1:
+ping 192.168.1.34
+java ClienteEcoTCP 192.168.1.34</code></pre>
+      </div>
+    </article>
+  </main>
+
+  <script>
+    (() => {
+      const STORE = 'dam2_psp_ra3_ex_v1';
+      const load = () => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch { return {}; } };
+      const save = (s) => { try { localStorage.setItem(STORE, JSON.stringify(s)); } catch {} };
+      const done = load();
+      const cards = Array.from(document.querySelectorAll('.ex-card[data-ex]'));
+      const xpByLvl = { 1: 50, 2: 60, 3: 70, 4: 100, 5: 120 };
+
+      function sync() {
+        let n = 0, xp = 0;
+        cards.forEach(c => {
+          const ok = Boolean(done[c.dataset.ex]);
+          const st = c.querySelector('.ex-status');
+          if (st) { st.textContent = ok ? '✓ RESUELTO' : 'PENDIENTE'; st.classList.toggle('ok', ok); }
+          if (ok) { n++; xp += xpByLvl[Number(c.dataset.lvl)] || 50; }
+        });
+        document.getElementById('stat-done').textContent = `${n} / ${cards.length} RESUELTOS`;
+        document.getElementById('stat-xp').textContent = `${xp} XP`;
+        document.getElementById('prog-fill').style.width = Math.round((n / cards.length) * 100) + '%';
+      }
+      function markDone(card) { done[card.dataset.ex] = true; save(done); sync(); }
+
+      const fBtns = Array.from(document.querySelectorAll('.filter-btn'));
+      const banners = Array.from(document.querySelectorAll('.level-banner'));
+      fBtns.forEach(b => b.addEventListener('click', () => {
+        const lvl = b.dataset.lvl;
+        fBtns.forEach(x => x.classList.toggle('active', x === b));
+        cards.forEach(c => c.classList.toggle('hidden', lvl !== 'all' && c.dataset.lvl !== lvl));
+        banners.forEach(bn => { bn.style.display = (lvl === 'all' || bn.dataset.banner === lvl) ? '' : 'none'; });
+      }));
+
+      document.querySelectorAll('.bug-code').forEach(box => {
+        const card = box.closest('.ex-card'), fb = card.querySelector('.fb');
+        const target = box.dataset.bug;
+        const lines = Array.from(box.querySelectorAll('.bug-line'));
+        lines.forEach(ln => ln.addEventListener('click', () => {
+          lines.forEach(l => l.classList.remove('ok', 'bad'));
+          const ok = ln.dataset.i === target;
+          ln.classList.add(ok ? 'ok' : 'bad');
+          fb.textContent = (ok ? '✓ ' + box.dataset.ok : '✗ ' + box.dataset.bad);
+          fb.classList.add('show');
+          if (ok) markDone(card);
+        }));
+      });
+
+      document.querySelectorAll('.check-fill').forEach(btn => btn.addEventListener('click', () => {
+        const card = btn.closest('.ex-card'), fb = card.querySelector('.fb');
+        const inputs = Array.from(card.querySelectorAll('.fill-in'));
+        let okAll = true;
+        inputs.forEach(inp => {
+          const good = inp.value.trim() === inp.dataset.ans;
+          inp.style.borderColor = good ? '#c6ff00' : '#ff4500';
+          if (!good) okAll = false;
+        });
+        fb.textContent = okAll ? '✓ ' + fb.dataset.ok : '✗ Algún hueco no coincide exactamente (revisa mayúsculas/minúsculas o paréntesis).';
+        fb.classList.add('show');
+        if (okAll) markDone(card);
+      }));
+
+      document.querySelectorAll('.opts').forEach(box => {
+        const card = box.closest('.ex-card'), fb = card.querySelector('.fb');
+        const ans = Number(box.dataset.ans);
+        const btns = Array.from(box.querySelectorAll('.opt-btn'));
+        btns.forEach(btn => btn.addEventListener('click', () => {
+          if (box.dataset.locked) return;
+          box.dataset.locked = '1';
+          const i = Number(btn.dataset.i), ok = i === ans;
+          btns.forEach((b, idx) => { b.disabled = true; if (idx === ans) b.classList.add('ok'); else if (idx === i) b.classList.add('bad'); });
+          fb.textContent = (ok ? '✓ CORRECTO: ' : '✗ OJO: ') + box.dataset.ok;
+          fb.classList.add('show');
+          if (ok) markDone(card);
+        }));
+      });
+
+      document.querySelectorAll('.toggle-sol').forEach(btn => btn.addEventListener('click', () => {
+        const sol = btn.closest('.ex-card').querySelector('.sol-box');
+        sol.classList.toggle('open');
+        btn.textContent = sol.classList.contains('open') ? 'OCULTAR SOLUCIÓN' : 'VER SOLUCIÓN COMENTADA';
+      }));
+      document.querySelectorAll('.mark-lab').forEach(btn => btn.addEventListener('click', () => markDone(btn.closest('.ex-card'))));
+      document.querySelectorAll('.copy-sol').forEach(btn => btn.addEventListener('click', () => {
+        const pre = btn.closest('.sol-box').querySelector('pre');
+        if (pre && navigator.clipboard) navigator.clipboard.writeText(pre.textContent).catch(() => {});
+        const old = btn.textContent; btn.textContent = '¡Copiado!';
+        setTimeout(() => { btn.textContent = old; }, 1200);
+      }));
+
+      sync();
+    })();
+  </script>
+</body>
+</html>

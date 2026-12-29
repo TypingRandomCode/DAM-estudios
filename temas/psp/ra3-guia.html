@@ -1,0 +1,1468 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PSP · RA-3 — Guía Interactiva Comunicaciones en Red (TCP, Multihilo, UDP y LAN/WSL)</title>
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg?v=2" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../dam2-neobrutal.css" />
+  <script src="../dam2-neobrutal.js" data-back="../../asignatura.html?id=psp" data-back-label="← VOLVER A PSP (RA-3)" data-tag="PSP · RA-3 · COMUNICACIONES EN RED"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html { font-size: 16px; scroll-behavior: smooth; }
+    body { margin: 0; line-height: 1.6; min-height: 100vh; }
+    button, input, select { font-family: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 3px solid var(--nb-accent-2); outline-offset: 2px; }
+
+    .app-frame { display: grid; grid-template-columns: 276px minmax(0, 1fr); min-height: calc(100vh - 46px); }
+    body.focus-mode .app-frame { grid-template-columns: minmax(0, 1fr); }
+    body.focus-mode .rail { display: none; }
+    body.focus-mode .stage-inner { max-width: 900px; }
+
+    .rail {
+      position: sticky; top: 46px; height: calc(100vh - 46px); overflow-y: auto;
+      padding: 1.1rem 0.95rem 1.5rem; display: flex; flex-direction: column; gap: 1rem; z-index: 30;
+    }
+    .rail-brand { display: flex; align-items: center; gap: 0.65rem; padding: 0.3rem; }
+    .rail-logo {
+      width: 38px; height: 38px; display: grid; place-items: center;
+      background: var(--nb-accent); color: #111111; border: 2.5px solid var(--nb-border);
+      box-shadow: 3px 3px 0 var(--nb-accent-2); font-family: 'Archivo Black', sans-serif; font-size: 0.88rem;
+    }
+    .rail-title { font-family: 'Archivo Black', sans-serif; font-size: 0.92rem; line-height: 1.1; }
+    .rail-sub { font-family: 'Space Mono', monospace; font-size: 0.67rem; color: var(--text-muted); }
+
+    .xp-card {
+      background: var(--nb-surface-alt); border: 2.5px solid var(--nb-border); box-shadow: 4px 4px 0 var(--nb-border);
+      padding: 0.75rem; display: flex; flex-direction: column; gap: 0.45rem;
+    }
+    .xp-top { display: flex; justify-content: space-between; align-items: baseline; font-family: 'Space Mono', monospace; font-weight: 800; font-size: 0.78rem; }
+    .xp-bar { height: 12px; border: 2px solid var(--nb-border); background: var(--nb-bg); overflow: hidden; }
+    .xp-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--nb-accent-2), var(--nb-accent)); transition: width 260ms ease; }
+    .xp-sub { font-family: 'Space Mono', monospace; font-size: 0.66rem; color: var(--text-muted); }
+
+    .rail-label { font-family: 'Space Mono', monospace; font-size: 0.66rem; font-weight: 800; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.35rem; }
+    .nav-list { display: flex; flex-direction: column; gap: 0.34rem; }
+    .nav-item {
+      width: 100%; display: flex; align-items: center; gap: 0.55rem; padding: 0.48rem 0.6rem;
+      background: transparent; color: var(--text); text-align: left; font-size: 0.82rem; font-weight: 700;
+      transition: transform 90ms ease;
+    }
+    .nav-badge {
+      width: 24px; height: 24px; flex-shrink: 0; display: grid; place-items: center;
+      background: var(--nb-ink); color: var(--nb-accent); font-family: 'Space Mono', monospace; font-size: 0.7rem; font-weight: 800;
+    }
+    .nav-text { flex: 1; min-width: 0; line-height: 1.2; }
+    .nav-stat { font-family: 'Space Mono', monospace; font-size: 0.66rem; opacity: 0.8; }
+
+    .main-col { min-width: 0; display: flex; flex-direction: column; }
+    .topbar {
+      position: sticky; top: 46px; z-index: 25;
+      padding: 0.62rem 1.2rem; display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap;
+    }
+    .search-box { position: relative; flex: 1; min-width: 210px; max-width: 440px; }
+    .search-box input { width: 100%; padding: 0.46rem 0.75rem; font-size: 0.84rem; font-weight: 600; }
+    .search-results {
+      position: absolute; top: calc(100% + 6px); left: 0; right: 0; max-height: 300px; overflow-y: auto;
+      background: var(--nb-surface); border: 2.5px solid var(--nb-border); box-shadow: 6px 6px 0 var(--nb-border);
+      display: none; z-index: 60;
+    }
+    .search-results.open { display: block; }
+    .search-hit {
+      width: 100%; text-align: left; padding: 0.55rem 0.75rem; background: transparent; color: var(--text);
+      border: 0; border-bottom: 1.5px solid var(--nb-border); display: flex; justify-content: space-between; gap: 0.5rem; font-size: 0.8rem;
+    }
+    .search-hit:hover { background: var(--nb-accent); color: #111111; }
+
+    .tb-actions { display: flex; align-items: center; gap: 0.45rem; margin-left: auto; flex-wrap: wrap; }
+    .pill-btn {
+      padding: 0.36rem 0.68rem; font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 800;
+      text-transform: uppercase; background: var(--nb-surface); color: var(--nb-ink);
+    }
+    .pill-btn.running { background: var(--nb-accent-2) !important; color: #ffffff !important; }
+
+    .stage { padding: 1.5rem 1.35rem 4rem; }
+    .stage-inner { max-width: 1020px; margin: 0 auto; }
+    .view { display: none; animation: fadeIn 180ms ease; }
+    .view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .hero-panel { padding: 1.7rem 1.85rem; margin-bottom: 1.4rem; }
+    .hero-panel h1 { margin: 0.45rem 0 0.55rem; font-size: clamp(1.55rem, 3.1vw, 2.3rem); line-height: 1.05; }
+    .hero-panel p { margin: 0; font-size: 0.96rem; max-width: 68ch; }
+    .chips { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+    .chip { padding: 0.18rem 0.55rem; font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 800; }
+
+    .bento { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 1rem; margin-top: 1.2rem; }
+    .bento-card { padding: 1.15rem; display: flex; flex-direction: column; gap: 0.5rem; text-align: left; color: var(--text); }
+    .bento-card h3 { margin: 0; font-family: 'Archivo Black', sans-serif; font-size: 1.02rem; }
+    .bento-card p { margin: 0; font-size: 0.85rem; color: var(--text-soft); flex: 1; }
+    .bento-foot { display: flex; justify-content: space-between; align-items: center; font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 800; margin-top: 0.4rem; }
+
+    .chunk { padding: 1.35rem 1.45rem; margin-bottom: 1.2rem; }
+    .chunk-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.8rem; flex-wrap: wrap; margin-bottom: 0.8rem; }
+    .chunk-kicker { font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 800; text-transform: uppercase; color: var(--text-muted); display: block; }
+    .chunk-title { margin: 0.15rem 0 0; font-size: 1.22rem; line-height: 1.15; }
+    .done-btn {
+      padding: 0.34rem 0.68rem; font-family: 'Space Mono', monospace; font-size: 0.7rem; font-weight: 800;
+      background: var(--nb-surface-alt); color: var(--nb-ink); border: 2px solid var(--nb-border); box-shadow: 2px 2px 0 var(--nb-border);
+    }
+    .done-btn.is-done { background: var(--nb-accent); color: #111111; }
+
+    .g2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 0.9rem; margin: 0.75rem 0; }
+    .g3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.8rem; margin: 0.75rem 0; }
+    .card-sm { padding: 0.95rem 1rem; }
+    .card-sm h4 { margin: 0 0 0.35rem; font-family: 'Archivo Black', sans-serif; font-size: 0.94rem; }
+    .card-sm p, .card-sm li { margin: 0; font-size: 0.86rem; color: var(--text-soft); }
+    .card-sm ul { margin: 0.35rem 0 0; padding-left: 1.1rem; }
+
+    .alert { padding: 0.85rem 1rem; margin: 0.85rem 0; font-size: 0.88rem; }
+    .alert strong { font-weight: 800; }
+
+    .code-win { margin: 0.85rem 0; overflow: hidden; }
+    .code-bar {
+      padding: 0.45rem 0.85rem; display: flex; justify-content: space-between; align-items: center;
+      font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 700; color: #f4f4f0;
+    }
+    .copy-btn {
+      padding: 0.2rem 0.55rem; background: var(--nb-accent); color: #111111;
+      border: 2px solid #000000; font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 800;
+    }
+    .code-win pre {
+      margin: 0; padding: 0.95rem 1rem; overflow-x: auto; font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem; line-height: 1.55; color: #f4f4f0;
+    }
+
+    .tbl-wrap { overflow-x: auto; margin: 0.85rem 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { padding: 0.58rem 0.72rem; text-align: left; border: 2px solid var(--nb-border); vertical-align: top; }
+
+    .lab { padding: 1.05rem; margin: 0.9rem 0; }
+    .lab-head { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.7rem; }
+    .lab-title { font-family: 'Space Mono', monospace; font-size: 0.74rem; font-weight: 800; text-transform: uppercase; background: #111111; color: var(--nb-accent); padding: 0.2rem 0.55rem; }
+    .lab-btns { display: flex; gap: 0.45rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+    .btn { padding: 0.42rem 0.78rem; font-size: 0.76rem; background: var(--nb-surface); color: var(--nb-ink); }
+    .lab-out {
+      padding: 0.9rem 1rem; background: #111111; color: #f4f4f0; border: 2.5px solid var(--nb-border);
+      font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; line-height: 1.55; white-space: pre-wrap;
+    }
+    .lab-out .hi { color: #c6ff00; font-weight: 700; }
+    .lab-out .err { color: #ff6b4a; font-weight: 700; }
+    .lab-out .ok { color: #4ade80; font-weight: 700; }
+    .lab-out .mut { color: #a1a1aa; }
+
+    /* Encapsulación PDU visual */
+    .pdu-row { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 0.75rem; align-items: stretch; }
+    .pdu-blk {
+      padding: 0.55rem 0.7rem; border: 2.5px solid var(--nb-border); font-family: 'Space Mono', monospace;
+      font-size: 0.74rem; font-weight: 800; text-align: center; min-width: 78px;
+    }
+    .pdu-blk small { display: block; font-size: 0.65rem; font-weight: 600; opacity: 0.9; }
+    .pdu-eth { background: #3f3f46; color: #ffffff; }
+    .pdu-ip { background: #ff4500; color: #ffffff; }
+    .pdu-tp { background: #a78bfa; color: #111111; }
+    .pdu-data { background: #c6ff00; color: #111111; flex: 1 1 140px; }
+    .pdu-fcs { background: #18181b; color: #f4f4f0; }
+
+    .pdu-layers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.45rem; margin-bottom: 0.75rem; }
+    .ly-box {
+      padding: 0.5rem 0.45rem; border: 2px solid var(--nb-border); background: var(--nb-surface);
+      text-align: center; font-family: 'Space Mono', monospace; font-size: 0.69rem; font-weight: 800;
+    }
+    .ly-box.on { background: var(--nb-accent); color: #111111; box-shadow: 3px 3px 0 var(--nb-border); }
+
+    .fc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.85rem; margin: 0.85rem 0; }
+    .fc { perspective: 900px; height: 158px; cursor: pointer; background: transparent; border: 0; padding: 0; text-align: left; }
+    .fc-inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 380ms cubic-bezier(.2,.8,.2,1); }
+    .fc.flipped .fc-inner { transform: rotateY(180deg); }
+    .fc-face {
+      position: absolute; inset: 0; backface-visibility: hidden; padding: 0.9rem;
+      display: flex; flex-direction: column; justify-content: space-between;
+      border: 2.5px solid var(--nb-border); box-shadow: 4px 4px 0 var(--nb-border);
+    }
+    .fc-front { background: var(--nb-surface); color: var(--nb-ink); }
+    .fc-back { background: #111111; color: #f4f4f0; transform: rotateY(180deg); }
+    .fc-tag { font-family: 'Space Mono', monospace; font-size: 0.64rem; font-weight: 800; text-transform: uppercase; opacity: 0.75; }
+    .fc-q { font-weight: 800; font-size: 0.88rem; line-height: 1.3; }
+    .fc-a { font-size: 0.82rem; line-height: 1.38; color: var(--nb-accent); font-weight: 700; }
+
+    .quiz-box { display: flex; flex-direction: column; gap: 0.85rem; margin-top: 0.7rem; }
+    .q-card { padding: 1rem; border: 2.5px solid var(--nb-border); background: var(--nb-surface); box-shadow: 4px 4px 0 var(--nb-border); }
+    .q-stem { font-weight: 800; font-size: 0.92rem; margin: 0 0 0.65rem; }
+    .q-opts { display: grid; gap: 0.45rem; }
+    .q-opt {
+      width: 100%; text-align: left; padding: 0.55rem 0.75rem; font-size: 0.84rem; font-weight: 600;
+      background: var(--nb-surface-alt); color: var(--nb-ink); border: 2px solid var(--nb-border);
+    }
+    .q-opt:hover:not(:disabled) { background: var(--nb-accent); color: #111111; }
+    .q-opt.ok { background: #c6ff00 !important; color: #111111 !important; font-weight: 800; }
+    .q-opt.bad { background: #ff4500 !important; color: #ffffff !important; }
+    .q-fb { margin-top: 0.55rem; font-size: 0.82rem; font-weight: 700; display: none; padding: 0.48rem 0.65rem; border-left: 4px solid var(--nb-border); background: var(--nb-surface-alt); }
+    .q-fb.show { display: block; }
+
+    .mod-footer { display: flex; justify-content: space-between; align-items: center; gap: 0.7rem; flex-wrap: wrap; margin-top: 1.4rem; padding-top: 1rem; border-top: 2.5px solid var(--nb-border); }
+    .mob-menu-btn { display: none; }
+    .sr-ref { font-size: 0.76rem; color: var(--text-muted); margin-top: 0.75rem; border-top: 1.5px dashed var(--nb-border); padding-top: 0.55rem; }
+    .sr-ref a { color: inherit; font-weight: 700; }
+
+    @media (max-width: 900px) {
+      .app-frame { grid-template-columns: 1fr; }
+      .rail { position: fixed; left: 0; top: 46px; bottom: 0; width: 280px; transform: translateX(-105%); transition: transform 180ms ease; z-index: 60; }
+      .rail.open { transform: translateX(0); }
+      .mob-menu-btn { display: inline-flex; }
+      .stage { padding: 1rem 0.85rem 3.5rem; }
+      .hero-panel { padding: 1.2rem; }
+      .chunk { padding: 1.05rem; }
+      .pdu-layers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-frame">
+    <aside class="rail" id="rail" aria-label="Navegación de módulos PSP RA-3">
+      <div class="rail-brand">
+        <div class="rail-logo">UT3</div>
+        <div>
+          <div class="rail-title">PSP · RA-3</div>
+          <div class="rail-sub">RED · TCP · UDP · JAVA 21</div>
+        </div>
+      </div>
+
+      <div class="xp-card">
+        <div class="xp-top"><span>PROGRESO RA-3</span><span id="xp-val">0 XP</span></div>
+        <div class="xp-bar"><div class="xp-fill" id="xp-fill"></div></div>
+        <div class="xp-sub" id="xp-sub">0 de 24 bloques dominados</div>
+      </div>
+
+      <div>
+        <div class="rail-label">Mapa de Módulos (0–7)</div>
+        <div class="nav-list">
+          <button class="nav-item active" data-view="home" type="button"><span class="nav-badge">0</span><span class="nav-text">Panel Bento RA-3</span></button>
+          <button class="nav-item" data-view="m1" type="button"><span class="nav-badge">1</span><span class="nav-text">Fundamentos, Puertos y Capas</span><span class="nav-stat" data-stat="m1">0/4</span></button>
+          <button class="nav-item" data-view="m2" type="button"><span class="nav-badge">2</span><span class="nav-text">Sockets TCP y Flujos Java 21</span><span class="nav-stat" data-stat="m2">0/4</span></button>
+          <button class="nav-item" data-view="m3" type="button"><span class="nav-badge">3</span><span class="nav-text">TCP Multihilo y Mini-Chat</span><span class="nav-stat" data-stat="m3">0/4</span></button>
+          <button class="nav-item" data-view="m4" type="button"><span class="nav-badge">4</span><span class="nav-text">Sockets UDP y Datagramas</span><span class="nav-stat" data-stat="m4">0/4</span></button>
+          <button class="nav-item" data-view="m5" type="button"><span class="nav-badge">5</span><span class="nav-text">LAN, WSL 2, NAT e Internet</span><span class="nav-stat" data-stat="m5">0/4</span></button>
+          <button class="nav-item" data-view="m6" type="button"><span class="nav-badge">6</span><span class="nav-text">Protocolos y TCP vs UDP</span><span class="nav-stat" data-stat="m6">0/4</span></button>
+          <button class="nav-item" data-view="m7" type="button"><span class="nav-badge">7</span><span class="nav-text">Chuleta + Examen 20 Q</span></button>
+        </div>
+      </div>
+
+      <div style="margin-top:auto;">
+        <a class="btn primary" href="./ra3-ejercicios.html" style="display:block;text-align:center;text-decoration:none;width:100%;">IR A 20 EJERCICIOS →</a>
+      </div>
+    </aside>
+
+    <div class="main-col">
+      <header class="topbar">
+        <button class="pill-btn mob-menu-btn" id="btn-menu" type="button">☰ TEMAS</button>
+        <div class="search-box">
+          <input id="search-input" type="search" placeholder="Buscar en RA-3 (atajo /): ServerSocket, autoflush, DatagramPacket, MTU, WSL, BindException, QUIC..." autocomplete="off" />
+          <div class="search-results" id="search-results"></div>
+        </div>
+        <div class="tb-actions">
+          <button class="pill-btn" id="btn-pomo" type="button" title="Sprint TDAH 10 min (doble clic reinicia)">⏱ <span id="pomo-txt">10:00</span></button>
+          <button class="pill-btn" id="btn-focus" type="button">MODO FOCO</button>
+          <button class="pill-btn" id="btn-resume" type="button">REANUDAR</button>
+        </div>
+      </header>
+
+      <main class="stage">
+        <div class="stage-inner">
+
+          <!-- ==================== HOME ==================== -->
+          <section class="view active" id="view-home">
+            <div class="hero-panel">
+              <div class="chips">
+                <span class="chip">PSP · RA-3 · UT3 COMUNICACIONES EN RED</span>
+                <span class="chip">4 SESIONES + TALLER LAN/WSL + EJEMPLO TCP</span>
+                <span class="chip">VERIFICADO JAVA 21 + RFC 9293/768/6335/9000</span>
+              </div>
+              <h1>Programación en Red con Sockets TCP, Multihilo y UDP</h1>
+              <p>Las <strong>4 sesiones completas de clase (77 diapositivas)</strong>, el ejemplo <code>ServidorEcoTCP</code>/<code>ClienteEcoTCP</code> y las guías de encapsulación y red en 2 PCs/WSL 2 unificados en <strong>7 módulos con 6 simuladores interactivos</strong> y verificados contra Java SE 21 Javadoc, RFCs de IETF y Microsoft Learn.</p>
+              <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:1rem;">
+                <button class="btn primary" data-goto="m1" type="button">EMPEZAR POR MÓDULO 01 →</button>
+                <a class="btn" href="./ra3-ejercicios.html" style="text-decoration:none;">20 EJERCICIOS PROGRESIVOS</a>
+                <button class="btn" data-goto="m7" type="button">CHULETA + EXAMEN 20 Q</button>
+              </div>
+            </div>
+
+            <div class="bento">
+              <button class="bento-card" data-goto="m1" type="button">
+                <span class="chip">MÓDULO 01 · FUNDAMENTOS RED</span>
+                <h3>TCP/IP vs OSI, Puertos IANA, Encapsulación y QUIC</h3>
+                <p>Cliente/Servidor vs P2P, IPv4/IPv6, 3 rangos IANA (RFC 6335), TCP 20 B vs UDP 8 B, HTTP/3 sobre QUIC y 2 simuladores: <strong>El Viaje de los Datos</strong> y <strong>Decisor TCP/UDP</strong>.</p>
+                <div class="bento-foot"><span>4 bloques · 2 sims</span><span data-stat="m1">0/4</span></div>
+              </button>
+              <button class="bento-card" data-goto="m2" type="button">
+                <span class="chip">MÓDULO 02 · SOCKETS TCP</span>
+                <h3>ServerSocket, Socket, Flujos UTF-8 y 6 Excepciones</h3>
+                <p><code>accept()</code>, <code>backlog=50</code>, <code>SO_REUSEADDR</code>, trampa de <code>PrintWriter.print()</code> sin autoflush, <code>shutdownOutput()</code> y simulador de handshake y 4 atascos.</p>
+                <div class="bento-foot"><span>4 bloques · 1 sim</span><span data-stat="m2">0/4</span></div>
+              </button>
+              <button class="bento-card" data-goto="m3" type="button">
+                <span class="chip">MÓDULO 03 · TCP MULTIHILO</span>
+                <h3>Trabajador Runnable, Pools, Virtual Threads y Mini-Chat</h3>
+                <p>Por qué falla el monohilo, <code>AtomicInteger</code>, <code>newFixedThreadPool</code> vs <strong>Virtual Threads (Java 21)</strong>, trampa de <code>synchronizedList</code> y simulador de sala broadcast.</p>
+                <div class="bento-foot"><span>4 bloques · 1 sim</span><span data-stat="m3">0/4</span></div>
+              </button>
+              <button class="bento-card" data-goto="m4" type="button">
+                <span class="chip">MÓDULO 04 · SOCKETS UDP</span>
+                <h3>DatagramSocket, DatagramPacket, MTU y Timeouts</h3>
+                <p>Buzón y sobres, los 5 tropiezos clásicos (truncado silencioso, <code>getLength()</code>, <strong>reusar paquete sin <code>setLength()</code></strong>, MTU 1472 B) y <code>setSoTimeout()</code> con reintento.</p>
+                <div class="bento-foot"><span>4 bloques · 1 sim</span><span data-stat="m4">0/4</span></div>
+              </button>
+              <button class="bento-card" data-goto="m5" type="button">
+                <span class="chip">MÓDULO 05 · LAN, WSL 2 E INTERNET</span>
+                <h3>De localhost a 2 PCs, Firewall, Wireshark y NAT</h3>
+                <p><code>args[0]</code>, <code>0.0.0.0</code> vs <code>127.0.0.1</code>, <code>ss -tulnp</code>, trampa de WSL 2 NAT vs <code>mirrored</code> (<code>portproxy</code> NO soporta UDP), CGNAT, Tailscale y simulador de diagnóstico.</p>
+                <div class="bento-foot"><span>4 bloques · 1 sim</span><span data-stat="m5">0/4</span></div>
+              </button>
+              <button class="bento-card" data-goto="m6" type="button">
+                <span class="chip">MÓDULO 06 · PROTOCOLOS Y TALLER</span>
+                <h3>Mini-Protocolos de Texto y TCP vs UDP Línea a Línea</h3>
+                <p>Comandos <code>MAYUS</code>/<code>INVERTIR</code>/<code>HORA</code>/<code>CONTADOR</code>/<code>FIN</code>, detección de cierres limpios vs <code>RST</code>, comparativa directa Eco TCP vs Eco UDP y flashcards.</p>
+                <div class="bento-foot"><span>4 bloques · flashcards</span><span data-stat="m6">0/4</span></div>
+              </button>
+              <button class="bento-card" data-goto="m7" type="button">
+                <span class="chip">MÓDULO 07 · REPASO GLOBAL</span>
+                <h3>Chuleta Maestra java.net + Top 12 Trampas + Examen 20 Q</h3>
+                <p>Referencia rápida de clases y comandos de red, las 12 trampas que siempre caen en RA-3 y simulacro interactivo de 20 preguntas mezclables.</p>
+                <div class="bento-foot"><span>Chuleta + Test 20 Q</span><span>ABRIR →</span></div>
+              </button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 1: FUNDAMENTOS DE RED ==================== -->
+          <section class="view" id="view-m1">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 01 · SESIÓN 1</span><span class="chip">TCP/IP · PUERTOS · ENCAPSULACIÓN</span><span class="chip">~8 MIN</span></div>
+              <h1>Fundamentos de Red, Capas TCP/IP, Puertos IANA y Socket</h1>
+              <p>Antes de escribir una línea en <code>java.net</code> necesitas el mapa mental completo: qué hace cada capa, por qué <strong>IP identifica la máquina</strong> pero el <strong>puerto identifica el programa</strong>, y cuándo elegir <strong>TCP</strong> o <strong>UDP</strong>.</p>
+            </div>
+
+            <article class="chunk" data-block="m1:1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 1.1 · Arquitectura, modelos y direccionamiento</span><h2 class="chunk-title">Cliente/Servidor vs P2P, TCP/IP (4 capas) vs OSI (7) e IPv4/IPv6</h2></div>
+                <button class="done-btn" data-done="m1:1" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4>Cliente / Servidor vs P2P</h4>
+                  <ul>
+                    <li><strong>Cliente / Servidor:</strong> el servidor espera pasivamente en un puerto conocido; el cliente inicia la petición (web, bases de datos, nuestros chats y servidores Eco).</li>
+                    <li><strong>P2P (entre iguales):</strong> cada nodo actúa a la vez como cliente y servidor sin punto central único (BitTorrent, sincronización distribuida).</li>
+                    <li><strong>Protocolo:</strong> conjunto de reglas sobre <em>formato</em>, <em>orden</em> y <em>significado</em> de los mensajes. Sin protocolo común, los extremos reciben bytes sin sentido.</li>
+                  </ul>
+                </div>
+                <div class="card-sm">
+                  <h4>Modelo TCP/IP (4 capas) ↔ OSI (7 capas)</h4>
+                  <ul>
+                    <li><strong>4. Aplicación</strong> (OSI 5–7: Sesión, Presentación, Aplicación) → HTTP, DNS, SSH, tu app Java.</li>
+                    <li><strong>3. Transporte</strong> (OSI 4) → <strong>TCP</strong> y <strong>UDP</strong> · <strong>puertos</strong> (proceso a proceso).</li>
+                    <li><strong>2. Internet</strong> (OSI 3: Red) → <strong>IPv4</strong> (32 bits, <code>192.168.1.25</code>) / <strong>IPv6</strong> (128 bits, <code>::1</code>).</li>
+                    <li><strong>1. Acceso a red</strong> (OSI 1–2: Enlace + Física) → Ethernet, Wi-Fi, direcciones <strong>MAC</strong>.</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="alert">
+                <strong>La fórmula clave de toda la unidad:</strong> <code>Socket = Dirección IP + Puerto (+ Protocolo TCP o UDP)</code>. La <strong>IP</strong> lleva el paquete hasta el edificio (el ordenador); el <strong>puerto</strong> (entero de 16 bits, <code>0–65535</code>) lo entrega al piso exacto (el proceso Java).
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m1:2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 1.2 · Simulador 1 (Basado en VIAJE DATOS)</span><h2 class="chunk-title">El Viaje de los Datos: Encapsulación y Desencapsulación</h2></div>
+                <button class="done-btn" data-done="m1:2" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <p>Al enviar un mensaje de 50 B desde Java, cada capa añade su cabecera al bajar (encapsulación) y la retira al subir en el receptor (desencapsulación). Fíjate en la diferencia entre <strong>TCP (20 B)</strong> y <strong>UDP (8 B)</strong>:</p>
+              <div class="lab">
+                <div class="lab-head">
+                  <span class="lab-title">SIMULADOR 1 · ENCAPSULACIÓN PASO A PASO (9 PASOS)</span>
+                  <div style="display:flex;gap:0.35rem;">
+                    <button class="btn primary" id="enc-tcp" type="button">TCP (20 B)</button>
+                    <button class="btn" id="enc-udp" type="button">UDP (8 B)</button>
+                  </div>
+                </div>
+                <div class="pdu-layers" id="enc-layers">
+                  <div class="ly-box on" data-ly="0">4. APLICACIÓN</div>
+                  <div class="ly-box" data-ly="1">3. TRANSPORTE</div>
+                  <div class="ly-box" data-ly="2">2. INTERNET (IP)</div>
+                  <div class="ly-box" data-ly="3">1. ACCESO RED</div>
+                </div>
+                <div class="pdu-row" id="enc-pdu"></div>
+                <div class="lab-btns">
+                  <button class="btn" id="enc-prev" type="button">◀ ATRÁS</button>
+                  <button class="btn primary" id="enc-next" type="button">SIGUIENTE ▶</button>
+                  <button class="btn" id="enc-rst" type="button">↺ REINICIAR</button>
+                </div>
+                <div class="lab-out" id="enc-out"></div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m1:3">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 1.3 · Puertos IANA (RFC 6335), TCP vs UDP y QUIC/HTTP/3</span><h2 class="chunk-title">Rangos oficiales de puertos y Simulador Decisor TCP/UDP</h2></div>
+                <button class="done-btn" data-done="m1:3" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Rango (16 bits)</th><th>Nombre oficial (RFC 6335 / IANA)</th><th>Ejemplos y regla práctica</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong><code>0 – 1023</code></strong></td><td><strong>System / Well-Known Ports</strong></td><td>SSH <code>22</code>, DNS <code>53</code>, HTTP <code>80</code>, HTTPS <code>443</code>. En Linux enlazar aquí exige <code>root</code> o <code>CAP_NET_BIND_SERVICE</code> (si no: <code>BindException</code>).</td></tr>
+                    <tr><td><strong><code>1024 – 49151</code></strong></td><td><strong>User / Registered Ports</strong></td><td>MySQL <code>3306</code>, PostgreSQL <code>5432</code>, HTTP alt <code>8080</code>. Zona segura para servidores propios sin privilegios.</td></tr>
+                    <tr><td><strong><code>49152 – 65535</code></strong></td><td><strong>Dynamic / Private / Ephemeral</strong></td><td>No registrables ante IANA. El SO los asigna automáticamente como puerto origen de los clientes (y usados en clase: <code>50000</code>).</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4>TCP (<code>RFC 9293</code>, STD 7 — sustituye RFC 793)</h4>
+                  <ul>
+                    <li>Cabecera mínima <strong>20 B</strong> (hasta 60 B con opciones).</li>
+                    <li><strong>Orientado a conexión:</strong> establecimiento en 3 pasos (<code>SYN → SYN-ACK → ACK</code>) y cierre en 4 pasos (<code>FIN/ACK</code> + estado <code>TIME_WAIT</code> durante 2×MSL).</li>
+                    <li>Fiable, ordenado, sin duplicados, con <strong>control de flujo</strong> (ventana deslizante) y <strong>control de congestión</strong> (<code>RFC 5681</code>).</li>
+                  </ul>
+                </div>
+                <div class="card-sm">
+                  <h4>UDP (<code>RFC 768</code>) + Matiz moderno QUIC / HTTP/3</h4>
+                  <ul>
+                    <li>Cabecera fija de <strong>8 B</strong> (origen 2, destino 2, longitud 2, checksum 2). Sin conexión ni garantías de entrega u orden.</li>
+                    <li>Checksum opcional en IPv4 pero <strong>obligatorio en IPv6</strong> (<code>RFC 8200</code>).</li>
+                    <li><strong>Matiz moderno:</strong> hoy <strong>HTTP/3</strong> (<code>RFC 9114</code>) corre sobre <strong>QUIC encima de UDP</strong> (<code>RFC 9000</code>), implementando su propia fiabilidad y TLS 1.3 en espacio de usuario para evitar el <em>Head-of-Line blocking</em> de TCP.</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="lab">
+                <div class="lab-head"><span class="lab-title">SIMULADOR 2 · DECISOR TCP vs UDP Y PUERTOS</span></div>
+                <div class="lab-btns" id="dec-btns">
+                  <button class="btn primary" data-dec="web" type="button">API REST / Chat</button>
+                  <button class="btn" data-dec="dns" type="button">Consulta DNS (53)</button>
+                  <button class="btn" data-dec="voice" type="button">Voz / Juego FPS</button>
+                  <button class="btn" data-dec="http3" type="button">Web moderna HTTP/3</button>
+                  <button class="btn" data-dec="p80" type="button">Servidor Java en puerto 80</button>
+                </div>
+                <div class="lab-out" id="dec-out"></div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m1:4">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 1.4 · Mapa java.net + Mini-Quiz M1</span><h2 class="chunk-title">Las 5 clases clave de <code>java.net</code> y comprobación rápida</h2></div>
+                <button class="done-btn" data-done="m1:4" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Clase <code>java.net</code></th><th>Rol exacto</th><th>Protocolo</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>InetAddress</code></td><td>Representa una dirección IP y resuelve DNS (<code>getByName</code>, <code>getLoopbackAddress</code>).</td><td>IP (v4 / v6)</td></tr>
+                    <tr><td><code>ServerSocket</code></td><td>Escucha peticiones entrantes en un puerto y devuelve un <code>Socket</code> por cliente vía <code>accept()</code>.</td><td>TCP (Servidor)</td></tr>
+                    <tr><td><code>Socket</code></td><td>Extremo conectado de comunicación TCP con <code>getInputStream()</code> y <code>getOutputStream()</code>.</td><td>TCP (Cliente/Sesión)</td></tr>
+                    <tr><td><code>DatagramSocket</code></td><td>«Buzón» para enviar y recibir paquetes independientes (<code>send</code> / <code>receive</code>).</td><td>UDP</td></tr>
+                    <tr><td><code>DatagramPacket</code></td><td>«Sobre» autocontenido: array de <code>byte[]</code> + longitud + IP destino/origen + puerto.</td><td>UDP</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="quiz-box" id="quiz-m1"></div>
+              <p class="sr-ref">Fuentes verificadas: <a href="https://datatracker.ietf.org/doc/html/rfc6335" target="_blank" rel="noopener">IETF RFC 6335 (IANA Ports)</a> · <a href="https://datatracker.ietf.org/doc/html/rfc9293" target="_blank" rel="noopener">RFC 9293 (TCP STD 7)</a> · <a href="https://datatracker.ietf.org/doc/html/rfc768" target="_blank" rel="noopener">RFC 768 (UDP)</a> · <a href="https://datatracker.ietf.org/doc/html/rfc9000" target="_blank" rel="noopener">RFC 9000 (QUIC)</a></p>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-goto="home" type="button">← PANEL BENTO</button>
+              <button class="btn primary" data-goto="m2" type="button">MÓDULO 02: SOCKETS TCP →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 2: SOCKETS TCP EN JAVA 21 ==================== -->
+          <section class="view" id="view-m2">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 02 · SESIÓN 2 + EJEMPLO_(3)</span><span class="chip">SERVERSOCKET · SOCKET · FLUJOS</span><span class="chip">~8 MIN</span></div>
+              <h1>Primer Cliente-Servidor TCP en Java 21 (Eco, Flujos y Excepciones)</h1>
+              <p>Una vez establecida la conexión TCP, enviar texto por red en Java funciona exactamente igual que leer/escribir en un fichero o consola — pero con <strong>4 atascos clásicos</strong> que debes dominar antes de tocar multihilo.</p>
+            </div>
+
+            <article class="chunk" data-block="m2:1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 2.1 · ServidorEcoTCP y ClienteEcoTCP</span><h2 class="chunk-title">El esqueleto completo TCP con UTF-8 explícito y <code>try-with-resources</code></h2></div>
+                <button class="done-btn" data-done="m2:1" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="code-win">
+                <div class="code-bar"><span>ServidorEcoTCP.java (Java 21 · UTF-8 explícito + SO_REUSEADDR)</span><button class="copy-btn" type="button">COPIAR</button></div>
+                <pre><code>import java.io.*;
+import java.net.*;
+import java.nio.charset.StandardCharsets;
+
+public class ServidorEcoTCP {
+    public static void main(String[] args) throws IOException {
+        try (ServerSocket servidor = new ServerSocket()) {
+            servidor.setReuseAddress(true); // SIEMPRE antes de bind() para evitar TIME_WAIT
+            servidor.bind(new InetSocketAddress(50000), 50); // backlog por defecto = 50
+            System.out.println("Esperando cliente en puerto 50000...");
+
+            try (Socket cliente = servidor.accept(); // BLOQUEA hasta que llega un cliente
+                 BufferedReader in = new BufferedReader(
+                     new InputStreamReader(cliente.getInputStream(), StandardCharsets.UTF_8));
+                 PrintWriter out = new PrintWriter(
+                     cliente.getOutputStream(), true, StandardCharsets.UTF_8)) { // autoFlush=true
+
+                String linea;
+                while ((linea = in.readLine()) != null) { // null = cierre limpio (FIN)
+                    if ("FIN".equalsIgnoreCase(linea)) break;
+                    out.println("ECO: " + linea); // println sí dispara autoFlush
+                }
+            }
+        }
+    }
+}</code></pre>
+              </div>
+              <div class="code-win">
+                <div class="code-bar"><span>ClienteEcoTCP.java (Timeout de conexión + lectura segura)</span><button class="copy-btn" type="button">COPIAR</button></div>
+                <pre><code>try (Socket socket = new Socket()) {
+    socket.connect(new InetSocketAddress("localhost", 50000), 5_000); // máx. 5 s handshake
+    socket.setSoTimeout(10_000); // máx. 10 s esperando respuesta en readLine()
+    try (BufferedReader in = new BufferedReader(
+             new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
+         PrintWriter out = new PrintWriter(socket.getOutputStream(), true, StandardCharsets.UTF_8);
+         BufferedReader teclado = new BufferedReader(new InputStreamReader(System.in))) {
+
+        String msg;
+        while ((msg = teclado.readLine()) != null) {
+            out.println(msg);
+            if ("FIN".equalsIgnoreCase(msg)) break;
+            System.out.println("Servidor → " + in.readLine());
+        }
+    }
+}</code></pre>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m2:2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 2.2 · Trampas oficiales del Javadoc Java 21</span><h2 class="chunk-title"><code>PrintWriter</code> autoflush, <code>SO_REUSEADDR</code> y <code>shutdownOutput()</code></h2></div>
+                <button class="done-btn" data-done="m2:2" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="g3">
+                <div class="card-sm">
+                  <h4>Trampa 1 · <code>print()</code> NO vacía el búfer</h4>
+                  <p>Con <code>PrintWriter(..., true)</code>, el auto-flush <strong>SOLO actúa en <code>println()</code>, <code>printf()</code> y <code>format()</code></strong> — <strong>nunca</strong> en <code>print("hola\n")</code>. Si usas <code>print()</code> sin <code>flush()</code>, el remoto se queda colgado en <code>readLine()</code>. Además, <code>PrintWriter</code> <strong>no lanza <code>IOException</code></strong>: detecta clientes caídos con <code>out.checkError()</code>.</p>
+                </div>
+                <div class="card-sm">
+                  <h4>Trampa 2 · <code>SO_REUSEADDR</code> antes de <code>bind()</code></h4>
+                  <p>Al cerrar y relanzar rápido un servidor TCP, el SO deja el puerto unos segundos en <code>TIME_WAIT</code> y lanza <code>BindException</code>. Llama a <code>setReuseAddress(true)</code> sobre un <code>new ServerSocket()</code> vacío <strong>antes</strong> de <code>bind()</code> (llamarlo después es indefinido).</p>
+                </div>
+                <div class="card-sm">
+                  <h4>Trampa 3 · <code>shutdownOutput()</code> vs <code>close()</code></h4>
+                  <p><code>shutdownOutput()</code> hace un <strong>half-close</strong>: envía TCP <code>FIN</code> (el otro lado recibe <code>readLine() == null</code>) pero mantiene abierto tu <code>InputStream</code> para leer la respuesta final. <code>close()</code> cierra ambos sentidos al instante.</p>
+                </div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m2:3">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 2.3 · Simulador 3</span><h2 class="chunk-title">Laboratorio Eco TCP: Handshake + los 4 Atascos Clásicos</h2></div>
+                <button class="done-btn" data-done="m2:3" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="lab">
+                <div class="lab-head"><span class="lab-title">SIMULADOR 3 · CICLO TCP Y FALLOS REALES EN CLASE</span></div>
+                <div class="lab-btns" id="tcp-btns">
+                  <button class="btn primary" data-tcp="ok" type="button">1. Flujo normal (Eco)</button>
+                  <button class="btn" data-tcp="order" type="button">2. Cliente antes que Servidor</button>
+                  <button class="btn" data-tcp="flush" type="button">3. Olvidar autoflush / print()</button>
+                  <button class="btn" data-tcp="two" type="button">4. 2 clientes en monohilo</button>
+                  <button class="btn" data-tcp="rst" type="button">5. FIN limpio vs RST brusco</button>
+                </div>
+                <div class="lab-out" id="tcp-out"></div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m2:4">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 2.4 · Jerarquía de Excepciones + Mini-Quiz M2</span><h2 class="chunk-title">Las 6 Excepciones de <code>java.net</code> bajo <code>IOException</code></h2></div>
+                <button class="done-btn" data-done="m2:4" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Excepción</th><th>Superclase directa</th><th>Cuándo salta y cómo actuar</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>ConnectException</code></td><td><code>SocketException</code></td><td><code>Connection refused</code>: servidor apagado, puerto equivocado o firewall devuelve <code>RST</code>.</td></tr>
+                    <tr><td><code>BindException</code></td><td><code>SocketException</code></td><td><code>Address already in use</code> (otro servidor o <code>TIME_WAIT</code>) o puerto <code>&lt; 1024</code> sin privilegios.</td></tr>
+                    <tr><td><code>UnknownHostException</code></td><td><code>IOException</code> <em>(no SocketException)</em></td><td>Nombre de dominio o host mal escrito / fallo DNS en <code>InetAddress.getByName()</code>.</td></tr>
+                    <tr><td><code>SocketTimeoutException</code></td><td><code>InterruptedIOException</code> <em>(no SocketException)</em></td><td>Venció <code>setSoTimeout()</code> o <code>connect(addr, ms)</code>. <strong>El socket sigue abierto y válido.</strong></td></tr>
+                    <tr><td><code>SocketException</code></td><td><code>IOException</code></td><td><code>Connection reset</code> (cierre abrupto con <code>RST</code>), <code>Broken pipe</code> o <code>Socket closed</code>.</td></tr>
+                    <tr><td><code>PortUnreachableException</code></td><td><code>SocketException</code> <em>(checked)</em></td><td>ICMP <em>Port Unreachable</em> en un <code>DatagramSocket</code> UDP conectado vía <code>connect()</code>.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="quiz-box" id="quiz-m2"></div>
+              <p class="sr-ref">Fuentes verificadas: <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/net/ServerSocket.html" target="_blank" rel="noopener">Java 21 ServerSocket</a> · <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/net/Socket.html" target="_blank" rel="noopener">Java 21 Socket</a> · <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/PrintWriter.html" target="_blank" rel="noopener">Java 21 PrintWriter</a></p>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-goto="m1" type="button">← MÓDULO 01</button>
+              <button class="btn primary" data-goto="m3" type="button">MÓDULO 03: TCP MULTIHILO →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 3: SERVIDOR TCP MULTIHILO Y MINI-CHAT ==================== -->
+          <section class="view" id="view-m3">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 03 · SESIÓN 3</span><span class="chip">TRABAJADOR · POOLS · VIRTUAL THREADS · MINI-CHAT</span><span class="chip">~8 MIN</span></div>
+              <h1>Servidor TCP Multihilo, Escalado Java 21 y Broadcast Seguro</h1>
+              <p>Un servidor monohilo atiende al Cliente 1 y deja al Cliente 2 esperando en la cola del SO hasta que el primero cierre. La solución une <strong>RA-2 (hilos)</strong> con <strong>RA-3 (sockets)</strong>: el hilo principal solo hace <code>accept()</code> y delega cada conexión.</p>
+            </div>
+
+            <article class="chunk" data-block="m3:1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 3.1 · Patrón Accept + Trabajador</span><h2 class="chunk-title"><code>ServidorMultihiloTCP</code> y <code>Trabajador implements Runnable</code></h2></div>
+                <button class="done-btn" data-done="m3:1" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="code-win">
+                <div class="code-bar"><span>ServidorMultihiloTCP.java (Patrón clásico + contador AtomicInteger)</span><button class="copy-btn" type="button">COPIAR</button></div>
+                <pre><code>import java.io.*;
+import java.net.*;
+import java.nio.charset.StandardCharsets;
+import java.util.concurrent.atomic.AtomicInteger;
+
+public class ServidorMultihiloTCP {
+    private static final AtomicInteger totalMensajes = new AtomicInteger(0);
+
+    public static void main(String[] args) throws IOException {
+        try (ServerSocket servidor = new ServerSocket(50000)) {
+            System.out.println("Servidor multihilo escuchando en 50000...");
+            while (true) {
+                Socket cliente = servidor.accept(); // Hilo principal SOLO acepta conexiones
+                new Thread(new Trabajador(cliente, totalMensajes)).start();
+            }
+        }
+    }
+}
+
+class Trabajador implements Runnable {
+    private final Socket socket;
+    private final AtomicInteger contador;
+
+    Trabajador(Socket s, AtomicInteger c) { this.socket = s; this.contador = c; }
+
+    @Override
+    public void run() {
+        try (Socket s = this.socket;
+             BufferedReader in = new BufferedReader(
+                 new InputStreamReader(s.getInputStream(), StandardCharsets.UTF_8));
+             PrintWriter out = new PrintWriter(s.getOutputStream(), true, StandardCharsets.UTF_8)) {
+            String linea;
+            while ((linea = in.readLine()) != null) {
+                if ("FIN".equalsIgnoreCase(linea)) break;
+                int n = contador.incrementAndGet(); // atómico, sin condición de carrera
+                out.println("[" + n + "] ECO: " + linea);
+            }
+        } catch (IOException e) {
+            System.err.println("Cliente desconectado: " + e.getMessage());
+        }
+    }
+}</code></pre>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m3:2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 3.2 · Estrategias de escalado (Java 21)</span><h2 class="chunk-title"><code>new Thread</code> vs <code>newFixedThreadPool</code> vs <code>Virtual Threads</code> (JEP 444)</h2></div>
+                <button class="done-btn" data-done="m3:2" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Estrategia</th><th>Ventaja</th><th>Riesgo / límite real</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>new Thread(r).start()</code> sin límite</td><td>Directo para aprender el patrón <em>accept → spawn</em>.</td><td><strong>DoS / OOM:</strong> cada hilo de plataforma consume ~512 KB–1 MB de pila nativa y un LWP del SO; miles de clientes tumban la JVM.</td></tr>
+                    <tr><td><code>Executors.newFixedThreadPool(50)</code></td><td>Memoria y CPU acotadas y estables bajo carga.</td><td>En <strong>conexiones persistentes</strong> (chat), el cliente 51 queda esperando en la cola del pool sin atención hasta que alguien salga.</td></tr>
+                    <tr><td><strong><code>Executors.newVirtualThreadPerTaskExecutor()</code></strong> <em>(Java 21 · JEP 444)</em></td><td>Código bloqueante simple (<code>readLine</code>) que escala a <strong>decenas de miles de clientes</strong> porque la JVM desmonta el hilo virtual al esperar red.</td><td>En JDK 21–23 evita hacer E/S de socket <strong>dentro de <code>synchronized</code></strong> (provoca <em>pinning</em> del <em>carrier thread</em>; usa colecciones concurrentes o <code>ReentrantLock</code>).</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m3:3">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 3.3 · Estado compartido y Mini-Chat Broadcast</span><h2 class="chunk-title">Trampa de <code>Collections.synchronizedList</code> y Simulador de Chat</h2></div>
+                <button class="done-btn" data-done="m3:3" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="alert">
+                <strong>Trampa real del Javadoc en Mini-Chat:</strong> envolver la lista con <code>Collections.synchronizedList(new ArrayList&lt;&gt;())</code> <strong>NO hace seguro un bucle <code>for-each</code></strong>: si un cliente entra o sale mientras difundes un mensaje, lanza <code>ConcurrentModificationException</code>. Y bloquear toda la lista con <code>synchronized(clientes)</code> congela todo el chat si un solo cliente va lento.<br />
+                <strong>Solución profesional:</strong> usa <code>Set&lt;PrintWriter&gt; clientes = ConcurrentHashMap.newKeySet();</code> (o <code>CopyOnWriteArrayList&lt;PrintWriter&gt;</code>), elimina siempre al cliente en <code>finally</code> y purga caídos con <code>if (pw.checkError()) clientes.remove(pw);</code>.
+              </div>
+              <div class="lab">
+                <div class="lab-head"><span class="lab-title">SIMULADOR 4 · MONOHILO vs MULTIHILO + MINI-CHAT BROADCAST</span></div>
+                <div class="lab-btns" id="mh-btns">
+                  <button class="btn primary" data-mh="mono" type="button">Servidor Monohilo (3 clientes)</button>
+                  <button class="btn" data-mh="multi" type="button">Multihilo + Virtual Threads</button>
+                  <button class="btn" data-mh="cme" type="button">Chat roto (synchronizedList)</button>
+                  <button class="btn" data-mh="chatok" type="button">Chat seguro (newKeySet + finally)</button>
+                </div>
+                <div class="lab-out" id="mh-out"></div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m3:4">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 3.4 · Código Mini-Chat seguro + Mini-Quiz M3</span><h2 class="chunk-title">Patrón de difusión seguro y comprobación rápida</h2></div>
+                <button class="done-btn" data-done="m3:4" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="code-win">
+                <div class="code-bar"><span>Difusión segura en Mini-Chat (Java 21 · sin CME ni clientes fantasma)</span><button class="copy-btn" type="button">COPIAR</button></div>
+                <pre><code>private static final Set&lt;PrintWriter&gt; clientes = ConcurrentHashMap.newKeySet();
+
+static void difundir(String texto) {
+    for (PrintWriter pw : clientes) { // iterador weakly-consistent: nunca lanza CME
+        pw.println(texto);
+        if (pw.checkError()) clientes.remove(pw); // limpia clientes caídos silenciosamente
+    }
+}
+
+// Dentro de run() del Trabajador:
+clientes.add(out);
+try {
+    String linea;
+    while ((linea = in.readLine()) != null) {
+        if ("FIN".equalsIgnoreCase(linea)) break;
+        difundir(nombre + ": " + linea);
+    }
+} finally {
+    clientes.remove(out); // LIMPIEZA OBLIGATORIA aunque salte IOException
+}</code></pre>
+              </div>
+              <div class="quiz-box" id="quiz-m3"></div>
+              <p class="sr-ref">Fuentes verificadas: <a href="https://openjdk.org/jeps/444" target="_blank" rel="noopener">OpenJDK JEP 444 (Virtual Threads)</a> · <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Collections.html#synchronizedList(java.util.List)" target="_blank" rel="noopener">Collections.synchronizedList</a> · <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html#newKeySet()" target="_blank" rel="noopener">ConcurrentHashMap.newKeySet()</a></p>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-goto="m2" type="button">← MÓDULO 02</button>
+              <button class="btn primary" data-goto="m4" type="button">MÓDULO 04: SOCKETS UDP →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 4: SOCKETS UDP ==================== -->
+          <section class="view" id="view-m4">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 04 · SESIÓN 4</span><span class="chip">DATAGRAMSOCKET · DATAGRAMPACKET · MTU · TIMEOUT</span><span class="chip">~8 MIN</span></div>
+              <h1>Comunicaciones UDP sin Conexión: Buzón, Sobres y 5 Tropiezos</h1>
+              <p>Si TCP es una <strong>llamada de teléfono</strong> (marca, conversa, cuelga), UDP es <strong>echar cartas a un buzón</strong>: cada datagrama es independiente, lleva dirección y puerto en el sobre y puede llegar desordenado o perderse sin aviso.</p>
+            </div>
+
+            <article class="chunk" data-block="m4:1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 4.1 · Anatomía UDP y Código Eco</span><h2 class="chunk-title">Cabecera fija de 8 B + <code>ServidorEcoUDP</code> y <code>ClienteEcoUDP</code></h2></div>
+                <button class="done-btn" data-done="m4:1" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4>Cabecera UDP: solo 8 bytes</h4>
+                  <ul>
+                    <li><strong>Puerto origen</strong> (2 B) · <strong>Puerto destino</strong> (2 B).</li>
+                    <li><strong>Longitud</strong> (2 B: cabecera + datos) · <strong>Checksum</strong> (2 B: opcional IPv4, <strong>obligatorio IPv6</strong>).</li>
+                    <li><strong>Un solo <code>DatagramSocket(50000)</code></strong> en el servidor recibe datagramas de <em>todos</em> los clientes sin <code>accept()</code> ni hilos extra para eco simple.</li>
+                  </ul>
+                </div>
+                <div class="card-sm">
+                  <h4>Tamaños reales: Teórico vs Práctico (MTU)</h4>
+                  <ul>
+                    <li><strong>Máximo teórico IPv4:</strong> <code>65.535 − 20 (IP) − 8 (UDP) = 65.507 B</code>.</li>
+                    <li><strong>Límite práctico sin fragmentar (Ethernet MTU 1500 B):</strong> <strong><code>1.472 B</code> en IPv4</strong> (<code>1.452 B</code> en IPv6). Si un datagrama se fragmenta en IP y se pierde 1 solo fragmento, se descarta entero.</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="code-win">
+                <div class="code-bar"><span>ServidorEcoUDP.java y ClienteEcoUDP.java (Java 21 · UTF-8 + setSoTimeout)</span><button class="copy-btn" type="button">COPIAR</button></div>
+                <pre><code>// === SERVIDOR UDP ===
+try (DatagramSocket socket = new DatagramSocket(50000)) {
+    byte[] buffer = new byte[1024];
+    while (true) {
+        DatagramPacket pet = new DatagramPacket(buffer, buffer.length); // sobre nuevo en cada vuelta!
+        socket.receive(pet); // bloquea hasta recibir un datagrama
+        String msg = new String(pet.getData(), pet.getOffset(), pet.getLength(), StandardCharsets.UTF_8);
+
+        byte[] respBytes = ("ECO: " + msg).getBytes(StandardCharsets.UTF_8);
+        DatagramPacket resp = new DatagramPacket(
+            respBytes, respBytes.length, pet.getAddress(), pet.getPort()); // remitente exacto!
+        socket.send(resp);
+    }
+}
+
+// === CLIENTE UDP (con timeout obligatorio para no colgarse jamás) ===
+try (DatagramSocket socket = new DatagramSocket()) { // puerto efímero automático
+    socket.setSoTimeout(2_000); // máx. 2 s esperando respuesta
+    byte[] datos = "Hola UDP".getBytes(StandardCharsets.UTF_8);
+    InetAddress dir = InetAddress.getByName("localhost");
+    socket.send(new DatagramPacket(datos, datos.length, dir, 50000));
+
+    byte[] buf = new byte[1024];
+    DatagramPacket resp = new DatagramPacket(buf, buf.length);
+    try {
+        socket.receive(resp);
+        System.out.println(new String(resp.getData(), resp.getOffset(), resp.getLength(), StandardCharsets.UTF_8));
+    } catch (SocketTimeoutException e) {
+        System.out.println("Sin respuesta en 2 s (paquete perdido o servidor apagado). El socket sigue vivo!");
+    }
+}</code></pre>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m4:2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 4.2 · Los 5 Tropiezos Clásicos de UDP</span><h2 class="chunk-title">Fallos silenciosos que NO lanzan excepción en Java</h2></div>
+                <button class="done-btn" data-done="m4:2" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>#</th><th>Tropiezo clásico</th><th>Qué ocurre realmente y solución</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>1</strong></td><td>Buffer más pequeño que el datagrama</td><td><code>receive()</code> <strong>trunca el exceso silenciosamente sin excepción</strong>. Dimensiona el búfer según tu protocolo (≤ 1472 B si evitas fragmentación).</td></tr>
+                    <tr><td><strong>2</strong></td><td>Decodificar <code>new String(buffer)</code> entero</td><td>Incluye bytes <code>\0</code> o basura de mensajes previos del mismo array. Usa SIEMPRE <code>new String(pet.getData(), pet.getOffset(), pet.getLength(), StandardCharsets.UTF_8)</code>.</td></tr>
+                    <tr><td><strong>3</strong></td><td>Responder al puerto fijo <code>50000</code></td><td>El cliente usa un puerto efímero (p. ej. <code>54321</code>). Responde siempre a <strong><code>pet.getAddress()</code> y <code>pet.getPort()</code></strong>.</td></tr>
+                    <tr><td><strong>4</strong></td><td><strong>Reutilizar <code>DatagramPacket</code> en bucle sin resetear</strong></td><td><code>receive()</code> sobrescribe la longitud interna del paquete con el tamaño del último datagrama (p. ej. <code>"OK"</code> = 2 B). En la siguiente vuelta truncará a 2 B salvo que crees un <code>new DatagramPacket(...)</code> o llames a <strong><code>pet.setLength(buffer.length)</code></strong>.</td></tr>
+                    <tr><td><strong>5</strong></td><td>Olvidar <code>setSoTimeout(ms)</code> en el cliente</td><td>Si el servidor está apagado o se pierde el paquete, <code>receive()</code> queda bloqueado <strong>eternamente</strong> (UDP no da <code>ConnectException</code>!).</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m4:3">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 4.3 · Simulador 5</span><h2 class="chunk-title">Laboratorio Datagrama UDP: Truncado, Reutilización y Timeout</h2></div>
+                <button class="done-btn" data-done="m4:3" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="lab">
+                <div class="lab-head"><span class="lab-title">SIMULADOR 5 · PRUEBA LOS 5 TROPIEZOS DE UDP EN VIVO</span></div>
+                <div class="lab-btns" id="udp-btns">
+                  <button class="btn primary" data-udp="ok" type="button">1. Eco limpio (getLength)</button>
+                  <button class="btn" data-udp="trunc" type="button">2. Buffer 8 B (truncado)</button>
+                  <button class="btn" data-udp="dirty" type="button">3. Usar buffer.length (basura)</button>
+                  <button class="btn" data-udp="reuse" type="button">4. Reusar sin setLength()</button>
+                  <button class="btn" data-udp="timeout" type="button">5. Servidor apagado + Timeout</button>
+                </div>
+                <div class="lab-out" id="udp-out"></div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m4:4">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 4.4 · connect(), Broadcast, Multicast + Mini-Quiz M4</span><h2 class="chunk-title">UDP avanzado y comprobación rápida</h2></div>
+                <button class="done-btn" data-done="m4:4" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="g3">
+                <div class="card-sm">
+                  <h4><code>DatagramSocket.connect()</code></h4>
+                  <p><strong>No</strong> hace handshake por red. Solo filtra tráfico para aceptar únicamente datagramas de esa IP:puerto y habilita <strong><code>PortUnreachableException</code></strong> (checked) si el SO recibe un ICMP <em>Port Unreachable</em>.</p>
+                </div>
+                <div class="card-sm">
+                  <h4>Broadcast en LAN</h4>
+                  <p>Envía un único datagrama a todos los equipos de la subred (<code>255.255.255.255</code> o dirección broadcast de red) con <code>setBroadcast(true)</code>. Usado en DHCP y descubrimiento de partidas en red local.</p>
+                </div>
+                <div class="card-sm">
+                  <h4>Multicast (<code>224.0.0.0–239.255.255.255</code>)</h4>
+                  <p>Solo llega a suscriptores del grupo (<code>239.0.0.0/8</code> para prácticas privadas, <code>RFC 5771</code>). En Java moderno: <code>MulticastSocket.joinGroup(SocketAddress, NetworkInterface)</code> o <code>DatagramChannel</code> (NIO).</p>
+                </div>
+              </div>
+              <div class="quiz-box" id="quiz-m4"></div>
+              <p class="sr-ref">Fuentes verificadas: <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/net/DatagramSocket.html" target="_blank" rel="noopener">Java 21 DatagramSocket</a> · <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/net/DatagramPacket.html" target="_blank" rel="noopener">Java 21 DatagramPacket</a> · <a href="https://datatracker.ietf.org/doc/html/rfc894" target="_blank" rel="noopener">RFC 894 (MTU 1500 B)</a> · <a href="https://datatracker.ietf.org/doc/html/rfc5771" target="_blank" rel="noopener">RFC 5771 (Multicast)</a></p>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-goto="m3" type="button">← MÓDULO 03</button>
+              <button class="btn primary" data-goto="m5" type="button">MÓDULO 05: LAN, WSL 2 E INTERNET →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 5: LAN, WSL 2, NAT E INTERNET ==================== -->
+          <section class="view" id="view-m5">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 05 · GUÍA 2 PCs EN RED + WSL 2</span><span class="chip">LAN · FIREWALL · WIRESHARK · NAT</span><span class="chip">~7 MIN</span></div>
+              <h1>De <code>localhost</code> a 2 Ordenadores en LAN, WSL 2 e Internet</h1>
+              <p>Tu programa funcionaba en <code>localhost</code>, pero al pasar a dos ordenadores del aula «no conecta». Aquí tienes exactamente <strong>qué cambiar en el código</strong>, cómo configurar <strong>WSL 2 y Firewall</strong> y por qué en Internet necesitas <strong>NAT / túneles</strong>.</p>
+            </div>
+
+            <article class="chunk" data-block="m5:1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 5.1 · Código listo para red y direcciones RFC 1918</span><h2 class="chunk-title">Un solo cambio en el cliente (<code>args[0]</code>) y <code>0.0.0.0</code> vs <code>127.0.0.1</code></h2></div>
+                <button class="done-btn" data-done="m5:1" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="code-win">
+                <div class="code-bar"><span>ClienteEcoTCP.java — sin recompilar al cambiar de ordenador</span><button class="copy-btn" type="button">COPIAR</button></div>
+                <pre><code>// El servidor NO cambia: new ServerSocket(50000) ya escucha en 0.0.0.0 (todas las interfaces).
+// En el cliente, recibe la IP del servidor por argumento (con "localhost" por defecto):
+String host = (args.length &gt; 0) ? args[0] : "localhost";
+try (Socket socket = new Socket(host, 50000)) { ... }
+
+// Uso en local:       java ClienteEcoTCP
+// Uso en LAN (2 PCs): java ClienteEcoTCP 192.168.1.34</code></pre>
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Dirección</th><th>Estándar</th><th>Significado exacto al programar sockets</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>127.0.0.1</code> (<code>localhost</code>)</td><td><code>RFC 1122</code></td><td>Interfaz <strong>loopback</strong> estrictamente local. Si enlazas el servidor solo aquí, ningún otro PC de la LAN podrá conectar.</td></tr>
+                    <tr><td><code>0.0.0.0</code> (wildcard)</td><td><code>RFC 1122</code></td><td>En un <strong>servidor (<code>bind</code>)</strong>: escucha en todas las interfaces IPv4 a la vez (valor por defecto de <code>new ServerSocket(50000)</code>). Nunca se usa como destino en un cliente.</td></tr>
+                    <tr><td><code>192.168.x.x</code> / <code>10.x.x.x</code> / <code>172.16–31.x.x</code></td><td><code>RFC 1918</code></td><td>IP privada real de la LAN del aula o casa. Es la IP que le das a tu compañero para <code>args[0]</code>.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m5:2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 5.2 · La Trampa de WSL 2 y Firewall de Windows</span><h2 class="chunk-title">Por qué <code>hostname -I</code> en WSL falla en LAN y cómo arreglar TCP y UDP</h2></div>
+                <button class="done-btn" data-done="m5:2" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4>Opción recomendada (Win 11 22H2+): <code>networkingMode=mirrored</code></h4>
+                  <p>Por defecto WSL 2 corre detrás de un NAT virtual Hyper-V aislado (<code>172.x.x.x</code>): otro PC de la LAN no puede llegar. Activa el modo espejo en <code>%UserProfile%\.wslconfig</code> y reinicia con <code>wsl --shutdown</code>. Funciona para <strong>TCP y UDP</strong> compartiendo la IP LAN real de Windows.</p>
+                </div>
+                <div class="card-sm">
+                  <h4>Trampa de <code>netsh portproxy</code> (solo modo NAT antiguo)</h4>
+                  <p>Si usas el reenvío clásico <code>netsh interface portproxy add v4tov4 ...</code>, recuerda esta limitación crítica de Microsoft Learn: <strong><code>portproxy</code> SOLO soporta TCP (NO reenvía UDP!)</strong>. Para prácticas UDP en 2 PCs usa <code>mirrored</code> o ejecuta el servidor Java en Windows directamente.</p>
+                </div>
+              </div>
+              <div class="code-win">
+                <div class="code-bar"><span>.wslconfig + Reglas Firewall PowerShell (Admin) + Comandos de verificación</span><button class="copy-btn" type="button">COPIAR</button></div>
+                <pre><code># 1) %UserProfile%\.wslconfig (luego ejecuta: wsl --shutdown)
+[wsl2]
+networkingMode=mirrored
+firewall=true
+
+# 2) Abrir puertos en Windows Defender Firewall (PowerShell como Administrador):
+New-NetFirewallRule -DisplayName "PSP Lab TCP 50000" -Direction Inbound -LocalPort 50000 -Protocol TCP -Action Allow
+New-NetFirewallRule -DisplayName "PSP Lab UDP 50000" -Direction Inbound -LocalPort 50000 -Protocol UDP -Action Allow
+
+# 3) Verificar sockets abiertos (Linux moderno — ss sustituye a netstat):
+ss -tulnp | grep 50000
+# Wireshark en la interfaz Wi-Fi/Ethernet: filtro  tcp.port == 50000  (o  udp.port == 50000)</code></pre>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m5:3">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 5.3 · Simulador 6</span><h2 class="chunk-title">Diagnóstico de Red: ¿Por qué no conecta mi cliente?</h2></div>
+                <button class="done-btn" data-done="m5:3" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="lab">
+                <div class="lab-head"><span class="lab-title">SIMULADOR 6 · AUTOPSIA DE 6 ESCENARIOS REALES DE RED</span></div>
+                <div class="lab-btns" id="net-btns">
+                  <button class="btn primary" data-net="refused" type="button">Connection refused</button>
+                  <button class="btn" data-net="fw" type="button">Se congela (Timeout)</button>
+                  <button class="btn" data-net="wsl" type="button">IP 172.x de WSL</button>
+                  <button class="btn" data-net="wifi" type="button">ping falla en WiFi aula</button>
+                  <button class="btn" data-net="wireshark" type="button">Texto visible en Wireshark</button>
+                  <button class="btn" data-net="inet" type="button">Conectar desde casa (NAT)</button>
+                </div>
+                <div class="lab-out" id="net-out"></div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m5:4">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 5.4 · Más allá de la LAN + Mini-Quiz M5</span><h2 class="chunk-title">NAT, CGNAT y las 3 formas reales de salir a Internet</h2></div>
+                <button class="done-btn" data-done="m5:4" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="g3">
+                <div class="card-sm">
+                  <h4>1. Port Forwarding (router)</h4>
+                  <p>Abres el puerto en tu router hacia tu IP privada. <strong>Falla si tu operadora usa CGNAT</strong> (compartes IP pública con otros vecinos) y expone tu PC directamente a Internet.</p>
+                </div>
+                <div class="card-sm">
+                  <h4>2. Servidor en nube (VPS)</h4>
+                  <p>Una máquina con IP pública fija (AWS, Hetzner, Railway…). Ambos clientes salen hacia el VPS; es la arquitectura estándar de cualquier servicio en producción.</p>
+                </div>
+                <div class="card-sm">
+                  <h4>3. Túneles (Tailscale / ngrok)</h4>
+                  <p><strong>Tailscale</strong> crea una VPN privada cifrada (WireGuard) entre tus PCs sin tocar el router; <strong>ngrok</strong> publica temporalmente un puerto local con una URL/puerto público.</p>
+                </div>
+              </div>
+              <div class="quiz-box" id="quiz-m5"></div>
+              <p class="sr-ref">Fuentes verificadas: <a href="https://learn.microsoft.com/en-us/windows/wsl/networking" target="_blank" rel="noopener">Microsoft Learn · WSL Networking</a> · <a href="https://learn.microsoft.com/en-us/windows-server/networking/technologies/netsh/netsh-interface-portproxy" target="_blank" rel="noopener">netsh portproxy</a> · <a href="https://man7.org/linux/man-pages/man8/ss.8.html" target="_blank" rel="noopener">Linux man ss(8)</a></p>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-goto="m4" type="button">← MÓDULO 04</button>
+              <button class="btn primary" data-goto="m6" type="button">MÓDULO 06: PROTOCOLOS Y TALLER →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 6: PROTOCOLOS Y COMPARATIVA ==================== -->
+          <section class="view" id="view-m6">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 06 · RETOS DE TALLER</span><span class="chip">MINI-PROTOCOLOS · TCP vs UDP</span><span class="chip">~6 MIN</span></div>
+              <h1>Diseño de Mini-Protocolos de Aplicación y TCP vs UDP Línea a Línea</h1>
+              <p>Todos los retos del taller de las Sesiones 2, 3 y 4 siguen una idea simple: sobre el transporte TCP/UDP, <strong>tú defines el lenguaje</strong> (comandos, delimitadores y formato de respuesta) que entienden servidor y cliente.</p>
+            </div>
+
+            <article class="chunk" data-block="m6:1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 6.1 · Los 5 Retos del Taller de Clase</span><h2 class="chunk-title">Mini-protocolo de texto por líneas (<code>MAYUS</code>, <code>INVERTIR</code>, <code>HORA</code>, <code>CONTADOR</code>, <code>FIN</code>)</h2></div>
+                <button class="done-btn" data-done="m6:1" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="code-win">
+                <div class="code-bar"><span>Despachador de mini-protocolo sobre TCP (Java 21 switch expression)</span><button class="copy-btn" type="button">COPIAR</button></div>
+                <pre><code>// Formato acordado: "COMANDO argumento opcional" terminado en '\n'
+String[] partes = linea.trim().split("\\s+", 2);
+String cmd = partes[0].toUpperCase();
+String arg = (partes.length &gt; 1) ? partes[1] : "";
+
+String respuesta = switch (cmd) {
+    case "MAYUS"    -&gt; arg.toUpperCase();
+    case "INVERTIR" -&gt; new StringBuilder(arg).reverse().toString();
+    case "CONTAR"   -&gt; "chars=" + arg.length() + " palabras=" + (arg.isBlank() ? 0 : arg.split("\\s+").length);
+    case "HORA"     -&gt; java.time.LocalTime.now().withNano(0).toString();
+    case "CONTADOR" -&gt; "Total global=" + totalMensajes.incrementAndGet();
+    case "FIN"      -&gt; "BYE";
+    default         -&gt; "ERR Comando desconocido: " + cmd;
+};
+out.println(respuesta);
+if ("FIN".equals(cmd)) break;</code></pre>
+              </div>
+              <div class="alert">
+                <strong>¿Por qué TCP necesita delimitador (<code>\n</code>) y UDP no?</strong> Porque TCP es un <strong>flujo continuo de bytes</strong> (dos <code>write</code> pueden llegar pegados en un solo <code>read</code>; por eso usamos <code>readLine()</code>). En cambio, UDP conserva las <strong>fronteras de mensaje</strong>: cada <code>receive()</code> entrega exactamente un datagrama completo (o truncado si tu búfer es pequeño).
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m6:2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 6.2 · Comparativa directa</span><h2 class="chunk-title"><code>ServidorEcoTCP</code> vs <code>ServidorEcoUDP</code> línea a línea</h2></div>
+                <button class="done-btn" data-done="m6:2" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Aspecto</th><th>TCP (<code>ServerSocket</code> + <code>Socket</code>)</th><th>UDP (<code>DatagramSocket</code> + <code>DatagramPacket</code>)</th></tr></thead>
+                  <tbody>
+                    <tr><td>Apertura en servidor</td><td><code>new ServerSocket(50000)</code> + <code>accept()</code></td><td><code>new DatagramSocket(50000)</code> (sin <code>accept()</code>)</td></tr>
+                    <tr><td>Apertura en cliente</td><td><code>new Socket(host, 50000)</code> (handshake 3 pasos)</td><td><code>new DatagramSocket()</code> (sin handshake)</td></tr>
+                    <tr><td>Lectura / Escritura</td><td>Flujos <code>BufferedReader</code> / <code>PrintWriter</code></td><td>Sobres <code>receive(pet)</code> / <code>send(resp)</code> con <code>byte[]</code></td></tr>
+                    <tr><td>Saber a quién responder</td><td>Implícito en el <code>Socket</code> conectado</td><td>Explícito: <code>pet.getAddress()</code> y <code>pet.getPort()</code></td></tr>
+                    <tr><td>Servidor apagado</td><td><code>ConnectException: Connection refused</code></td><td>Silencio total → usar <code>setSoTimeout()</code></td></tr>
+                    <tr><td>Múltiples clientes</td><td>Requiere hilos (<code>Thread</code> / Pool / Virtual Threads)</td><td>Un solo <code>DatagramSocket</code> recibe de todos a la vez</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m6:3">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 6.3 · Flashcards de Recuerdo Activo</span><h2 class="chunk-title">6 Tarjetas Flash — Toca para girar y comprobar</h2></div>
+                <button class="done-btn" data-done="m6:3" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="fc-grid">
+                <button class="fc" type="button"><div class="fc-inner"><div class="fc-face fc-front"><span class="fc-tag">TCP · FLUJOS</span><div class="fc-q">¿Qué diferencia hay entre <code>out.print("hola\n")</code> y <code>out.println("hola")</code> con <code>autoFlush = true</code>?</div><span class="fc-tag">TOCA PARA VER ↻</span></div><div class="fc-face fc-back"><span class="fc-tag">RESPUESTA</span><div class="fc-a"><code>print()</code> NO dispara autoFlush en PrintWriter; solo <code>println</code>, <code>printf</code> y <code>format</code> vacían el búfer.</div></div></div></button>
+                <button class="fc" type="button"><div class="fc-inner"><div class="fc-face fc-front"><span class="fc-tag">TCP · CIERRE</span><div class="fc-q">¿Cuándo devuelve <code>readLine()</code> el valor <code>null</code> frente a lanzar <code>SocketException: Connection reset</code>?</div><span class="fc-tag">TOCA PARA VER ↻</span></div><div class="fc-face fc-back"><span class="fc-tag">RESPUESTA</span><div class="fc-a"><code>null</code> = cierre TCP limpio (<code>FIN</code> por <code>close()</code> o <code>shutdownOutput()</code>). <code>Connection reset</code> = caída abrupta (<code>RST</code>).</div></div></div></button>
+                <button class="fc" type="button"><div class="fc-inner"><div class="fc-face fc-front"><span class="fc-tag">UDP · TRAMPA BUCLE</span><div class="fc-q">Reutilizas un mismo <code>DatagramPacket</code> en <code>while(true)</code>. Llega <code>"OK"</code> (2 B) y luego <code>"HOLA MUNDO"</code>. ¿Qué pasa?</div><span class="fc-tag">TOCA PARA VER ↻</span></div><div class="fc-face fc-back"><span class="fc-tag">RESPUESTA</span><div class="fc-a">Se trunca silenciosamente a <code>"HO"</code> (2 B) si no llamas a <code>pet.setLength(buffer.length)</code> o creas un paquete nuevo!</div></div></div></button>
+                <button class="fc" type="button"><div class="fc-inner"><div class="fc-face fc-front"><span class="fc-tag">UDP · MTU</span><div class="fc-q">¿Cuál es el máximo teórico UDP sobre IPv4 y cuál el límite seguro sin fragmentar en Ethernet?</div><span class="fc-tag">TOCA PARA VER ↻</span></div><div class="fc-face fc-back"><span class="fc-tag">RESPUESTA</span><div class="fc-a">Teórico IPv4: 65.507 B (65535−20−8). Sin fragmentar en Ethernet (MTU 1500 B): 1.472 B IPv4 (1.452 B IPv6).</div></div></div></button>
+                <button class="fc" type="button"><div class="fc-inner"><div class="fc-face fc-front"><span class="fc-tag">MULTIHILO · CHAT</span><div class="fc-q">¿Por qué falla un <code>for-each</code> sobre <code>Collections.synchronizedList</code> en un mini-chat?</div><span class="fc-tag">TOCA PARA VER ↻</span></div><div class="fc-face fc-back"><span class="fc-tag">RESPUESTA</span><div class="fc-a">Iterar sin <code>synchronized(lista)</code> lanza <code>ConcurrentModificationException</code>. Mejor usar <code>ConcurrentHashMap.newKeySet()</code> o <code>CopyOnWriteArrayList</code>.</div></div></div></button>
+                <button class="fc" type="button"><div class="fc-inner"><div class="fc-face fc-front"><span class="fc-tag">LAN · WSL 2</span><div class="fc-q">¿Por qué <code>netsh interface portproxy</code> NO te sirve para probar tu servidor UDP en WSL 2 desde otro PC?</div><span class="fc-tag">TOCA PARA VER ↻</span></div><div class="fc-face fc-back"><span class="fc-tag">RESPUESTA</span><div class="fc-a"><code>portproxy</code> solo reenvía TCP (no soporta UDP). Para UDP usa <code>networkingMode=mirrored</code> o ejecuta Java en Windows.</div></div></div></button>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m6:4">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 6.4 · Mini-Quiz M6</span><h2 class="chunk-title">Comprobación de protocolos y arquitectura</h2></div>
+                <button class="done-btn" data-done="m6:4" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="quiz-box" id="quiz-m6"></div>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-goto="m5" type="button">← MÓDULO 05</button>
+              <button class="btn primary" data-goto="m7" type="button">MÓDULO 07: CHULETA + EXAMEN 20 Q →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 7: CHULETA + TOP 12 + EXAMEN 20 Q ==================== -->
+          <section class="view" id="view-m7">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 07 · REPASO GLOBAL</span><span class="chip">CHULETA · TOP 12 TRAMPAS · EXAMEN 20 Q</span><span class="chip">MODO EXAMEN</span></div>
+              <h1>Chuleta Maestra RA-3 + Simulacro Global (20 Preguntas)</h1>
+              <p>Repasa las 12 trampas definitivas de examen y ponte a prueba con 20 preguntas mezclables que cubren las 4 sesiones, los talleres LAN/WSL y los matices verificados en Java 21 e IETF RFCs.</p>
+            </div>
+
+            <article class="chunk">
+              <div class="chunk-head"><div><span class="chunk-kicker">Top 12 Trampas de Examen PSP RA-3</span><h2 class="chunk-title">Si dominas estas 12 reglas, no caes en ninguna pregunta trampa</h2></div></div>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4>TCP y Flujos (1–6)</h4>
+                  <ul>
+                    <li><strong>1.</strong> <code>PrintWriter(..., true)</code> NO hace autoflush en <code>print()</code>; solo en <code>println/printf/format</code>.</li>
+                    <li><strong>2.</strong> <code>PrintWriter</code> nunca lanza <code>IOException</code>: usa <code>checkError()</code> para detectar caídas.</li>
+                    <li><strong>3.</strong> <code>setReuseAddress(true)</code> debe llamarse <strong>antes</strong> de <code>bind()</code> (para evitar <code>TIME_WAIT</code>).</li>
+                    <li><strong>4.</strong> <code>readLine() == null</code> es cierre limpio (<code>FIN</code>); <code>Connection reset</code> es cierre brusco (<code>RST</code>).</li>
+                    <li><strong>5.</strong> <code>SocketTimeoutException</code> NO cierra el socket (y extiende <code>InterruptedIOException</code>, no <code>SocketException</code>).</li>
+                    <li><strong>6.</strong> <code>ServerSocket(port)</code> tiene <code>backlog = 50</code> y escucha en <code>0.0.0.0</code> por defecto.</li>
+                  </ul>
+                </div>
+                <div class="card-sm">
+                  <h4>Multihilo, UDP y Red (7–12)</h4>
+                  <ul>
+                    <li><strong>7.</strong> En Mini-Chat, <code>synchronizedList</code> + <code>for-each</code> lanza <code>CME</code>; usa <code>ConcurrentHashMap.newKeySet()</code> + <code>finally</code>.</li>
+                    <li><strong>8.</strong> En Java 21 Virtual Threads (JEP 444), evita E/S bloqueante dentro de <code>synchronized</code> (<em>pinning</em>).</li>
+                    <li><strong>9.</strong> En UDP, si reutilizas un <code>DatagramPacket</code> en bucle sin <code>setLength(buffer.length)</code>, truncarás los siguientes paquetes.</li>
+                    <li><strong>10.</strong> Decodifica UDP con <code>(getData(), getOffset(), getLength(), UTF_8)</code> y responde a <code>getAddress()/getPort()</code>.</li>
+                    <li><strong>11.</strong> Máx. UDP IPv4 = <code>65.507 B</code>; seguro sin fragmentar en Ethernet (MTU 1500 B) = <code>1.472 B</code>.</li>
+                    <li><strong>12.</strong> <code>netsh portproxy</code> en WSL 2 <strong>solo soporta TCP</strong>; para UDP en 2 PCs usa <code>networkingMode=mirrored</code> o Windows.</li>
+                  </ul>
+                </div>
+              </div>
+            </article>
+
+            <article class="chunk">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Simulacro Interactivo</span><h2 class="chunk-title">Examen Global PSP RA-3 (20 Preguntas)</h2></div>
+                <div style="display:flex;gap:0.45rem;align-items:center;flex-wrap:wrap;">
+                  <span class="chip" id="exam-score">0 / 20</span>
+                  <button class="btn" id="exam-shuffle" type="button">MEZCLAR ORDEN</button>
+                  <button class="btn primary" id="exam-reset" type="button">REINICIAR</button>
+                </div>
+              </div>
+              <div class="quiz-box" id="exam-container"></div>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-goto="m6" type="button">← MÓDULO 06</button>
+              <a class="btn primary" href="./ra3-ejercicios.html" style="text-decoration:none;">IR A LOS 20 EJERCICIOS PRÁCTICOS →</a>
+            </div>
+          </section>
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const STORE = 'dam2_psp_ra3_v1';
+      const loadState = () => { try { return JSON.parse(localStorage.getItem(STORE)) || { done: {}, last: 'home' }; } catch { return { done: {}, last: 'home' }; } };
+      const saveState = (s) => { try { localStorage.setItem(STORE, JSON.stringify(s)); } catch {} };
+      const state = loadState();
+
+      const views = Array.from(document.querySelectorAll('.view'));
+      const navItems = Array.from(document.querySelectorAll('.nav-item[data-view]'));
+      const rail = document.getElementById('rail');
+
+      function showView(id, pushUrl = true) {
+        const target = document.getElementById('view-' + id) ? id : 'home';
+        views.forEach(v => v.classList.toggle('active', v.id === 'view-' + target));
+        navItems.forEach(n => n.classList.toggle('active', n.dataset.view === target));
+        rail.classList.remove('open');
+        state.last = target;
+        saveState(state);
+        if (pushUrl && history.replaceState) {
+          const u = new URL(location.href);
+          if (target === 'home') u.searchParams.delete('view'); else u.searchParams.set('view', target);
+          history.replaceState(null, '', u);
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      document.querySelectorAll('[data-view]').forEach(el => el.addEventListener('click', () => showView(el.dataset.view)));
+      document.querySelectorAll('[data-goto]').forEach(el => el.addEventListener('click', () => showView(el.dataset.goto)));
+      document.getElementById('btn-menu').addEventListener('click', () => rail.classList.toggle('open'));
+      document.getElementById('btn-focus').addEventListener('click', () => document.body.classList.toggle('focus-mode'));
+      document.getElementById('btn-resume').addEventListener('click', () => showView(state.last || 'm1'));
+
+      const initView = new URLSearchParams(location.search).get('view');
+      if (initView && document.getElementById('view-' + initView)) showView(initView, false);
+
+      // ===== XP Y BLOQUES DOMINADOS =====
+      const blocks = Array.from(document.querySelectorAll('.chunk[data-block]'));
+      function syncProgress() {
+        let total = 0;
+        const perMod = { m1: 0, m2: 0, m3: 0, m4: 0, m5: 0, m6: 0 };
+        blocks.forEach(b => {
+          const key = b.dataset.block;
+          const ok = Boolean(state.done[key]);
+          const btn = b.querySelector('.done-btn');
+          if (btn) { btn.classList.toggle('is-done', ok); btn.textContent = ok ? '[✓] DOMINADO' : '[ ] MARCAR DOMINADO'; }
+          if (ok) { total++; const m = key.split(':')[0]; if (perMod[m] !== undefined) perMod[m]++; }
+        });
+        const pct = Math.round((total / blocks.length) * 100);
+        document.getElementById('xp-val').textContent = (total * 50) + ' XP';
+        document.getElementById('xp-fill').style.width = pct + '%';
+        document.getElementById('xp-sub').textContent = `${total} de ${blocks.length} bloques dominados (${pct}%)`;
+        Object.keys(perMod).forEach(m => {
+          document.querySelectorAll(`[data-stat="${m}"]`).forEach(el => { el.textContent = `${perMod[m]}/4`; });
+        });
+      }
+      document.querySelectorAll('.done-btn[data-done]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const k = btn.dataset.done;
+          state.done[k] = !state.done[k];
+          saveState(state);
+          syncProgress();
+        });
+      });
+      syncProgress();
+
+      // ===== POMODORO 10 MIN =====
+      let pomoSec = 600, pomoTimer = null;
+      const pomoBtn = document.getElementById('btn-pomo'), pomoTxt = document.getElementById('pomo-txt');
+      const paintPomo = () => {
+        const m = String(Math.floor(pomoSec / 60)).padStart(2, '0');
+        const s = String(pomoSec % 60).padStart(2, '0');
+        pomoTxt.textContent = `${m}:${s}`;
+      };
+      pomoBtn.addEventListener('click', () => {
+        if (pomoTimer) { clearInterval(pomoTimer); pomoTimer = null; pomoBtn.classList.remove('running'); return; }
+        pomoBtn.classList.add('running');
+        pomoTimer = setInterval(() => {
+          if (pomoSec > 0) { pomoSec--; paintPomo(); }
+          else { clearInterval(pomoTimer); pomoTimer = null; pomoBtn.classList.remove('running'); pomoTxt.textContent = '¡SPRINT!'; }
+        }, 1000);
+      });
+      pomoBtn.addEventListener('dblclick', () => { clearInterval(pomoTimer); pomoTimer = null; pomoBtn.classList.remove('running'); pomoSec = 600; paintPomo(); });
+
+      // ===== BUSCADOR INSTANTÁNEO (ATAJO /) =====
+      const searchIn = document.getElementById('search-input'), searchRes = document.getElementById('search-results');
+      const index = [
+        { t: 'Cliente/Servidor, P2P, TCP/IP vs OSI, IPv4/IPv6', v: 'm1', k: 'modelo osi capas ipv4 ipv6 p2p protocolo socket' },
+        { t: 'Encapsulación: El Viaje de los Datos (ETH+IP+TCP/UDP+FCS)', v: 'm1', k: 'viaje datos encapsulacion desencapsulacion trama paquete segmento datagrama fcs' },
+        { t: 'Puertos IANA (RFC 6335), TCP vs UDP y QUIC/HTTP/3', v: 'm1', k: 'puertos iana 1023 49151 65535 efimeros rfc 6335 9293 quic http3' },
+        { t: 'ServerSocket, accept(), backlog=50, Socket y Eco TCP', v: 'm2', k: 'serversocket accept socket backlog 50 echo tcp bufferedreader utf8' },
+        { t: 'PrintWriter autoflush (trampa print), SO_REUSEADDR y shutdownOutput', v: 'm2', k: 'printwriter autoflush print checkerror reuseaddr time_wait shutdownoutput half-close' },
+        { t: 'Jerarquía 6 Excepciones (Connect, Bind, UnknownHost, Timeout, Reset)', v: 'm2', k: 'connectexception bindexception unknownhostexception sockettimeoutexception socketexception reset' },
+        { t: 'Servidor TCP Multihilo (Trabajador Runnable) y AtomicInteger', v: 'm3', k: 'multihilo trabajador runnable atomicinteger carrera' },
+        { t: 'Pools (FixedThreadPool) vs Virtual Threads Java 21 (JEP 444)', v: 'm3', k: 'executorservice fixedthreadpool virtual threads jep 444 pinning' },
+        { t: 'Mini-Chat Broadcast (trampa synchronizedList vs newKeySet)', v: 'm3', k: 'chat broadcast synchronizedlist concurrentmodificationexception copyonwritearraylist newkeyset finally' },
+        { t: 'DatagramSocket, DatagramPacket y Eco UDP', v: 'm4', k: 'udp datagramsocket datagrampacket buzon sobre cabecera 8 bytes' },
+        { t: '5 Tropiezos UDP (truncado, getLength, setLength, MTU 1472 B, timeout)', v: 'm4', k: 'truncado getlength setlength mtu 1472 65507 setsotimeout sockettimeoutexception' },
+        { t: 'DatagramSocket.connect(), PortUnreachableException, Broadcast y Multicast', v: 'm4', k: 'portunreachableexception broadcast multicast 239 datagramchannel' },
+        { t: '2 PCs en LAN (args[0], 0.0.0.0 vs 127.0.0.1, ss -tulnp)', v: 'm5', k: 'lan 2 ordenadores args 0.0.0.0 127.0.0.1 ss netstat ipconfig wireshark' },
+        { t: 'WSL 2 networkingMode=mirrored, Firewall y límite portproxy TCP', v: 'm5', k: 'wsl wslconfig mirrored nat portproxy firewall new-netfirewallrule udp' },
+        { t: 'NAT, CGNAT, aislamiento WiFi, VPS, Tailscale y ngrok', v: 'm5', k: 'nat cgnat wifi aislamiento port forwarding vps tailscale ngrok' },
+        { t: 'Mini-protocolos (MAYUS, INVERTIR, HORA, FIN) y TCP vs UDP', v: 'm6', k: 'mayus invertir hora contador fin framing delimitador comparativa' },
+        { t: 'Chuleta, Top 12 Trampas y Examen Global RA-3 (20 Q)', v: 'm7', k: 'chuleta trampas examen 20 preguntas repaso' }
+      ];
+      searchIn.addEventListener('input', () => {
+        const q = searchIn.value.trim().toLowerCase();
+        if (!q) { searchRes.classList.remove('open'); return; }
+        const hits = index.filter(it => (it.t + ' ' + it.k).toLowerCase().includes(q));
+        searchRes.innerHTML = hits.length
+          ? hits.map(h => `<button class="search-hit" type="button" data-go="${h.v}"><span>${h.t}</span><strong>${h.v.toUpperCase()}</strong></button>`).join('')
+          : '<div class="search-hit"><span>Sin resultados en RA-3</span></div>';
+        searchRes.classList.add('open');
+        searchRes.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => {
+          showView(b.dataset.go); searchRes.classList.remove('open'); searchIn.value = '';
+        }));
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === '/' && document.activeElement !== searchIn && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) {
+          e.preventDefault(); searchIn.focus();
+        } else if (e.key === 'Escape') { searchRes.classList.remove('open'); searchIn.blur(); }
+      });
+
+      // ===== COPIAR CÓDIGO Y FLASHCARDS =====
+      document.querySelectorAll('.copy-btn').forEach(btn => btn.addEventListener('click', () => {
+        const pre = btn.closest('.code-win').querySelector('pre');
+        if (pre && navigator.clipboard) navigator.clipboard.writeText(pre.textContent).catch(() => {});
+        const old = btn.textContent; btn.textContent = '¡COPIADO!';
+        setTimeout(() => { btn.textContent = old; }, 1200);
+      }));
+      document.querySelectorAll('.fc').forEach(fc => fc.addEventListener('click', () => fc.classList.toggle('flipped')));
+
+      // ===== SIM 1: ENCAPSULACIÓN (EL VIAJE DE LOS DATOS) =====
+      let encProto = 'tcp', encStep = 0;
+      function getEncSteps() {
+        const tpBytes = encProto === 'tcp' ? 20 : 8;
+        const tpName = encProto === 'tcp' ? 'TCP' : 'UDP';
+        const tpPdu = encProto === 'tcp' ? 'Segmento TCP' : 'Datagrama UDP';
+        return [
+          { ly: 0, dir: 'EMISOR · ENCAPSULANDO', blks: [['pdu-data', 'DATOS', '50 B']], hdr: 0, txt: 'Paso 1/9 · Aplicación (Emisor): Tu código Java entrega el mensaje (50 B) al socket. Aún no tiene cabeceras.' },
+          { ly: 1, dir: 'EMISOR · ENCAPSULANDO', blks: [['pdu-tp', tpName, tpBytes + ' B'], ['pdu-data', 'DATOS', '50 B']], hdr: tpBytes, txt: `Paso 2/9 · Transporte (Emisor): Añade cabecera ${tpName} (${tpBytes} B) con puertos origen/destino${encProto === 'tcp' ? ' y números de secuencia/ACK' : ''}. Ahora es un ${tpPdu}.` },
+          { ly: 2, dir: 'EMISOR · ENCAPSULANDO', blks: [['pdu-ip', 'IP', '20 B'], ['pdu-tp', tpName, tpBytes + ' B'], ['pdu-data', 'DATOS', '50 B']], hdr: 20 + tpBytes, txt: `Paso 3/9 · Internet (Emisor): Antepone cabecera IP (20 B) con IP origen y destino. Ahora es un Paquete IP (${20 + tpBytes} B de cabeceras).` },
+          { ly: 3, dir: 'EMISOR · ENCAPSULANDO', blks: [['pdu-eth', 'ETH', '14 B'], ['pdu-ip', 'IP', '20 B'], ['pdu-tp', tpName, tpBytes + ' B'], ['pdu-data', 'DATOS', '50 B'], ['pdu-fcs', 'FCS', '4 B']], hdr: 38 + tpBytes, txt: `Paso 4/9 · Acceso a red (Emisor): Añade cabecera Ethernet (14 B, MACs) y cola FCS (4 B) de detección de errores. Trama completa: ${38 + tpBytes} B de overhead + 50 B datos.` },
+          { ly: 3, dir: 'MEDIO FÍSICO (CABLE / WI-FI)', blks: [['pdu-eth', 'ETH', '14 B'], ['pdu-ip', 'IP', '20 B'], ['pdu-tp', tpName, tpBytes + ' B'], ['pdu-data', 'DATOS', '50 B'], ['pdu-fcs', 'FCS', '4 B']], hdr: 38 + tpBytes, txt: 'Paso 5/9 · Por el cable → 01001010 01100001 01110110 01100001... La trama viaja como secuencia de bits hasta la tarjeta de red del receptor.' },
+          { ly: 3, dir: 'RECEPTOR · DESENCAPSULANDO', blks: [['pdu-ip', 'IP', '20 B'], ['pdu-tp', tpName, tpBytes + ' B'], ['pdu-data', 'DATOS', '50 B']], hdr: 20 + tpBytes, txt: 'Paso 6/9 · Acceso a red (Receptor): Verifica el FCS; si no hay errores de bit, retira ETH (14 B) y FCS (4 B) y sube el Paquete IP.' },
+          { ly: 2, dir: 'RECEPTOR · DESENCAPSULANDO', blks: [['pdu-tp', tpName, tpBytes + ' B'], ['pdu-data', 'DATOS', '50 B']], hdr: tpBytes, txt: `Paso 7/9 · Internet (Receptor): Comprueba que la IP destino es la suya, retira IP (20 B) y entrega el ${tpPdu} a transporte.` },
+          { ly: 1, dir: 'RECEPTOR · DESENCAPSULANDO', blks: [['pdu-data', 'DATOS', '50 B']], hdr: 0, txt: `Paso 8/9 · Transporte (Receptor): ${tpName} dirige por puerto destino al proceso Java correcto, retira su cabecera (${tpBytes} B) y entrega los datos.` },
+          { ly: 0, dir: 'RECEPTOR · ENTREGADO', blks: [['pdu-data', 'DATOS', '50 B']], hdr: 0, txt: 'Paso 9/9 · Aplicación (Receptor): Tu programa recibe los 50 B originales intactos. Toda la encapsulación ocurrió de forma transparente en el SO.' }
+        ];
+      }
+      function paintEnc() {
+        const st = getEncSteps()[encStep];
+        document.querySelectorAll('#enc-layers .ly-box').forEach(b => b.classList.toggle('on', Number(b.dataset.ly) === st.ly));
+        document.getElementById('enc-pdu').innerHTML = st.blks.map(b => `<div class="pdu-blk ${b[0]}">${b[1]}<small>${b[2]}</small></div>`).join('');
+        document.getElementById('enc-out').innerHTML = `<span class="hi">[${st.dir}] · Cabeceras activas: ${st.hdr} B</span>\n${st.txt}`;
+        document.getElementById('enc-prev').disabled = encStep === 0;
+        document.getElementById('enc-next').disabled = encStep === 8;
+        document.getElementById('enc-tcp').classList.toggle('primary', encProto === 'tcp');
+        document.getElementById('enc-udp').classList.toggle('primary', encProto === 'udp');
+      }
+      document.getElementById('enc-tcp').addEventListener('click', () => { encProto = 'tcp'; paintEnc(); });
+      document.getElementById('enc-udp').addEventListener('click', () => { encProto = 'udp'; paintEnc(); });
+      document.getElementById('enc-prev').addEventListener('click', () => { if (encStep > 0) { encStep--; paintEnc(); } });
+      document.getElementById('enc-next').addEventListener('click', () => { if (encStep < 8) { encStep++; paintEnc(); } });
+      document.getElementById('enc-rst').addEventListener('click', () => { encStep = 0; paintEnc(); });
+      paintEnc();
+
+      // ===== SIM 2: DECISOR TCP vs UDP Y PUERTOS =====
+      const decData = {
+        web: '<span class="ok">ELECCIÓN: TCP</span> · Puertos estándar: 80 (HTTP), 443 (HTTPS) o 50000 (prácticas).\nUn JSON truncado o un mensaje de chat perdido corrompe la aplicación: aquí manda la fiabilidad y el orden estricto de TCP.',
+        dns: '<span class="hi">ELECCIÓN: UDP (puerto 53 · System Port)</span> · Fallback a TCP si la respuesta es grande.\nUna consulta DNS cabe en un único datagrama: evita gastar 3 paquetes de handshake TCP para una pregunta de 40 bytes.',
+        voice: '<span class="hi">ELECCIÓN: UDP</span> · Latencia mínima por encima de retransmitir paquetes viejos.\nEn un juego FPS o videollamada, retransmitir un paquete de hace 300 ms solo añade lag: vale más descartarlo y pintar la posición nueva.',
+        http3: '<span class="hi">MATIZ MODERNO: QUIC sobre UDP (puerto 443 · RFC 9000 / 9114)</span>\nHTTP/3 corre sobre UDP, pero implementa fiabilidad, flujos independientes (sin Head-of-Line blocking) y cifrado TLS 1.3 en espacio de usuario.',
+        p80: '<span class="err">ALERTA DE PUERTO (0–1023 · System Port · RFC 6335):</span>\nAbrir new ServerSocket(80) en Linux sin root ni CAP_NET_BIND_SERVICE lanza <span class="err">java.net.BindException: Permission denied</span>.\nEn prácticas usa puertos ≥ 1024 (p. ej. 50000).'
+      };
+      const decOut = document.getElementById('dec-out'), decBtns = Array.from(document.querySelectorAll('#dec-btns .btn'));
+      function showDec(k) { decOut.innerHTML = decData[k]; decBtns.forEach(b => b.classList.toggle('primary', b.dataset.dec === k)); }
+      decBtns.forEach(b => b.addEventListener('click', () => showDec(b.dataset.dec)));
+      showDec('web');
+
+      // ===== SIM 3: LABORATORIO ECO TCP =====
+      const tcpData = {
+        ok: '<span class="ok">1. HANDSHAKE 3 PASOS + FLUJO ECO CORRECTO:</span>\n  Cliente → Servidor: SYN\n  Servidor → Cliente: SYN-ACK\n  Cliente → Servidor: ACK  [Conexión ESTABLISHED · accept() retorna Socket]\n  Cliente: out.println("Hola")   → Servidor: in.readLine() = "Hola"\n  Servidor: out.println("ECO: Hola") → Cliente: in.readLine() = "ECO: Hola"\n  Cliente: out.println("FIN")    → Cierre limpio 4 pasos (FIN/ACK).',
+        order: '<span class="err">2. ARRANCAR CLIENTE ANTES QUE SERVIDOR (Experimento 1 de LEEME.md):</span>\n  Cliente: new Socket("localhost", 50000) → envía SYN al puerto 50000\n  SO local: ningún proceso está en LISTEN en 50000 → responde con RST\n  <span class="err">java.net.ConnectException: Connection refused</span>\n  Solución: arranca SIEMPRE ServidorEcoTCP primero.',
+        flush: '<span class="err">3. OLVIDAR AUTOFLUSH O USAR out.print("Hola\\n") SIN flush():</span>\n  Cliente ejecuta out.print("Hola\\n") → los bytes quedan atrapados en el búfer local de Java!\n  Cliente llama in.readLine() esperando respuesta...\n  Servidor está bloqueado en in.readLine() esperando el "\\n" que nunca salió.\n  <span class="err">INTERBLOQUEO MUTUO silencioso.</span> Usa out.println(...) con autoFlush=true o out.flush().',
+        two: '<span class="hi">4. DOS CLIENTES A LA VEZ EN SERVIDOR MONOHILO (Experimento 2):</span>\n  Cliente 1 conecta → servidor entra en su bucle while(readLine()).\n  Cliente 2 conecta → el SO completa el handshake en la cola (backlog=50), PERO el servidor aún no ha vuelto a llamar a accept()!\n  Cliente 2 escribe mensajes pero NO recibe respuesta hasta que Cliente 1 escriba FIN.\n  <span class="ok">Solución: Servidor TCP Multihilo (Módulo 03).</span>',
+        rst: '<span class="hi">5. CIERRE LIMPIO (FIN) vs CAÍDA ABRUPTA (RST):</span>\n  • Cliente llama socket.close() o socket.shutdownOutput() → envía TCP FIN → servidor recibe <span class="ok">in.readLine() == null</span>.\n  • Cliente muere con Ctrl+C brusco / kill -9 / cable cortado → TCP RST → servidor recibe <span class="err">SocketException: Connection reset</span>.'
+      };
+      const tcpOut = document.getElementById('tcp-out'), tcpBtns = Array.from(document.querySelectorAll('#tcp-btns .btn'));
+      function showTcp(k) { tcpOut.innerHTML = tcpData[k]; tcpBtns.forEach(b => b.classList.toggle('primary', b.dataset.tcp === k)); }
+      tcpBtns.forEach(b => b.addEventListener('click', () => showTcp(b.dataset.tcp)));
+      showTcp('ok');
+
+      // ===== SIM 4: MULTIHILO Y MINI-CHAT =====
+      const mhData = {
+        mono: '<span class="err">SERVIDOR MONOHILO (1 hilo para accept() + conversación):</span>\n  [main] atendiendo Cliente-1 (chat abierto 5 min)...\n  [Cliente-2] en cola del SO (esperando 5 min sin eco!)\n  [Cliente-3] en cola del SO (esperando...)\n  <span class="err">Bloqueo total: un solo cliente secuestra el servidor.</span>',
+        multi: '<span class="ok">SERVIDOR MULTIHILO (Executors.newVirtualThreadPerTaskExecutor() · Java 21):</span>\n  [main]   accept() → delega Cliente-1 (hilo virtual #1) y vuelve al instante a accept()\n  [main]   accept() → delega Cliente-2 (hilo virtual #2) y vuelve a accept()\n  [main]   accept() → delega Cliente-3 (hilo virtual #3)\n  <span class="ok">Los 3 clientes conversan en paralelo; al esperar readLine() la JVM libera el carrier thread.</span>',
+        cme: '<span class="err">MINI-CHAT ROTO (Collections.synchronizedList + for-each sin lock):</span>\n  [Hilo-Ana]   recorriendo for (PrintWriter pw : clientes) para difundir "Hola a todos"\n  [Hilo-Luis]  se desconecta a mitad del bucle → clientes.remove(outLuis)\n  <span class="err">java.util.ConcurrentModificationException!</span> El hilo de Ana muere y deja su socket sin limpiar.',
+        chatok: '<span class="ok">MINI-CHAT SEGURO (ConcurrentHashMap.newKeySet() + finally + checkError):</span>\n  [Hilo-Ana]   difunde a {Ana, Luis, Eva} con iterador weakly-consistent (sin bloquear la lista).\n  [Hilo-Luis]  cierra conexión → bloque finally ejecuta clientes.remove(outLuis) siempre.\n  [Hilo-Eva]   caída silenciosa → pw.checkError() devuelve true y la purga del Set.\n  <span class="ok">Cero CME, cero bloqueos globales y cero clientes fantasma.</span>'
+      };
+      const mhOut = document.getElementById('mh-out'), mhBtns = Array.from(document.querySelectorAll('#mh-btns .btn'));
+      function showMh(k) { mhOut.innerHTML = mhData[k]; mhBtns.forEach(b => b.classList.toggle('primary', b.dataset.mh === k)); }
+      mhBtns.forEach(b => b.addEventListener('click', () => showMh(b.dataset.mh)));
+      showMh('mono');
+
+      // ===== SIM 5: LABORATORIO DATAGRAMA UDP =====
+      const udpData = {
+        ok: '<span class="ok">1. ECO UDP LIMPIO (buffer 1024 B · mensaje "Hola DAM" = 8 B):</span>\n  pet.getLength() = 8 · pet.getAddress() = 192.168.1.40 · pet.getPort() = 54321\n  new String(pet.getData(), pet.getOffset(), pet.getLength(), UTF_8) → <span class="ok">"Hola DAM"</span>\n  Respuesta enviada a 192.168.1.40:54321.',
+        trunc: '<span class="err">2. BUFFER DE 8 BYTES Y LLEGA "Buenos días clase" (18 B UTF-8):</span>\n  socket.receive(pet) NO lanza ninguna excepción!\n  El SO copia solo los 8 primeros bytes y <span class="err">descarta silenciosamente los 10 restantes</span>.\n  Texto leído: <span class="err">"Buenos d"</span> (pérdida silenciosa de datos).',
+        dirty: '<span class="err">3. ERROR CLÁSICO: new String(buffer) sin getLength():</span>\n  Vuelta 1 llega: "PROGRAMACION" (12 B) → buffer = [P,R,O,G,R,A,M,A,C,I,O,N,0,0...]\n  Vuelta 2 llega: "HOLA" (4 B)          → buffer = [H,O,L,A,R,A,M,A,C,I,O,N,0,0...]\n  Si ignoras pet.getLength() (4) lees <span class="err">"HOLARAMACION\\0\\0..."</span> en vez de "HOLA"!',
+        reuse: '<span class="err">4. TRAMPA OCULTA: REUTILIZAR DatagramPacket SIN setLength():</span>\n  DatagramPacket pet = new DatagramPacket(buffer, 1024); // fuera del while!\n  Vuelta 1: llega "OK" (2 B) → receive() cambia el tamaño interno de pet a <span class="err">2</span>.\n  Vuelta 2: llega "MENSAJE LARGO" → receive() trunca a 2 B → <span class="err">"ME"</span>!\n  <span class="ok">Solución: crea new DatagramPacket(...) dentro del bucle o llama a pet.setLength(buffer.length).</span>',
+        timeout: '<span class="hi">5. SERVIDOR APAGADO CON socket.setSoTimeout(2000):</span>\n  Cliente envía datagrama al puerto 50000 → send() termina OK (UDP no comprueba entrega!).\n  Cliente espera en receive()... pasan 2.000 ms → <span class="err">SocketTimeoutException: Receive timed out</span>.\n  <span class="ok">El DatagramSocket sigue abierto y válido</span>: puedes reintentar el envío hasta 3 veces.'
+      };
+      const udpOut = document.getElementById('udp-out'), udpBtns = Array.from(document.querySelectorAll('#udp-btns .btn'));
+      function showUdp(k) { udpOut.innerHTML = udpData[k]; udpBtns.forEach(b => b.classList.toggle('primary', b.dataset.udp === k)); }
+      udpBtns.forEach(b => b.addEventListener('click', () => showUdp(b.dataset.udp)));
+      showUdp('ok');
+
+      // ===== SIM 6: DIAGNÓSTICO DE RED (LAN / WSL / INTERNET) =====
+      const netData = {
+        refused: '<span class="err">SÍNTOMA: java.net.ConnectException: Connection refused (instantáneo)</span>\n  Causa: el paquete SÍ llegó al destino, pero nada escucha en ese puerto (o el servidor está enlazado solo a 127.0.0.1).\n  Comprueba en el servidor: <span class="hi">ss -tulnp | grep 50000</span> → debe aparecer 0.0.0.0:50000 o *:50000.',
+        fw: '<span class="err">SÍNTOMA: El cliente se queda congelado 20–60 s y luego da Connection timed out</span>\n  Causa #1 en 2 PCs: <strong>Windows Defender Firewall</strong> está descartando en silencio los paquetes entrantes (DROP).\n  Solución (PowerShell Admin): <span class="hi">New-NetFirewallRule -DisplayName "PSP 50000" -Direction Inbound -LocalPort 50000 -Protocol TCP -Action Allow</span>.',
+        wsl: '<span class="err">SÍNTOMA: Le pasaste a tu compañero la IP 172.24.x.x de hostname -I en WSL 2</span>\n  Causa: WSL 2 usa un adaptador NAT privado invisible para el resto de la LAN.\n  Solución Win 11 22H2+: añade <span class="hi">networkingMode=mirrored</span> en %UserProfile%\\.wslconfig y ejecuta <span class="hi">wsl --shutdown</span>.\n  (Ojo: netsh portproxy SOLO sirve para TCP, nunca para UDP!).',
+        wifi: '<span class="err">SÍNTOMA: En la WiFi del instituto el ping entre dos portátiles da 100% perdido</span>\n  Causa: <strong>Aislamiento de clientes (AP Isolation)</strong> activo en el punto de acceso por seguridad.\n  Solución: usar red cableada Ethernet del aula o crear un punto de acceso WiFi temporal desde un móvil.',
+        wireshark: '<span class="hi">OBSERVACIÓN EN WIRESHARK (filtro: tcp.port == 50000):</span>\n  Al hacer Follow → TCP Stream ves tus mensajes en <strong>texto plano legible</strong>!\n  Motivo: TCP y UDP NO cifran nada. Para privacidad en producción se envuelve TCP con <strong>TLS (SSLSocket)</strong>.',
+        inet: '<span class="ok">CONECTAR DOS CASAS POR INTERNET (detrás de routers con NAT / CGNAT):</span>\n  No puedes usar 192.168.x.x por Internet (solo es válida dentro de tu LAN).\n  Opciones reales: 1) <strong>Tailscale</strong> (VPN privada cifrada en 2 min, funciona incluso tras CGNAT); 2) <strong>ngrok</strong> (túnel temporal); 3) <strong>VPS en nube</strong> con IP pública.'
+      };
+      const netOut = document.getElementById('net-out'), netBtns = Array.from(document.querySelectorAll('#net-btns .btn'));
+      function showNet(k) { netOut.innerHTML = netData[k]; netBtns.forEach(b => b.classList.toggle('primary', b.dataset.net === k)); }
+      netBtns.forEach(b => b.addEventListener('click', () => showNet(b.dataset.net)));
+      showNet('refused');
+
+      // ===== MINI-QUIZZES BALANCEADOS + EXAMEN GLOBAL 20 Q =====
+      function renderQuiz(containerId, list, onAnswer) {
+        const el = document.getElementById(containerId);
+        el.innerHTML = list.map((q, qi) => `
+          <div class="q-card" data-qi="${qi}">
+            <p class="q-stem">${qi + 1}. ${q.q}</p>
+            <div class="q-opts">${q.opts.map((o, oi) => `<button class="q-opt" type="button" data-oi="${oi}">${o}</button>`).join('')}</div>
+            <div class="q-fb"></div>
+          </div>`).join('');
+        el.querySelectorAll('.q-card').forEach(card => {
+          const qi = Number(card.dataset.qi), q = list[qi];
+          const btns = Array.from(card.querySelectorAll('.q-opt'));
+          const fb = card.querySelector('.q-fb');
+          btns.forEach(btn => btn.addEventListener('click', () => {
+            if (card.dataset.done) return;
+            card.dataset.done = '1';
+            const oi = Number(btn.dataset.oi), ok = oi === q.ans;
+            btns.forEach((b, idx) => { b.disabled = true; if (idx === q.ans) b.classList.add('ok'); else if (idx === oi) b.classList.add('bad'); });
+            fb.textContent = (ok ? '✓ CORRECTO: ' : '✗ FALLO: ') + q.exp;
+            fb.classList.add('show');
+            if (onAnswer) onAnswer(ok);
+          }));
+        });
+      }
+
+      renderQuiz('quiz-m1', [
+        { q: 'Según RFC 6335 (IANA), ¿qué rango corresponde a los puertos efímeros o dinámicos asignados a clientes?', opts: ['Puertos del 0 al 1023', 'Puertos del 1024 al 49151', 'Puertos del 49152 al 65535', 'Puertos del 8000 al 9000'], ans: 2, exp: '0–1023 son System/Well-Known, 1024–49151 User/Registered y 49152–65535 Dynamic/Ephemeral.' },
+        { q: '¿Sobre qué protocolo de transporte corre HTTP/3 (RFC 9114) mediante QUIC?', opts: ['Encima de TCP clásico', 'Encima de UDP rápido', 'Directamente sobre Ethernet', 'Encima de ICMP Echo'], ans: 1, exp: 'QUIC (RFC 9000) funciona sobre UDP e implementa fiabilidad, multiplexación sin HoL blocking y TLS 1.3.' }
+      ]);
+
+      renderQuiz('quiz-m2', [
+        { q: 'Tienes `PrintWriter out = new PrintWriter(s.getOutputStream(), true, UTF_8);`. ¿Qué ocurre al ejecutar `out.print("hola\\n")`?', opts: ['Vacía el búfer al instante', 'No dispara el autoFlush', 'Lanza una IOException', 'Cierra el flujo de salida'], ans: 1, exp: 'El autoFlush de PrintWriter solo actúa en println(), printf() y format(), nunca en print().' },
+        { q: '¿Cuándo debes llamar a `servidor.setReuseAddress(true)` para evitar `BindException` tras `TIME_WAIT`?', opts: ['Justo después de accept()', 'Antes de llamar a bind()', 'Dentro del bloque finally', 'Solo en el Socket cliente'], ans: 1, exp: 'SO_REUSEADDR debe configurarse sobre un ServerSocket sin enlazar antes de invocar bind().' }
+      ]);
+
+      renderQuiz('quiz-m3', [
+        { q: 'En un Mini-Chat multihilo, ¿qué problema tiene recorrer un `Collections.synchronizedList` con `for-each` sin bloque `synchronized`?', opts: ['No permite más de 50 clientes', 'Puede lanzar ConcurrentModificationException', 'Convierte los sockets a UDP', 'Desactiva el autoFlush de salida'], ans: 1, exp: 'El iterador de synchronizedList no está protegido automáticamente; mejor usar ConcurrentHashMap.newKeySet() o CopyOnWriteArrayList.' },
+        { q: 'En Java 21 con `Executors.newVirtualThreadPerTaskExecutor()`, ¿qué práctica conviene evitar al leer/escribir sockets?', opts: ['Usar BufferedReader UTF-8', 'Hacer E/S dentro de synchronized', 'Usar try-with-resources', 'Aceptar en bucle while(true)'], ans: 1, exp: 'En JDK 21–23, la E/S bloqueante dentro de synchronized fija (pins) el carrier thread y frena el escalado.' }
+      ]);
+
+      renderQuiz('quiz-m4', [
+        { q: 'Reutilizas el mismo `DatagramPacket` dentro de un `while(true)` en tu servidor UDP. Llega `"OK"` (2 B) y luego `"HOLA MUNDO"`. ¿Qué recibes si no reseteas su longitud?', opts: ['Recibes los 10 bytes íntegros', 'Se trunca silenciosamente a 2 B', 'Lanza BufferOverflowException', 'Lanza SocketTimeoutException'], ans: 1, exp: 'receive() sobrescribe el campo length interno del paquete; hay que crear un DatagramPacket nuevo o llamar a pet.setLength(buffer.length).' },
+        { q: '¿Cuál es la carga útil máxima UDP sobre IPv4 que evita la fragmentación IP en una red Ethernet (MTU 1500 B)?', opts: ['Exactamente 65.507 bytes', 'Exactamente 1.472 bytes', 'Exactamente 1.500 bytes', 'Exactamente 512 bytes'], ans: 1, exp: '1500 (MTU Ethernet) − 20 (IPv4) − 8 (UDP) = 1.472 bytes (1.452 bytes en IPv6).' }
+      ]);
+
+      renderQuiz('quiz-m5', [
+        { q: 'Quieres probar un servidor UDP en WSL 2 desde un segundo PC de la LAN. ¿Sirve `netsh interface portproxy`?', opts: ['Sí, reenvía TCP y UDP', 'No, portproxy solo soporta TCP', 'Sí, si abres el puerto 80', 'No, porque bloquea localhost'], ans: 1, exp: 'netsh interface portproxy solo admite TCP; para UDP en WSL 2 usa networkingMode=mirrored o ejecuta el servidor en Windows.' },
+        { q: '¿Qué indica `0.0.0.0:50000` al ejecutar `ss -tulnp` en la máquina servidor?', opts: ['Escucha solo en loopback local', 'Escucha en todas las interfaces IPv4', 'El puerto está cerrado por firewall', 'Es una dirección IP pública fija'], ans: 1, exp: '0.0.0.0 es la dirección wildcard: acepta conexiones tanto por 127.0.0.1 como por la IP LAN de la tarjeta de red.' }
+      ]);
+
+      renderQuiz('quiz-m6', [
+        { q: '¿Por qué en TCP usamos delimitadores como `\\n` (`readLine()`) mientras que en UDP cada `receive()` lee un mensaje entero?', opts: ['TCP es flujo continuo de bytes', 'UDP cifra cada línea en TLS', 'TCP solo admite texto ASCII', 'UDP usa ServerSocket interno'], ans: 0, exp: 'TCP no conserva fronteras de mensaje (stream de bytes); UDP entrega datagramas discretos completos (o truncados si no caben en el búfer).' },
+        { q: 'Al cambiar `ServidorEcoTCP` a `ServidorEcoUDP`, ¿de dónde obtiene el servidor el destino al que devolver el eco?', opts: ['De un nuevo método accept()', 'De pet.getAddress() y pet.getPort()', 'Del puerto fijo 50000 siempre', 'De InetAddress.getLocalHost()'], ans: 1, exp: 'Cada cliente UDP usa un puerto efímero distinto; el servidor extrae IP y puerto remitente del propio DatagramPacket recibido.' }
+      ]);
+
+      const globalExam = [
+        { q: 'En el modelo TCP/IP, ¿qué capa añade las direcciones IP de origen y destino (cabecera de 20 B en IPv4)?', opts: ['Capa de Aplicación', 'Capa de Transporte', 'Capa de Internet', 'Capa de Acceso a red'], ans: 2, exp: 'La capa de Internet (equivalente a Red en OSI) añade la cabecera IP; Transporte añade puertos TCP/UDP y Acceso a red añade Ethernet/MAC.' },
+        { q: '¿Cuántos bytes ocupa la cabecera fija de UDP frente a la cabecera mínima de TCP?', opts: ['UDP 8 B y TCP 20 B', 'UDP 20 B y TCP 8 B', 'Ambas ocupan 20 bytes', 'UDP 14 B y TCP 40 B'], ans: 0, exp: 'UDP tiene cabecera fija de 8 B (4 campos de 2 B); TCP tiene cabecera mínima de 20 B (hasta 60 B con opciones).' },
+        { q: '¿Cuál es la secuencia correcta del establecimiento de conexión TCP (*3-way handshake*)?', opts: ['SYN → ACK → FIN', 'SYN → SYN-ACK → ACK', 'FIN → SYN-ACK → RST', 'ACK → SYN → SYN-ACK'], ans: 1, exp: 'Cliente envía SYN, servidor responde SYN-ACK y cliente confirma con ACK (estado ESTABLISHED).' },
+        { q: '¿Qué RFC vigente (STD 7) define TCP actualmente sustituyendo oficialmente al antiguo RFC 793?', opts: ['RFC 768', 'RFC 6335', 'RFC 9293', 'RFC 1918'], ans: 2, exp: 'RFC 9293 (2022, STD 7) consolida y obsoleta formalmente RFC 793.' },
+        { q: '¿Cuál es el valor por defecto del parámetro `backlog` en `new ServerSocket(50000)` en Java SE 21?', opts: ['10 conexiones en cola', '50 conexiones en cola', '100 conexiones en cola', 'Ilimitado según RAM'], ans: 1, exp: 'El Javadoc oficial de Java SE 21 fija el backlog por defecto de ServerSocket(int port) en 50.' },
+        { q: '¿Qué excepción lanza `new Socket("localhost", 50000)` si todavía no has arrancado el servidor?', opts: ['BindException', 'UnknownHostException', 'ConnectException', 'SocketTimeoutException'], ans: 2, exp: 'El sistema operativo responde RST al SYN y Java lanza ConnectException: Connection refused.' },
+        { q: '¿Qué excepción salta si dos servidores intentan abrir a la vez `new ServerSocket(50000)` en la misma máquina?', opts: ['ConnectException', 'BindException', 'PortUnreachableException', 'UnknownHostException'], ans: 1, exp: 'BindException: Address already in use indica que el puerto ya está enlazado (o en TIME_WAIT sin SO_REUSEADDR).' },
+        { q: 'En `PrintWriter`, ¿cómo detectas si falló una escritura sobre un socket roto dado que no lanza `IOException`?', opts: ['Capturando RuntimeException', 'Llamando a out.checkError()', 'Comprobando out == null', 'Llamando a socket.isConnected()'], ans: 1, exp: 'PrintWriter silencia las IOException internas; out.checkError() vacía el búfer y devuelve true si hubo error.' },
+        { q: '¿Qué hace `socket.shutdownOutput()` en un cliente TCP?', opts: ['Cierra entrada y salida al instante', 'Envía FIN pero permite seguir leyendo', 'Reinicia la conexión con paquete RST', 'Activa el modo autoFlush en UTF-8'], ans: 1, exp: 'Realiza un half-close TCP: el servidor ve EOF (readLine() == null) mientras el cliente aún puede leer la respuesta.' },
+        { q: 'Tras vencer `socket.setSoTimeout(3000)` y saltar `SocketTimeoutException`, ¿en qué estado queda el socket?', opts: ['Se cierra automáticamente', 'Sigue abierto y válido', 'Pasa a modo solo escritura', 'Cambia de puerto efímero'], ans: 1, exp: 'Según el Javadoc de Java 21, SocketTimeoutException deja tanto Socket como ServerSocket y DatagramSocket abiertos y válidos.' },
+        { q: 'En la jerarquía oficial de `java.net`, ¿cuál de estas excepciones NO hereda de `SocketException`?', opts: ['BindException', 'ConnectException', 'SocketTimeoutException', 'PortUnreachableException'], ans: 2, exp: 'SocketTimeoutException hereda de InterruptedIOException (y UnknownHostException directamente de IOException).' },
+        { q: '¿Por qué un servidor TCP monohilo deja bloqueado al segundo cliente aunque la conexión TCP sí parezca establecerse?', opts: ['Porque backlog vale cero', 'El servidor no ha vuelto a accept()', 'Porque TCP solo admite 1 cliente', 'Por falta de SO_REUSEADDR'], ans: 1, exp: 'El kernel acepta el handshake en la cola backlog, pero el programa sigue dentro del bucle del Cliente 1 sin invocar accept().' },
+        { q: '¿Qué riesgo tiene lanzar `new Thread(new Trabajador(s)).start()` sin límite en un servidor expuesto a Internet?', opts: ['Trunca los mensajes a 1472 B', 'Agota RAM/hilos (DoS / OOM)', 'Desactiva la resolución DNS', 'Provoca ConcurrentModificationException'], ans: 1, exp: 'Cada hilo de plataforma reserva pila nativa y LWP del kernel; miles de conexiones provocan OutOfMemoryError.' },
+        { q: '¿Qué ventaja clave aporta `Executors.newVirtualThreadPerTaskExecutor()` (Java 21) para servidores TCP persistentes frente a `newFixedThreadPool(50)`?', opts: ['No requiere try-with-resources', 'Escala más allá de 50 clientes simultáneos', 'Cifra automáticamente con TLS 1.3', 'Elimina la necesidad de UTF-8'], ans: 1, exp: 'Un fixed pool de 50 solo atiende 50 chats persistentes a la vez; los Virtual Threads escalan a miles desmontándose en E/S.' },
+        { q: '¿Qué diferencia hay respecto al checksum UDP entre IPv4 (RFC 768) e IPv6 (RFC 8200)?', opts: ['Es obligatorio en ambos', 'Opcional en IPv4, obligatorio en IPv6', 'Obligatorio en IPv4, opcional en IPv6', 'UDP no tiene campo checksum'], ans: 1, exp: 'En IPv4 el checksum UDP puede ser 0 (desactivado); en IPv6 (RFC 8200 §8.1) es obligatorio.' },
+        { q: 'En `ServidorEcoUDP`, ¿qué ocurre si el cliente envía 100 bytes pero el `byte[]` del servidor solo mide 32 bytes?', opts: ['Se divide en 4 llamadas receive()', 'Lanza BufferOverflowException', 'Trunca silenciosamente a 32 bytes', 'Amplía el array automáticamente'], ans: 2, exp: 'DatagramSocket.receive() descarta el exceso de datos sin lanzar excepción alguna.' },
+        { q: '¿Cuál es el tamaño máximo teórico de carga útil de un datagrama UDP sobre IPv4?', opts: ['1.472 bytes', '1.500 bytes', '65.507 bytes', '65.535 bytes'], ans: 2, exp: '65.535 (máximo Total Length IPv4) − 20 (cabecera IPv4) − 8 (cabecera UDP) = 65.507 bytes.' },
+        { q: '¿Para qué sirve invocar `datagramSocket.connect(ip, puerto)` en un cliente UDP?', opts: ['Realiza un handshake de 3 pasos', 'Filtra origen y habilita PortUnreachableException', 'Garantiza entrega ordenada de datagramas', 'Activa automáticamente el modo broadcast'], ans: 1, exp: 'No genera paquetes de handshake; restringe el par remoto y permite recibir ICMP Port Unreachable como PortUnreachableException.' },
+        { q: '¿Qué comando moderno de Linux reemplaza oficialmente al obsoleto `netstat -tulnp` para inspeccionar sockets abiertos?', opts: ['ip route -a', 'ss -tulnp', 'ping -p 50000', 'ifconfig -l'], ans: 1, exp: 'ss (iproute2) es el reemplazo oficial de netstat; -t TCP, -u UDP, -l LISTEN, -n numérico, -p proceso.' },
+        { q: 'En una práctica con 2 ordenadores en casas distintas detrás de CGNAT, ¿cuál es la solución más rápida sin alquilar servidor?', opts: ['Conectar a la IP 192.168.1.20', 'Usar Tailscale o un túnel ngrok', 'Poner el socket en 127.0.0.1', 'Cambiar TCP por UDP broadcast'], ans: 1, exp: 'Las IP privadas RFC 1918 no se enrutan por Internet y CGNAT impide port forwarding; Tailscale/ngrok atraviesan NAT de forma cifrada.' }
+      ];
+
+      let examOrder = globalExam.map((_, i) => i), examOk = 0;
+      function mountExam() {
+        examOk = 0;
+        document.getElementById('exam-score').textContent = `0 / ${globalExam.length}`;
+        renderQuiz('exam-container', examOrder.map(i => globalExam[i]), (ok) => {
+          if (ok) examOk++;
+          document.getElementById('exam-score').textContent = `${examOk} / ${globalExam.length}`;
+        });
+      }
+      mountExam();
+      document.getElementById('exam-reset').addEventListener('click', mountExam);
+      document.getElementById('exam-shuffle').addEventListener('click', () => {
+        for (let i = examOrder.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [examOrder[i], examOrder[j]] = [examOrder[j], examOrder[i]];
+        }
+        mountExam();
+      });
+    })();
+  </script>
+</body>
+</html>

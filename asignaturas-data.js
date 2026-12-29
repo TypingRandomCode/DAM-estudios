@@ -195,6 +195,77 @@ window.DAM2_ASIGNATURAS = {
             href: './temas/psp/ra2-ejercicios.html'
           }
         ]
+      },
+      {
+        id: 'RA-3',
+        title: 'Programación de Comunicaciones en Red: TCP, Multihilo, UDP y LAN/WSL 2',
+        summary: 'Unificación de las 4 sesiones (77 diapositivas), ServidorEcoTCP/ClienteEcoTCP y guías de encapsulación y 2 PCs en LAN/WSL 2, verificada contra Java SE 21 Javadoc, RFC 9293/768/6335/9000 y Microsoft Learn.',
+        topics: [
+          {
+            id: 'psp-ra3-t1',
+            tag: 'TEMA 01 · FUNDAMENTOS RED',
+            title: 'TCP/IP vs OSI, Puertos IANA, Encapsulación y QUIC/HTTP/3',
+            summary: 'Cliente/Servidor vs P2P, IPv4/IPv6, rangos IANA (RFC 6335), TCP 20 B (RFC 9293) vs UDP 8 B (RFC 768), HTTP/3 sobre QUIC y 2 simuladores: El Viaje de los Datos y Decisor TCP/UDP.',
+            keywords: ['TCP/IP', 'Puertos IANA', 'Encapsulación', 'QUIC / HTTP/3'],
+            href: './temas/psp/ra3-guia.html?view=m1'
+          },
+          {
+            id: 'psp-ra3-t2',
+            tag: 'TEMA 02 · SOCKETS TCP',
+            title: 'ServerSocket, Socket, Flujos UTF-8 y 6 Excepciones',
+            summary: 'ServidorEcoTCP y ClienteEcoTCP, backlog=50, SO_REUSEADDR antes de bind(), trampa de PrintWriter.print() sin autoFlush, shutdownOutput() y simulador de handshake y 4 atascos.',
+            keywords: ['ServerSocket', 'PrintWriter', 'SO_REUSEADDR', 'Excepciones'],
+            href: './temas/psp/ra3-guia.html?view=m2'
+          },
+          {
+            id: 'psp-ra3-t3',
+            tag: 'TEMA 03 · TCP MULTIHILO',
+            title: 'Trabajador Runnable, Virtual Threads y Mini-Chat Broadcast',
+            summary: 'Patrón accept → hilo, AtomicInteger, newFixedThreadPool vs Java 21 Virtual Threads (JEP 444), trampa de Collections.synchronizedList (CME) y simulador de sala broadcast con newKeySet().',
+            keywords: ['Multihilo', 'Virtual Threads', 'Mini-Chat', 'newKeySet()'],
+            href: './temas/psp/ra3-guia.html?view=m3'
+          },
+          {
+            id: 'psp-ra3-t4',
+            tag: 'TEMA 04 · SOCKETS UDP',
+            title: 'DatagramSocket, DatagramPacket, MTU 1472 B y Timeouts',
+            summary: 'Buzón y sobres, los 5 tropiezos clásicos (truncado silencioso, getLength(), reusar sin setLength(), MTU 1472 B vs 65.507 B), setSoTimeout(2000), connect()/PortUnreachable y multicast.',
+            keywords: ['DatagramSocket', 'DatagramPacket', 'MTU 1472 B', 'setSoTimeout'],
+            href: './temas/psp/ra3-guia.html?view=m4'
+          },
+          {
+            id: 'psp-ra3-t5',
+            tag: 'TEMA 05 · LAN, WSL 2 Y NAT',
+            title: '2 Ordenadores en LAN, WSL 2 Mirrored, Firewall y Wireshark',
+            summary: 'IP por args[0], 0.0.0.0 vs 127.0.0.1, ss -tulnp, WSL 2 networkingMode=mirrored (y por qué portproxy NO soporta UDP), Windows Firewall, Wireshark, CGNAT y Tailscale/ngrok.',
+            keywords: ['LAN 2 PCs', 'WSL 2 mirrored', 'ss -tulnp', 'Wireshark / NAT'],
+            href: './temas/psp/ra3-guia.html?view=m5'
+          },
+          {
+            id: 'psp-ra3-t6',
+            tag: 'TEMA 06 · PROTOCOLOS',
+            title: 'Mini-Protocolos de Texto y TCP vs UDP Línea a Línea',
+            summary: 'Diseño de comandos (MAYUS, INVERTIR, CONTAR, HORA, CONTADOR, FIN), framing por \\n vs fronteras de datagrama, comparativa Eco TCP vs Eco UDP y 6 flashcards de recuerdo activo.',
+            keywords: ['Protocolos', 'MAYUS / HORA', 'TCP vs UDP', 'Flashcards'],
+            href: './temas/psp/ra3-guia.html?view=m6'
+          },
+          {
+            id: 'psp-ra3-t7',
+            tag: 'TEMA 07 · REPASO GLOBAL',
+            title: 'Top 12 Trampas de Red + Examen Global RA-3 (20 Q)',
+            summary: 'Las 12 trampas clásicas de examen en sockets TCP/Multihilo/UDP/WSL y simulacro interactivo de 20 preguntas mezclables con explicación inmediata.',
+            keywords: ['Top 12 Trampas', 'Java 21', 'Examen 20 Q'],
+            href: './temas/psp/ra3-guia.html?view=m7'
+          },
+          {
+            id: 'psp-ra3-t8',
+            tag: 'TEMA 08 · PRÁCTICA + LABS',
+            title: '20 Ejercicios Progresivos: TCP, Mini-Chat, UDP y LAN',
+            summary: '5 niveles progresivos: caza el bug (autoFlush, SO_REUSEADDR, CME, bucle UDP), rellena huecos, diagnóstico MTU/Firewall/WSL, 5 retos Java 21 con solución y 3 labs con ss/Wireshark.',
+            keywords: ['20 Ejercicios', 'Mini-Chat', 'UDP / Wireshark'],
+            href: './temas/psp/ra3-ejercicios.html'
+          }
+        ]
       }
     ]
   },
