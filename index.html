@@ -448,7 +448,12 @@
     .arch-track { display: flex; gap: 1.5rem; width: max-content; will-change: transform; padding: 0.35rem 0 0.9rem; }
     @media (max-width: 959px) {
       .arch-viewport { overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; }
-      .arch-slide { scroll-snap-align: start; }
+      .arch-slide { scroll-snap-align: start; opacity: 1; transform: none; width: min(790px, 86vw); }
+      .dam-intro-desk { display: none; }
+      .dam-intro-mob { display: inline; }
+    }
+    @media (min-width: 960px) {
+      .dam-intro-mob { display: none; }
     }
     .arch-slide {
       width: min(790px, 84vw); flex-shrink: 0;
@@ -634,6 +639,7 @@
       background-image: linear-gradient(rgba(198,255,0,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(198,255,0,0.08) 1px, transparent 1px);
       background-size: 32px 32px;
       border: 3px solid #ffffff; overflow: hidden; user-select: none;
+      touch-action: none; -webkit-tap-highlight-color: transparent;
       cursor: crosshair;
     }
     .aim-overlay {
@@ -650,6 +656,7 @@
       background: radial-gradient(circle at 35% 35%, #ffffff 0%, var(--accent) 32%, #84cc16 100%);
       border: 3px solid #111111; box-shadow: 0 0 0 3px #ffffff;
       transform: translate(-50%, -50%); animation: targetIn 110ms ease;
+      touch-action: none; -webkit-tap-highlight-color: transparent;
       cursor: crosshair; padding: 0;
     }
     .aim-target.bonus {
@@ -913,6 +920,39 @@
       background: #111111; color: #c6ff00; border: 3px solid #c6ff00; box-shadow: 6px 6px 0 #ff4d1c;
       padding: 0.6rem 1.15rem; font-family: 'Space Mono', monospace; font-size: 0.78rem; font-weight: 700;
     }
+
+    /* ================= 10. PULIDO MÓVIL (<= 640px) ================= */
+    @media (max-width: 640px) {
+      .container { padding: 0 0.95rem; }
+      .news-badge { padding: 0.48rem 0.65rem; font-size: 0.68rem; }
+      .news-ctrl { padding: 0 0.6rem; font-size: 0.66rem; }
+      .nav-in { padding: 0.65rem 0.95rem; gap: 0.6rem; }
+      .brand-sub { display: none; }
+      .nav-links { width: 100%; justify-content: flex-start; gap: 0.34rem; }
+      .nav-pill { padding: 0.3rem 0.52rem; font-size: 0.65rem; }
+      .hero { padding: 1.55rem 0 2rem; gap: 1.6rem; }
+      .hero-eyebrow { font-size: 0.64rem; padding: 0.28rem 0.6rem; transform: none; }
+      .hero h1 { font-size: clamp(2.15rem, 11vw, 2.85rem); }
+      .hero-lead { font-size: 0.95rem; }
+      .btn-brutal { padding: 0.68rem 0.95rem; font-size: 0.74rem; }
+      .stat-stamp { flex: 1 1 92px; min-width: 92px; padding: 0.45rem 0.65rem; }
+      .collage { min-height: auto; padding: 0.6rem 0.15rem; }
+      .collage-bg-card { inset: 8px 4px; transform: rotate(1deg); }
+      .emu-phone, .wpf-card, .sql-card { transform: none; }
+      .cal-card { padding: 0.95rem; }
+      .cal-days { gap: 0.24rem; }
+      .cal-day { min-height: 46px; padding: 0.25rem; }
+      .cal-dnum { font-size: 0.68rem; }
+      .b-card, .aim-panel, .tool-box, .radar-box { padding: 1.05rem; }
+      .aim-arena { height: 285px; }
+      .cd-digits { gap: 0.38rem; }
+      .cd-unit { padding: 0.6rem 0.25rem; }
+      .term-in, .aim-nick, .f-input { font-size: 16px; }
+      .vs-bar { font-size: 0.64rem; }
+      .vs-item { padding: 0.42rem 0.58rem; }
+      .vs-hide-mob { display: none; }
+      .float-top { right: 0.85rem; bottom: 0.85rem; padding: 0.48rem 0.75rem; font-size: 0.7rem; }
+    }
   </style>
 </head>
 <body data-theme="acid">
@@ -1036,7 +1076,10 @@
           <div>
             <span class="sec-tag">RECORRIDO HORIZONTAL · ASÍ FUNCIONA LA FP DE DAM</span>
             <h2 class="sec-title">DEL MÓVIL AL SERVIDOR: UN SOLO SISTEMA</h2>
-            <p class="dam-intro">Haz scroll hacia abajo para recorrer las 4 capas de <strong>Desarrollo de Aplicaciones Multiplataforma</strong> en horizontal, o pulsa cualquier capa del circuito:</p>
+            <p class="dam-intro">
+              <span class="dam-intro-desk">Haz scroll hacia abajo para recorrer las 4 capas de <strong>Desarrollo de Aplicaciones Multiplataforma</strong> en horizontal, o pulsa cualquier capa del circuito:</span>
+              <span class="dam-intro-mob">Desliza las tarjetas en horizontal o pulsa cualquier capa del circuito para recorrer <strong>Desarrollo de Aplicaciones Multiplataforma</strong>:</span>
+            </p>
           </div>
         </div>
 
@@ -1605,7 +1648,7 @@ public class Maraton {
     </div>
     <div class="vs-grp">
       <button class="vs-item btn" id="vs-theme" type="button" title="Cambiar paleta">TEMA: ÁCIDO</button>
-      <span class="vs-item">UTF-8 · GSAP+LENIS</span>
+      <span class="vs-item vs-hide-mob">UTF-8 · GSAP+LENIS</span>
       <span class="vs-item" id="vs-clock">00:00:00</span>
       <a class="vs-item top-btn" href="#top">↑ SUBIR</a>
     </div>
@@ -2745,6 +2788,7 @@ public class Maraton {
             { id: 'terminal', el: document.getElementById('terminal') }
           ].filter(x => x.el);
 
+          const vsBar = document.getElementById('vscode-bar');
           let lastPctText = -1, lastActiveSec = 'top';
           function updateLiveRail() {
             const y = window.scrollY || document.documentElement.scrollTop || 0;
@@ -2754,7 +2798,8 @@ public class Maraton {
             if (srFill) srFill.style.transform = `scaleY(${p.toFixed(4)})`;
             const pctInt = Math.round(p * 100);
             if (srPct && pctInt !== lastPctText) { lastPctText = pctInt; srPct.textContent = pctInt + '%'; }
-            const nearBottom = y >= max - 90;
+            const vsH = (vsBar ? vsBar.offsetHeight : 44) + 46;
+            const nearBottom = y >= max - vsH;
             if (floatTop) floatTop.classList.toggle('show', y > 420 && !nearBottom);
 
             // Detect active section accurately (including bottom-of-page terminal!)
@@ -2809,25 +2854,26 @@ public class Maraton {
               }
             });
             horizST = tween.scrollTrigger;
-            return () => { horizST = null; };
-          });
 
-          // Hero Collage Parallax Scrub (GPU force3D, 1:1 con Lenis)
-          gsap.to('#collage-bg', {
-            y: 34, rotation: 5, force3D: true,
-            scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true }
-          });
-          gsap.to('#collage-sticker', {
-            y: -26, rotation: -5, force3D: true,
-            scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true }
-          });
-          gsap.to('#dev-phone', {
-            y: -18, rotation: -3.5, force3D: true,
-            scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true }
-          });
-          gsap.to('#dev-wpf', {
-            y: 16, rotation: 3.5, force3D: true,
-            scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true }
+            // Hero Collage Parallax Scrub solo en escritorio (en móvil scroll táctil 100% limpio)
+            gsap.to('#collage-bg', {
+              y: 34, rotation: 5, force3D: true,
+              scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true }
+            });
+            gsap.to('#collage-sticker', {
+              y: -26, rotation: -5, force3D: true,
+              scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true }
+            });
+            gsap.to('#dev-phone', {
+              y: -18, rotation: -3.5, force3D: true,
+              scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true }
+            });
+            gsap.to('#dev-wpf', {
+              y: 16, rotation: 3.5, force3D: true,
+              scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true }
+            });
+
+            return () => { horizST = null; };
           });
 
           // Crisp GPU Section Title & Card Reveals (zero repaint, instantáneo)
@@ -2903,7 +2949,9 @@ public class Maraton {
           const srF = document.getElementById('sr-bar-fill'), srP = document.getElementById('sr-pct');
           if (srF) srF.style.transform = `scaleY(${p.toFixed(4)})`;
           if (srP) srP.textContent = pct + '%';
-          if (floatTop) floatTop.classList.toggle('show', y > 420 && y < max - 90);
+          const vsBarFb = document.getElementById('vscode-bar');
+          const vsHFb = (vsBarFb ? vsBarFb.offsetHeight : 44) + 46;
+          if (floatTop) floatTop.classList.toggle('show', y > 420 && y < max - vsHFb);
           if (ribbonEl) ribbonEl.style.backgroundPosition = `${Math.round(y * 0.65)}px 0`;
           if (colBg && y < 750) colBg.style.transform = `rotate(${(2.1 + y * 0.011).toFixed(2)}deg) translateY(${(y * 0.06).toFixed(1)}px)`;
           if (colStk && y < 750) colStk.style.transform = `rotate(${(7 - y * 0.022).toFixed(2)}deg) translateY(${(-y * 0.05).toFixed(1)}px)`;
