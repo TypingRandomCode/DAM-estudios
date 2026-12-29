@@ -584,6 +584,77 @@ window.DAM2_ASIGNATURAS = {
             href: './temas/sge/ra2-ejercicios.html'
           }
         ]
+      },
+      {
+        id: 'RA-3',
+        title: 'Organización y Consulta de Datos, BI/ETL, TPV, Abastecimiento y Proyectos Gantt',
+        summary: 'Unificación de UD3, las 3 actividades evaluables (RA3.1, RA3.2, RA3.3), Reglas de Abastecimiento, Capítulo 4, Primeros pasos y Scale-Up! Odoo 19, verificada contra Odoo 17–19, PostgreSQL, Prometheus/Grafana y Power BI.',
+        topics: [
+          {
+            id: 'sge-ra3-t1',
+            tag: 'TEMA 01 · DATOS Y RBAC',
+            title: 'Campos, SQL/ORM, Formularios, ir.rule y ?debug=assets',
+            summary: '6 tipos de campo, SQL GROUP BY + EXPLAIN (ANALYZE, BUFFERS), _read_group(), customer_rank, seguridad RBAC (ir.model.access vs ir.rule), Modo Debug con activos e inspector interactivo.',
+            keywords: ['SQL / ORM', 'ir.rule', '?debug=assets', 'customer_rank'],
+            href: './temas/sge/ra3-guia.html?view=m1'
+          },
+          {
+            id: 'sge-ra3-t2',
+            tag: 'TEMA 02 · INFORMES Y BI',
+            title: 'QWeb, Spreadsheets, Gráficos, ETL vs ELT e ir.cron v18+',
+            summary: 'Informes operativos/analíticos, OCA/spreadsheet, 4 gráficos clave, ETL vs ELT (Power BI/Fabric, Looker/Data Studio), Make (ex-Integromat), cambios ir.cron y constructor BI.',
+            keywords: ['ETL vs ELT', 'Power BI', 'Make', 'ir.cron v18+'],
+            href: './temas/sge/ra3-guia.html?view=m2'
+          },
+          {
+            id: 'sge-ra3-t3',
+            tag: 'TEMA 03 · MONITORIZACIÓN',
+            title: 'Odoo Profiler, Prometheus/Grafana, Cloud ALM e Incidencias',
+            summary: 'Rendimiento del sistema vs empresarial, Odoo Profiler (ir.profile), --log-sql, Prometheus + Grafana, transición SAP SolMan 7.2 → Cloud ALM, 3 tipos de incidencia y 4 fases ITIL.',
+            keywords: ['Odoo Profiler', 'Grafana', 'SAP Cloud ALM', 'Incidencias ITIL'],
+            href: './temas/sge/ra3-guia.html?view=m3'
+          },
+          {
+            id: 'sge-ra3-t4',
+            tag: 'TEMA 04 · TPV / POS',
+            title: 'Punto de Venta (point_of_sale): Offline IndexedDB y Arqueo',
+            summary: 'Ciclo pos.config → pos.session → cierre con arqueo y account.move/stock, qué funciona offline (IndexedDB en v18/19) y qué exige red, permisos multi-empleado y simulador de caja TPV.',
+            keywords: ['TPV / PoS', 'IndexedDB Offline', 'Arqueo Caja', 'group_pos_manager'],
+            href: './temas/sge/ra3-guia.html?view=m4'
+          },
+          {
+            id: 'sge-ra3-t5',
+            tag: 'TEMA 05 · ABASTECIMIENTO',
+            title: 'Regla 0/0/1 vs MTO, UdM Odoo 19, 3-Way Match y Scale-Up!',
+            summary: 'Déficit exacto (0/0/1) vs MTO completo, cascada MO+RFQ, unificación uom.uom en Odoo 19, Control 3 Vías, Nota de Crédito de Scale-Up! y calculadora interactiva 0/0/1 vs MTO.',
+            keywords: ['Regla 0/0/1', 'UdM Odoo 19', '3-Way Match', 'Scale-Up! 19'],
+            href: './temas/sge/ra3-guia.html?view=m5'
+          },
+          {
+            id: 'sge-ra3-t6',
+            tag: 'TEMA 06 · SERVICIOS Y GANTT',
+            title: 'Servicios, Kanban, Proyectos, Partes de Horas y web_gantt',
+            summary: '4 rasgos de servicios, project.task + account.analytic.line, jornada L–V 8:00–16:00, vista Gantt Enterprise (web_gantt), planificador interactivo de RA3.3 y 6 flashcards.',
+            keywords: ['Servicios', 'Kanban', 'Partes de horas', 'Gantt Enterprise'],
+            href: './temas/sge/ra3-guia.html?view=m6'
+          },
+          {
+            id: 'sge-ra3-t7',
+            tag: 'TEMA 07 · REPASO GLOBAL',
+            title: 'Top 12 Trampas SGE RA-3 + Examen Global (20 Q)',
+            summary: 'Las 12 actualizaciones y trampas clave de SGE RA-3 (RBAC, TPV, 0/0/1, Gantt, Make, Cloud ALM) y simulacro mezclable de 20 preguntas con explicación inmediata.',
+            keywords: ['Top 12 Trampas', 'Odoo 19', 'Examen 20 Q'],
+            href: './temas/sge/ra3-guia.html?view=m7'
+          },
+          {
+            id: 'sge-ra3-t8',
+            tag: 'TEMA 08 · PRÁCTICA + RUBRICAS',
+            title: '20 Ejercicios Progresivos + Guías RA3.1, RA3.2 y RA3.3',
+            summary: '5 niveles: caza el error (ir.cron, TPV, proveedor, demo prod), completa SQL/RBAC, checklists paso a paso de las 3 actividades evaluables + Scale-Up! y 3 labs prácticos.',
+            keywords: ['20 Ejercicios', 'RA3.1 / 3.2 / 3.3', 'Labs TPV/Profiler'],
+            href: './temas/sge/ra3-ejercicios.html'
+          }
+        ]
       }
     ]
   }

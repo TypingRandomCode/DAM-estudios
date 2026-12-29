@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SGE · RA-3 — 20 Ejercicios Progresivos + Guías RA3.1, RA3.2, RA3.3 y Scale-Up Odoo 19</title>
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg?v=2" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../dam2-neobrutal.css" />
+  <script src="../dam2-neobrutal.js" data-back="../../asignatura.html?id=sge" data-back-label="← VOLVER A SGE (RA-3)" data-tag="SGE · RA-3 · 20 EJERCICIOS"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; line-height: 1.58; min-height: 100vh; }
+    button, input, select { font-family: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 3px solid var(--nb-accent-2); outline-offset: 2px; }
+
+    .topbar {
+      position: sticky; top: 46px; z-index: 30;
+      padding: 0.65rem 1.25rem; display: flex; justify-content: space-between; align-items: center; gap: 0.7rem; flex-wrap: wrap;
+    }
+    .tb-brand { font-family: 'Archivo Black', sans-serif; font-size: 0.96rem; }
+    .tb-stats { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; font-family: 'Space Mono', monospace; font-size: 0.74rem; font-weight: 800; }
+    .stat-pill { padding: 0.3rem 0.65rem; background: var(--nb-surface-alt); border: 2.5px solid var(--nb-border); }
+    .prog-track { height: 5px; background: #27272a; }
+    .prog-fill { height: 100%; width: 0%; transition: width 260ms ease; }
+
+    .wrap { max-width: 1060px; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
+    .hero { padding: 1.65rem 1.8rem; margin-bottom: 1.35rem; }
+    .hero h1 { margin: 0.45rem 0 0.5rem; font-size: clamp(1.5rem, 3vw, 2.2rem); line-height: 1.06; }
+    .hero p { margin: 0; max-width: 68ch; font-size: 0.95rem; }
+    .chips { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+    .chip { padding: 0.18rem 0.55rem; font-family: 'Space Mono', monospace; font-size: 0.67rem; font-weight: 800; }
+
+    .filters { display: flex; gap: 0.45rem; flex-wrap: wrap; margin-bottom: 1.3rem; }
+    .filter-btn { padding: 0.38rem 0.72rem; background: var(--nb-surface); color: var(--nb-ink); font-size: 0.72rem; }
+
+    .level-banner {
+      padding: 0.85rem 1.15rem; margin: 1.6rem 0 0.9rem;
+      background: #111111; color: #ffffff;
+      display: flex; justify-content: space-between; align-items: center; gap: 0.7rem; flex-wrap: wrap;
+    }
+    .level-banner h2 { margin: 0; font-size: 1.12rem; color: var(--nb-accent); text-transform: uppercase; }
+    .level-banner span { font-family: 'Space Mono', monospace; font-size: 0.7rem; color: #d4d4d8; }
+
+    .ex-card { padding: 1.25rem 1.35rem; margin-bottom: 1rem; transition: transform 110ms ease; }
+    .ex-card.hidden { display: none; }
+    .ex-top { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 0.55rem; }
+    .ex-badge {
+      padding: 0.16rem 0.55rem; background: var(--nb-accent); color: #111111;
+      border: 2px solid var(--nb-border); font-family: 'Space Mono', monospace; font-size: 0.67rem; font-weight: 800;
+    }
+    .ex-status { font-family: 'Space Mono', monospace; font-size: 0.7rem; font-weight: 800; padding: 0.16rem 0.5rem; border: 2px solid var(--nb-border); background: var(--nb-surface-alt); }
+    .ex-status.ok { background: var(--nb-accent); color: #111111; }
+    .ex-card h3 { margin: 0.2rem 0 0.45rem; font-family: 'Archivo Black', sans-serif; font-size: 1.08rem; }
+    .ex-prompt { margin: 0 0 0.75rem; font-size: 0.89rem; color: var(--text-soft); }
+
+    .bug-code { border: 2.5px solid var(--nb-border); background: #111111; padding: 0.5rem 0; margin: 0.6rem 0; }
+    .bug-line {
+      width: 100%; text-align: left; display: flex; gap: 0.75rem; align-items: baseline;
+      padding: 0.34rem 0.85rem; background: transparent; border: 0; color: #f4f4f0;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.8rem;
+    }
+    .bug-line:hover { background: rgba(198,255,0,0.14); }
+    .bug-line.ok { background: #c6ff00 !important; color: #111111 !important; font-weight: 800; }
+    .bug-line.bad { background: #ff4500 !important; color: #ffffff !important; }
+    .ln { opacity: 0.45; min-width: 18px; user-select: none; }
+
+    .fill-box {
+      padding: 0.9rem 1rem; background: #111111; color: #f4f4f0; border: 2.5px solid var(--nb-border);
+      font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; line-height: 1.75; overflow-x: auto; white-space: pre-wrap;
+    }
+    .fill-in {
+      width: 175px; padding: 0.16rem 0.42rem; border: 2px solid var(--nb-accent); background: #1c1c20; color: #c6ff00;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; font-weight: 700;
+    }
+
+    .opts { display: grid; gap: 0.45rem; margin: 0.6rem 0; }
+    .opt-btn {
+      width: 100%; text-align: left; padding: 0.55rem 0.75rem; font-size: 0.84rem; font-weight: 600;
+      background: var(--nb-surface-alt); color: var(--nb-ink); border: 2px solid var(--nb-border);
+    }
+    .opt-btn:hover:not(:disabled) { background: var(--nb-accent); color: #111111; }
+    .opt-btn.ok { background: #c6ff00 !important; color: #111111 !important; font-weight: 800; }
+    .opt-btn.bad { background: #ff4500 !important; color: #ffffff !important; }
+
+    .ex-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.75rem; }
+    .btn { padding: 0.42rem 0.78rem; font-size: 0.75rem; background: var(--nb-surface); color: var(--nb-ink); }
+    .fb { margin-top: 0.65rem; padding: 0.6rem 0.8rem; font-size: 0.84rem; font-weight: 700; display: none; border-left: 4px solid var(--nb-border); background: var(--nb-surface-alt); }
+    .fb.show { display: block; }
+
+    .sol-box { display: none; margin-top: 0.75rem; border: 2.5px solid var(--nb-border); background: #111111; color: #f4f4f0; }
+    .sol-box.open { display: block; }
+    .sol-bar { padding: 0.42rem 0.8rem; background: #1c1c20; display: flex; justify-content: space-between; align-items: center; font-family: 'Space Mono', monospace; font-size: 0.7rem; color: var(--nb-accent); font-weight: 800; }
+    .sol-box pre { margin: 0; padding: 0.85rem 1rem; overflow-x: auto; font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; line-height: 1.5; white-space: pre-wrap; }
+    .copy-sol { padding: 0.18rem 0.5rem; background: var(--nb-accent); color: #111; border: 2px solid #000; font-family: 'Space Mono', monospace; font-size: 0.66rem; font-weight: 800; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="tb-brand">SGE · RA-3 · DOJO 20 EJERCICIOS</div>
+    <div class="tb-stats">
+      <span class="stat-pill" id="stat-done">0 / 20 RESUELTOS</span>
+      <span class="stat-pill" id="stat-xp">0 XP</span>
+      <a class="btn" href="./ra3-guia.html" style="text-decoration:none;">← VOLVER A GUÍA RA-3</a>
+    </div>
+  </header>
+  <div class="prog-track"><div class="prog-fill" id="prog-fill"></div></div>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="chips">
+        <span class="chip">5 NIVELES PROGRESIVOS</span>
+        <span class="chip">SQL · RBAC · TPV · 0/0/1 · BI/ETL</span>
+        <span class="chip">GUÍAS COMPLETAS RA3.1 · RA3.2 · RA3.3 · SCALE-UP</span>
+      </div>
+      <h1>20 Ejercicios Progresivos SGE RA-3 (Odoo 18/19, TPV, Gantt y BI)</h1>
+      <p>Entrena las trampas reales de <strong>RBAC, TPV offline, <code>ir.cron</code> v18+, abastecimiento <code>0/0/1</code> y SQL/BI</strong>, más los checklists paso a paso para sacar un 10 en tus entregas <strong>RA3.1, RA3.2 y RA3.3</strong>.</p>
+    </section>
+
+    <div class="filters" role="group" aria-label="Filtrar ejercicios por nivel">
+      <button class="filter-btn active" data-lvl="all" type="button">TODOS (20)</button>
+      <button class="filter-btn" data-lvl="1" type="button">N1 · CAZA EL ERROR (4)</button>
+      <button class="filter-btn" data-lvl="2" type="button">N2 · COMPLETA SQL/ODOO (4)</button>
+      <button class="filter-btn" data-lvl="3" type="button">N3 · DIAGNÓSTICO OPERATIVO (4)</button>
+      <button class="filter-btn" data-lvl="4" type="button">N4 · GUÍAS RA3.1–3.3 + SCALE-UP (5)</button>
+      <button class="filter-btn" data-lvl="5" type="button">N5 · LABS TPV, PROFILER Y SQL (3)</button>
+    </div>
+
+    <!-- ==================== NIVEL 1 ==================== -->
+    <div class="level-banner" data-banner="1"><h2>Nivel 1 · Caza el error en Odoo 18/19 y BI</h2><span>Toca la línea obsoleta o errónea (+50 XP c/u)</span></div>
+
+    <article class="ex-card" data-ex="e01" data-lvl="1">
+      <div class="ex-top"><span class="ex-badge">E01 · IR.CRON EN ODOO 18/19</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Un desarrollador migra una acción planificada (`ir.cron`) a Odoo 18 y falla al instalar el XML</h3>
+      <p class="ex-prompt">Toca la línea con el campo eliminado en Odoo 18.</p>
+      <div class="bug-code" data-bug="4" data-ok="¡Exacto! Los campos numbercall y doall fueron eliminados de ir.cron a partir de Odoo 18; una tarea activa corre indefinidamente según su intervalo." data-bad="Ese campo sigue siendo válido en ir.cron; busca el campo obsoleto de número de ejecuciones.">
+        <button class="bug-line" data-i="1" type="button"><span class="ln">1</span>&lt;field name="name"&gt;Sincronizar ventas BI&lt;/field&gt;</button>
+        <button class="bug-line" data-i="2" type="button"><span class="ln">2</span>&lt;field name="interval_number"&gt;1&lt;/field&gt;</button>
+        <button class="bug-line" data-i="3" type="button"><span class="ln">3</span>&lt;field name="interval_type"&gt;days&lt;/field&gt;</button>
+        <button class="bug-line" data-i="4" type="button"><span class="ln">4</span>&lt;field name="numbercall"&gt;-1&lt;/field&gt;</button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e02" data-lvl="1">
+      <div class="ex-top"><span class="ex-badge">E02 · TPV OFFLINE</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Un encargado redacta el manual de contingencia de tienda ante cortes de Internet en Odoo 18/19 TPV</h3>
+      <p class="ex-prompt">Toca la instrucción falsa que fallará en tienda cuando no haya Wi-Fi.</p>
+      <div class="bug-code" data-bug="3" data-ok="¡Bingo! Aunque los pedidos en efectivo se guarden en IndexedDB sin conexión, cerrar la sesión de caja (arqueo + asiento contable) y abrir sesiones nuevas SIEMPRE requieren conexión." data-bad="Esa instrucción es correcta; revisa qué operación crítica del TPV no puede hacerse sin conexión.">
+        <button class="bug-line" data-i="1" type="button"><span class="ln">1</span>1. Abrir la sesión de caja cada mañana con conexión a Internet activa.</button>
+        <button class="bug-line" data-i="2" type="button"><span class="ln">2</span>2. Si cae el Wi-Fi, seguir cobrando en efectivo (se almacena en IndexedDB).</button>
+        <button class="bug-line" data-i="3" type="button"><span class="ln">3</span>3. Al acabar el turno sin Internet, cerrar la sesión para contabilizar el arqueo.</button>
+        <button class="bug-line" data-i="4" type="button"><span class="ln">4</span>4. Al volver la red, comprobar que sync_from_ui sube los pedidos pendientes.</button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e03" data-lvl="1">
+      <div class="ex-top"><span class="ex-badge">E03 · PROVEEDOR EN REGLA ABASTECIMIENTO</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>La empresa quiere que Odoo compre automáticamente «Alfombrillas» al proveedor más barato, pero siempre pide al otro</h3>
+      <p class="ex-prompt">Revisa la configuración de la ficha del producto y toca la línea que explica el error.</p>
+      <div class="bug-code" data-bug="2" data-ok="Exacto: si hay varios proveedores en la pestaña Compras, Odoo asigna automáticamente el PRIMERO de la lista. Debes arrastrar al proveedor más barato a la primera posición." data-bad="Esa configuración es correcta; mira el orden de los proveedores en la pestaña Compras.">
+        <button class="bug-line" data-i="1" type="button"><span class="ln">1</span>Pestaña Inventario: ruta [x] Comprar activada</button>
+        <button class="bug-line" data-i="2" type="button"><span class="ln">2</span>Pestaña Compras: 1.º Azure Interior (10,00 €) · 2.º Deco Addict (9,00 €)</button>
+        <button class="bug-line" data-i="3" type="button"><span class="ln">3</span>Regla de abastecimiento: Min=0, Max=0, Múltiplo=1</button>
+        <button class="bug-line" data-i="4" type="button"><span class="ln">4</span>Tipo de producto: Bienes + [x] Rastrear inventario</button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e04" data-lvl="1">
+      <div class="ex-top"><span class="ex-badge">E04 · BASE DE DATOS PRODUCCIÓN</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Pasos seguidos al crear la base de datos de producción `miempresa-prod` en `/web/database/manager`</h3>
+      <p class="ex-prompt">Toca el fallo grave que contamina la contabilidad y stock reales de la empresa.</p>
+      <div class="bug-code" data-bug="3" data-ok="¡Correcto! NUNCA se marcan los 'Datos de demostración' en una base de datos de producción porque cargan clientes, facturas y movimientos de stock falsos." data-bad="Ese paso es una buena práctica; busca la casilla prohibida en entornos de producción.">
+        <button class="bug-line" data-i="1" type="button"><span class="ln">1</span>Configurar Master Password fuerte antes de crear la BD.</button>
+        <button class="bug-line" data-i="2" type="button"><span class="ln">2</span>Nombrar la BD sin espacios ni puntos: miempresa-prod.</button>
+        <button class="bug-line" data-i="3" type="button"><span class="ln">3</span>Marcar [x] Cargar datos de demostración para tener ejemplos en producción.</button>
+        <button class="bug-line" data-i="4" type="button"><span class="ln">4</span>Seleccionar país España para cargar el PGC y los impuestos españoles.</button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <!-- ==================== NIVEL 2 ==================== -->
+    <div class="level-banner" data-banner="2"><h2>Nivel 2 · Completa SQL, ORM y Seguridad Odoo</h2><span>Rellena los huecos exactos (+60 XP c/u)</span></div>
+
+    <article class="ex-card" data-ex="e05" data-lvl="2">
+      <div class="ex-top"><span class="ex-badge">E05 · CONSULTA SQL AGRUPADA (UD3)</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Completa la consulta SQL de ventas totales por cliente ordenadas de mayor a menor</h3>
+      <div class="fill-box">SELECT Cliente, <input class="fill-in" data-ans="SUM" placeholder="función" />(TotalFactura) AS VentasTotales
+FROM Facturas
+WHERE Fecha BETWEEN '2025-01-01' AND '2025-12-31'
+<input class="fill-in" data-ans="GROUP BY" placeholder="cláusula" /> Cliente
+ORDER BY VentasTotales <input class="fill-in" data-ans="DESC" placeholder="orden" />;</div>
+      <div class="ex-actions"><button class="btn primary check-fill" type="button">COMPROBAR HUECOS</button></div>
+      <div class="fb" data-ok="Perfecto: SUM(TotalFactura), GROUP BY Cliente y ORDER BY VentasTotales DESC."></div>
+    </article>
+
+    <article class="ex-card" data-ex="e06" data-lvl="2">
+      <div class="ex-top"><span class="ex-badge">E06 · SEGURIDAD RBAC Y DEBUG</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Completa los dos modelos de permisos en Odoo y el parámetro URL de debug sin minificar</h3>
+      <div class="fill-box">Permisos CRUD sobre modelo completo: <input class="fill-in" data-ans="ir.model.access" placeholder="modelo ACL" />
+Filtrado fila a fila por dominio: <input class="fill-in" data-ans="ir.rule" placeholder="modelo regla" />
+URL para desactivar bundling/minificación JS/CSS: ?debug=<input class="fill-in" data-ans="assets" placeholder="valor" /></div>
+      <div class="ex-actions"><button class="btn primary check-fill" type="button">COMPROBAR HUECOS</button></div>
+      <div class="fb" data-ok="¡Clavado! ir.model.access, ir.rule y ?debug=assets."></div>
+    </article>
+
+    <article class="ex-card" data-ex="e07" data-lvl="2">
+      <div class="ex-top"><span class="ex-badge">E07 · MODELOS TPV Y PROYECTOS</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Completa los nombres técnicos de TPV, Partes de horas y vista Gantt Enterprise</h3>
+      <div class="fill-box">Sesión de caja abierta en TPV: <input class="fill-in" data-ans="pos.session" placeholder="modelo sesión" />
+Líneas de imputación de Partes de horas: <input class="fill-in" data-ans="account.analytic.line" placeholder="modelo horas" />
+Módulo Enterprise de vista Gantt: <input class="fill-in" data-ans="web_gantt" placeholder="módulo" /></div>
+      <div class="ex-actions"><button class="btn primary check-fill" type="button">COMPROBAR HUECOS</button></div>
+      <div class="fb" data-ok="Excelente: pos.session, account.analytic.line y web_gantt."></div>
+    </article>
+
+    <article class="ex-card" data-ex="e08" data-lvl="2">
+      <div class="ex-top"><span class="ex-badge">E08 · EXTRACT, TRANSFORM, LOAD</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Completa el flujo ETL y los nombres actualizados de Integromat y el sucesor de SAP Solution Manager</h3>
+      <div class="fill-box">Siglas del proceso Extract-Transform-Load: <input class="fill-in" data-ans="ETL" placeholder="3 letras" />
+Nombre actual de Integromat (desde 2022): <input class="fill-in" data-ans="Make" placeholder="nombre actual" />
+Sucesor oficial de SAP Solution Manager 7.2: <input class="fill-in" data-ans="SAP Cloud ALM" placeholder="producto SAP" /></div>
+      <div class="ex-actions"><button class="btn primary check-fill" type="button">COMPROBAR HUECOS</button></div>
+      <div class="fb" data-ok="¡Genial! ETL, Make y SAP Cloud ALM."></div>
+    </article>
+
+    <!-- ==================== NIVEL 3 ==================== -->
+    <div class="level-banner" data-banner="3"><h2>Nivel 3 · Diagnóstico Operativo y Decisiones ERP</h2><span>Elige la opción técnicamente correcta (+70 XP c/u)</span></div>
+
+    <article class="ex-card" data-ex="e09" data-lvl="3">
+      <div class="ex-top"><span class="ex-badge">E09 · REGLA 0/0/1 vs MTO</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Tienes 6 unidades de «Monitor 27"» en almacén y un cliente confirma un pedido por 15 unidades. El producto tiene ruta Comprar + Regla `0/0/1`</h3>
+      <p class="ex-prompt">¿Qué orden de compra generará Odoo y cuál sería la diferencia con MTO?</p>
+      <div class="opts" data-ans="1" data-ok="Con regla 0/0/1, Odoo resta el stock actual (6 − 15 = −9) y crea una RFQ por solo 9 unidades; MTO ignoraría el stock y pediría las 15 unidades completas reservadas al pedido.">
+        <button class="opt-btn" data-i="0" type="button">A) 0/0/1 pide 15 unidades y MTO pide 9 unidades</button>
+        <button class="opt-btn" data-i="1" type="button">B) 0/0/1 pide solo 9 unidades (déficit), mientras MTO pediría 15 vinculadas al pedido</button>
+        <button class="opt-btn" data-i="2" type="button">C) Ambas opciones piden 21 unidades sumando stock y demanda</button>
+        <button class="opt-btn" data-i="3" type="button">D) Ninguna genera compra porque hay stock mayor que cero</button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e10" data-lvl="3">
+      <div class="ex-top"><span class="ex-badge">E10 · CUSTOMER_RANK</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>En un módulo Python de Odoo 18/19 necesitas filtrar todos los contactos que sean clientes. ¿Qué dominio es válido hoy?</h3>
+      <div class="opts" data-ans="2" data-ok="Los booleanos customer/supplier desaparecieron en Odoo 13. Hoy se usa [('customer_rank', '>', 0)] (definido en el módulo account).">
+        <button class="opt-btn" data-i="0" type="button">A) <code>[('customer', '=', True)]</code></button>
+        <button class="opt-btn" data-i="1" type="button">B) <code>[('es_cliente', '=', 1)]</code></button>
+        <button class="opt-btn" data-i="2" type="button">C) <code>[('customer_rank', '&gt;', 0)]</code> (dependiendo del módulo <code>account</code>)</button>
+        <button class="opt-btn" data-i="3" type="button">D) <code>[('pos_config_id', '!=', False)]</code></button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e11" data-lvl="3">
+      <div class="ex-top"><span class="ex-badge">E11 · UNIDADES DE MEDIDA</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Compras cable UTP en bobinas de 305 metros pero lo vendes al cliente por metros sueltos. ¿Qué pasa si NO activas Unidades de Medida en Inventario?</h3>
+      <div class="opts" data-ans="0" data-ok="Sin Unidades de Medida, almacén registra «1 bobina» en vez de «305 m», obligando a hacer conversiones y ajustes manuales en cada presupuesto y salida de stock.">
+        <button class="opt-btn" data-i="0" type="button">A) Obliga a cálculos y ajustes manuales de stock en cada presupuesto y entrega</button>
+        <button class="opt-btn" data-i="1" type="button">B) Odoo convierte automáticamente cualquier nombre de producto a metros</button>
+        <button class="opt-btn" data-i="2" type="button">C) Impide emitir facturas con IVA del 21 %</button>
+        <button class="opt-btn" data-i="3" type="button">D) Convierte automáticamente el producto en tipo Servicio</button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e12" data-lvl="3">
+      <div class="ex-top"><span class="ex-badge">E12 · RENDIMIENTO BD</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Un informe analítico de facturación en Odoo tarda 14 segundos en abrirse. ¿Qué combinación de herramientas oficiales te dice exactamente qué consulta SQL tarda y por qué?</h3>
+      <div class="opts" data-ans="3" data-ok="Odoo Profiler (ir.profile) muestra el flamegraph Python+SQL de la petición y EXPLAIN (ANALYZE, BUFFERS) en PostgreSQL revela escaneos secuenciales e índices faltantes.">
+        <button class="opt-btn" data-i="0" type="button">A) Cambiar el color del tablero Kanban y reiniciar el navegador</button>
+        <button class="opt-btn" data-i="1" type="button">B) Activar datos de demostración y desactivar la Master Password</button>
+        <button class="opt-btn" data-i="2" type="button">C) Pasar todos los productos a tipo Combo</button>
+        <button class="opt-btn" data-i="3" type="button">D) <strong>Odoo Profiler (<code>ir.profile</code>)</strong> + PostgreSQL <code>EXPLAIN (ANALYZE, BUFFERS)</code></button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <!-- ==================== NIVEL 4 ==================== -->
+    <div class="level-banner" data-banner="4"><h2>Nivel 4 · Guías Completas de RA3.1, RA3.2, RA3.3 y Scale-Up!</h2><span>Checklists exactos alineados con las rúbricas de evaluación (+100 XP c/u)</span></div>
+
+    <article class="ex-card" data-ex="e13" data-lvl="4">
+      <div class="ex-top"><span class="ex-badge">E13 · ACTIVIDAD RA3.1 (10 PTS)</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Checklist exacto: Gestión del Ciclo de Ventas (`TecnoMundo S.L.`)</h3>
+      <p class="ex-prompt">Sigue este orden y no te faltará ninguna de las 4 capturas pedidas en la rúbrica (2 + 3 + 3 + 1 + 1 = 10 pts).</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER CHECKLIST RA3.1</button>
+        <button class="btn primary mark-lab" type="button">MARCAR HECHO (+100 XP)</button>
+      </div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>Guía paso a paso · RA3.1 Ciclo de Ventas</span><button class="copy-sol" type="button">Copiar</button></div>
+        <pre>1. Módulos activos: Ventas, Inventario, Facturación y Contactos.
+2. Cliente (Contactos → Nuevo · Compañía):
+   - Nombre: TecnoMundo S.L. · Email: compras@tecnomundo.com · Dirección: Calle Mayor 12, Madrid.
+   [CAPTURA 1: Ficha del cliente]
+3. Productos (Odoo 18/19):
+   - Portátil HP 250 G9 → Tipo: Bienes + [x] Rastrear inventario · Precio: 650 € · IVA 21 % (añade stock inicial, ej. 5 uds con "Actualizar cantidad"!).
+   - Servicio de instalación → Tipo: Servicio · Precio: 50 € · IVA 21 %.
+   [CAPTURA 2: Fichas de ambos productos]
+4. Ventas → Nuevo Presupuesto para TecnoMundo S.L. (1 Portátil + 1 Instalación → Base 700 €, IVA 147 €, Total 847 €) → Confirmar.
+5. Botón inteligente "Entrega" (o Inventario → Órdenes de entrega) → Validar entrega del portátil.
+6. Volver al pedido por Breadcrumb → Crear factura → Borrador → Confirmar/Publicar.
+   [CAPTURA 3: Pedido de venta y factura publicada]
+7. Registrar pago (Efectivo o Banco) → etiqueta verde "PAGADO".
+   [CAPTURA 4: Factura en estado Pagado]</pre>
+      </div>
+    </article>
+
+    <article class="ex-card" data-ex="e14" data-lvl="4">
+      <div class="ex-top"><span class="ex-badge">E14 · ACTIVIDAD RA3.2 (10 PTS)</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Checklist exacto: Gestión de RRHH, Permisos TPV y Organigrama</h3>
+      <p class="ex-prompt">Clava los 4 pts de empleados + 4 pts de accesibilidad + 1 pt organigrama + 1 pt presentación.</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER CHECKLIST RA3.2</button>
+        <button class="btn primary mark-lab" type="button">MARCAR HECHO (+100 XP)</button>
+      </div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>Guía paso a paso · RA3.2 RRHH + Permisos TPV</span><button class="copy-sol" type="button">Copiar</button></div>
+        <pre>1. Módulos: Empleados, Compras, Ventas y Punto de Venta (TPV).
+2. Departamentos: "Administración" y "Ventas".
+3. Empleados (hr.employee):
+   - Administrador (Dept: Administración · vinculado a tu usuario Admin).
+   - Encargado de tienda (Dept: Ventas · Monitor/Responsable: Administrador).
+   - Vendedor 1 y Vendedor 2 (Dept: Ventas · Monitor/Responsable: Encargado de tienda).
+   Rellena email, teléfono, dirección laboral y puesto en las 4 fichas.
+4. Usuarios (Ajustes → Usuarios) + Vincular en pestaña Configuración RRHH → Usuario relacionado:
+   - Encargado de tienda: Ventas = Administrador/Usuario + Compras = Administrador/Usuario (resto vacío!).
+   - Vendedor 1 y Vendedor 2: Punto de Venta = Usuario (Ventas, Compras y Ajustes vacíos!).
+5. Prueba real (ventana de incógnito): inicia sesión con el Encargado y con un Vendedor y captura sus pantallas de inicio demostrando que SOLO ven las apps autorizadas + captura/dibujo del organigrama jerárquico.</pre>
+      </div>
+    </article>
+
+    <article class="ex-card" data-ex="e15" data-lvl="4">
+      <div class="ex-top"><span class="ex-badge">E15 · ACTIVIDAD RA3.3 (10 PTS)</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Checklist exacto: «Mi primer proyecto de Odoo», Partes de Horas y Gantt</h3>
+      <p class="ex-prompt">Cubre equipo (2 pts), tareas con horas imputadas (4 pts) y diagrama de Gantt realista a 3 meses (3 pts).</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER CHECKLIST RA3.3</button>
+        <button class="btn primary mark-lab" type="button">MARCAR HECHO (+100 XP)</button>
+      </div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>Guía paso a paso · RA3.3 Proyectos + Gantt (Odoo Enterprise / edu-)</span><button class="copy-sol" type="button">Copiar</button></div>
+        <pre>1. Instala Proyectos (y Partes de horas / Planeación) en tu BD Odoo Enterprise (edu-) para tener vista Gantt (web_gantt).
+2. Ajustes → Recursos / Horarios de trabajo (resource.calendar): crea jornada "L-V 08:00-16:00" (8 h/día, 40 h/semana) y asígnala a los 4 miembros del equipo:
+   - Analista funcional · Analista programador · Programador senior · Programador junior.
+3. Proyecto → Nuevo: "Mi primer proyecto de Odoo" · Responsable: tú · Cliente: ej. TecnoMundo S.L. · Fecha fin: +3 meses · Activa "Partes de horas" y "Dependencias entre tareas".
+4. Etapas Kanban: Análisis → Diseño → Desarrollo → Pruebas QA → Entregado.
+5. Crea al menos 6–8 tareas con horas planificadas + imputa horas reales en pestaña Partes de horas (account.analytic.line) a los 4 perfiles.
+6. Cambia a Vista Gantt: distribuye fechas coherentes (análisis antes que desarrollo; frontend/backend en paralelo; QA al final), conecta dependencias y añade hitos (rombos). Justifica la secuenciación en el PDF.</pre>
+      </div>
+    </article>
+
+    <article class="ex-card" data-ex="e16" data-lvl="4">
+      <div class="ex-top"><span class="ex-badge">E16 · ACTIVIDAD PROPUESTA 4.1</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Redacta la respuesta técnica perfecta a la Actividad 4.1 del Capítulo 4</h3>
+      <p class="ex-prompt">Explica qué es el Modo Desarrollador y qué lo diferencia del Modo Desarrollador con Activos.</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER RESPUESTA MODELO</button>
+        <button class="btn primary mark-lab" type="button">MARCAR HECHO (+100 XP)</button>
+      </div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>Respuesta técnica completa · Act. 4.1</span><button class="copy-sol" type="button">Copiar</button></div>
+        <pre>a) Modo Desarrollador (?debug=1):
+   Habilita herramientas técnicas avanzadas en la UI de Odoo (icono del insecto): menú Técnico,
+   inspección de nombres técnicos de campos/modelos al pasar el ratón, edición de vistas XML/QWeb,
+   reglas de automatización, ir.model.access/ir.rule y el Odoo Profiler (ir.profile).
+
+b) Diferencia con Modo Desarrollador con Activos (?debug=assets):
+   Mantiene todas las herramientas de ?debug=1 pero además DESACTIVA el empaquetado (bundling)
+   y la minificación de archivos JavaScript y CSS. Así el navegador carga cada archivo fuente
+   original (Owl/JS/SCSS) por separado para poder depurar con breakpoints reales en DevTools.
+   (Como penaliza el tiempo de carga, solo se usa al depurar frontend).</pre>
+      </div>
+    </article>
+
+    <article class="ex-card" data-ex="e17" data-lvl="4">
+      <div class="ex-top"><span class="ex-badge">E17 · SCALE-UP! ODOO 19</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Caso «Compra y vende» (Cartas 1–4): descuento por volumen y factura inflada del proveedor</h3>
+      <p class="ex-prompt">Resuelve las 4 primeras cartas del juego oficial Scale-Up! Odoo 19 consiguiendo la estrella extra de la carta 4.</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER SOLUCIÓN SCALE-UP 19</button>
+        <button class="btn primary mark-lab" type="button">MARCAR HECHO (+100 XP)</button>
+      </div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>Resolución Cartas 1–4 · Scale-Up! Odoo 19</span><button class="copy-sol" type="button">Copiar</button></div>
+        <pre>Carta 1 (Producto): Crea "Escritorio grande" (Bienes + [x] Rastrear inventario, PVP 2.200).
+  En pestaña Compras añade 2 líneas de tarifa para "Muebles Madero":
+  • Cantidad mínima 1  → Precio 1.400
+  • Cantidad mínima 10 → Precio 1.000
+Carta 2 (Compra): Nueva RFQ a Muebles Madero por 10 uds → Odoo aplica automáticamente 1.000/ud
+  (subtotal 10.000) → Confirmar orden (P00001).
+Carta 3 (Recepción): Botón inteligente Recepción (WH/IN/00001) → Validar 10 uds.
+Carta 4 (Factura + ★ extra): Al crear factura de proveedor autocompletada desde P00001 salen
+  10.000 + IVA, pero el PDF del proveedor cobra 1.100/ud (11.000 + IVA).
+  → Acción correcta: detectar la discrepancia (3-Way Match), contactar al proveedor por el Chatter
+  y gestionar una Nota de Crédito antes de confirmar el pago!</pre>
+      </div>
+    </article>
+
+    <!-- ==================== NIVEL 5 ==================== -->
+    <div class="level-banner" data-banner="5"><h2>Nivel 5 · Laboratorios Reales: TPV, Profiler y SQL</h2><span>Ejecútalos en tu instancia Odoo / PostgreSQL (+120 XP c/u)</span></div>
+
+    <article class="ex-card" data-ex="e18" data-lvl="5">
+      <div class="ex-top"><span class="ex-badge">E18 · LAB TPV OFFLINE + ARQUEO</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Simula un corte de red en el TPV usando DevTools (Offline) y verifica IndexedDB + arqueo</h3>
+      <p class="ex-prompt">Comprueba en vivo cómo Odoo 18/19 aguanta una caída de red sin perder ventas y contabiliza al cerrar.</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER PASOS DEL LAB</button>
+        <button class="btn primary mark-lab" type="button">MARCAR HECHO (+120 XP)</button>
+      </div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>Lab 1 · Prueba Offline real en Punto de Venta</span><button class="copy-sol" type="button">Copiar</button></div>
+        <pre>1. Instala Punto de Venta → Abre sesión con 100 € de efectivo inicial.
+2. Pulsa F12 (DevTools) → pestaña Red (Network) → activa modo "Sin conexión (Offline)".
+3. Cobra 1 venta en Efectivo: observa que el ticket se emite y aparece el contador pendiente.
+4. Abre DevTools → Aplicación (Application) → IndexedDB: verás el pedido guardado localmente!
+5. Desactiva "Offline" → el pedido se sincroniza automáticamente → Cierra sesión con arqueo
+   y comprueba el asiento contable generado en Contabilidad → Asientos contables.</pre>
+      </div>
+    </article>
+
+    <article class="ex-card" data-ex="e19" data-lvl="5">
+      <div class="ex-top"><span class="ex-badge">E19 · LAB ODOO PROFILER + DEBUG=ASSETS</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Graba una sesión del Odoo Profiler (`ir.profile`) e inspecciona sus consultas SQL</h3>
+      <p class="ex-prompt">Activa `?debug=1`, habilita el Profiler y mide cuánto tarda cargar la vista de Ventas.</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER PASOS DEL LAB</button>
+        <button class="btn primary mark-lab" type="button">MARCAR HECHO (+120 XP)</button></div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>Lab 2 · Diagnóstico de rendimiento con Odoo Profiler</span><button class="copy-sol" type="button">Copiar</button></div>
+        <pre>1. Añade ?debug=1 a la URL de tu Odoo (o Ajustes → Activar modo desarrollador).
+2. Pulsa el icono del bicho (arriba derecha) → activa "Enable profiling" (5 minutos).
+3. Navega por Ventas, Inventario y Facturación para generar tráfico real.
+4. Vuelve al menú del bicho → "Open profiling" (ir.profile) y abre el flamegraph (Speedscope):
+   observa cuántas consultas SQL ejecutó cada vista y el tiempo total en ms.
+5. Cambia la URL a ?debug=assets y abre DevTools → Fuentes (Sources) para comprobar los .js sin minificar.</pre>
+      </div>
+    </article>
+
+    <article class="ex-card" data-ex="e20" data-lvl="5">
+      <div class="ex-top"><span class="ex-badge">E20 · LAB REGLA 0/0/1 + CASCADA MRP</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Configura la cascada automática: Venta → Orden de Fabricación (MO) → Compra de componentes (RFQ)</h3>
+      <p class="ex-prompt">Verifica en Odoo el caso avanzado de la página 5 del PDF *Reglas de Abastecimiento*.</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER PASOS DEL LAB</button>
+        <button class="btn primary mark-lab" type="button">MARCAR HECHO (+120 XP)</button>
+      </div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>Lab 3 · Cascada Fabricación + Compras con regla 0/0/1</span><button class="copy-sol" type="button">Copiar</button></div>
+        <pre>1. Producto componente ("Tablero madera"): Bienes + Rastrear inventario · Ruta: Comprar ·
+   Proveedor asignado · Regla abastecimiento Min=0 / Max=0 / Mult=1 · Stock inicial = 2 uds.
+2. Producto final ("Mesa DAM"): Bienes + Rastrear inventario · Ruta: Fabricar · BoM con 1 Tablero ·
+   Regla abastecimiento Min=0 / Max=0 / Mult=1 · Stock inicial = 0 uds.
+3. Confirma un Pedido de Venta de 5 Mesas DAM y ejecuta Inventario → Operaciones → Reabastecimiento
+   (o Planificador):
+   • En Fabricación se crea automáticamente una MO por 5 Mesas DAM.
+   • En Compras se crea automáticamente una RFQ por 3 Tableros (5 necesarios − 2 en stock = 3)!</pre>
+      </div>
+    </article>
+  </main>
+
+  <script>
+    (() => {
+      const STORE = 'dam2_sge_ra3_ex_v1';
+      const load = () => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch { return {}; } };
+      const save = (s) => { try { localStorage.setItem(STORE, JSON.stringify(s)); } catch {} };
+      const done = load();
+      const cards = Array.from(document.querySelectorAll('.ex-card[data-ex]'));
+      const xpByLvl = { 1: 50, 2: 60, 3: 70, 4: 100, 5: 120 };
+
+      function sync() {
+        let n = 0, xp = 0;
+        cards.forEach(c => {
+          const ok = Boolean(done[c.dataset.ex]);
+          const st = c.querySelector('.ex-status');
+          if (st) { st.textContent = ok ? '✓ RESUELTO' : 'PENDIENTE'; st.classList.toggle('ok', ok); }
+          if (ok) { n++; xp += xpByLvl[Number(c.dataset.lvl)] || 50; }
+        });
+        document.getElementById('stat-done').textContent = `${n} / ${cards.length} RESUELTOS`;
+        document.getElementById('stat-xp').textContent = `${xp} XP`;
+        document.getElementById('prog-fill').style.width = Math.round((n / cards.length) * 100) + '%';
+      }
+      function markDone(card) { done[card.dataset.ex] = true; save(done); sync(); }
+
+      const fBtns = Array.from(document.querySelectorAll('.filter-btn'));
+      const banners = Array.from(document.querySelectorAll('.level-banner'));
+      fBtns.forEach(b => b.addEventListener('click', () => {
+        const lvl = b.dataset.lvl;
+        fBtns.forEach(x => x.classList.toggle('active', x === b));
+        cards.forEach(c => c.classList.toggle('hidden', lvl !== 'all' && c.dataset.lvl !== lvl));
+        banners.forEach(bn => { bn.style.display = (lvl === 'all' || bn.dataset.banner === lvl) ? '' : 'none'; });
+      }));
+
+      document.querySelectorAll('.bug-code').forEach(box => {
+        const card = box.closest('.ex-card'), fb = card.querySelector('.fb');
+        const target = box.dataset.bug;
+        const lines = Array.from(box.querySelectorAll('.bug-line'));
+        lines.forEach(ln => ln.addEventListener('click', () => {
+          lines.forEach(l => l.classList.remove('ok', 'bad'));
+          const ok = ln.dataset.i === target;
+          ln.classList.add(ok ? 'ok' : 'bad');
+          fb.textContent = (ok ? '✓ ' + box.dataset.ok : '✗ ' + box.dataset.bad);
+          fb.classList.add('show');
+          if (ok) markDone(card);
+        }));
+      });
+
+      document.querySelectorAll('.check-fill').forEach(btn => btn.addEventListener('click', () => {
+        const card = btn.closest('.ex-card'), fb = card.querySelector('.fb');
+        const inputs = Array.from(card.querySelectorAll('.fill-in'));
+        let okAll = true;
+        inputs.forEach(inp => {
+          const good = inp.value.trim().toLowerCase() === inp.dataset.ans.toLowerCase();
+          inp.style.borderColor = good ? '#c6ff00' : '#ff4500';
+          if (!good) okAll = false;
+        });
+        fb.textContent = okAll ? '✓ ' + fb.dataset.ok : '✗ Algún hueco no coincide exactamente (revisa escritura).';
+        fb.classList.add('show');
+        if (okAll) markDone(card);
+      }));
+
+      document.querySelectorAll('.opts').forEach(box => {
+        const card = box.closest('.ex-card'), fb = card.querySelector('.fb');
+        const ans = Number(box.dataset.ans);
+        const btns = Array.from(box.querySelectorAll('.opt-btn'));
+        btns.forEach(btn => btn.addEventListener('click', () => {
+          if (box.dataset.locked) return;
+          box.dataset.locked = '1';
+          const i = Number(btn.dataset.i), ok = i === ans;
+          btns.forEach((b, idx) => { b.disabled = true; if (idx === ans) b.classList.add('ok'); else if (idx === i) b.classList.add('bad'); });
+          fb.textContent = (ok ? '✓ CORRECTO: ' : '✗ OJO: ') + box.dataset.ok;
+          fb.classList.add('show');
+          if (ok) markDone(card);
+        }));
+      });
+
+      document.querySelectorAll('.toggle-sol').forEach(btn => btn.addEventListener('click', () => {
+        const sol = btn.closest('.ex-card').querySelector('.sol-box');
+        sol.classList.toggle('open');
+        btn.textContent = sol.classList.contains('open') ? 'OCULTAR GUÍA' : 'VER GUÍA / SOLUCIÓN';
+      }));
+      document.querySelectorAll('.mark-lab').forEach(btn => btn.addEventListener('click', () => markDone(btn.closest('.ex-card'))));
+      document.querySelectorAll('.copy-sol').forEach(btn => btn.addEventListener('click', () => {
+        const pre = btn.closest('.sol-box').querySelector('pre');
+        if (pre && navigator.clipboard) navigator.clipboard.writeText(pre.textContent).catch(() => {});
+        const old = btn.textContent; btn.textContent = '¡Copiado!';
+        setTimeout(() => { btn.textContent = old; }, 1200);
+      }));
+
+      sync();
+    })();
+  </script>
+</body>
+</html>
