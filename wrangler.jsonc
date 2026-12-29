@@ -1,0 +1,16 @@
+{
+  "name": "dam",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-29",
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  }
+}

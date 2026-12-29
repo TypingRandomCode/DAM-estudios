@@ -2461,16 +2461,34 @@ public class Maraton {
         const feedEl = document.getElementById('news-feed');
         const source = liveArticles.length ? liveArticles : fallbackNews;
         const list = curNewsCat === 'all' ? source : source.filter(a => a.cat === curNewsCat);
-        feedEl.innerHTML = (list.length ? list : source).slice(0, 6).map(a => `
+        feedEl.innerHTML = (list.length ? list : source).slice(0, 8).map(a => `
           <a class="nf-item" href="${escHtml(a.url)}" target="_blank" rel="noopener noreferrer">
             <div class="nf-meta"><span>${escHtml(a.src)}</span><span>${escHtml(a.date)}</span></div>
             <div class="nf-title">${escHtml(a.title)}</div>
           </a>`).join('');
       }
 
-      async function fetchLiveRadar() {
+      async function fetchLiveRadar(forceFresh) {
         const badge = document.getElementById('feed-mode');
-        badge.textContent = 'BUSCANDO EN ES...';
+        badge.textContent = 'ACTUALIZANDO...';
+
+        // 1. Fuente principal en Cloudflare Workers: /api/radar (Xataka, Genbeta, VidaExtra, BBC Tech, Eurogamer, The Verge, Ars Technica)
+        if (window.location.protocol.startsWith('http')) {
+          try {
+            const r = await fetch(forceFresh ? './api/radar?fresh=1' : './api/radar');
+            if (r.ok) {
+              const data = await r.json();
+              if (data && Array.isArray(data.items) && data.items.length) {
+                liveArticles = data.items;
+                badge.textContent = 'PRENSA ES · UK · US';
+                renderFeed();
+                return;
+              }
+            }
+          } catch {}
+        }
+
+        // 2. Respaldo para vista local (file://) sin Worker: DEV.to en español + traducción
         try {
           const [esRes, aiRes, gdRes, techRes] = await Promise.all([
             fetch('https://dev.to/api/articles?tag=spanish&top=14&per_page=4').then(r => r.ok ? r.json() : []).catch(() => []),
@@ -2486,8 +2504,7 @@ public class Maraton {
               src: (cat === 'ai' ? 'IA' : cat === 'gamedev' ? 'GAMING' : 'TECH') + ' · ES',
               date: x.readable_publish_date || 'HOY',
               title: x.title,
-              url: x.url,
-              nativeEs: true
+              url: x.url
             };
           });
 
@@ -2497,7 +2514,6 @@ public class Maraton {
             ...(Array.isArray(techRes) ? techRes : []).map(x => ({ cat: 'programming', base: 'TECH', date: x.readable_publish_date || 'HOY', title: x.title, url: x.url }))
           ];
 
-          badge.textContent = 'TRADUCIENDO ES...';
           const translatedEn = await Promise.all(rawEn.map(async item => {
             const tr = await translateHeadlineToEs(item.title);
             return {
@@ -2509,7 +2525,6 @@ public class Maraton {
             };
           }));
 
-          // Deduplicate by URL, prioritizing native Spanish + balanced categories
           const seen = new Set();
           const merged = [...esItems, ...translatedEn].filter(item => {
             if (!item.url || seen.has(item.url)) return false;
@@ -2533,9 +2548,9 @@ public class Maraton {
         document.querySelectorAll('#news-cats .ev-fbtn[data-nc]').forEach(x => x.classList.toggle('active', x === b));
         curNewsCat = b.dataset.nc; renderFeed();
       }));
-      document.getElementById('feed-refresh').addEventListener('click', fetchLiveRadar);
+      document.getElementById('feed-refresh').addEventListener('click', () => fetchLiveRadar(true));
       renderFeed();
-      fetchLiveRadar();
+      fetchLiveRadar(false);
 
       // Share button (compatible con file:// y https://)
       const shareBtn = document.getElementById('share-btn');
