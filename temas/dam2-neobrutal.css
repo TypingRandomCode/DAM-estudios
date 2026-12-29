@@ -233,7 +233,76 @@ h1, h2, .hero h1, .hero-panel h1, .chunk-title {
   border-radius: 0 !important;
   box-shadow: 9px 9px 0 var(--nb-accent) !important;
 }
-.hero h1, .hero-panel h1 { color: #ffffff !important; text-transform: uppercase; }
+.hero h1, .hero-panel h1 {
+  color: #ffffff !important;
+  text-transform: uppercase;
+  font-size: clamp(1.55rem, 3.1vw, 2.3rem) !important;
+  line-height: 1.06 !important;
+}
+
+/* Encabezados de bloques (chunks) y tablas unificados en TODOS los RAs */
+.chunk-head, .chunk-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+  padding-bottom: 0.75rem !important;
+  margin-bottom: 0.95rem !important;
+  border-bottom: 2.5px solid var(--nb-border) !important;
+}
+.chunk-kicker, .chunk .kicker {
+  display: inline-block !important;
+  background: var(--nb-accent) !important;
+  color: #111111 !important;
+  border: 2px solid var(--nb-border) !important;
+  padding: 0.12rem 0.5rem !important;
+  font-family: 'Space Mono', monospace !important;
+  font-size: 0.66rem !important;
+  font-weight: 800 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.04em !important;
+  margin-bottom: 0.38rem !important;
+}
+.chunk h2, .chunk-title {
+  margin: 0 !important;
+  font-size: clamp(1.15rem, 2.2vw, 1.48rem) !important;
+  line-height: 1.12 !important;
+}
+.done-btn, .check-pill {
+  border-radius: 0 !important;
+  background: var(--nb-surface-alt) !important;
+  color: var(--nb-ink) !important;
+  border: 2.5px solid var(--nb-border) !important;
+  box-shadow: 3px 3px 0 var(--nb-border) !important;
+  padding: 0.34rem 0.68rem !important;
+  font-family: 'Space Mono', monospace !important;
+  font-size: 0.7rem !important;
+  font-weight: 800 !important;
+  text-transform: uppercase !important;
+  white-space: nowrap;
+}
+.done-btn:hover, .check-pill:hover {
+  background: var(--nb-accent) !important;
+  color: #111111 !important;
+  transform: translate(-1px, -1px);
+}
+.done-btn.is-done, .check-pill.is-done {
+  background: var(--nb-accent) !important;
+  color: #111111 !important;
+  border-color: var(--nb-border) !important;
+  box-shadow: 3px 3px 0 var(--nb-accent-2) !important;
+  font-weight: 800 !important;
+}
+table th {
+  background: #111111 !important;
+  color: var(--nb-accent) !important;
+  font-family: 'Space Mono', monospace !important;
+  font-size: 0.72rem !important;
+  font-weight: 800 !important;
+  text-transform: uppercase !important;
+  border-color: var(--nb-border) !important;
+}
 .hero p, .hero-panel p { color: #d4d4d8 !important; }
 .hero .chip, .hero-panel .chip {
   border-radius: 0 !important;
