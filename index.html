@@ -971,7 +971,7 @@
             </span>
           </h1>
           <p class="hero-lead">
-            El cuaderno de <strong>Desarrollo de Aplicaciones Multiplataforma</strong> pensado para estudiar rápido, tener claras las fechas oficiales en <strong>DAM2 LIVE</strong>, usar utilidades reales de dev y desconectar entrenando reflejos o leyendo actualidad tech y gaming.
+            Menos PDFs eternos y más código que entra a la primera. Aquí tienes el temario de <strong>2.º DAM</strong>, tus próximas entregas en <strong>DAM2 LIVE</strong>, herramientas diarias de dev y el pique sano de clase en Aim Lab.
           </p>
           <div class="hero-ctas">
             <a class="btn-brutal" href="#asignaturas">EXPLORAR ASIGNATURAS →</a>
@@ -2693,7 +2693,7 @@ public class Maraton {
               const el = document.querySelector(target);
               if (el) {
                 e.preventDefault();
-                const isTabJump = a.classList.contains('nav-pill') || a.classList.contains('sr-node');
+                const isTabJump = a.classList.contains('nav-pill') || a.classList.contains('sr-node') || Boolean(a.closest('.hero-ctas'));
                 if (hasGsap && navWipe && isTabJump) {
                   const tl = window.gsap.timeline();
                   tl.fromTo(navWipe, { x: '-105%' }, { x: '0%', duration: 0.18, ease: 'power3.in' })
