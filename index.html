@@ -2747,7 +2747,8 @@ public class Maraton {
             if (srFill) srFill.style.transform = `scaleY(${p.toFixed(4)})`;
             const pctInt = Math.round(p * 100);
             if (srPct && pctInt !== lastPctText) { lastPctText = pctInt; srPct.textContent = pctInt + '%'; }
-            if (floatTop) floatTop.classList.toggle('show', y > 420);
+            const nearBottom = y >= max - 90;
+            if (floatTop) floatTop.classList.toggle('show', y > 420 && !nearBottom);
 
             // Detect active section accurately (including bottom-of-page terminal!)
             let activeId = 'top';
@@ -2760,12 +2761,12 @@ public class Maraton {
                 if (topPos <= probe) activeId = trackTargets[i].id;
               }
             }
+            if (chHud) chHud.classList.toggle('show', activeId !== 'top' && !nearBottom);
             if (activeId !== lastActiveSec) {
               lastActiveSec = activeId;
               navLinks.forEach(a => a.classList.toggle('in-view', a.getAttribute('href') === '#' + activeId));
               railNodes.forEach(n => n.classList.toggle('active', n.dataset.sec === activeId));
               if (chHud && chTxt) {
-                chHud.classList.toggle('show', activeId !== 'top');
                 chTxt.textContent = chLabels[activeId] || '';
                 chHud.classList.remove('bump'); void chHud.offsetWidth; chHud.classList.add('bump');
               }
@@ -2895,7 +2896,7 @@ public class Maraton {
           const srF = document.getElementById('sr-bar-fill'), srP = document.getElementById('sr-pct');
           if (srF) srF.style.transform = `scaleY(${p.toFixed(4)})`;
           if (srP) srP.textContent = pct + '%';
-          if (floatTop) floatTop.classList.toggle('show', y > 420);
+          if (floatTop) floatTop.classList.toggle('show', y > 420 && y < max - 90);
           if (ribbonEl) ribbonEl.style.backgroundPosition = `${Math.round(y * 0.65)}px 0`;
           if (colBg && y < 750) colBg.style.transform = `rotate(${(2.1 + y * 0.011).toFixed(2)}deg) translateY(${(y * 0.06).toFixed(1)}px)`;
           if (colStk && y < 750) colStk.style.transform = `rotate(${(7 - y * 0.022).toFixed(2)}deg) translateY(${(-y * 0.05).toFixed(1)}px)`;
