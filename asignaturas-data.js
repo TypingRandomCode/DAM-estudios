@@ -359,49 +359,49 @@ window.DAM2_ASIGNATURAS = {
           {
             id: 'kt-ra2-t1',
             tag: 'TEMA 01 · ARQUITECTURA',
-            title: 'MVC vs MVVM, 3 Capas y SavedStateHandle',
-            summary: 'Separación MVC vs MVVM, arquitectura oficial en 3 capas (UI/Domain/Data), Flujo Unidireccional, SavedStateHandle y viewModelFactory. Incluye simulador de giro, flashcards 3D y mini-quiz.',
-            keywords: ['MVC', 'MVVM', 'SavedStateHandle', 'UDF'],
+            title: 'MVC vs MVVM, 3 Capas, AppContainer y Testing',
+            summary: 'Separación MVC vs MVVM, 3 capas (UI/Domain/Data), Flujo Unidireccional, SavedStateHandle, viewModelFactory, inyección manual con AppContainer y unit testing de ViewModel (runTest).',
+            keywords: ['MVC / MVVM', 'SavedStateHandle', 'AppContainer', 'Unit Test'],
             href: './temas/kotlin/ra2-guia.html?view=m1'
           },
           {
             id: 'kt-ra2-t2',
             tag: 'TEMA 02 · ANDROID CORE',
-            title: 'Actividades, Ciclo de Vida, Intents y API 35–37',
-            summary: 'AndroidManifest, permisos, diagrama interactivo onCreate → onDestroy, Activity Result API, Back Stack y evolución verificada Android 15–17 (edge-to-edge, sw ≥ 600dp y recreateOnConfigChanges).',
-            keywords: ['Activity', 'Lifecycle', 'Intent', 'API 35-37'],
+            title: 'Actividades, Permisos, Navigation 2.8 y API 35–37',
+            summary: 'Manifest, permisos modernos (Photo Picker sin storage, POST_NOTIFICATIONS), diagrama onCreate→onDestroy, Activity Result API, Navigation Compose @Serializable, Back Stack y Android 15–17.',
+            keywords: ['Lifecycle', 'Photo Picker', 'NavHost 2.8', 'API 35-37'],
             href: './temas/kotlin/ra2-guia.html?view=m2'
           },
           {
             id: 'kt-ra2-t3',
             tag: 'TEMA 03 · UI DECLARATIVA',
-            title: 'Jetpack Compose, State Hoisting y Side-Effects',
-            summary: 'Funciones @Composable, State Hoisting, LazyColumn con key, Side-Effects (LaunchedEffect/DisposableEffect/rememberCoroutineScope), layouts Row/Column/Box y laboratorio de Modifiers.',
-            keywords: ['Compose', 'State Hoisting', 'LazyColumn key', 'Side-Effects'],
+            title: 'Jetpack Compose, TextFieldState, derivedStateOf y Testing',
+            summary: 'State Hoisting, LazyColumn con key, Side-Effects, TextFieldState, estabilidad (@Immutable + derivedStateOf), layouts Row/Column/Box, laboratorio de Modifiers y testing con createComposeRule.',
+            keywords: ['State Hoisting', 'TextFieldState', 'derivedStateOf', 'Compose Test'],
             href: './temas/kotlin/ra2-guia.html?view=m3'
           },
           {
             id: 'kt-ra2-t4',
             tag: 'TEMA 04 · INTEROP',
-            title: 'Puente Java ↔ Kotlin, Interop y Depuración',
-            summary: 'Conexión ViewModel Java + Compose con observeAsState(), @JvmStatic/@JvmOverloads, ComposeView, anotaciones de nulabilidad y depuración con Breakpoints (F7/F8/F9) y Logcat.',
-            keywords: ['Java + Kotlin', 'observeAsState', 'ComposeView', 'Debug'],
+            title: 'Puente Java ↔ Kotlin, AndroidView y App Inspection',
+            summary: 'ViewModel Java + Compose con observeAsState(), @JvmStatic/@JvmOverloads, ComposeView y AndroidView, Breakpoints (F7/F8/F9), Logcat y App Inspection (Layout/Database/Background).',
+            keywords: ['Java + Kotlin', 'AndroidView', 'App Inspection', 'Debug'],
             href: './temas/kotlin/ra2-guia.html?view=m4'
           },
           {
             id: 'kt-ra2-t5',
             tag: 'TEMA 05 · CONCURRENCIA',
-            title: 'Hilos en Android: Executor, WorkManager y Corrutinas',
-            summary: 'Evita ANR con ExecutorService + postValue(), WorkManager (Constraints, PeriodicWorkRequest ≥ 15 min, BackoffPolicy), Handler + Looper, puente a Corrutinas (viewModelScope) y StrictMode.',
-            keywords: ['WorkManager', 'ANR', 'Corrutinas', 'StrictMode'],
+            title: 'Hilos, WorkManager, Corrutinas y Operadores Flow',
+            summary: 'ExecutorService + postValue(), WorkManager (Constraints, ≥ 15 min, BackoffPolicy), Handler + Looper, Corrutinas (withContext, supervisorScope, CancellationException), operadores Flow y StrictMode.',
+            keywords: ['WorkManager', 'Corrutinas', 'CancellationException', 'Flow'],
             href: './temas/kotlin/ra2-guia.html?view=m5'
           },
           {
             id: 'kt-ra2-t6',
             tag: 'TEMA 06 · PERSISTENCIA',
-            title: 'Persistencia, Room 2.8 vs 3.0 y DataStore',
-            summary: 'Supervivencia de datos, SharedPreferences vs Preferences/Proto DataStore, Room 2.8 (Java) vs Room 3.0 (KSP/suspend), @ForeignKey/@Relation, @TypeConverter, Migraciones e inMemoryDatabaseBuilder.',
-            keywords: ['Room 2.8 vs 3', 'DataStore', 'TypeConverter', 'Migraciones'],
+            title: 'Persistencia, Room 2.8/3.0 (@Upsert) y DataStore',
+            summary: 'SharedPreferences vs Preferences/Proto DataStore, Room 2.8 vs 3.0, @Upsert, @ForeignKey/@Relation + @Transaction, @TypeConverter, AutoMigrationSpec, inMemoryDatabaseBuilder y regla de elección.',
+            keywords: ['Room @Upsert', 'DataStore', '@Transaction', 'Migraciones'],
             href: './temas/kotlin/ra2-guia.html?view=m6'
           },
           {
@@ -415,9 +415,9 @@ window.DAM2_ASIGNATURAS = {
           {
             id: 'kt-ra2-t8',
             tag: 'TEMA 08 · REPASO GLOBAL',
-            title: 'Chuleta Express + Examen Global (20 Q)',
-            summary: 'Las 12 trampas clásicas de examen verificadas contra docs oficiales y simulacro interactivo de 20 preguntas con mezcla aleatoria y corrección inmediata.',
-            keywords: ['Chuleta', 'Examen 20 Q', '12 Trampas'],
+            title: 'Chuleta Express (16 Trampas) + Examen Global (20 Q)',
+            summary: 'Las 16 trampas clásicas de examen verificadas contra docs oficiales y simulacro interactivo de 20 preguntas con mezcla aleatoria y corrección inmediata.',
+            keywords: ['Chuleta', 'Examen 20 Q', '16 Trampas'],
             href: './temas/kotlin/ra2-guia.html?view=m7'
           },
           {

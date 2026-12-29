@@ -1151,6 +1151,11 @@
       border-radius: 0 !important; border: 3px solid var(--nb-border) !important;
       box-shadow: 5px 5px 0 var(--nb-accent) !important; background: #111111 !important; color: var(--nb-accent) !important;
     }
+    .src-box {
+      margin-top: 1.05rem; padding: 0.85rem 1rem; background: var(--nb-surface-alt);
+      border: 2.5px dashed var(--nb-border); font-family: 'Space Mono', monospace; font-size: 0.72rem; line-height: 1.65;
+    }
+    .src-box a { color: var(--bridge); font-weight: 700; }
     @media (max-width: 960px) {
       .rail { box-shadow: 8px 0 0 var(--nb-border) !important; z-index: 95 !important; }
     }
@@ -1467,6 +1472,16 @@ public void alPulsarSumar() {
                   </tbody>
                 </table>
               </div>
+              <div class="g2" style="margin-top:0.85rem;">
+                <div class="card-sm c-java">
+                  <h4>Inyección Manual (<code>AppContainer</code>)</h4>
+                  <p>Antes de saltar a Hilt, el patrón oficial de Google crea una clase <code>AppContainer</code> (interfaz + <code>DefaultAppContainer(context)</code>) dentro de tu clase <code>Application</code> (registrada con <code>android:name=".MiApp"</code> en el Manifest). Centraliza Room y Repositorios sin usar Singletons rígidos (<code>object</code>) para poder cambiarlos por <em>Fakes</em> en tests.</p>
+                </div>
+                <div class="card-sm c-accent">
+                  <h4>Unit Testing del <code>ViewModel</code></h4>
+                  <p>Como el <code>ViewModel</code> no depende de Android UI, se testea en JVM puro en milisegundos: inyecta un <code>FakeRepository</code>, usa <code>InstantTaskExecutorRule</code> (para <code>LiveData</code> en Java) o <code>runTest</code> + <code>StandardTestDispatcher</code> (para <code>StateFlow</code>/Corrutinas en Kotlin) y comprueba el <code>UiState</code> resultante.</p>
+                </div>
+              </div>
             </article>
 
             <article class="chunk" id="m1-b3" data-block="m1:3" data-keywords="simulador mvc mvvm girar pantalla">
@@ -1544,6 +1559,13 @@ public void alPulsarSumar() {
               </div>
             </article>
 
+            <div class="src-box">
+              <strong>Fuentes primarias M1:</strong>
+              <a href="https://developer.android.com/topic/architecture" target="_blank" rel="noopener">Guide to App Architecture</a> ·
+              <a href="https://developer.android.com/topic/libraries/architecture/viewmodel/viewmodel-savedstate" target="_blank" rel="noopener">SavedStateHandle</a> ·
+              <a href="https://developer.android.com/topic/libraries/architecture/viewmodel/viewmodel-factories" target="_blank" rel="noopener">ViewModel Factories &amp; CreationExtras</a> ·
+              <a href="https://developer.android.com/training/dependency-injection/manual" target="_blank" rel="noopener">Manual DI (AppContainer)</a>
+            </div>
             <div class="view-nav">
               <button class="btn" data-goto="home" type="button">← Panel Bento</button>
               <button class="btn primary" data-goto="m2" type="button">Siguiente: Actividades y Ciclo →</button>
@@ -1661,6 +1683,34 @@ finish();</code></pre>
                   <br />• <strong>Android 17 (API 37):</strong> elimina el <em>opt-out</em> en pantallas grandes y <strong>deja de recrear</strong> la Activity en cambios de teclado, navegación, pantalla táctil, <code>colorMode</code> (<strong>HDR / gama amplia, NO modo oscuro</strong>) y <code>UI_MODE_TYPE_DESK</code> (modo escritorio), salvo que pidas <code>android:recreateOnConfigChanges</code>. <strong>El modo oscuro (<code>UI_MODE_NIGHT</code>) SÍ sigue recreando</strong> por defecto.
                 </li>
               </ul>
+              <div class="g2" style="margin-top:0.85rem;">
+                <div class="card-sm c-java">
+                  <h4>Permisos modernos (Android 13–15)</h4>
+                  <p><strong><code>Photo Picker</code> (<code>PickVisualMedia</code>):</strong> abre el selector seguro del sistema <strong>sin pedir ningún permiso de galería</strong> (ni <code>READ_EXTERNAL_STORAGE</code> ni <code>READ_MEDIA_IMAGES</code>).<br /><strong><code>POST_NOTIFICATIONS</code> (API 33+):</strong> obligatorio declararlo en Manifest y pedirlo en runtime con <code>ActivityResultContracts.RequestPermission</code> antes de lanzar notificaciones.</p>
+                </div>
+                <div class="card-sm c-kotlin">
+                  <h4>Navigation Compose Type-Safe (2.8+)</h4>
+                  <p>Las apps modernas usan <strong>Single-Activity</strong> + <code>NavHost</code>. Desde Navigation 2.8, las rutas dejan de ser <code>String</code> frágiles y pasan a ser tipos <code>@Serializable</code> (<code>object Home</code> / <code>data class Detalle(val id: Int)</code>) con <code>composable&lt;Detalle&gt; { it.toRoute&lt;Detalle&gt;() }</code> y <code>BackHandler</code> para el botón Atrás.</p>
+                </div>
+              </div>
+              <div class="code-win">
+                <div class="code-bar">
+                  <div class="code-file">Navigation Compose 2.8+ Type-Safe (@Serializable) <span class="chip chip-kotlin">KOTLIN</span></div>
+                  <button class="copy-btn" type="button">Copiar</button>
+                </div>
+                <pre><code class="lang-kotlin">@Serializable object Inicio
+@Serializable data class DetalleRuta(val rutaId: Int)
+
+NavHost(navController = nav, startDestination = Inicio) {
+    composable&lt;Inicio&gt; {
+        PantallaInicio(onAbrir = { id -&gt; nav.navigate(DetalleRuta(id)) })
+    }
+    composable&lt;DetalleRuta&gt; { entry -&gt;
+        val args = entry.toRoute&lt;DetalleRuta&gt;() // tipado en compilación
+        PantallaDetalle(rutaId = args.rutaId)
+    }
+}</code></pre>
+              </div>
             </article>
 
             <article class="chunk" id="m2-b5" data-block="m2:5" data-keywords="quiz actividades ciclo de vida intents launchmode">
@@ -1700,6 +1750,13 @@ finish();</code></pre>
               </div>
             </article>
 
+            <div class="src-box">
+              <strong>Fuentes primarias M2:</strong>
+              <a href="https://developer.android.com/guide/components/activities/activity-lifecycle" target="_blank" rel="noopener">Activity Lifecycle</a> ·
+              <a href="https://developer.android.com/about/versions/17/behavior-changes-17" target="_blank" rel="noopener">Android 17 Behavior Changes</a> ·
+              <a href="https://developer.android.com/training/data-storage/shared/photopicker" target="_blank" rel="noopener">Photo Picker</a> ·
+              <a href="https://developer.android.com/guide/navigation/design/type-safety" target="_blank" rel="noopener">Navigation Compose Type Safety</a>
+            </div>
             <div class="view-nav">
               <button class="btn" data-goto="m1" type="button">← Módulo 01: MVC vs MVVM</button>
               <button class="btn primary" data-goto="m3" type="button">Siguiente: Jetpack Compose →</button>
@@ -1817,6 +1874,11 @@ finish();</code></pre>
                 <div class="card-sm c-bridge"><h4>LazyColumn + <code>key</code></h4><p>Por defecto los ítems se rastrean por posición. Pasa siempre <code>items(lista, key = { it.id })</code> (clave única y estable) para evitar recomposiciones extra y que un checkbox quede en el ítem equivocado al insertar o borrar.</p></div>
                 <div class="card-sm c-accent"><h4>Side-Effects oficiales</h4><p><strong><code>LaunchedEffect(clave)</code></strong>: corrutina ligada al composable.<br /><strong><code>DisposableEffect(clave)</code></strong>: registra listeners y obliga a limpiar en <code>onDispose { }</code>.<br /><strong><code>rememberCoroutineScope()</code></strong>: lanzar corrutinas desde <code>onClick</code> (fuera de <code>@Composable</code>).</p></div>
               </div>
+              <div class="g3" style="margin-top:0.85rem;">
+                <div class="card-sm c-java"><h4>Formularios M3 y <code>TextFieldState</code></h4><p>Además del clásico <code>OutlinedTextField(value, onValueChange)</code>, Compose moderno ofrece <code>TextField(state = rememberTextFieldState())</code>: usa buffer interno (evita recomponer todo en cada tecla) y sobrevive a rotaciones automáticamente. Para diálogos y barras usa <code>TopAppBar</code>, <code>NavigationBar</code> y <code>AlertDialog</code>.</p></div>
+                <div class="card-sm c-danger"><h4>Rendimiento: <code>derivedStateOf</code> y <code>@Immutable</code></h4><p>Cuando un estado cambia muy rápido (scroll o tecleo) pero el resultado rara vez cambia, envuélvelo en <code>remember { derivedStateOf { state.text.length &gt;= 3 } }</code> (sin pasar el estado como clave de <code>remember</code>). Marca clases de estado como <code>@Immutable</code> y usa listas inmutables para que Compose salte recomposiciones (<em>skipping</em>).</p></div>
+                <div class="card-sm c-bridge"><h4>Testing UI en Compose</h4><p>Con <code>@get:Rule val rule = createComposeRule()</code> pruebas pantallas reales sobre el árbol semántico sin frágiles IDs XML: <code>rule.onNodeWithText("Sumar").performClick()</code> y <code>rule.onNodeWithTag("total").assertIsDisplayed()</code>.</p></div>
+              </div>
             </article>
 
             <article class="chunk" id="m3-b5" data-block="m3:5" data-keywords="quiz compose modifier scaffold weight">
@@ -1856,6 +1918,14 @@ finish();</code></pre>
               </div>
             </article>
 
+            <div class="src-box">
+              <strong>Fuentes primarias M3:</strong>
+              <a href="https://developer.android.com/develop/ui/compose/state-hoisting" target="_blank" rel="noopener">State Hoisting</a> ·
+              <a href="https://developer.android.com/develop/ui/compose/side-effects" target="_blank" rel="noopener">Side-Effects</a> ·
+              <a href="https://developer.android.com/develop/ui/compose/text/user-input" target="_blank" rel="noopener">TextFieldState</a> ·
+              <a href="https://developer.android.com/develop/ui/compose/performance/stability" target="_blank" rel="noopener">Stability &amp; derivedStateOf</a> ·
+              <a href="https://developer.android.com/develop/ui/compose/testing" target="_blank" rel="noopener">Compose Testing</a>
+            </div>
             <div class="view-nav">
               <button class="btn" data-goto="m2" type="button">← Módulo 02: Actividades</button>
               <button class="btn primary" data-goto="m4" type="button">Siguiente: Puente Java ↔ Kotlin →</button>
@@ -1981,6 +2051,16 @@ fun PantallaContador(vm: ContadorViewModel, onCompartir: Runnable) {
                   <p>Niveles: <code>Log.v</code>, <code>Log.d</code> (debug), <code>Log.i</code>, <code>Log.w</code>, <code>Log.e</code> (error). Filtra con <code>tag:UT2</code>, <code>package:mine</code> o <code>level:error</code> para aislar excepciones y <em>stack traces</em> al instante.</p>
                 </div>
               </div>
+              <div class="g2" style="margin-top:0.85rem;">
+                <div class="card-sm c-kotlin">
+                  <h4>Puente inverso: <code>AndroidView</code></h4>
+                  <p>Si <code>ComposeView</code> mete Compose dentro de XML, <code>AndroidView(factory = { ctx -&gt; WebView(ctx) }, update = { ... })</code> hace justo lo contrario: incrusta una <code>View</code> clásica (<code>WebView</code>, <code>MapView</code>, librería Java) dentro de una pantalla Jetpack Compose.</p>
+                </div>
+                <div class="card-sm c-java">
+                  <h4>App Inspection (Android Studio)</h4>
+                  <p>Tres inspectores clave en tiempo real: <strong>Layout Inspector</strong> (muestra qué composables recomponen de más), <strong>Database Inspector</strong> (ejecuta SQL en vivo sobre tu BD Room) y <strong>Background Task Inspector</strong> (supervisa trabajos de <code>WorkManager</code> paso a paso).</p>
+                </div>
+              </div>
             </article>
 
             <article class="chunk" id="m4-b4" data-block="m4:4" data-keywords="quiz puente jvmname runnable debug f7 f8">
@@ -2011,6 +2091,13 @@ fun PantallaContador(vm: ContadorViewModel, onCompartir: Runnable) {
               </div>
             </article>
 
+            <div class="src-box">
+              <strong>Fuentes primarias M4:</strong>
+              <a href="https://kotlinlang.org/docs/java-to-kotlin-interop.html" target="_blank" rel="noopener">Calling Kotlin from Java</a> ·
+              <a href="https://developer.android.com/develop/ui/compose/migrate/interoperability-apis/compose-in-views" target="_blank" rel="noopener">ComposeView</a> ·
+              <a href="https://developer.android.com/develop/ui/compose/migrate/interoperability-apis/views-in-compose" target="_blank" rel="noopener">AndroidView</a> ·
+              <a href="https://developer.android.com/studio/debug/app-inspection" target="_blank" rel="noopener">App Inspection</a>
+            </div>
             <div class="view-nav">
               <button class="btn" data-goto="m3" type="button">← Módulo 03: Compose</button>
               <button class="btn primary" data-goto="m5" type="button">Siguiente: Hilos en Java →</button>
@@ -2114,6 +2201,30 @@ public void calcular(int n) {
                 <div class="card-sm c-kotlin"><h4>Equivalente en Kotlin: Corrutinas</h4><p>En Kotlin puro, <code>viewModelScope.launch</code> sustituye a <code>ExecutorService</code> + <code>onCleared()</code> (cancela solo al morir el ViewModel). Dispatchers oficiales: <strong><code>Dispatchers.Main</code></strong> (UI), <strong><code>Dispatchers.IO</code></strong> (disco/red) y <strong><code>Dispatchers.Default</code></strong> (cálculo pesado de CPU).</p></div>
                 <div class="card-sm c-danger"><h4>StrictMode (caza bloqueos en debug)</h4><p>Activar <code>StrictMode.ThreadPolicy</code> (<code>detectDiskReads</code>, <code>detectDiskWrites</code>, <code>detectNetwork</code>, <code>penaltyLog</code>) en modo desarrollo te avisa en Logcat si tocas SQLite, ficheros o red en el hilo principal antes de que aparezca un ANR.</p></div>
               </div>
+              <div class="g2" style="margin-top:0.85rem;">
+                <div class="card-sm c-bridge">
+                  <h4>Concurrencia estructurada: <code>withContext</code> y <code>supervisorScope</code></h4>
+                  <p><code>withContext(Dispatchers.IO)</code> hace cualquier función <code>suspend</code> <em>main-safe</em> (nota: los DAO <code>suspend</code> de Room ya lo son por sí mismos). Usa <code>supervisorScope</code> cuando lanzas varias subtareas paralelas y quieres que el fallo de una <strong>no cancele</strong> a las demás.</p>
+                </div>
+                <div class="card-sm c-accent">
+                  <h4>Operadores <code>Flow</code> clave en UI</h4>
+                  <p><strong><code>map</code> / <code>filter</code></strong> transforman datos; <strong><code>combine</code></strong> une varios flujos en un solo <code>UiState</code>; <strong><code>flatMapLatest</code></strong> cancela búsquedas anteriores en cuanto el usuario teclea otra letra; <strong><code>catch { ... }</code></strong> maneja errores del flujo sin romper la app.</p>
+                </div>
+              </div>
+              <div class="code-win">
+                <div class="code-bar">
+                  <div class="code-file">Regla crítica: NUNCA te tragues CancellationException <span class="chip chip-kotlin">KOTLIN</span></div>
+                  <button class="copy-btn" type="button">Copiar</button>
+                </div>
+                <pre><code class="lang-kotlin">suspend fun sincronizar() = withContext(Dispatchers.IO) {
+    try {
+        repo.actualizarDesdeRed()
+    } catch (e: Exception) {
+        if (e is CancellationException) throw e // OBLIGATORIO propagarla
+        registrarError(e)
+    }
+}</code></pre>
+              </div>
             </article>
 
             <article class="chunk" id="m5-b4" data-block="m5:4" data-keywords="quiz hilos executor workmanager handler postvalue">
@@ -2144,6 +2255,13 @@ public void calcular(int n) {
               </div>
             </article>
 
+            <div class="src-box">
+              <strong>Fuentes primarias M5:</strong>
+              <a href="https://developer.android.com/develop/background-work/background-tasks" target="_blank" rel="noopener">Background Tasks Guide</a> ·
+              <a href="https://developer.android.com/develop/background-work/background-tasks/persistent" target="_blank" rel="noopener">WorkManager</a> ·
+              <a href="https://developer.android.com/kotlin/coroutines/coroutines-best-practices" target="_blank" rel="noopener">Coroutines Best Practices</a> ·
+              <a href="https://kotlinlang.org/docs/cancellation-and-timeouts.html" target="_blank" rel="noopener">CancellationException</a>
+            </div>
             <div class="view-nav">
               <button class="btn" data-goto="m4" type="button">← Módulo 04: Puente Java ↔ Kotlin</button>
               <button class="btn primary" data-goto="m6" type="button">Siguiente: Persistencia y Room →</button>
@@ -2270,9 +2388,9 @@ public abstract class BaseDatos extends RoomDatabase {
                 </div>
               </div>
               <div class="g3" style="margin-top:0.85rem;">
-                <div class="card-sm c-bridge"><h4>@ForeignKey y @Relation</h4><p><code>@ForeignKey</code> garantiza integridad referencial en SQLite (ej. <code>onDelete = CASCADE</code>). Para leer relaciones 1:N sin JOIN manuales, usa un POJO con <code>@Embedded</code> + <code>@Relation</code> y <code>@Transaction</code> en el DAO.</p></div>
-                <div class="card-sm c-java"><h4>@TypeConverter</h4><p>SQLite solo guarda <code>INTEGER</code>, <code>REAL</code>, <code>TEXT</code> y <code>BLOB</code>. Para guardar <code>Date</code>, <code>Instant</code> o <code>UUID</code>, declara conversores <code>@TypeConverter</code> y regístralos en la BD con <code>@TypeConverters(...)</code>.</p></div>
-                <div class="card-sm c-accent"><h4>Testing sin disco</h4><p>Para tests rápidos de DAO y consultas sin ensuciar el dispositivo, crea la base en RAM con <code>Room.inMemoryDatabaseBuilder(ctx, BaseDatos.class).build()</code>.</p></div>
+                <div class="card-sm c-bridge"><h4>@Upsert, @ForeignKey y @Relation</h4><p><strong><code>@Upsert</code></strong> (Room 2.5+) inserta o actualiza si la PK ya existe en 1 sola anotación. <code>@ForeignKey</code> garantiza integridad (<code>CASCADE</code>). Para leer relaciones 1:N con <code>@Embedded</code> + <code>@Relation</code>, pon <strong><code>@Transaction</code></strong> obligatorio en el DAO para evitar lecturas inconsistentes.</p></div>
+                <div class="card-sm c-java"><h4>@TypeConverter y AutoMigrationSpec</h4><p>SQLite solo guarda <code>INTEGER</code>, <code>REAL</code>, <code>TEXT</code> y <code>BLOB</code>: usa <code>@TypeConverter</code> para <code>Date</code>/<code>Instant</code>/<code>UUID</code>. Para renombrar o borrar columnas sin SQL manual, combina <code>@AutoMigration</code> con <code>@RenameColumn</code> / <code>@DeleteColumn</code> en un <code>AutoMigrationSpec</code>.</p></div>
+                <div class="card-sm c-accent"><h4>Testing sin disco + Regla de elección</h4><p>Tests rápidos en RAM con <code>Room.inMemoryDatabaseBuilder(...)</code>. <strong>Regla rápida:</strong> ¿ajustes clave-valor? → <strong>DataStore</strong>; ¿tablas/relaciones/filtros SQL? → <strong>Room</strong>; ¿archivos grandes o fotos del usuario? → <strong>filesDir / Photo Picker</strong>.</p></div>
               </div>
               <div class="tbl-wrap" style="margin-top:0.85rem;">
                 <table>
@@ -2314,6 +2432,13 @@ public abstract class BaseDatos extends RoomDatabase {
               </div>
             </article>
 
+            <div class="src-box">
+              <strong>Fuentes primarias M6:</strong>
+              <a href="https://developer.android.com/training/data-storage/room" target="_blank" rel="noopener">Room Persistence Library</a> ·
+              <a href="https://developer.android.com/jetpack/androidx/releases/room3" target="_blank" rel="noopener">Room 3.0 Release Notes</a> ·
+              <a href="https://developer.android.com/training/data-storage/room/migrating-db-versions" target="_blank" rel="noopener">Room Migrations</a> ·
+              <a href="https://developer.android.com/topic/libraries/architecture/datastore" target="_blank" rel="noopener">Jetpack DataStore</a>
+            </div>
             <div class="view-nav">
               <button class="btn" data-goto="m5" type="button">← Módulo 05: Hilos en Java</button>
               <button class="btn primary" data-goto="m7" type="button">Ir a Chuleta + Examen Global (20 Q) →</button>
@@ -2325,11 +2450,11 @@ public abstract class BaseDatos extends RoomDatabase {
             <div class="hero-panel">
               <div class="chips">
                 <span class="chip chip-accent">Repaso Final · Imprimible</span>
-                <span class="chip chip-danger">12 Trampas de Examen</span>
+                <span class="chip chip-danger">16 Trampas de Examen</span>
                 <span class="chip chip-bridge">Test Global 20 Preguntas</span>
               </div>
               <h1>Chuleta Definitiva + Examen Global (UT2 + UT3)</h1>
-              <p>Repasa las 12 trampas más preguntables en 2 minutos y ponte a prueba con 20 preguntas mezcladas de todo el temario.</p>
+              <p>Repasa las 16 trampas más preguntables en 2 minutos y ponte a prueba con 20 preguntas mezcladas de todo el temario.</p>
               <div class="btn-row" style="margin-top:0.9rem;">
                 <button class="btn" type="button" onclick="window.print()">Imprimir / Guardar PDF</button>
                 <a class="btn primary" href="#global-exam" style="text-decoration:none;">Saltar al Examen Global ↓</a>
@@ -2338,7 +2463,7 @@ public abstract class BaseDatos extends RoomDatabase {
 
             <article class="chunk" id="m7-traps">
               <div class="chunk-top">
-                <div><span class="chunk-kicker">Memoriza esto antes de entrar</span><h2>Las 12 Trampas Clásicas de Examen</h2></div>
+                <div><span class="chunk-kicker">Memoriza esto antes de entrar</span><h2>Las 16 Trampas Clásicas de Examen</h2></div>
               </div>
               <div class="g2">
                 <div class="alert trap"><strong>1. ViewModel + Context:</strong> NUNCA guardes una <code>Activity</code> o su <code>Context</code> en un <code>ViewModel</code>. Si necesitas contexto de app, usa <code>AndroidViewModel</code>.</div>
@@ -2353,6 +2478,10 @@ public abstract class BaseDatos extends RoomDatabase {
                 <div class="alert trap"><strong>10. SharedPreferences:</strong> usa <code>apply()</code> (segundo plano), nunca <code>commit()</code> en el hilo principal.</div>
                 <div class="alert trap"><strong>11. Room y Migraciones:</strong> Room NO es JPA (SQL comprobado al compilar). Cambiar entidad sin subir <code>version</code> + <code>Migration</code> crashea al abrir. Singleton con <code>getApplicationContext()</code>.</div>
                 <div class="alert trap"><strong>12. DataStore RxJava3:</strong> RxJava NO admite <code>null</code> → devuelve siempre un valor por defecto al leer.</div>
+                <div class="alert trap"><strong>13. CancellationException:</strong> en un <code>try/catch (e: Exception)</code> dentro de una corrutina, re-lanza siempre <code>if (e is CancellationException) throw e</code> o impedirás cancelar la tarea.</div>
+                <div class="alert trap"><strong>14. Photo Picker vs Notificaciones:</strong> <code>PickVisualMedia</code> NO requiere permisos de almacenamiento; en cambio <code>POST_NOTIFICATIONS</code> es permiso peligroso en runtime desde Android 13 (API 33).</div>
+                <div class="alert trap"><strong>15. Navigation 2.8+ y <code>derivedStateOf</code>:</strong> usa rutas <code>@Serializable</code> + <code>toRoute&lt;T&gt;()</code> (no strings). En <code>remember { derivedStateOf { ... } }</code> NO pases el estado como clave de <code>remember</code>.</div>
+                <div class="alert trap"><strong>16. Room <code>@Relation</code> y <code>@Upsert</code>:</strong> toda consulta DAO con <code>@Relation</code> debe llevar <code>@Transaction</code>; <code>@Upsert</code> sustituye insertar+actualizar y Room 3.0 exige KSP + <code>suspend</code>.</div>
               </div>
             </article>
 
@@ -2371,6 +2500,9 @@ public abstract class BaseDatos extends RoomDatabase {
               <div class="quiz" id="exam-list"></div>
             </article>
 
+            <div class="src-box">
+              <strong>Auditoría completa verificada:</strong> todas las ampliaciones de RA-2 están contrastadas con documentación oficial de <a href="https://developer.android.com/topic/architecture" target="_blank" rel="noopener">Android Developers</a> y <a href="https://kotlinlang.org/docs/home.html" target="_blank" rel="noopener">Kotlin Docs</a> (ver notas completas en <code>research/kotlin-ra2-fuentes.md</code>).
+            </div>
             <div class="view-nav">
               <button class="btn" data-goto="m6" type="button">← Módulo 06: Persistencia</button>
               <button class="btn primary" data-goto="home" type="button">Volver al Panel Bento ↑</button>

@@ -271,3 +271,57 @@ Notas técnicas verificadas exclusivamente contra documentación oficial primari
    - Falta el bloque de **Corrutinas Kotlin** (`viewModelScope`, `Dispatchers.Main`/`IO`/`Default`) + `PeriodicWorkRequest` (mínimo 15 min) + `BackoffPolicy` + `StrictMode` en `ra2-guia.html` Módulo 05.
    - Falta tabla comparativa **SharedPreferences vs Preferences DataStore vs Proto DataStore**, `@Relation`/`@ForeignKey`, `@TypeConverter` e `inMemoryDatabaseBuilder` en `ra2-guia.html` Módulo 06.
    - Falta la arquitectura oficial en **3 capas** (UI / Domain opcional / Data) y **`viewModelFactory` + `CreationExtras`** en `ra2-guia.html` Módulo 01.
+
+---
+
+## 9. Ampliación Técnica Verificada (Segunda Auditoría RA-2)
+
+Puntos clave adicionales del ecosistema Android moderno (2025–2026) verificados contra `developer.android.com` y `kotlinlang.org` para completar las lagunas de `ra2-guia.html`:
+
+- **Inyección de dependencias manual (`AppContainer` en `Application`) y Testing de `ViewModel`:**
+  - En apps pequeñas/medianas (antes de introducir Hilt), la guía oficial recomienda un `AppContainer` (interfaz + `DefaultAppContainer(context)`) instanciado dentro de una subclase de `Application` registrada con `android:name=".MiApp"` en `AndroidManifest.xml`. A diferencia de un `object` Singleton global, permite sustituir el repositorio por un *Fake* en tests unitarios (`runTest` + `StandardTestDispatcher` o `InstantTaskExecutorRule` para `LiveData`).
+  - Fuentes:
+    - https://developer.android.com/training/dependency-injection/manual
+    - https://developer.android.com/kotlin/coroutines/test
+
+- **Permisos modernos (Android 13–15) y Navigation Compose Type-Safe (2.8+):**
+  - **`Photo Picker` (`ActivityResultContracts.PickVisualMedia`):** permite elegir fotos/vídeos desde la hoja segura del sistema **sin solicitar ningún permiso peligroso de almacenamiento** (`READ_EXTERNAL_STORAGE` ni `READ_MEDIA_IMAGES`).
+  - **`POST_NOTIFICATIONS` (Android 13 / API 33+):** permiso peligroso en tiempo de ejecución obligatorio en Manifest y en runtime antes de mostrar notificaciones (incluidas las de servicios en primer plano).
+  - **Navigation Compose Type-Safe (`androidx.navigation:navigation-compose:2.8.0+` + `kotlinx.serialization`):** sustituye rutas de texto frágiles (`"detalle/{id}"`) por `@Serializable object Home` y `@Serializable data class Detalle(val id: Int)`, con `composable<Detalle> { val args = it.toRoute<Detalle>() }` y `navController.navigate(Detalle(42))`. En Compose, `BackHandler(enabled = ...)` intercepta el botón Atrás declarativamente sobre `OnBackPressedDispatcher`.
+  - Fuentes:
+    - https://developer.android.com/training/data-storage/shared/photopicker
+    - https://developer.android.com/develop/ui/views/notifications/notification-permission
+    - https://developer.android.com/guide/navigation/design/type-safety
+
+- **Compose avanzado: `TextFieldState`, `derivedStateOf`, Estabilidad (`@Immutable`) y Testing UI (`createComposeRule`):**
+  - **`TextField(state = rememberTextFieldState())`:** modelo moderno basado en buffer (`TextFieldState`) que evita recomposiciones masivas en cada pulsación y sobrevive a rotaciones automáticamente mediante `Saver`.
+  - **`derivedStateOf`:** deriva estado (p. ej. `val puedeEnviar by remember { derivedStateOf { state.text.length >= 3 } }`) para que los hijos solo recompongan cuando cambia el resultado booleano, no en cada tecla o píxel de scroll.
+  - **Estabilidad (`@Immutable` / `@Stable`):** pasar colecciones inmutables o clases `@Immutable` permite a Compose saltarse recomposiciones (*skipping*).
+  - **Testing de UI en Compose:** `@get:Rule val composeTestRule = createComposeRule()`, buscadores por árbol semántico (`onNodeWithText`, `onNodeWithTag`), acciones (`performClick()`) y aserciones (`assertIsDisplayed()`).
+  - Fuentes:
+    - https://developer.android.com/develop/ui/compose/text/user-input
+    - https://developer.android.com/develop/ui/compose/performance/stability
+    - https://developer.android.com/develop/ui/compose/testing
+
+- **Interoperabilidad inversa (`AndroidView`) y App Inspection (Android Studio):**
+  - **`AndroidView(factory = { ctx -> ... }, update = { view -> ... })`:** inverso de `ComposeView`; permite incrustar vistas XML/clásicas (`WebView`, `MapView`, gráficas custom) dentro de una pantalla Compose.
+  - **App Inspection y Logcat moderno:** `Layout Inspector` (árbol de composables y conteo de recomposiciones), `Database Inspector` (SQL en vivo sobre Room), `Background Task Inspector` (ver `WorkManager` en directo) y filtros de Logcat (`package:mine level:error tag:MI_APP`).
+  - Fuentes:
+    - https://developer.android.com/develop/ui/compose/migrate/interoperability-apis/views-in-compose
+    - https://developer.android.com/studio/debug/app-inspection
+
+- **Concurrencia estructurada en Corrutinas y operadores Flow clave:**
+  - **Regla crítica `CancellationException`:** al usar `try { ... } catch (e: Exception)` dentro de una corrutina o transacción, **re-lanzar siempre `if (e is CancellationException) throw e`**; tragársela impide cancelar la corrutina y provoca fugas.
+  - **`withContext(Dispatchers.IO)` / `supervisorScope`:** `withContext` cambia de dispatcher de forma *main-safe* (ojo: los DAO `suspend` de Room ya son *main-safe* por defecto); `supervisorScope` aísla fallos entre corrutinas hijas hermanas para que un error no cancele al resto.
+  - **Operadores Flow útiles en UI:** `map`, `filter`, `flatMapLatest` (cancela búsquedas anteriores cuando el usuario sigue escribiendo), `combine` (fusiona varios flujos en un único `UiState`) y `catch { ... }`.
+  - Fuentes:
+    - https://developer.android.com/kotlin/coroutines/coroutines-best-practices
+    - https://kotlinlang.org/docs/cancellation-and-timeouts.html
+
+- **Room `@Upsert`, `@Transaction` y `AutoMigrationSpec`:**
+  - **`@Upsert` (Room 2.5+):** inserta o actualiza automáticamente si hay conflicto de clave primaria en una sola anotación.
+  - **`@Transaction`:** obligatorio en consultas DAO que devuelven POJOs con `@Relation` (ejecuta las múltiples consultas SQL de forma atómica) y en operaciones combinadas multi-tabla (`withTransaction` / `withWriteTransaction`).
+  - Fuentes:
+    - https://developer.android.com/training/data-storage/room/accessing-data#upsert
+    - https://developer.android.com/training/data-storage/room/relationships
+
