@@ -1,0 +1,126 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Application: Class Aim Lab Leaderboard (Cuaderno-DAM2, static web app)
+// Access Pattern:
+//   - Explicitly requested unauthenticated public leaderboard:
+//     * Public read (`get` on single docs, `list` capped at limit <= 20)
+//     * Create-only submissions (append-only, no user accounts required)
+//     * Strictly immutable: `update` and `delete` are denied for everyone
+//     * Zero PII stored (only public nickname and game metrics)
+//     * Zero composite indexes required (supports `orderBy('score', 'desc'), limit(10)`)
+//   - Hardening Note: Because unauthenticated creates are allowed by design,
+//     consider enabling Firebase App Check (or Anonymous Auth) before exposing
+//     the app beyond the classroom to mitigate automated spam/write-quota abuse.
+//
+// Collections (exact top-level collections only; no subcollections):
+//   - `aim_gridshot/{scoreId}`
+//   - `aim_precision/{scoreId}`
+//   - `aim_flick/{scoreId}`
+//
+// Document ID: auto-generated ID (`addDoc()`), 1..128 chars
+// Fields (EXACTLY these 5 required fields, no extraneous fields allowed):
+//   - name: string (required, immutable) - Trimmed, non-empty, 1..16 chars, single-line
+//   - score: int (required, immutable) - Integer score, 100..15000
+//   - acc: int (required, immutable) - Integer accuracy percentage, 0..100
+//   - ms: int (required, immutable) - Integer average reaction time in ms, 80..5000
+//   - createdAt: timestamp (required, immutable) - Must equal `request.time` (`serverTimestamp()`)
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Enforce exact field set (both required fields present and no extraneous fields)
+    function hasExactFields(data, fields) {
+      return data.keys().hasAll(fields) && data.keys().hasOnly(fields);
+    }
+
+    // Validate a trimmed, non-empty, single-line string within strict length bounds
+    // (rejects leading/trailing whitespace and ASCII control chars including CR/LF/TAB)
+    function isValidTrimmedString(value, minLen, maxLen) {
+      return value is string &&
+        value.size() >= minLen &&
+        value.size() <= maxLen &&
+        value.trim() == value &&
+        value.trim().size() >= minLen &&
+        value.matches('^[^\\x00-\\x1f\\x7f]+$');
+    }
+
+    // Validate an integer within inclusive [minVal, maxVal] bounds
+    function isValidIntRange(value, minVal, maxVal) {
+      return value is int &&
+        value >= minVal &&
+        value <= maxVal;
+    }
+
+    // Validate document ID length to prevent oversized path abuse
+    function isValidDocId(docId) {
+      return docId is string &&
+        docId.size() >= 1 &&
+        docId.size() <= 128;
+    }
+
+    // Bound list queries to prevent unbounded collection reads / quota exhaustion
+    function isBoundedListQuery() {
+      return request.query.limit is int &&
+        request.query.limit > 0 &&
+        request.query.limit <= 20;
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidLeaderboardScore(data) {
+      let exactFields = ['name', 'score', 'acc', 'ms', 'createdAt'];
+      return hasExactFields(data, exactFields) &&
+        isValidTrimmedString(data.name, 1, 16) &&
+        isValidIntRange(data.score, 100, 15000) &&
+        isValidIntRange(data.acc, 0, 100) &&
+        isValidIntRange(data.ms, 80, 5000) &&
+        data.createdAt is timestamp &&
+        data.createdAt == request.time;
+    }
+
+    // ===============================================================
+    // Leaderboard Collections (Public Read, Append-Only Validated Create)
+    // ===============================================================
+
+    match /aim_gridshot/{scoreId} {
+      allow get: if true;
+      allow list: if isBoundedListQuery();
+      allow create: if isValidDocId(scoreId) && isValidLeaderboardScore(request.resource.data);
+      allow update, delete: if false;
+    }
+
+    match /aim_precision/{scoreId} {
+      allow get: if true;
+      allow list: if isBoundedListQuery();
+      allow create: if isValidDocId(scoreId) && isValidLeaderboardScore(request.resource.data);
+      allow update, delete: if false;
+    }
+
+    match /aim_flick/{scoreId} {
+      allow get: if true;
+      allow list: if isBoundedListQuery();
+      allow create: if isValidDocId(scoreId) && isValidLeaderboardScore(request.resource.data);
+      allow update, delete: if false;
+    }
+
+    // ===============================================================
+    // Default Deny-All Catch-All
+    // ===============================================================
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

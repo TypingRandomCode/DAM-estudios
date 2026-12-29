@@ -1,0 +1,3041 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cuaderno DAM2 // Multiplataforma — Apuntes, Agenda y Zona Geek</title>
+  <script defer src="./firebase-config.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f3efe4;
+      --dot: rgba(17, 17, 17, 0.11);
+      --surface: #ffffff;
+      --surface-alt: #fbf9f3;
+      --ink: #111111;
+      --ink-muted: #3a3a40;
+      --border: #111111;
+      --accent: #c6ff00;
+      --accent-ink: #111111;
+      --accent-2: #ff4d1c;
+      --accent-2-ink: #ffffff;
+      --accent-3: #ffd60a;
+      --accent-4: #a78bfa;
+      --accent-5: #2dd4bf;
+      --dark-band: #111111;
+      --dark-card: #1b1b1f;
+      --dark-text: #f5f5f5;
+      --shadow-sm: 4px 4px 0 var(--border);
+      --shadow-md: 7px 7px 0 var(--border);
+      --shadow-lg: 10px 10px 0 var(--border);
+    }
+
+    body[data-theme="editorial"] {
+      --bg: #f8f5ee;
+      --dot: rgba(17, 17, 17, 0.09);
+      --surface: #ffffff;
+      --surface-alt: #fffdf8;
+      --ink: #111111;
+      --ink-muted: #3f3f46;
+      --border: #111111;
+      --accent: #f5c518;
+      --accent-ink: #111111;
+      --accent-2: #e63b2e;
+      --accent-2-ink: #ffffff;
+      --accent-3: #10b981;
+      --accent-4: #fb923c;
+      --accent-5: #f472b6;
+      --dark-band: #161412;
+      --dark-card: #221f1c;
+    }
+
+    body[data-theme="dark"] {
+      --bg: #111113;
+      --dot: rgba(255, 255, 255, 0.09);
+      --surface: #1b1b1f;
+      --surface-alt: #222228;
+      --ink: #f7f7f7;
+      --ink-muted: #c4c4cc;
+      --border: #ffffff;
+      --accent: #d4ff00;
+      --accent-ink: #111111;
+      --accent-2: #ff5e5b;
+      --accent-2-ink: #111111;
+      --accent-3: #ffd60a;
+      --accent-4: #c084fc;
+      --accent-5: #2dd4bf;
+      --dark-band: #08080a;
+      --dark-card: #16161a;
+      --shadow-sm: 4px 4px 0 #d4ff00;
+      --shadow-md: 7px 7px 0 #d4ff00;
+      --shadow-lg: 10px 10px 0 #ff5e5b;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; scrollbar-width: none; -ms-overflow-style: none; }
+    *::-webkit-scrollbar { display: none; width: 0; height: 0; }
+    html { scroll-behavior: smooth; scrollbar-width: none; -ms-overflow-style: none; }
+    html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; height: 0; }
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      background-image: radial-gradient(var(--dot) 1.35px, transparent 1.35px);
+      background-size: 20px 20px;
+      color: var(--ink);
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+      line-height: 1.5;
+      overflow-x: clip;
+    }
+    button, input, select, textarea { font-family: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 3px solid var(--accent-2); outline-offset: 2px;
+    }
+
+    @keyframes tickerMove { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+    @keyframes tickerRev { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+    @keyframes blinkDot { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+    @keyframes packetFly { 0% { transform: translateX(0); opacity: 1; } 90% { transform: translateX(155px); opacity: 1; } 100% { transform: translateX(155px); opacity: 0; } }
+    @keyframes popFlash { 0% { transform: scale(1); } 45% { transform: scale(1.07); } 100% { transform: scale(1); } }
+    @keyframes targetIn { 0% { transform: translate(-50%, -50%) scale(0.35); opacity: 0; } 100% { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
+    @keyframes rippleOut { 0% { transform: translate(-50%, -50%) scale(0.6); opacity: 0.9; } 100% { transform: translate(-50%, -50%) scale(1.9); opacity: 0; } }
+    @keyframes wordDrop { 0% { opacity: 0; transform: translateY(-22px) rotate(-4deg) scale(0.92); } 100% { opacity: 1; transform: translateY(0) rotate(var(--rot, 0deg)) scale(1); } }
+    @keyframes devBounce { 0% { transform: scale(1) rotate(0deg); } 40% { transform: scale(1.06) rotate(-1deg); } 100% { transform: scale(1) rotate(0deg); } }
+
+    /* Top Scroll Progress Strip */
+    .scroll-prog {
+      position: fixed; top: 0; left: 0; height: 4px; width: 0%; z-index: 1100;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2), var(--accent-4));
+      pointer-events: none; transition: width 40ms linear;
+    }
+
+    /* Scroll Reveal Choreography */
+    .sr-on [data-reveal] {
+      opacity: 0;
+      transform: translateY(34px) rotate(-0.8deg);
+      transition: opacity 520ms cubic-bezier(0.22, 1, 0.36, 1), transform 560ms cubic-bezier(0.22, 1, 0.36, 1);
+      transition-delay: var(--d, 0ms);
+    }
+    .sr-on [data-reveal="left"] { transform: translateX(-36px) rotate(-1deg); }
+    .sr-on [data-reveal="right"] { transform: translateX(36px) rotate(1deg); }
+    .sr-on [data-reveal].in { opacity: 1; transform: translate(0, 0) rotate(0deg); }
+
+    /* Live Next-Deadline Countdown Band (Clickable -> Study Syllabus) */
+    .countdown-band {
+      background: var(--dark-band); color: var(--dark-text);
+      border-top: 3px solid var(--border); border-bottom: 3px solid var(--border);
+      padding: 2.4rem 0; position: relative; overflow: hidden;
+    }
+    .cd-card {
+      background: var(--dark-card); border: 3px solid #ffffff; box-shadow: 9px 9px 0 var(--accent-2);
+      padding: 1.6rem 1.75rem;
+      display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 1.5rem; align-items: center;
+      cursor: pointer; transition: transform 140ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 140ms ease;
+    }
+    .cd-card:hover { transform: translate(-3px, -3px); box-shadow: 12px 12px 0 var(--accent); }
+    @media (max-width: 900px) { .cd-card { grid-template-columns: 1fr; padding: 1.35rem; } }
+
+    .cd-meta { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; margin-bottom: 0.65rem; }
+    .cd-pill {
+      padding: 0.2rem 0.58rem; border: 2px solid #ffffff;
+      font-family: 'Space Mono', monospace; font-size: 0.7rem; font-weight: 800;
+      background: var(--accent-2); color: var(--accent-2-ink);
+    }
+    .cd-pill.sub { background: var(--accent); color: #111111; border-color: #111111; }
+    .cd-title {
+      font-family: 'Archivo Black', 'Syne', sans-serif;
+      font-size: clamp(1.35rem, 2.8vw, 2.05rem); line-height: 1.06;
+      margin: 0 0 0.45rem; color: #ffffff; letter-spacing: -0.02em;
+    }
+    .cd-sub { margin: 0 0 1rem; font-size: 0.9rem; color: #d4d4d8; }
+    .cd-quick { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+    .cd-qlink {
+      background: #ffffff; color: #111111; border: 2.5px solid #111111; box-shadow: 4px 4px 0 var(--accent);
+      padding: 0.48rem 0.85rem; font-family: 'Space Mono', monospace; font-size: 0.74rem; font-weight: 700;
+      text-decoration: none; display: inline-flex; align-items: center; gap: 0.35rem;
+      transition: transform 90ms ease, background 110ms ease;
+    }
+    .cd-qlink:hover { background: var(--accent); transform: translate(-2px, -2px); }
+
+    .cd-clock-wrap { display: flex; flex-direction: column; gap: 0.85rem; }
+    .cd-digits { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.6rem; }
+    .cd-unit {
+      background: #0b0b0e; border: 2.5px solid #ffffff; box-shadow: 4px 4px 0 var(--accent);
+      padding: 0.8rem 0.4rem; text-align: center;
+    }
+    .cd-unit strong {
+      display: block; font-family: 'Archivo Black', 'JetBrains Mono', monospace;
+      font-size: clamp(1.55rem, 3.2vw, 2.45rem); line-height: 1; color: var(--accent);
+    }
+    .cd-unit span {
+      display: block; margin-top: 0.3rem; font-family: 'Space Mono', monospace;
+      font-size: 0.64rem; font-weight: 700; color: #d4d4d8; letter-spacing: 0.06em;
+    }
+    .cd-hint {
+      font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 700;
+      color: var(--accent); display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap;
+    }
+
+    /* Floating Scroll-To-Top Neo-Brutalist Stamp */
+    .float-top {
+      position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 950;
+      background: var(--accent); color: #111111; border: 3px solid var(--border); box-shadow: 5px 5px 0 var(--border);
+      padding: 0.55rem 0.9rem; font-family: 'Space Mono', monospace; font-size: 0.76rem; font-weight: 800;
+      text-decoration: none; opacity: 0; pointer-events: none;
+      transform: translateY(20px) rotate(4deg);
+      transition: opacity 220ms ease, transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .float-top.show { opacity: 1; pointer-events: auto; transform: translateY(0) rotate(-2deg); }
+    .float-top:hover { background: var(--accent-2); color: #ffffff; transform: translate(-2px, -3px) rotate(0deg); }
+
+    /* Section Chapter Transition HUD (Bottom-Left) */
+    .chapter-hud {
+      position: fixed; left: 1.2rem; bottom: 1.25rem; z-index: 945;
+      background: #111111; color: var(--accent); border: 2.5px solid #ffffff; box-shadow: 4px 4px 0 var(--accent-2);
+      padding: 0.38rem 0.75rem; font-family: 'Space Mono', monospace; font-size: 0.7rem; font-weight: 800;
+      display: inline-flex; align-items: center; gap: 0.48rem; pointer-events: none;
+      opacity: 0; transform: translateY(14px);
+      transition: opacity 220ms ease, transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .chapter-hud.show { opacity: 1; transform: translateY(0); }
+    .chapter-hud.bump { animation: popFlash 260ms ease; }
+    .ch-dot { width: 8px; height: 8px; background: var(--accent-2); border: 1.5px solid #ffffff; display: inline-block; }
+    @media (max-width: 720px) { .chapter-hud { display: none; } }
+
+    /* Fast Neo-Brutalist Shutter Wipe when jumping between tabs */
+    .nav-wipe {
+      position: fixed; inset: 0; z-index: 2500; pointer-events: none;
+      background: linear-gradient(90deg, #111111 0%, #111111 72%, var(--accent) 72%, var(--accent) 88%, var(--accent-2) 88%, var(--accent-2) 100%);
+      transform: translateX(-105%);
+    }
+    .scene-inner { will-change: transform, opacity; transform-origin: center top; }
+
+    .container { max-width: 1240px; margin: 0 auto; padding: 0 1.4rem; }
+
+    /* ================= 1. DAM2 LIVE NEWS TICKER (DESDE actividades.json) ================= */
+    .news-bar {
+      position: sticky; top: 0; z-index: 1000;
+      display: flex; align-items: stretch;
+      background: #111111; color: #ffffff;
+      border-bottom: 3px solid var(--border);
+      font-family: 'Space Mono', monospace; font-size: 0.76rem; font-weight: 700;
+    }
+    .news-badge {
+      background: var(--accent-2); color: var(--accent-2-ink);
+      padding: 0.56rem 0.95rem; border-right: 3px solid var(--border);
+      display: flex; align-items: center; gap: 0.45rem; white-space: nowrap; flex-shrink: 0;
+      letter-spacing: 0.04em; text-decoration: none;
+    }
+    .live-dot {
+      width: 9px; height: 9px; background: var(--accent); border: 2px solid #111111;
+      display: inline-block; animation: blinkDot 1.2s infinite;
+    }
+    .news-viewport { overflow: hidden; flex: 1; display: flex; align-items: center; }
+    .news-track { display: inline-flex; white-space: nowrap; animation: tickerMove 34s linear infinite; }
+    .news-bar.paused .news-track { animation-play-state: paused; }
+    .news-item { padding: 0 1.3rem; color: #ffffff; display: inline-flex; align-items: center; gap: 0.55rem; }
+    .news-pill { padding: 0.1rem 0.42rem; border: 1.5px solid #111111; font-size: 0.68rem; font-weight: 800; }
+    .news-pill.examen { background: #ff4d1c; color: #ffffff; }
+    .news-pill.entrega { background: #c6ff00; color: #111111; }
+    .news-pill.presentacion { background: #a78bfa; color: #111111; }
+    .news-sep { color: var(--accent); opacity: 0.65; }
+    .news-ctrl {
+      background: #1c1c1c; color: #ffffff; border: none; border-left: 3px solid var(--border);
+      padding: 0 0.85rem; font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 700; flex-shrink: 0;
+    }
+    .news-ctrl:hover { background: var(--accent); color: #111111; }
+
+    /* ================= 2. NAVBAR ================= */
+    .nav-wrap { border-bottom: 3px solid var(--border); background: var(--surface); }
+    .nav-in {
+      max-width: 1240px; margin: 0 auto; padding: 0.85rem 1.4rem;
+      display: flex; align-items: center; justify-content: space-between; gap: 0.9rem; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 0.65rem; text-decoration: none; color: var(--ink); }
+    .brand-box {
+      font-family: 'Archivo Black', 'Syne', sans-serif; font-size: 1.15rem; letter-spacing: -0.02em;
+      background: var(--accent); color: var(--accent-ink);
+      border: 3px solid var(--border); box-shadow: 4px 4px 0 var(--border);
+      padding: 0.25rem 0.75rem; transform: rotate(-1.5deg); transition: transform 140ms ease;
+    }
+    .brand:hover .brand-box { transform: rotate(0deg); }
+    .brand-sub { font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 700; color: var(--ink-muted); }
+
+    .nav-links { display: flex; align-items: center; gap: 0.42rem; flex-wrap: wrap; }
+    .nav-pill {
+      background: var(--surface-alt); color: var(--ink);
+      border: 2.5px solid var(--border); box-shadow: 3px 3px 0 var(--border);
+      padding: 0.36rem 0.68rem; font-family: 'Space Mono', monospace; font-size: 0.71rem; font-weight: 700;
+      text-decoration: none; transition: transform 90ms ease, box-shadow 90ms ease, background 120ms ease;
+    }
+    .nav-pill:hover { background: var(--accent); color: var(--accent-ink); transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--border); }
+    .nav-pill.in-view { background: var(--ink); color: var(--accent); border-color: var(--border); }
+    .nav-pill:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--border); }
+
+    .theme-switch { display: flex; align-items: center; gap: 0.28rem; background: var(--bg); border: 2.5px solid var(--border); padding: 0.18rem; }
+    .th-btn {
+      border: 2px solid transparent; background: transparent; color: var(--ink);
+      padding: 0.25rem 0.48rem; font-family: 'Space Mono', monospace; font-size: 0.66rem; font-weight: 700;
+    }
+    .th-btn.active { background: var(--ink); color: var(--bg); border-color: var(--border); }
+
+    /* ================= 3. HERO ================= */
+    .hero {
+      padding: 2.9rem 0 3.2rem;
+      display: grid; grid-template-columns: 1.08fr 0.92fr; gap: 2.3rem; align-items: center;
+    }
+    @media (max-width: 960px) { .hero { grid-template-columns: 1fr; padding: 2rem 0 2.4rem; } }
+
+    .hero-eyebrow {
+      display: inline-flex; align-items: center; gap: 0.55rem;
+      background: var(--surface); border: 3px solid var(--border); box-shadow: var(--shadow-sm);
+      padding: 0.32rem 0.8rem; font-family: 'Space Mono', monospace; font-size: 0.73rem; font-weight: 700;
+      margin-bottom: 1.1rem; transform: rotate(-1deg);
+    }
+    .hero-eyebrow span.dot { width: 10px; height: 10px; background: var(--accent-2); border: 2px solid var(--border); display: inline-block; }
+
+    .hero h1 {
+      font-family: 'Archivo Black', 'Syne', sans-serif;
+      font-size: clamp(2.6rem, 6vw, 4.8rem);
+      line-height: 1.04; letter-spacing: -0.035em;
+      margin: 0 0 1.2rem; text-transform: uppercase;
+      display: flex; flex-direction: column; align-items: flex-start; gap: 0.2rem;
+    }
+    .hero-word {
+      position: relative; display: inline-flex; align-items: center;
+      border: 3px solid var(--border); padding: 0.04em 0.24em;
+      box-shadow: 6px 6px 0 var(--border);
+      cursor: pointer; user-select: none;
+      transform: rotate(var(--rot, 0deg));
+      animation: wordDrop 540ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+      animation-delay: var(--wd, 0ms);
+      transition: transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 220ms ease, background 150ms ease, color 150ms ease;
+    }
+    .hero-word.w-mob { --rot: -1.6deg; --wd: 60ms; background: var(--surface); color: var(--ink); }
+    .hero-word.w-dsk { --rot: 1.4deg; --wd: 170ms; background: var(--accent); color: var(--accent-ink); }
+    .hero-word.w-dat { --rot: -1.1deg; --wd: 280ms; background: var(--accent-2); color: var(--accent-2-ink); }
+    .hero-word:hover {
+      transform: translate(-5px, -7px) rotate(var(--hrot, 2.5deg)) scale(1.04);
+      box-shadow: 12px 12px 0 var(--border);
+      z-index: 6;
+    }
+    .hero-word:active { transform: translate(3px, 3px) rotate(0deg) scale(0.98); box-shadow: 2px 2px 0 var(--border); }
+    .hw-tip {
+      position: absolute; left: calc(100% + 12px); top: 50%;
+      transform: translateY(-50%) translateX(-10px) scale(0.85);
+      opacity: 0; pointer-events: none; white-space: nowrap;
+      background: #111111; color: var(--accent); border: 2.5px solid var(--border); box-shadow: 4px 4px 0 var(--accent-2);
+      padding: 0.26rem 0.6rem; font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.02em;
+      transition: opacity 180ms ease, transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .hero-word:hover .hw-tip, .hero-word:focus-visible .hw-tip {
+      opacity: 1; transform: translateY(-50%) translateX(0) scale(1);
+    }
+    @media (max-width: 640px) { .hw-tip { display: none; } }
+    .collage-pop { animation: devBounce 340ms cubic-bezier(0.34, 1.56, 0.64, 1); box-shadow: 10px 10px 0 var(--accent) !important; }
+    .hero-lead { font-size: 1.04rem; color: var(--ink-muted); max-width: 53ch; margin: 0 0 1.5rem; font-weight: 500; }
+    .hero-ctas { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1.65rem; }
+    .btn-brutal {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      background: var(--accent); color: var(--accent-ink);
+      border: 3px solid var(--border); box-shadow: 6px 6px 0 var(--border);
+      padding: 0.78rem 1.2rem; font-family: 'Space Mono', monospace; font-weight: 700; font-size: 0.81rem;
+      text-decoration: none; transition: transform 100ms ease, box-shadow 100ms ease;
+    }
+    .btn-brutal:hover { transform: translate(-2px, -2px); box-shadow: 8px 8px 0 var(--border); }
+    .btn-brutal:active { transform: translate(4px, 4px); box-shadow: 2px 2px 0 var(--border); }
+    .btn-brutal.secondary { background: var(--surface); color: var(--ink); }
+    .btn-brutal.hot { background: var(--accent-2); color: var(--accent-2-ink); }
+    .btn-brutal.purple { background: var(--accent-4); color: #111111; }
+
+    .hero-stats { display: flex; gap: 0.7rem; flex-wrap: wrap; }
+    .stat-stamp { background: var(--surface); border: 3px solid var(--border); box-shadow: 4px 4px 0 var(--border); padding: 0.5rem 0.85rem; min-width: 112px; }
+    .stat-stamp strong { display: block; font-family: 'Archivo Black', sans-serif; font-size: 1.3rem; line-height: 1.05; }
+    .stat-stamp span { font-family: 'Space Mono', monospace; font-size: 0.66rem; font-weight: 700; color: var(--ink-muted); }
+
+    /* Hero Collage */
+    .collage { position: relative; min-height: 420px; display: flex; align-items: center; justify-content: center; padding: 1.1rem 0.5rem; }
+    .collage-bg-card { position: absolute; inset: 18px 8px 18px 24px; background: var(--accent-3); border: 3px solid var(--border); box-shadow: var(--shadow-lg); transform: rotate(2.1deg); z-index: 1; }
+    body[data-theme="dark"] .collage-bg-card { background: #26262d; }
+    .collage-grid { position: relative; z-index: 2; width: 100%; display: grid; grid-template-columns: 0.92fr 1.08fr; gap: 1rem; align-items: start; }
+    @media (max-width: 560px) { .collage-grid { grid-template-columns: 1fr; } }
+
+    .emu-phone { background: #111111; color: #ffffff; border: 3.5px solid var(--border); box-shadow: 8px 8px 0 var(--accent-2); padding: 0.85rem; transform: rotate(-2deg); transition: transform 160ms ease; }
+    .emu-phone:hover { transform: rotate(0deg); }
+    .emu-top { display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 0.64rem; color: var(--accent); border-bottom: 2px solid #2e2e32; padding-bottom: 0.45rem; margin-bottom: 0.7rem; }
+    .emu-screen { background: #f5f2ea; color: #111111; border: 2.5px solid #ffffff; padding: 0.9rem 0.75rem; text-align: center; }
+    .emu-screen.dark-ui { background: #1e1e24; color: #ffffff; }
+    .emu-chip { display: inline-block; background: var(--accent); color: #111111; border: 2px solid #111111; padding: 0.12rem 0.45rem; font-family: 'Space Mono', monospace; font-size: 0.64rem; font-weight: 700; }
+    .emu-num { font-family: 'Archivo Black', sans-serif; font-size: 3rem; line-height: 1; margin: 0.45rem 0; }
+    .emu-num.flash { animation: popFlash 220ms ease; }
+    .emu-btns { display: grid; grid-template-columns: 1fr auto; gap: 0.4rem; margin-top: 0.55rem; }
+    .emu-btn { background: var(--accent); color: #111111; border: 2.5px solid #111111; box-shadow: 3px 3px 0 #111111; padding: 0.45rem 0.5rem; font-family: 'JetBrains Mono', monospace; font-weight: 800; font-size: 0.74rem; }
+    .emu-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #111111; }
+    .emu-btn.mode { background: #111111; color: #ffffff; }
+
+    .collage-right { display: flex; flex-direction: column; gap: 0.95rem; margin-top: 0.65rem; }
+    .wpf-card { background: var(--surface); color: var(--ink); border: 3px solid var(--border); box-shadow: 7px 7px 0 var(--border); transform: rotate(1.6deg); transition: transform 160ms ease; }
+    .wpf-card:hover { transform: rotate(0deg); }
+    .wpf-bar { background: var(--accent-4); color: #111111; border-bottom: 3px solid var(--border); padding: 0.4rem 0.7rem; display: flex; justify-content: space-between; font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 700; }
+    .wpf-body { padding: 0.85rem; }
+    .wpf-row { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; font-weight: 700; }
+    .wpf-val { background: var(--ink); color: var(--accent); padding: 0.2rem 0.52rem; border: 2px solid var(--border); }
+    .wpf-meter { margin-top: 0.65rem; height: 14px; border: 2.5px solid var(--border); background: var(--bg); overflow: hidden; }
+    .wpf-fill { height: 100%; width: 20%; background: var(--accent-5); border-right: 2.5px solid var(--border); transition: width 180ms ease; }
+
+    .sql-card { background: #141417; color: #f4f4f5; border: 3px solid var(--border); box-shadow: 7px 7px 0 var(--accent); padding: 0.85rem; font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; transform: rotate(-1.2deg); transition: transform 160ms ease; }
+    .sql-card:hover { transform: rotate(0deg); }
+    .sql-head { display: flex; justify-content: space-between; color: #ff8a65; font-weight: 700; border-bottom: 1px dashed #3f3f46; padding-bottom: 0.35rem; margin-bottom: 0.45rem; }
+    .sticker-stamp { position: absolute; top: -10px; right: 12px; z-index: 4; background: var(--accent-2); color: var(--accent-2-ink); border: 3px solid var(--border); box-shadow: 4px 4px 0 var(--border); padding: 0.32rem 0.7rem; font-family: 'Archivo Black', sans-serif; font-size: 0.72rem; transform: rotate(7deg); }
+
+    .hazard-ribbon { border-top: 3px solid var(--border); border-bottom: 3px solid var(--border); background: repeating-linear-gradient(-45deg, var(--accent), var(--accent) 14px, #111111 14px, #111111 28px); height: 20px; }
+
+    /* ================= 4. QUÉ ES LA FP DE DAM (HORIZONTAL SCROLL PIN + CIRCUIT WIRE) ================= */
+    .arch-band { background: var(--dark-band); color: var(--dark-text); border-bottom: 3px solid var(--border); padding: 2.8rem 0 3.1rem; overflow: hidden; }
+    .sec-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+    .sec-tag { display: inline-block; background: var(--accent); color: #111111; border: 2.5px solid #ffffff; padding: 0.22rem 0.65rem; font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 700; margin-bottom: 0.55rem; }
+    .sec-title { font-family: 'Archivo Black', 'Syne', sans-serif; font-size: clamp(1.65rem, 3.4vw, 2.55rem); line-height: 1.05; margin: 0; letter-spacing: -0.025em; text-transform: uppercase; }
+
+    /* #4 Outline -> Fill Title Reveal (only applied when GSAP is active) */
+    .sec-title.fill-ready {
+      color: transparent;
+      -webkit-text-stroke: 1.5px var(--ink);
+      background-image: linear-gradient(90deg, var(--ink), var(--ink));
+      background-repeat: no-repeat;
+      background-size: 0% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+    }
+    .arch-band .sec-title.fill-ready {
+      -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.72);
+      background-image: linear-gradient(90deg, var(--accent), var(--accent));
+    }
+
+    .dam-intro { margin: 0.55rem 0 0; max-width: 72ch; color: #d4d4d8; font-size: 0.94rem; }
+
+    /* Live Circuit Progress Rail */
+    .arch-circuit {
+      position: relative; margin-bottom: 1.35rem; padding-top: 0.35rem;
+    }
+    .arch-wire-bg {
+      position: relative; height: 8px; background: #27272a; border: 2px solid #52525b; margin-bottom: 0.7rem; overflow: hidden;
+    }
+    .arch-wire-fill {
+      height: 100%; width: 12%; background: linear-gradient(90deg, var(--accent-2), var(--accent));
+      box-shadow: 0 0 14px var(--accent);
+    }
+    .arch-nodes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.65rem; }
+    @media (max-width: 680px) { .arch-nodes { grid-template-columns: repeat(2, 1fr); } }
+    .arch-nbtn {
+      background: var(--dark-card); color: #d4d4d8; border: 2.5px solid #52525b;
+      padding: 0.48rem 0.7rem; text-align: left; font-family: 'Space Mono', monospace; font-size: 0.71rem; font-weight: 700;
+      display: flex; justify-content: space-between; align-items: center; gap: 0.4rem;
+      transition: background 140ms ease, color 140ms ease, border-color 140ms ease, transform 110ms ease;
+    }
+    .arch-nbtn:hover { border-color: var(--accent); color: #ffffff; }
+    .arch-nbtn.active { background: var(--accent); color: #111111; border-color: #ffffff; box-shadow: 4px 4px 0 var(--accent-2); }
+
+    /* Horizontal Track Viewport */
+    .arch-viewport { overflow: hidden; width: 100%; }
+    .arch-track { display: flex; gap: 1.5rem; width: max-content; will-change: transform; padding: 0.35rem 0 0.9rem; }
+    @media (max-width: 959px) {
+      .arch-viewport { overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; }
+      .arch-slide { scroll-snap-align: start; }
+    }
+    .arch-slide {
+      width: min(790px, 84vw); flex-shrink: 0;
+      background: var(--dark-card); border: 3px solid #ffffff; box-shadow: 8px 8px 0 var(--accent);
+      padding: 1.5rem; display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 1.25rem; align-items: stretch;
+      transition: opacity 380ms ease, transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+      opacity: 0.72; transform: scale(0.975);
+    }
+    .arch-slide.is-focus { opacity: 1; transform: scale(1); }
+    .arch-slide.s2 { box-shadow: 8px 8px 0 var(--accent-5); }
+    .arch-slide.s3 { box-shadow: 8px 8px 0 var(--accent-4); }
+    .arch-slide.s4 { box-shadow: 8px 8px 0 var(--accent-2); }
+    @media (max-width: 760px) { .arch-slide { grid-template-columns: 1fr; padding: 1.2rem; } }
+
+    .arch-code { background: #09090b; color: #e4e4e7; border: 2.5px solid #3f3f46; padding: 1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.77rem; line-height: 1.58; overflow-x: auto; margin: 0; }
+    .arch-info { display: flex; flex-direction: column; justify-content: space-between; gap: 0.9rem; }
+    .arch-kicker { display: inline-block; width: fit-content; padding: 0.16rem 0.52rem; border: 2px solid #ffffff; font-family: 'Space Mono', monospace; font-size: 0.67rem; font-weight: 800; color: #111111; background: var(--accent); margin-bottom: 0.45rem; }
+    .arch-info h3 { font-family: 'Archivo Black', sans-serif; font-size: 1.32rem; margin: 0 0 0.4rem; color: #ffffff; line-height: 1.08; }
+    .arch-info p { margin: 0; font-size: 0.88rem; color: #d4d4d8; }
+    .arch-pills { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .arch-pill { background: #ffffff; color: #111111; border: 2.5px solid #111111; box-shadow: 4px 4px 0 var(--accent-2); padding: 0.44rem 0.78rem; font-family: 'Space Mono', monospace; font-size: 0.73rem; font-weight: 700; }
+
+    /* #5 VS Code-Style Right Scroll Rail Minimap */
+    .scroll-rail {
+      position: fixed; right: 14px; top: 50%; transform: translateY(-50%); z-index: 940;
+      background: var(--surface); border: 2.5px solid var(--border); box-shadow: 4px 4px 0 var(--border);
+      padding: 0.55rem 0.36rem; display: flex; flex-direction: column; align-items: center; gap: 0.42rem;
+    }
+    @media (max-width: 1180px) { .scroll-rail { display: none; } }
+    .sr-bar-wrap { position: relative; width: 6px; height: 64px; background: var(--bg); border: 1.5px solid var(--border); overflow: hidden; }
+    .sr-bar-fill { width: 100%; height: 0%; background: var(--accent-2); }
+    .sr-node {
+      position: relative; width: 13px; height: 13px; background: var(--bg); border: 2px solid var(--border);
+      display: block; text-decoration: none; transition: transform 140ms ease, background 140ms ease;
+    }
+    .sr-node:hover, .sr-node.active { background: var(--accent); transform: scale(1.28); }
+    .sr-node::after {
+      content: attr(data-lbl); position: absolute; right: calc(100% + 10px); top: 50%;
+      transform: translateY(-50%) translateX(6px); opacity: 0; pointer-events: none; white-space: nowrap;
+      background: #111111; color: var(--accent); border: 2px solid var(--border); box-shadow: 3px 3px 0 var(--accent-2);
+      padding: 0.16rem 0.5rem; font-family: 'Space Mono', monospace; font-size: 0.66rem; font-weight: 700;
+      transition: opacity 150ms ease, transform 150ms ease;
+    }
+    .sr-node:hover::after { opacity: 1; transform: translateY(-50%) translateX(0); }
+    .sr-pct { font-family: 'JetBrains Mono', monospace; font-size: 0.6rem; font-weight: 800; color: var(--ink); letter-spacing: -0.02em; }
+
+    /* ================= 5. CALENDARIO OPCIÓN A (SOLO LECTURA + ADMIN JSON) ================= */
+    .cal-sec { padding: 3.5rem 0; border-bottom: 3px solid var(--border); }
+    .cal-grid { display: grid; grid-template-columns: 1.12fr 0.88fr; gap: 1.4rem; align-items: start; }
+    @media (max-width: 940px) { .cal-grid { grid-template-columns: 1fr; } }
+
+    .cal-card { background: var(--surface); border: 3px solid var(--border); box-shadow: var(--shadow-lg); padding: 1.4rem; }
+    .cal-head { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1rem; padding-bottom: 0.85rem; border-bottom: 3px solid var(--border); }
+    .cal-month { font-family: 'Archivo Black', sans-serif; font-size: 1.32rem; text-transform: uppercase; letter-spacing: -0.02em; }
+    .cal-nav { display: flex; gap: 0.45rem; }
+    .cal-nbtn { background: var(--surface-alt); color: var(--ink); border: 2.5px solid var(--border); box-shadow: 3px 3px 0 var(--border); padding: 0.38rem 0.72rem; font-family: 'Space Mono', monospace; font-weight: 700; font-size: 0.78rem; }
+    .cal-nbtn:hover { background: var(--accent); color: var(--accent-ink); }
+
+    .cal-weekdays { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.35rem; margin-bottom: 0.4rem; font-family: 'Space Mono', monospace; font-size: 0.7rem; font-weight: 700; text-align: center; color: var(--ink-muted); }
+    .cal-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.38rem; }
+    .cal-day { min-height: 62px; background: var(--surface-alt); border: 2.5px solid var(--border); padding: 0.35rem; text-align: left; display: flex; flex-direction: column; justify-content: space-between; color: var(--ink); transition: transform 90ms ease, background 110ms ease; }
+    .cal-day:hover { background: var(--accent); color: var(--accent-ink); transform: translate(-1px, -1px); }
+    .cal-day.empty { background: transparent; border-style: dashed; opacity: 0.25; cursor: default; }
+    .cal-day.empty:hover { background: transparent; transform: none; }
+    .cal-day.today { background: var(--accent-3); color: #111111; box-shadow: 3px 3px 0 var(--border); }
+    .cal-day.selected { outline: 3px solid var(--accent-2); outline-offset: -3px; }
+    .cal-dnum { font-family: 'Space Mono', monospace; font-size: 0.76rem; font-weight: 700; }
+    .cal-dots { display: flex; gap: 3px; flex-wrap: wrap; }
+    .cal-dot { width: 9px; height: 9px; border: 1.5px solid #111111; display: inline-block; }
+    .cal-dot.examen { background: #ff4d1c; }
+    .cal-dot.entrega { background: #c6ff00; }
+    .cal-dot.presentacion { background: #a78bfa; }
+
+    .cal-legend { display: flex; gap: 0.85rem; flex-wrap: wrap; margin-top: 1rem; font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 700; }
+    .cal-leg-item { display: inline-flex; align-items: center; gap: 0.38rem; }
+
+    .cal-side { display: flex; flex-direction: column; gap: 1rem; }
+    .cal-ro-banner {
+      background: #111111; color: #ffffff; border: 3px solid var(--border); box-shadow: 5px 5px 0 var(--accent);
+      padding: 0.95rem 1.1rem; display: flex; justify-content: space-between; align-items: center; gap: 0.8rem; flex-wrap: wrap;
+    }
+    .cal-ro-banner p { margin: 0.25rem 0 0; font-size: 0.8rem; color: #d4d4d8; }
+    .ev-filter-row { display: flex; gap: 0.38rem; flex-wrap: wrap; }
+    .ev-fbtn { background: var(--surface); color: var(--ink); border: 2px solid var(--border); padding: 0.32rem 0.62rem; font-family: 'Space Mono', monospace; font-size: 0.69rem; font-weight: 700; }
+    .ev-fbtn.active { background: var(--ink); color: var(--accent); }
+
+    .ev-list { display: flex; flex-direction: column; gap: 0.65rem; max-height: 410px; overflow-y: auto; padding-right: 0.2rem; }
+    .ev-item { background: var(--surface); border: 3px solid var(--border); box-shadow: 4px 4px 0 var(--border); padding: 0.82rem 0.95rem; display: flex; justify-content: space-between; align-items: center; gap: 0.7rem; }
+    .ev-item.done { opacity: 0.58; }
+    .ev-item.done .ev-title { text-decoration: line-through; }
+    .ev-meta { display: flex; gap: 0.4rem; flex-wrap: wrap; align-items: center; margin-bottom: 0.28rem; }
+    .ev-badge { padding: 0.14rem 0.48rem; border: 2px solid #111111; font-family: 'Space Mono', monospace; font-size: 0.66rem; font-weight: 700; }
+    .ev-badge.examen { background: #ff4d1c; color: #ffffff; }
+    .ev-badge.entrega { background: #c6ff00; color: #111111; }
+    .ev-badge.presentacion { background: #a78bfa; color: #111111; }
+    .ev-sub { font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 700; background: var(--ink); color: var(--bg); padding: 0.14rem 0.45rem; }
+    .ev-due { font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 700; color: var(--accent-2); }
+    .ev-title { font-weight: 700; font-size: 0.92rem; }
+    .ev-act { background: var(--bg); color: var(--ink); border: 2px solid var(--border); padding: 0.32rem 0.58rem; font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 700; white-space: nowrap; }
+    .ev-act:hover { background: var(--accent); color: var(--accent-ink); }
+
+    /* ================= 6. ASIGNATURAS ================= */
+    .subjects-sec { padding: 3.5rem 0; border-bottom: 3px solid var(--border); }
+    .sub-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 0.85rem; flex-wrap: wrap; margin-bottom: 1.5rem; background: var(--surface); border: 3px solid var(--border); box-shadow: var(--shadow-sm); padding: 0.8rem 1rem; }
+    .sub-filters { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+    .sub-fbtn { background: var(--bg); color: var(--ink); border: 2.5px solid var(--border); padding: 0.38rem 0.72rem; font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 700; }
+    .sub-fbtn.active { background: var(--ink); color: var(--accent); }
+    .sub-global-prog { display: flex; align-items: center; gap: 0.65rem; font-family: 'Space Mono', monospace; font-size: 0.74rem; font-weight: 700; }
+    .sub-bar { width: 130px; height: 16px; border: 2.5px solid var(--border); background: var(--bg); overflow: hidden; }
+    .sub-bar-fill { height: 100%; background: var(--accent); border-right: 2px solid var(--border); transition: width 200ms ease; }
+
+    .bento-12 { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1.25rem; }
+    .b-card { background: var(--surface); border: 3px solid var(--border); box-shadow: var(--shadow-md); padding: 1.4rem; display: flex; flex-direction: column; justify-content: space-between; gap: 0.95rem; transition: transform 120ms ease, box-shadow 120ms ease; }
+    .b-card:hover { transform: translate(-3px, -3px); box-shadow: var(--shadow-lg); }
+    .b-card.hidden-card { display: none; }
+    .span-7 { grid-column: span 7; }
+    .span-5 { grid-column: span 5; }
+    .span-6 { grid-column: span 6; }
+    @media (max-width: 900px) { .span-7, .span-5, .span-6 { grid-column: span 12; } }
+
+    .b-card.featured { background: var(--accent); color: var(--accent-ink); }
+    .b-card.inverted { background: #141417; color: #ffffff; }
+    .b-card.warm { background: var(--accent-3); color: #111111; }
+    body[data-theme="dark"] .b-card.warm { background: #262216; color: #ffffff; }
+
+    .b-top { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+    .b-badge { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.22rem 0.6rem; border: 2.5px solid var(--border); font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 700; background: var(--surface); color: var(--ink); }
+    .b-card.inverted .b-badge { background: var(--accent-2); color: var(--accent-2-ink); border-color: #ffffff; }
+    .b-card h3 { font-family: 'Archivo Black', 'Syne', sans-serif; font-size: clamp(1.28rem, 2.2vw, 1.7rem); line-height: 1.05; margin: 0.45rem 0 0.3rem; }
+    .b-card p { margin: 0; font-size: 0.89rem; opacity: 0.93; }
+
+    .topic-chips { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-top: 0.65rem; }
+    .t-chip { background: var(--surface); color: var(--ink); border: 2px solid var(--border); padding: 0.25rem 0.55rem; font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 700; display: inline-flex; align-items: center; gap: 0.35rem; }
+    .t-chip.checked { background: #111111; color: var(--accent); }
+    .b-card.inverted .t-chip { background: #23232a; color: #ffffff; border-color: #ffffff; }
+    .b-card.inverted .t-chip.checked { background: var(--accent); color: #111111; border-color: #111111; }
+
+    .mini-toy { background: var(--surface); color: var(--ink); border: 2.5px solid var(--border); padding: 0.8rem; margin-top: 0.55rem; }
+    .b-card.inverted .mini-toy { background: #0a0a0d; color: #f4f4f5; border-color: #ffffff; }
+    .toy-row { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+    .toy-btn { background: var(--ink); color: var(--bg); border: 2px solid var(--border); padding: 0.32rem 0.65rem; font-family: 'Space Mono', monospace; font-size: 0.7rem; font-weight: 700; }
+    .b-card.inverted .toy-btn { background: var(--accent); color: #111111; border-color: #111111; }
+    .toy-code { font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; margin-top: 0.5rem; background: var(--bg); color: var(--ink); padding: 0.48rem 0.62rem; border: 2px dashed var(--border); }
+    .b-card.inverted .toy-code { background: #191920; color: #c6ff00; border-color: #52525b; }
+    .tcp-lane { position: relative; height: 28px; border: 2px solid var(--border); background: var(--bg); margin-top: 0.5rem; display: flex; align-items: center; justify-content: space-between; padding: 0 0.55rem; font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; font-weight: 700; overflow: hidden; }
+    .tcp-pkt { position: absolute; left: 52px; width: 22px; height: 14px; background: var(--accent-2); border: 2px solid var(--border); opacity: 0; }
+    .tcp-pkt.go { animation: packetFly 650ms ease forwards; }
+
+    .b-foot { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; flex-wrap: wrap; border-top: 2.5px solid currentColor; padding-top: 0.75rem; font-family: 'Space Mono', monospace; font-size: 0.74rem; font-weight: 700; }
+    .open-sub-btn { background: #111111; color: #ffffff; border: 2px solid currentColor; padding: 0.38rem 0.75rem; font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 700; }
+    .b-card.inverted .open-sub-btn { background: var(--accent); color: #111111; border-color: #111111; }
+
+    /* ================= 7. ZONA GEEK & BREAK: AIM LAB + DEV TOOLBOX + RADAR TECH/IA/GAMING ================= */
+    .geek-sec { padding: 3.6rem 0; }
+
+    /* 7A. AIM LAB GRIDSHOT ARENA */
+    .aim-panel {
+      background: #111111; color: #ffffff; border: 3px solid var(--border); box-shadow: 10px 10px 0 var(--accent-2);
+      padding: 1.5rem; margin-bottom: 1.8rem;
+    }
+    .aim-top { display: flex; justify-content: space-between; align-items: center; gap: 0.85rem; flex-wrap: wrap; margin-bottom: 1rem; }
+    .aim-modes { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+    .aim-mbtn {
+      background: #1e1e24; color: #ffffff; border: 2.5px solid #52525b;
+      padding: 0.4rem 0.78rem; font-family: 'Space Mono', monospace; font-size: 0.73rem; font-weight: 700;
+    }
+    .aim-mbtn.active { background: var(--accent); color: #111111; border-color: #ffffff; }
+
+    .aim-hud {
+      display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.6rem; margin-bottom: 1rem;
+    }
+    @media (max-width: 720px) { .aim-hud { grid-template-columns: repeat(2, 1fr); } }
+    .aim-stat {
+      background: #1a1a20; border: 2.5px solid #3f3f46; padding: 0.55rem 0.75rem;
+      font-family: 'Space Mono', monospace;
+    }
+    .aim-stat span { display: block; font-size: 0.64rem; color: #a1a1aa; }
+    .aim-stat strong { font-family: 'Archivo Black', sans-serif; font-size: 1.25rem; color: var(--accent); }
+
+    .aim-arena {
+      position: relative; width: 100%; height: 340px;
+      background-color: #09090c;
+      background-image: linear-gradient(rgba(198,255,0,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(198,255,0,0.08) 1px, transparent 1px);
+      background-size: 32px 32px;
+      border: 3px solid #ffffff; overflow: hidden; user-select: none;
+      cursor: crosshair;
+    }
+    .aim-overlay {
+      position: absolute; inset: 0; background: rgba(9, 9, 12, 0.82);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+      gap: 0.8rem; padding: 1.4rem; z-index: 5;
+    }
+    .aim-overlay.hide { display: none; }
+    .aim-overlay h3 { font-family: 'Archivo Black', sans-serif; font-size: 1.7rem; margin: 0; color: var(--accent); }
+    .aim-overlay p { margin: 0; max-width: 46ch; color: #e4e4e7; font-size: 0.9rem; }
+
+    .aim-target {
+      position: absolute; border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #ffffff 0%, var(--accent) 32%, #84cc16 100%);
+      border: 3px solid #111111; box-shadow: 0 0 0 3px #ffffff;
+      transform: translate(-50%, -50%); animation: targetIn 110ms ease;
+      cursor: crosshair; padding: 0;
+    }
+    .aim-target.bonus {
+      background: radial-gradient(circle at 35% 35%, #ffffff 0%, #ff4d1c 40%, #b91c1c 100%);
+    }
+    .aim-ripple {
+      position: absolute; width: 44px; height: 44px; border-radius: 50%;
+      border: 3px solid var(--accent); pointer-events: none;
+      animation: rippleOut 280ms ease forwards;
+    }
+    .aim-miss {
+      position: absolute; width: 16px; height: 16px;
+      background: #ff4d1c; border: 2px solid #ffffff; pointer-events: none;
+      transform: translate(-50%, -50%) rotate(45deg);
+      animation: rippleOut 280ms ease forwards;
+    }
+
+    /* Aim Lab End-Game Save Bar & Top 10 Global Scoreboard */
+    .aim-save-bar {
+      display: none; gap: 0.5rem; flex-wrap: wrap; justify-content: center; align-items: center;
+      margin-top: 0.35rem; width: 100%; max-width: 520px;
+    }
+    .aim-save-bar.show { display: flex; }
+    .aim-nick {
+      background: #18181e; color: #ffffff; border: 2.5px solid #ffffff;
+      padding: 0.56rem 0.75rem; font-family: 'Space Mono', monospace; font-size: 0.82rem; font-weight: 700;
+      width: 175px;
+    }
+    .aim-save-msg {
+      width: 100%; font-family: 'Space Mono', monospace; font-size: 0.74rem; font-weight: 700;
+      color: var(--accent); min-height: 1.1rem;
+    }
+
+    .lb-wrap {
+      margin-top: 1.2rem; background: #16161c; border: 2.5px solid #ffffff;
+      box-shadow: 6px 6px 0 var(--accent); padding: 1.1rem 1.2rem;
+    }
+    .lb-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 0.65rem; flex-wrap: wrap;
+      padding-bottom: 0.75rem; margin-bottom: 0.8rem; border-bottom: 2px solid #3f3f46;
+    }
+    .lb-title { font-family: 'Archivo Black', sans-serif; font-size: 1.05rem; letter-spacing: 0.01em; color: #ffffff; }
+    .lb-status {
+      font-family: 'Space Mono', monospace; font-size: 0.67rem; font-weight: 800;
+      padding: 0.18rem 0.55rem; border: 2px solid #111111; background: var(--accent-3); color: #111111;
+    }
+    .lb-status.live { background: var(--accent); color: #111111; }
+    .lb-podium { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.7rem; margin-bottom: 0.75rem; }
+    @media (max-width: 720px) { .lb-podium { grid-template-columns: 1fr; } }
+    .lb-pod {
+      background: #0d0d11; border: 2.5px solid #ffffff; padding: 0.85rem 0.9rem;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 0.45rem;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .lb-pod.r1 { background: var(--accent); color: #111111; border-color: #111111; box-shadow: 5px 5px 0 #ffffff; }
+    .lb-pod.r2 { background: #1e1e26; color: #ffffff; border-color: #ffffff; box-shadow: 4px 4px 0 var(--accent-5); }
+    .lb-pod.r3 { background: #1e1e26; color: #ffffff; border-color: var(--accent-2); box-shadow: 4px 4px 0 var(--accent-2); }
+    .lb-pod-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.68rem; font-weight: 800; }
+    .lb-pod-tag { padding: 0.12rem 0.45rem; border: 2px solid currentColor; }
+    .lb-pod.r1 .lb-pod-tag { background: #111111; color: var(--accent); border-color: #111111; }
+    .lb-pod-name { font-family: 'Archivo Black', sans-serif; font-size: 1.05rem; letter-spacing: -0.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .lb-pod-score { font-family: 'Archivo Black', sans-serif; font-size: 1.45rem; line-height: 1; }
+    .lb-pod.r2 .lb-pod-score, .lb-pod.r3 .lb-pod-score { color: var(--accent); }
+    .lb-pod-meta { font-size: 0.68rem; opacity: 0.82; }
+
+    .lb-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+    @media (max-width: 720px) { .lb-list { grid-template-columns: 1fr; } }
+    .lb-row {
+      background: #0d0d11; border: 2px solid #3f3f46; padding: 0.52rem 0.75rem;
+      display: flex; justify-content: space-between; align-items: center; gap: 0.6rem;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.75rem;
+    }
+    .lb-rank {
+      display: inline-flex; align-items: center; justify-content: center; min-width: 28px;
+      padding: 0.1rem 0.35rem; background: #27272a; color: #ffffff; font-weight: 800;
+    }
+    .lb-name { font-weight: 700; color: #ffffff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .lb-score { color: var(--accent); font-weight: 800; white-space: nowrap; }
+    .lb-meta { color: #a1a1aa; font-size: 0.68rem; white-space: nowrap; }
+    .lb-demo-btn {
+      background: #27272a; color: #ffffff; border: 2px solid #52525b; padding: 0.22rem 0.55rem;
+      font-family: 'Space Mono', monospace; font-size: 0.66rem; font-weight: 700;
+    }
+    .lb-demo-btn:hover { background: var(--accent-2); border-color: #ffffff; }
+
+    /* 7B. DEV TOOLBOX + RADAR GEEK (2-COLUMN GRID) */
+    .geek-grid { display: grid; grid-template-columns: 1.04fr 0.96fr; gap: 1.4rem; align-items: stretch; }
+    @media (max-width: 960px) { .geek-grid { grid-template-columns: 1fr; } }
+
+    .tool-box, .radar-box {
+      background: var(--surface); border: 3px solid var(--border); box-shadow: var(--shadow-lg);
+      padding: 1.45rem; display: flex; flex-direction: column; gap: 1rem;
+    }
+    .tab-strip { display: flex; gap: 0.38rem; flex-wrap: wrap; border-bottom: 3px solid var(--border); padding-bottom: 0.75rem; }
+    .tab-btn {
+      background: var(--bg); color: var(--ink); border: 2.5px solid var(--border);
+      padding: 0.38rem 0.7rem; font-family: 'Space Mono', monospace; font-size: 0.71rem; font-weight: 700;
+    }
+    .tab-btn.active { background: var(--accent); color: var(--accent-ink); box-shadow: 3px 3px 0 var(--border); }
+
+    .tool-pane { display: none; flex-direction: column; gap: 0.75rem; }
+    .tool-pane.active { display: flex; }
+
+    .dev-ta {
+      width: 100%; min-height: 155px; background: #141417; color: #e4e4e7;
+      border: 2.5px solid var(--border); padding: 0.8rem;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; line-height: 1.5; resize: vertical;
+    }
+    .dev-status { font-family: 'Space Mono', monospace; font-size: 0.73rem; font-weight: 700; min-height: 1.25rem; }
+
+    .shortcut-list { display: flex; flex-direction: column; gap: 0.5rem; max-height: 280px; overflow-y: auto; }
+    .sc-row {
+      background: var(--bg); border: 2px solid var(--border); padding: 0.55rem 0.75rem;
+      display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; font-size: 0.84rem;
+    }
+    .sc-key {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; font-weight: 800;
+      background: var(--ink); color: var(--accent); padding: 0.18rem 0.5rem; white-space: nowrap;
+    }
+
+    .snip-pre {
+      background: #141417; color: #c6ff00; border: 2.5px solid var(--border); padding: 0.9rem;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.76rem; overflow-x: auto; margin: 0; line-height: 1.55;
+    }
+
+    .util-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+    @media (max-width: 560px) { .util-grid { grid-template-columns: 1fr; } }
+    .util-card { background: var(--bg); border: 2.5px solid var(--border); padding: 0.8rem; display: flex; flex-direction: column; gap: 0.5rem; }
+
+    /* Radar: On This Day + Tech/AI/Gaming News */
+    .otd-card {
+      background: var(--accent-3); color: #111111; border: 3px solid var(--border); box-shadow: 5px 5px 0 var(--border);
+      padding: 1.1rem;
+    }
+    body[data-theme="dark"] .otd-card { background: #262216; color: #ffffff; }
+    .otd-top { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.45rem; }
+    .otd-year { background: #111111; color: var(--accent); padding: 0.16rem 0.55rem; font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 800; }
+    .otd-card h4 { font-family: 'Archivo Black', sans-serif; font-size: 1.05rem; margin: 0.2rem 0 0.35rem; line-height: 1.2; }
+    .otd-card p { margin: 0; font-size: 0.85rem; }
+
+    .news-feed { display: flex; flex-direction: column; gap: 0.65rem; max-height: 295px; overflow-y: auto; padding-right: 0.15rem; }
+    .nf-item {
+      background: var(--surface-alt); color: var(--ink); border: 2.5px solid var(--border); box-shadow: 4px 4px 0 var(--border);
+      padding: 0.75rem 0.9rem; text-decoration: none; display: block;
+      transition: transform 90ms ease, background 110ms ease;
+    }
+    .nf-item:hover { background: var(--accent); color: var(--accent-ink); transform: translate(-2px, -2px); }
+    .nf-meta { display: flex; justify-content: space-between; gap: 0.5rem; font-family: 'Space Mono', monospace; font-size: 0.67rem; font-weight: 700; margin-bottom: 0.25rem; }
+    .nf-title { font-weight: 700; font-size: 0.88rem; line-height: 1.3; }
+
+    /* ================= 8. MODALS (RECURSOS + ADMIN JSON) ================= */
+    .modal-bg { position: fixed; inset: 0; z-index: 2000; background: rgba(10, 10, 12, 0.78); display: none; align-items: center; justify-content: center; padding: 1.1rem; }
+    .modal-bg.open { display: flex; }
+    .modal-box { width: 100%; max-width: 680px; max-height: 90vh; overflow-y: auto; background: var(--surface); color: var(--ink); border: 3.5px solid var(--border); box-shadow: 10px 10px 0 var(--accent); padding: 1.5rem; }
+    .modal-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 1rem; }
+    .modal-top h3 { font-family: 'Archivo Black', sans-serif; font-size: 1.38rem; margin: 0; }
+    .modal-x { background: var(--accent-2); color: var(--accent-2-ink); border: 2.5px solid var(--border); padding: 0.35rem 0.68rem; font-family: 'Space Mono', monospace; font-weight: 700; }
+    .modal-res-list { display: flex; flex-direction: column; gap: 0.6rem; }
+    .arch-pill { text-decoration: none; display: inline-flex; align-items: center; transition: transform 110ms ease, background 120ms ease; }
+    .arch-pill:hover { background: var(--accent); color: #111111; transform: translate(-2px, -2px); }
+    a.modal-res { text-decoration: none; color: var(--ink); transition: transform 110ms ease, background 120ms ease; }
+    a.modal-res:hover { background: var(--accent); color: #111111; transform: translate(-2px, -2px); }
+    .gsap-badge {
+      display: inline-flex; align-items: center; gap: 0.35rem;
+      font-family: 'Space Mono', monospace; font-size: 0.66rem; font-weight: 700;
+      padding: 0.16rem 0.5rem; border: 2px solid var(--border); background: var(--accent); color: #111111;
+    }
+    .modal-res { background: var(--bg); border: 2.5px solid var(--border); box-shadow: 4px 4px 0 var(--border); padding: 0.78rem 1rem; display: flex; justify-content: space-between; align-items: center; gap: 0.7rem; font-weight: 700; font-size: 0.9rem; }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem; }
+    @media (max-width: 520px) { .form-grid { grid-template-columns: 1fr; } }
+    .f-full { grid-column: 1 / -1; }
+    .f-label { display: block; font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 700; margin-bottom: 0.25rem; color: var(--ink-muted); }
+    .f-input { width: 100%; background: var(--bg); color: var(--ink); border: 2.5px solid var(--border); padding: 0.52rem 0.65rem; font-size: 0.85rem; font-weight: 500; }
+
+    /* ================= 9. MINI-TERMINAL INTERACTIVA + BARRA DE ESTADO ESTILO VS CODE ================= */
+    .term-band {
+      background: var(--dark-band); color: var(--dark-text);
+      border-top: 3px solid var(--border); padding: 3.1rem 0 2.6rem;
+    }
+    .term-grid { display: grid; grid-template-columns: 1.35fr 0.65fr; gap: 1.35rem; align-items: stretch; }
+    @media (max-width: 900px) { .term-grid { grid-template-columns: 1fr; } }
+
+    .term-win {
+      background: #09090c; border: 3px solid #ffffff; box-shadow: 9px 9px 0 var(--accent);
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .term-bar {
+      background: #18181e; border-bottom: 2.5px solid #3f3f46; padding: 0.55rem 0.9rem;
+      display: flex; justify-content: space-between; align-items: center; gap: 0.6rem;
+      font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 700; color: #d4d4d8;
+    }
+    .term-dots { display: inline-flex; gap: 0.35rem; }
+    .term-dot { width: 11px; height: 11px; border: 2px solid #ffffff; display: inline-block; }
+    .term-out {
+      padding: 1rem 1.1rem; min-height: 185px; max-height: 240px; overflow-y: auto;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; line-height: 1.6;
+    }
+    .t-line { margin: 0.16rem 0; word-break: break-word; }
+    .t-line.cmd { color: var(--accent); font-weight: 700; }
+    .t-line.ok { color: #e4e4e7; }
+    .t-line.hi { color: var(--accent-5); font-weight: 700; }
+    .t-line.err { color: var(--accent-2); }
+    .term-prompt {
+      display: flex; align-items: center; gap: 0.55rem;
+      border-top: 2px dashed #3f3f46; padding: 0.7rem 1.1rem; background: #0d0d11;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.84rem;
+    }
+    .term-ps { color: var(--accent); font-weight: 800; white-space: nowrap; }
+    .term-in {
+      flex: 1; background: transparent; border: none; color: #ffffff;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.84rem; outline: none;
+    }
+
+    .term-side {
+      background: var(--dark-card); border: 3px solid #ffffff; box-shadow: 7px 7px 0 var(--accent-2);
+      padding: 1.3rem; display: flex; flex-direction: column; justify-content: space-between; gap: 1rem;
+    }
+    .term-side h3 { font-family: 'Archivo Black', sans-serif; font-size: 1.25rem; margin: 0 0 0.35rem; color: var(--accent); }
+    .term-side p { margin: 0; font-size: 0.84rem; color: #d4d4d8; }
+    .cmd-chips { display: flex; gap: 0.42rem; flex-wrap: wrap; }
+    .cmd-chip {
+      background: #111114; color: #ffffff; border: 2px solid #ffffff; box-shadow: 3px 3px 0 var(--accent);
+      padding: 0.36rem 0.65rem; font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; font-weight: 700;
+      transition: transform 90ms ease, background 110ms ease;
+    }
+    .cmd-chip:hover { background: var(--accent); color: #111111; transform: translate(-1px, -1px); }
+    .cmd-chip.egg { border-color: var(--accent-2); box-shadow: 3px 3px 0 var(--accent-2); color: var(--accent); }
+    .cmd-chip.egg:hover { background: var(--accent-2); color: #ffffff; }
+
+    /* VS Code / Android Studio Status Bar */
+    .vs-bar {
+      background: #0c0c0f; color: #e4e4e7; border-top: 3px solid var(--border);
+      font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; font-weight: 700;
+      display: flex; justify-content: space-between; align-items: stretch; flex-wrap: wrap;
+    }
+    .vs-grp { display: flex; align-items: stretch; flex-wrap: wrap; }
+    .vs-item {
+      padding: 0.48rem 0.82rem; border-right: 2px solid #27272a;
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      color: #e4e4e7; background: transparent; border-top: none; border-bottom: none; border-left: none;
+      text-decoration: none; font-family: inherit; font-size: inherit; font-weight: inherit;
+    }
+    .vs-item.branch { background: var(--accent); color: #111111; border-right: 2px solid #111111; font-weight: 800; }
+    .vs-item.btn:hover { background: #23232a; color: var(--accent); }
+    .vs-item.top-btn { background: var(--accent-2); color: var(--accent-2-ink); border-right: none; border-left: 2px solid #27272a; }
+    .vs-item.top-btn:hover { background: var(--accent); color: #111111; }
+    .vs-dot { width: 8px; height: 8px; background: #22c55e; display: inline-block; }
+
+    /* Matrix Easter Egg Overlay */
+    .matrix-ov {
+      position: fixed; inset: 0; z-index: 3000; background: #050a05; display: none; cursor: pointer;
+    }
+    .matrix-ov.on { display: block; }
+    .matrix-hud {
+      position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%); z-index: 3001;
+      background: #111111; color: #c6ff00; border: 3px solid #c6ff00; box-shadow: 6px 6px 0 #ff4d1c;
+      padding: 0.6rem 1.15rem; font-family: 'Space Mono', monospace; font-size: 0.78rem; font-weight: 700;
+    }
+  </style>
+</head>
+<body data-theme="acid">
+
+  <div class="scroll-prog" id="scroll-prog" aria-hidden="true"></div>
+
+  <!-- 1. DAM2 LIVE NEWS BAR (SINCRONIZADO CON actividades.json) -->
+  <div class="news-bar" id="news-bar">
+    <a class="news-badge" href="#calendario"><span class="live-dot"></span>DAM2 LIVE</a>
+    <div class="news-viewport">
+      <div class="news-track" id="live-ticker-track"></div>
+    </div>
+    <button class="news-ctrl" id="news-toggle" type="button">PAUSA</button>
+  </div>
+
+  <!-- 2. NAVBAR -->
+  <header class="nav-wrap">
+    <div class="nav-in">
+      <a class="brand" href="#top">
+        <span class="brand-box">DAM2 // LAB</span>
+        <span class="brand-sub">FP MULTIPLATAFORMA</span>
+      </a>
+      <nav class="nav-links">
+        <a class="nav-pill" href="#arquitectura">QUÉ ES DAM</a>
+        <a class="nav-pill" href="#calendario">CALENDARIO</a>
+        <a class="nav-pill" href="#asignaturas">ASIGNATURAS</a>
+        <a class="nav-pill" href="#aimlab">AIM LAB</a>
+        <a class="nav-pill" href="#geek">TOOLS &amp; GEEK</a>
+        <div class="theme-switch" role="group" aria-label="Cambiar paleta">
+          <button class="th-btn active" data-th="acid" type="button">ÁCIDO</button>
+          <button class="th-btn" data-th="editorial" type="button">EDITORIAL</button>
+          <button class="th-btn" data-th="dark" type="button">DARK</button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- 3. HERO MULTIPLATAFORMA -->
+    <div class="container">
+      <section class="hero">
+        <div>
+          <div class="hero-eyebrow"><span class="dot"></span>2.º DAM · APUNTES + CALENDARIO OFICIAL + AIM LAB + RADAR GEEK</div>
+          <h1 aria-label="Móvil, Desktop y Datos">
+            <span class="hero-word w-mob" data-dev="phone" data-orig="MÓVIL." style="--hrot:-3.2deg;" tabindex="0" role="button" title="Haz clic para probar Android">
+              <span class="hw-txt">MÓVIL.</span>
+              <span class="hw-tip">ANDROID · KOTLIN · COMPOSE →</span>
+            </span>
+            <span class="hero-word w-dsk" data-dev="wpf" data-orig="DESKTOP." style="--hrot:2.8deg;" tabindex="0" role="button" title="Haz clic para pulsar WPF">
+              <span class="hw-txt">DESKTOP.</span>
+              <span class="hw-tip">C# · WPF · XAML BINDING →</span>
+            </span>
+            <span class="hero-word w-dat" data-dev="sql" data-orig="DATOS." style="--hrot:-2.6deg;" tabindex="0" role="button" title="Haz clic para lanzar consulta SQL">
+              <span class="hw-txt">DATOS.</span>
+              <span class="hw-tip">SQL · ROOM · HIBERNATE →</span>
+            </span>
+          </h1>
+          <p class="hero-lead">
+            El cuaderno de <strong>Desarrollo de Aplicaciones Multiplataforma</strong> pensado para estudiar rápido, tener claras las fechas oficiales en <strong>DAM2 LIVE</strong>, usar utilidades reales de dev y desconectar entrenando reflejos o leyendo actualidad tech y gaming.
+          </p>
+          <div class="hero-ctas">
+            <a class="btn-brutal" href="#asignaturas">EXPLORAR ASIGNATURAS →</a>
+            <a class="btn-brutal hot" href="#calendario">EXÁMENES Y ENTREGAS</a>
+            <a class="btn-brutal purple" href="#aimlab">AIM LAB &amp; RADAR GEEK</a>
+          </div>
+          <div class="hero-stats">
+            <div class="stat-stamp"><strong>06</strong><span>ASIGNATURAS</span></div>
+            <div class="stat-stamp"><strong id="stat-upcoming">04</strong><span>PRÓXIMAS FECHAS</span></div>
+            <div class="stat-stamp"><strong id="stat-aim-best">0</strong><span>RÉCORD AIM LAB</span></div>
+          </div>
+        </div>
+
+        <div class="collage" id="hero-collage">
+          <div class="collage-bg-card" id="collage-bg" aria-hidden="true"></div>
+          <div class="sticker-stamp" id="collage-sticker">100% EN VIVO</div>
+          <div class="collage-grid">
+            <div class="emu-phone" id="dev-phone">
+              <div class="emu-top"><span>PIXEL_9 · API 35</span><span>COMPOSE</span></div>
+              <div class="emu-screen" id="emu-screen">
+                <span class="emu-chip">StateFlow&lt;Int&gt;</span>
+                <div style="font-family:'JetBrains Mono',monospace;font-size:0.68rem;margin-top:0.45rem;opacity:0.75;">ContadorViewModel.java</div>
+                <div class="emu-num" id="emu-num">0</div>
+                <div class="emu-btns">
+                  <button class="emu-btn" id="emu-add" type="button">vm.sumar()</button>
+                  <button class="emu-btn mode" id="emu-ui" type="button" title="Cambiar tema">UI</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="collage-right">
+              <div class="wpf-card" id="dev-wpf">
+                <div class="wpf-bar"><span>AppEscritorio.xaml · C# WPF</span><span>— □ ×</span></div>
+                <div class="wpf-body">
+                  <div class="wpf-row">
+                    <span>DataContext Binding</span>
+                    <span class="wpf-val" id="wpf-val">SYNC: 0</span>
+                  </div>
+                  <div class="wpf-meter"><div class="wpf-fill" id="wpf-fill"></div></div>
+                </div>
+              </div>
+
+              <div class="sql-card" id="dev-sql">
+                <div class="sql-head"><span>ROOM / HIBERNATE / TCP</span><span>:5000 OK</span></div>
+                <div id="sql-log">
+                  <div>SELECT * FROM dam2_temas;</div>
+                  <div style="color:#c6ff00;">&gt; Pulsa vm.sumar() en el móvil para ver la sincronización.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="hazard-ribbon" id="hazard-ribbon" aria-hidden="true"></div>
+
+    <!-- 4. QUÉ ES LA FP DE DAM (HORIZONTAL SCROLL PIN + CIRCUITO EN VIVO) -->
+    <section class="arch-band" id="arquitectura">
+      <div class="container">
+        <div class="sec-head">
+          <div>
+            <span class="sec-tag">RECORRIDO HORIZONTAL · ASÍ FUNCIONA LA FP DE DAM</span>
+            <h2 class="sec-title">DEL MÓVIL AL SERVIDOR: UN SOLO SISTEMA</h2>
+            <p class="dam-intro">Haz scroll hacia abajo para recorrer las 4 capas de <strong>Desarrollo de Aplicaciones Multiplataforma</strong> en horizontal, o pulsa cualquier capa del circuito:</p>
+          </div>
+          <button class="btn-brutal" id="run-flow" type="button">▶ RECORRER CAPAS</button>
+        </div>
+
+        <div class="arch-circuit">
+          <div class="arch-wire-bg"><div class="arch-wire-fill" id="arch-wire-fill"></div></div>
+          <div class="arch-nodes" id="arch-nodes">
+            <button class="arch-nbtn active" data-idx="0" type="button"><span>01 · MÓVIL (PMDM)</span><span>KT</span></button>
+            <button class="arch-nbtn" data-idx="1" type="button"><span>02 · DESKTOP (DI)</span><span>C#</span></button>
+            <button class="arch-nbtn" data-idx="2" type="button"><span>03 · RED (PSP)</span><span>TCP</span></button>
+            <button class="arch-nbtn" data-idx="3" type="button"><span>04 · DATOS (AD/SGE)</span><span>ORM</span></button>
+          </div>
+        </div>
+
+        <div class="arch-viewport" id="arch-viewport">
+          <div class="arch-track" id="arch-track">
+            <article class="arch-slide s1">
+              <div class="arch-info">
+                <div>
+                  <span class="arch-kicker">CAPA 01 // MÓVIL ANDROID</span>
+                  <h3>PMDM: KOTLIN + JAVA + COMPOSE</h3>
+                  <p>Pantallas declarativas con Jetpack Compose conectadas a ViewModel en Java mediante StateFlow, hilos en fondo y Room 2.8.</p>
+                </div>
+                <div class="arch-pills">
+                  <button class="arch-pill open-sub-btn" data-modal="pmdm" type="button">VER MÓDULO PMDM →</button>
+                </div>
+              </div>
+              <pre class="arch-code">@Composable
+fun PantallaRutas(vm: RutasViewModel) {
+    val ui by vm.estado.collectAsState()
+    Button(onClick = { vm.recargar() }) {
+        Text("Rutas activas: ${ui.total}")
+    }
+}</pre>
+            </article>
+
+            <article class="arch-slide s2">
+              <div class="arch-info">
+                <div>
+                  <span class="arch-kicker" style="background:var(--accent-5);">CAPA 02 // ESCRITORIO WINDOWS</span>
+                  <h3>DI: C# + WPF + DATA BINDING</h3>
+                  <p>Apps de escritorio reactivas con XAML, propiedades automáticas en C# y Data Binding bidireccional frente a Java.</p>
+                </div>
+                <div class="arch-pills">
+                  <button class="arch-pill open-sub-btn" data-modal="di" type="button">VER MÓDULO DI →</button>
+                </div>
+              </div>
+              <pre class="arch-code">&lt;StackPanel Margin="16"&gt;
+  &lt;TextBox Text="{Binding Nombre,
+      UpdateSourceTrigger=PropertyChanged}" /&gt;
+  &lt;TextBlock Text="{Binding Nombre}" FontWeight="Bold" /&gt;
+&lt;/StackPanel&gt;</pre>
+            </article>
+
+            <article class="arch-slide s3">
+              <div class="arch-info">
+                <div>
+                  <span class="arch-kicker" style="background:var(--accent-4);">CAPA 03 // CONCURRENCIA &amp; RED</span>
+                  <h3>PSP: SOCKETS TCP &amp; HILOS</h3>
+                  <p>Servidores multihilo en Java con ServerSocket y ExecutorService atendiendo clientes en red sin bloquear el hilo principal.</p>
+                </div>
+                <div class="arch-pills">
+                  <button class="arch-pill open-sub-btn" data-modal="psp" type="button">VER MÓDULO PSP →</button>
+                </div>
+              </div>
+              <pre class="arch-code">try (ServerSocket srv = new ServerSocket(5000)) {
+    while (activo) {
+        Socket cli = srv.accept();
+        pool.execute(() -&gt; atenderCliente(cli));
+    }
+}</pre>
+            </article>
+
+            <article class="arch-slide s4">
+              <div class="arch-info">
+                <div>
+                  <span class="arch-kicker" style="background:var(--accent-2);color:#ffffff;">CAPA 04 // DATOS, ERP &amp; EMPRESA</span>
+                  <h3>AD + SGE + IPE2: SQL, ORM &amp; ODOO</h3>
+                  <p>Persistencia relacional segura con JDBC y Hibernate ORM / Jakarta Persistence, gestión empresarial Odoo y sostenibilidad.</p>
+                </div>
+                <div class="arch-pills">
+                  <button class="arch-pill open-sub-btn" data-modal="ad" type="button">VER MÓDULO AD →</button>
+                  <button class="arch-pill open-sub-btn" data-modal="sge" type="button">VER MÓDULO SGE →</button>
+                </div>
+              </div>
+              <pre class="arch-code">@Entity @Table(name = "maratones")
+public class Maraton {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    private String ciudad;
+}</pre>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. CALENDARIO OFICIAL OPCIÓN A (SOLO LECTURA + ADMIN JSON PARA GITHUB) -->
+    <section class="cal-sec" id="calendario">
+      <div class="container">
+        <div class="sec-head">
+          <div>
+            <span class="sec-tag" style="border-color:var(--border);">AGENDA OFICIAL · SOLO LECTURA PÚBLICA</span>
+            <h2 class="sec-title">CALENDARIO DE EXÁMENES, ENTREGAS Y PRESENTACIONES</h2>
+          </div>
+          <button class="btn-brutal secondary" id="open-admin-btn" type="button">MODO ADMIN (EDITAR JSON)</button>
+        </div>
+
+        <div class="cal-grid">
+          <div class="cal-card" data-reveal="left">
+            <div class="cal-head">
+              <div class="cal-month" id="cal-month-label">MES</div>
+              <div class="cal-nav">
+                <button class="cal-nbtn" id="cal-prev" type="button">← ANT</button>
+                <button class="cal-nbtn" id="cal-today" type="button">HOY</button>
+                <button class="cal-nbtn" id="cal-next" type="button">SIG →</button>
+              </div>
+            </div>
+            <div class="cal-weekdays">
+              <span>LUN</span><span>MAR</span><span>MIÉ</span><span>JUE</span><span>VIE</span><span>SÁB</span><span>DOM</span>
+            </div>
+            <div class="cal-days" id="cal-days"></div>
+            <div class="cal-legend">
+              <span class="cal-leg-item"><span class="cal-dot examen"></span>EXAMEN</span>
+              <span class="cal-leg-item"><span class="cal-dot entrega"></span>TRABAJO / ENTREGA</span>
+              <span class="cal-leg-item"><span class="cal-dot presentacion"></span>PRESENTACIÓN</span>
+              <span style="opacity:0.75;">· Toca un día para filtrar sus fechas</span>
+            </div>
+          </div>
+
+          <div class="cal-side" data-reveal="right" style="--d:100ms;">
+            <div class="cal-ro-banner">
+              <div>
+                <strong style="font-family:'Space Mono',monospace;font-size:0.76rem;color:var(--accent);">FUENTE: actividades.json (GITHUB)</strong>
+                <p>Solo los administradores del repositorio modifican las fechas oficiales. Tú puedes marcar abajo las que ya llevas hechas (se guarda solo en tu dispositivo).</p>
+              </div>
+              <span style="font-family:'Space Mono',monospace;font-size:0.72rem;color:#ffffff;font-weight:700;" id="ev-count">0 pendientes</span>
+            </div>
+
+            <div class="ev-filter-row" id="ev-filters">
+              <button class="ev-fbtn active" data-ef="all" type="button">TODAS</button>
+              <button class="ev-fbtn" data-ef="examen" type="button">EXÁMENES</button>
+              <button class="ev-fbtn" data-ef="entrega" type="button">ENTREGAS</button>
+              <button class="ev-fbtn" data-ef="presentacion" type="button">PRESENTACIONES</button>
+              <button class="ev-fbtn" id="clear-day-filter" style="display:none;background:var(--accent-2);color:#fff;" type="button">QUITAR DÍA ×</button>
+            </div>
+
+            <div class="ev-list" id="ev-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. ASIGNATURAS -->
+    <section class="subjects-sec" id="asignaturas">
+      <div class="container">
+        <div class="sec-head">
+          <div>
+            <span class="sec-tag" style="border-color:var(--border);">TEMARIO 2.º DAM · PROGRESO GUARDADO</span>
+            <h2 class="sec-title">ASIGNATURAS CON CHECKLIST Y LABORATORIOS</h2>
+          </div>
+        </div>
+
+        <div class="sub-toolbar">
+          <div class="sub-filters" id="sub-filters">
+            <button class="sub-fbtn active" data-cat="all" type="button">TODAS (6)</button>
+            <button class="sub-fbtn" data-cat="mobile" type="button">MÓVIL</button>
+            <button class="sub-fbtn" data-cat="data" type="button">DATOS</button>
+            <button class="sub-fbtn" data-cat="desktop" type="button">DESKTOP</button>
+            <button class="sub-fbtn" data-cat="net" type="button">RED &amp; ERP</button>
+          </div>
+          <div class="sub-global-prog">
+            <span>TEMARIO COMPLETADO:</span>
+            <div class="sub-bar"><div class="sub-bar-fill" id="sub-global-fill" style="width:0%;"></div></div>
+            <span id="sub-global-pct">0%</span>
+          </div>
+        </div>
+
+        <div class="bento-12" id="sub-bento">
+          <article class="b-card featured span-7" data-cat="mobile" data-reveal style="--d:0ms;">
+            <div>
+              <div class="b-top"><span class="b-badge">01 · PMDM · MÓVIL</span><span style="font-family:'Space Mono',monospace;font-size:0.73rem;font-weight:700;">KOTLIN + JAVA + COMPOSE</span></div>
+              <h3>ANDROID: DE CERO A STATEFLOW Y ROOM 2.8</h3>
+              <p>Marca los temas que ya dominas o prueba el orden de Modifiers en Jetpack Compose:</p>
+              <div class="topic-chips">
+                <button class="t-chip" data-tid="pmdm-1" type="button">[ ] UT2.1 Compose &amp; MVVM</button>
+                <button class="t-chip" data-tid="pmdm-2" type="button">[ ] UT2.2 Hilos Java</button>
+                <button class="t-chip" data-tid="pmdm-3" type="button">[ ] UT2.3 Room 2.8</button>
+                <button class="t-chip" data-tid="pmdm-4" type="button">[ ] StateFlow Visual</button>
+                <button class="t-chip" data-tid="pmdm-5" type="button">[ ] 22 Labs Studio</button>
+              </div>
+              <div class="mini-toy">
+                <div class="toy-row"><strong style="font-family:'Space Mono',monospace;font-size:0.72rem;">MINI-LAB COMPOSE: ORDEN DE MODIFIERS</strong><button class="toy-btn" id="mod-flip" type="button">INVERTIR ORDEN</button></div>
+                <div class="toy-code" id="mod-code">Modifier.padding(16.dp).background(Verde) → Fondo SOLO dentro del margen</div>
+              </div>
+            </div>
+            <div class="b-foot"><span>PRÓXIMAMENTE</span><button class="open-sub-btn" data-modal="pmdm" type="button">VER ESTADO PMDM →</button></div>
+          </article>
+
+          <article class="b-card inverted span-5" data-cat="data" data-reveal style="--d:90ms;">
+            <div>
+              <div class="b-top"><span class="b-badge">02 · AD · DATOS</span><span style="font-family:'Space Mono',monospace;font-size:0.72rem;color:#c6ff00;">SQL + ORM</span></div>
+              <h3>ACCESO A DATOS</h3>
+              <p>JDBC RA2, Hibernate ORM / Jakarta Persistence y tests nivel examen difícil.</p>
+              <div class="topic-chips">
+                <button class="t-chip" data-tid="ad-1" type="button">[ ] RA2 JDBC</button>
+                <button class="t-chip" data-tid="ad-2" type="button">[ ] Test Difícil</button>
+                <button class="t-chip" data-tid="ad-3" type="button">[ ] UT3 Hibernate</button>
+                <button class="t-chip" data-tid="ad-4" type="button">[ ] Test Maratones</button>
+              </div>
+              <div class="mini-toy">
+                <div class="toy-row"><strong style="font-family:'Space Mono',monospace;font-size:0.7rem;">CAMBIAR ENFOQUE</strong><button class="toy-btn" id="ad-flip" type="button">JDBC ↔ HIBERNATE</button></div>
+                <div class="toy-code" id="ad-code">PreparedStatement ps = cn.prepareStatement("SELECT * FROM rutas WHERE id=?");</div>
+              </div>
+            </div>
+            <div class="b-foot"><span>PRÓXIMAMENTE</span><button class="open-sub-btn" data-modal="ad" type="button">VER ESTADO AD →</button></div>
+          </article>
+
+          <article class="b-card warm span-5" data-cat="desktop" data-reveal style="--d:60ms;">
+            <div>
+              <div class="b-top"><span class="b-badge">03 · DI · DESKTOP</span><span style="font-family:'Space Mono',monospace;font-size:0.72rem;font-weight:700;">C# &amp; WPF</span></div>
+              <h3>INTERFACES</h3>
+              <p>Comparativa C# vs Java, XAML declarativo y tests de Data Binding por niveles.</p>
+              <div class="topic-chips">
+                <button class="t-chip" data-tid="di-1" type="button">[ ] C# vs Java</button>
+                <button class="t-chip" data-tid="di-2" type="button">[ ] T4 Data Binding</button>
+                <button class="t-chip" data-tid="di-3" type="button">[ ] Test Niveles</button>
+              </div>
+              <div class="mini-toy">
+                <div class="toy-row"><strong style="font-family:'Space Mono',monospace;font-size:0.7rem;">TRADUCTOR RÁPIDO</strong><button class="toy-btn" id="di-flip" type="button">JAVA → C#</button></div>
+                <div class="toy-code" id="di-code">Java: private String nombre; public String getNombre() { return nombre; }</div>
+              </div>
+            </div>
+            <div class="b-foot"><span>PRÓXIMAMENTE</span><button class="open-sub-btn" data-modal="di" type="button">VER ESTADO DI →</button></div>
+          </article>
+
+          <article class="b-card span-7" data-cat="net" data-reveal style="--d:140ms;">
+            <div>
+              <div class="b-top"><span class="b-badge" style="background:var(--accent-4);color:#111111;">04 · PSP · RED &amp; HILOS</span><span style="font-family:'Space Mono',monospace;font-size:0.72rem;font-weight:700;">SOCKETS TCP</span></div>
+              <h3>SERVICIOS Y PROCESOS</h3>
+              <p>Sockets cliente-servidor en Java, hilos seguros con pools y Juego de Retos en red.</p>
+              <div class="topic-chips">
+                <button class="t-chip" data-tid="psp-1" type="button">[ ] UT3 Sockets TCP</button>
+                <button class="t-chip" data-tid="psp-2" type="button">[ ] Hilos y Pools</button>
+                <button class="t-chip" data-tid="psp-3" type="button">[ ] Juego de Retos</button>
+              </div>
+              <div class="mini-toy">
+                <div class="toy-row"><strong style="font-family:'Space Mono',monospace;font-size:0.71rem;">SIMULADOR PING TCP :5000</strong><button class="toy-btn" id="tcp-send" type="button">ENVIAR PAQUETE →</button></div>
+                <div class="tcp-lane"><span>CLIENTE</span><div class="tcp-pkt" id="tcp-pkt"></div><span id="tcp-ack">SERVIDOR (IDLE)</span></div>
+              </div>
+            </div>
+            <div class="b-foot"><span>PRÓXIMAMENTE</span><button class="open-sub-btn" data-modal="psp" type="button">VER ESTADO PSP →</button></div>
+          </article>
+
+          <article class="b-card span-6" data-cat="net" data-reveal="left" style="--d:60ms;">
+            <div>
+              <div class="b-top"><span class="b-badge" style="background:var(--accent-5);color:#111111;">05 · SGE · ODOO ERP</span><span style="font-family:'Space Mono',monospace;font-size:0.72rem;font-weight:700;">RA3 + RA4</span></div>
+              <h3>SISTEMAS DE GESTIÓN</h3>
+              <p>Almacén, Pedidos, CRM, Ausencias, Tienda Web Stripe y guion de defensa oral RA4.</p>
+              <div class="topic-chips">
+                <button class="t-chip" data-tid="sge-1" type="button">[ ] Almacén &amp; CRM</button>
+                <button class="t-chip" data-tid="sge-2" type="button">[ ] Tienda Stripe</button>
+                <button class="t-chip" data-tid="sge-3" type="button">[ ] Defensa Oral RA4</button>
+              </div>
+            </div>
+            <div class="b-foot"><span>PRÓXIMAMENTE</span><button class="open-sub-btn" data-modal="sge" type="button">VER ESTADO SGE →</button></div>
+          </article>
+
+          <article class="b-card span-6" data-cat="desktop" data-reveal="right" style="--d:120ms;">
+            <div>
+              <div class="b-top"><span class="b-badge" style="background:var(--accent-2);color:var(--accent-2-ink);">06 · IPE2 &amp; SOSTENIBILIDAD</span><span style="font-family:'Space Mono',monospace;font-size:0.72rem;font-weight:700;">RA2 · RA3 · UD3</span></div>
+              <h3>EMPRESA Y SOSTENIBILIDAD</h3>
+              <p>Competencias personales, iniciativa emprendedora y software sostenible.</p>
+              <div class="topic-chips">
+                <button class="t-chip" data-tid="ipe-1" type="button">[ ] RA2 Personales</button>
+                <button class="t-chip" data-tid="ipe-2" type="button">[ ] RA3 Emprendimiento</button>
+                <button class="t-chip" data-tid="ipe-3" type="button">[ ] UD3 Sostenibilidad</button>
+              </div>
+            </div>
+            <div class="b-foot"><span>PRÓXIMAMENTE</span><button class="open-sub-btn" data-modal="ipe" type="button">VER ESTADO IPE2 →</button></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- CUENTA ATRÁS EN VIVO AL PRÓXIMO EXAMEN / ENTREGA (CLICABLE AL TEMARIO) -->
+    <section class="countdown-band" id="countdown-band" aria-label="Cuenta atrás próxima fecha importante">
+      <div class="container">
+        <div class="cd-card" id="cd-card" role="button" tabindex="0" title="Haz clic para abrir el temario de esta asignatura">
+          <div>
+            <div class="cd-meta">
+              <span class="cd-pill" id="cd-type">PRÓXIMO EXAMEN</span>
+              <span class="cd-pill sub" id="cd-sub">PMDM</span>
+              <span style="font-family:'Space Mono',monospace;font-size:0.72rem;color:#d4d4d8;font-weight:700;" id="cd-date">---</span>
+            </div>
+            <h2 class="cd-title" id="cd-title">Cargando próxima fecha de actividades.json...</h2>
+            <p class="cd-sub" id="cd-desc">Haz clic en cualquier parte de esta tarjeta o en los accesos directos para abrir al instante el temario de esta asignatura.</p>
+            <div class="cd-quick" id="cd-quick"></div>
+          </div>
+
+          <div class="cd-clock-wrap">
+            <div class="cd-digits" id="cd-digits">
+              <div class="cd-unit"><strong id="cd-d">00</strong><span>DÍAS</span></div>
+              <div class="cd-unit"><strong id="cd-h">00</strong><span>HORAS</span></div>
+              <div class="cd-unit"><strong id="cd-m">00</strong><span>MIN</span></div>
+              <div class="cd-unit"><strong id="cd-s">00</strong><span>SEG</span></div>
+            </div>
+            <div class="cd-hint">
+              <span id="cd-cta-txt">→ PULSA PARA ESTUDIAR ESTE TEMARIO</span>
+              <span style="color:#ffffff;opacity:0.75;">SYNC: actividades.json</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. ZONA GEEK & BREAK: AIM LAB + DEV TOOLBOX + ACTUALIDAD TECH/IA/GAMING -->
+    <section class="geek-sec" id="aimlab">
+      <div class="container">
+        <div class="sec-head">
+          <div>
+            <span class="sec-tag" style="border-color:var(--border);background:var(--accent-2);color:var(--accent-2-ink);">ENTRENAMIENTO DE REFLEJOS TIPO AIM LAB</span>
+            <h2 class="sec-title">AIM LAB // DAM GRIDSHOT</h2>
+          </div>
+          <button class="btn-brutal secondary" id="share-btn" type="button">COPIAR ENLACE PARA CLASE</button>
+        </div>
+
+        <!-- 7A. AIM LAB GRIDSHOT -->
+        <div class="aim-panel" data-reveal>
+          <div class="aim-top">
+            <div class="aim-modes" id="aim-modes">
+              <button class="aim-mbtn active" data-mode="gridshot" type="button">GRIDSHOT · 30s (3 OBJETIVOS)</button>
+              <button class="aim-mbtn" data-mode="precision" type="button">PRECISIÓN · 20s (PEQUEÑOS)</button>
+              <button class="aim-mbtn" data-mode="flick" type="button">FLICK · 25s (1 OBJETIVO RÁPIDO)</button>
+            </div>
+            <button class="btn-brutal" id="aim-restart" type="button">▶ EMPEZAR PARTIDA</button>
+          </div>
+
+          <div class="aim-hud">
+            <div class="aim-stat"><span>PUNTOS</span><strong id="aim-score">0</strong></div>
+            <div class="aim-stat"><span>PRECISIÓN</span><strong id="aim-acc">100%</strong></div>
+            <div class="aim-stat"><span>REACCIÓN MEDIA</span><strong id="aim-ms">— ms</strong></div>
+            <div class="aim-stat"><span>TIEMPO</span><strong id="aim-time">30.0s</strong></div>
+            <div class="aim-stat"><span>RÉCORD</span><strong id="aim-best">0</strong></div>
+          </div>
+
+          <div class="aim-arena" id="aim-arena">
+            <div class="aim-overlay" id="aim-overlay">
+              <h3 id="aim-ov-title">LISTO PARA ENTRENAR AIM</h3>
+              <p id="aim-ov-desc">Haz clic en los objetivos luminosos lo más rápido posible sin fallar. Los objetivos rojos valen <strong>x2 puntos</strong>. Elige modo arriba y pulsa iniciar.</p>
+              <form class="aim-save-bar" id="aim-save-form">
+                <input class="aim-nick" id="aim-nick" type="text" maxlength="16" placeholder="Tu nickname..." required />
+                <button class="btn-brutal" id="aim-save-btn" style="padding:0.56rem 0.95rem;" type="submit">GUARDAR TOP 10</button>
+                <button class="btn-brutal secondary" id="aim-share-score" style="padding:0.56rem 0.85rem;" type="button">RETAR POR WHATSAPP</button>
+                <div class="aim-save-msg" id="aim-save-msg"></div>
+              </form>
+              <button class="btn-brutal" id="aim-go-ov" type="button">▶ INICIAR GRIDSHOT</button>
+            </div>
+          </div>
+
+          <!-- TOP 10 GLOBAL SCOREBOARD (FIREBASE FIRESTORE + FALLBACK LOCAL) -->
+          <div class="lb-wrap" id="lb-wrap">
+            <div class="lb-head">
+              <div style="display:flex;align-items:center;gap:0.65rem;flex-wrap:wrap;">
+                <span class="lb-title" id="lb-title">TOP 10 CLASE · GRIDSHOT</span>
+                <span class="lb-status" id="lb-status">MODO LOCAL (LISTO PARA FIREBASE)</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:0.55rem;flex-wrap:wrap;">
+                <span style="font-family:'Space Mono',monospace;font-size:0.68rem;color:#a1a1aa;" id="lb-note">Vista previa demo · cambia modo arriba</span>
+                <button class="lb-demo-btn" id="lb-clear-demo" type="button">OCULTAR DEMO</button>
+              </div>
+            </div>
+            <div class="lb-podium" id="lb-podium"></div>
+            <div class="lb-list" id="lb-list"></div>
+          </div>
+        </div>
+
+        <!-- 7B. DEV TOOLBOX + RADAR GEEK (ACTUALIDAD TECH / IA / VIDEOJUEGOS + EFEMÉRIDES) -->
+        <div class="sec-head" id="geek" style="margin-top:2.8rem;">
+          <div>
+            <span class="sec-tag" style="border-color:var(--border);background:var(--accent-4);">HERRAMIENTAS DEV + CULTURA GEEK</span>
+            <h2 class="sec-title">CAJA DE UTILIDADES &amp; RADAR TECH · IA · VIDEOJUEGOS</h2>
+          </div>
+        </div>
+
+        <div class="geek-grid">
+          <!-- LEFT: DEV TOOLBOX -->
+          <div class="tool-box" data-reveal="left">
+            <div class="tab-strip" id="tool-tabs">
+              <button class="tab-btn active" data-tp="json" type="button">JSON FORMAT</button>
+              <button class="tab-btn" data-tp="snippets" type="button">SNIPPETS DAM</button>
+              <button class="tab-btn" data-tp="shortcuts" type="button">ATAJOS IDE</button>
+              <button class="tab-btn" data-tp="utils" type="button">UUID / BASE64 / HEX</button>
+            </div>
+
+            <!-- Pane 1: JSON Formatter -->
+            <div class="tool-pane active" id="tp-json">
+              <textarea class="dev-ta" id="json-in" spellcheck="false">{"ciclo":"2º DAM","lenguajes":["Kotlin","Java","C#","SQL"],"estado":"compilando","cafe":true}</textarea>
+              <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+                <button class="toy-btn" id="j-fmt" type="button">FORMATEAR</button>
+                <button class="toy-btn" id="j-min" type="button">MINIFICAR</button>
+                <button class="toy-btn" id="j-copy" type="button">COPIAR</button>
+              </div>
+              <div class="dev-status" id="j-st">JSON válido listo para formatear o minificar.</div>
+            </div>
+
+            <!-- Pane 2: Snippets Multi-lenguaje DAM -->
+            <div class="tool-pane" id="tp-snippets">
+              <div style="display:flex;gap:0.38rem;flex-wrap:wrap;" id="snip-langs">
+                <button class="ev-fbtn active" data-sl="kotlin" type="button">KOTLIN (StateFlow)</button>
+                <button class="ev-fbtn" data-sl="java" type="button">JAVA (JDBC)</button>
+                <button class="ev-fbtn" data-sl="csharp" type="button">C# (WPF Binding)</button>
+                <button class="ev-fbtn" data-sl="sql" type="button">SQL / ROOM</button>
+              </div>
+              <pre class="snip-pre" id="snip-code"></pre>
+              <button class="toy-btn" id="snip-copy" style="width:fit-content;" type="button">COPIAR SNIPPET</button>
+            </div>
+
+            <!-- Pane 3: Atajos IDE -->
+            <div class="tool-pane" id="tp-shortcuts">
+              <div class="shortcut-list">
+                <div class="sc-row"><span>Arreglo rápido / importar clase (Android Studio)</span><span class="sc-key">Alt + Enter</span></div>
+                <div class="sc-row"><span>Formatear código automáticamente</span><span class="sc-key">Ctrl + Alt + L</span></div>
+                <div class="sc-row"><span>Renombrar variable/clase en todo el proyecto</span><span class="sc-key">Shift + F6</span></div>
+                <div class="sc-row"><span>Paso a paso (Step Over) en modo Debug</span><span class="sc-key">F8</span></div>
+                <div class="sc-row"><span>Buscar texto en todo el proyecto</span><span class="sc-key">Ctrl + Shift + F</span></div>
+                <div class="sc-row"><span>Duplicar línea actual al instante</span><span class="sc-key">Ctrl + D</span></div>
+                <div class="sc-row"><span>Generar constructores / getters / equals</span><span class="sc-key">Alt + Insert</span></div>
+              </div>
+            </div>
+
+            <!-- Pane 4: Quick Utils -->
+            <div class="tool-pane" id="tp-utils">
+              <div class="util-grid">
+                <div class="util-card">
+                  <strong style="font-family:'Space Mono',monospace;font-size:0.72rem;">GENERADOR UUID v4</strong>
+                  <input class="f-input" id="u-uuid" readonly />
+                  <button class="toy-btn" id="u-uuid-btn" type="button">NUEVO UUID</button>
+                </div>
+                <div class="util-card">
+                  <strong style="font-family:'Space Mono',monospace;font-size:0.72rem;">COLOR HEX → RGB</strong>
+                  <div style="display:flex;gap:0.4rem;align-items:center;">
+                    <input type="color" id="u-color" value="#c6ff00" style="width:46px;height:36px;border:2px solid var(--border);background:none;cursor:pointer;" />
+                    <input class="f-input" id="u-rgb" value="rgb(198, 255, 0)" readonly />
+                  </div>
+                </div>
+                <div class="util-card" style="grid-column:1 / -1;">
+                  <strong style="font-family:'Space Mono',monospace;font-size:0.72rem;">BASE64 ENCODE / DECODE</strong>
+                  <input class="f-input" id="u-b64-in" placeholder="Escribe texto o Base64..." value="DAM2_Multiplataforma" />
+                  <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+                    <button class="toy-btn" id="u-b64-enc" type="button">CODIFICAR</button>
+                    <button class="toy-btn" id="u-b64-dec" type="button">DECODIFICAR</button>
+                  </div>
+                  <div class="dev-status" id="u-b64-out">REF: REFNMl9NdWx0aXBsYXRhZm9ybWE=</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT: UN DÍA COMO HOY + ACTUALIDAD TECH / IA / VIDEOJUEGOS -->
+          <div class="radar-box" data-reveal="right" style="--d:100ms;">
+            <!-- On This Day in Tech & Gaming -->
+            <div class="otd-card">
+              <div class="otd-top">
+                <span style="font-family:'Space Mono',monospace;font-size:0.71rem;font-weight:800;" id="otd-date-lbl">UN DÍA COMO HOY · TECH &amp; GAMING</span>
+                <span class="otd-year" id="otd-year">1993</span>
+              </div>
+              <h4 id="otd-title">Cargando efeméride tech...</h4>
+              <p id="otd-desc"></p>
+              <div style="display:flex;gap:0.45rem;margin-top:0.75rem;flex-wrap:wrap;">
+                <button class="toy-btn" id="otd-next" type="button">OTRO DATO HISTÓRICO →</button>
+                <span style="font-family:'Space Mono',monospace;font-size:0.68rem;font-weight:700;align-self:center;" id="otd-tag">VIDEOJUEGOS</span>
+              </div>
+            </div>
+
+            <!-- Live Tech / AI / Gaming Radar -->
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.65rem;">
+                <strong style="font-family:'Archivo Black',sans-serif;font-size:1.05rem;">RADAR ACTUALIDAD: IA · GAMING · TECH</strong>
+                <span style="font-family:'Space Mono',monospace;font-size:0.67rem;font-weight:700;padding:0.15rem 0.45rem;border:2px solid var(--border);background:var(--accent);color:#111;" id="feed-mode">CONECTANDO...</span>
+              </div>
+              <div class="ev-filter-row" id="news-cats" style="margin-bottom:0.7rem;">
+                <button class="ev-fbtn active" data-nc="all" type="button">TODO</button>
+                <button class="ev-fbtn" data-nc="ai" type="button">IA</button>
+                <button class="ev-fbtn" data-nc="gamedev" type="button">VIDEOJUEGOS</button>
+                <button class="ev-fbtn" data-nc="programming" type="button">TECH &amp; DEV</button>
+                <button class="ev-fbtn" id="feed-refresh" type="button">ACTUALIZAR</button>
+              </div>
+              <div class="news-feed" id="news-feed"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL DE RECURSOS DE ASIGNATURA -->
+  <div class="modal-bg" id="sub-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-box">
+      <div class="modal-top">
+        <div><span class="b-badge" id="modal-tag" style="margin-bottom:0.4rem;">ASIGNATURA</span><h3 id="modal-title">Recursos</h3></div>
+        <button class="modal-x" id="modal-close" type="button">X</button>
+      </div>
+      <p id="modal-desc" style="margin:0 0 1rem;font-size:0.9rem;color:var(--ink-muted);"></p>
+      <div class="modal-res-list" id="modal-list"></div>
+    </div>
+  </div>
+
+  <!-- MODAL ADMIN CALENDARIO (OPCIÓN A: GENERA actividades.json PARA GITHUB) -->
+  <div class="modal-bg" id="admin-modal" role="dialog" aria-modal="true" aria-labelledby="adm-title">
+    <div class="modal-box">
+      <div class="modal-top">
+        <div>
+          <span class="b-badge" style="background:var(--accent-2);color:var(--accent-2-ink);margin-bottom:0.4rem;">MODO EDITOR · OPCIÓN A (GITHUB)</span>
+          <h3 id="adm-title">GESTIONAR actividades.json</h3>
+        </div>
+        <button class="modal-x" id="admin-close" type="button">X</button>
+      </div>
+      <p style="margin:0 0 1rem;font-size:0.86rem;color:var(--ink-muted);">
+        Añade o borra exámenes, entregas y presentaciones aquí. Cuando termines, copia o descarga el <strong>actividades.json</strong> y súbelo al repo de GitHub para que se actualice a toda la clase en Netlify.
+      </p>
+
+      <form id="adm-form" style="margin-bottom:1rem;padding:0.95rem;border:2.5px solid var(--border);background:var(--bg);">
+        <div class="form-grid">
+          <div class="f-full">
+            <label class="f-label" for="adm-t">TÍTULO</label>
+            <input class="f-input" id="adm-t" type="text" placeholder="Ej. Examen PMDM Compose + Room" required />
+          </div>
+          <div>
+            <label class="f-label" for="adm-type">TIPO</label>
+            <select class="f-input" id="adm-type">
+              <option value="examen">Examen</option>
+              <option value="entrega">Trabajo por entregar</option>
+              <option value="presentacion">Presentación</option>
+            </select>
+          </div>
+          <div>
+            <label class="f-label" for="adm-sub">ASIGNATURA</label>
+            <select class="f-input" id="adm-sub">
+              <option value="PMDM">PMDM</option><option value="AD">AD</option><option value="DI">DI</option>
+              <option value="PSP">PSP</option><option value="SGE">SGE</option><option value="IPE2">IPE2</option>
+            </select>
+          </div>
+          <div>
+            <label class="f-label" for="adm-date">FECHA</label>
+            <input class="f-input" id="adm-date" type="date" required />
+          </div>
+          <div style="display:flex;align-items:flex-end;">
+            <button class="btn-brutal" style="width:100%;justify-content:center;padding:0.56rem;" type="submit">+ AÑADIR A BORRADOR</button>
+          </div>
+        </div>
+      </form>
+
+      <div id="adm-list" style="display:flex;flex-direction:column;gap:0.45rem;max-height:170px;overflow-y:auto;margin-bottom:1rem;"></div>
+
+      <label class="f-label" for="adm-json">JSON LISTO PARA PEGAR EN actividades.json (GITHUB)</label>
+      <textarea class="dev-ta" id="adm-json" style="min-height:120px;margin-bottom:0.75rem;" readonly></textarea>
+      <div style="display:flex;gap:0.55rem;flex-wrap:wrap;">
+        <button class="btn-brutal" id="adm-copy" type="button">COPIAR actividades.json</button>
+        <button class="btn-brutal secondary" id="adm-dl" type="button">DESCARGAR .JSON</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8. MINI-TERMINAL INTERACTIVA + BARRA DE ESTADO ESTILO VS CODE -->
+  <footer class="term-band" id="terminal">
+    <div class="container">
+      <div class="term-grid">
+        <div class="term-win">
+          <div class="term-bar">
+            <span class="term-dots">
+              <span class="term-dot" style="background:#ff4d1c;"></span>
+              <span class="term-dot" style="background:#ffd60a;"></span>
+              <span class="term-dot" style="background:#c6ff00;"></span>
+            </span>
+            <span>dam2@cuaderno: ~/estudios — bash interactiva</span>
+            <span style="color:var(--accent);">ONLINE</span>
+          </div>
+          <div class="term-out" id="term-out">
+            <div class="t-line hi">[DAM2 SHELL v2.6] Bienvenido al cierre interactivo del cuaderno.</div>
+            <div class="t-line ok">Escribe <strong>help</strong> para ver comandos, <strong>open pmdm</strong> para abrir apuntes, o prueba el Easter Egg <strong>matrix</strong>.</div>
+          </div>
+          <div class="term-prompt">
+            <span class="term-ps">dam2@shell:~$</span>
+            <input class="term-in" id="term-in" type="text" placeholder="escribe help, ls, open pmdm, examen, matrix..." autocomplete="off" />
+          </div>
+        </div>
+
+        <aside class="term-side">
+          <div>
+            <h3>TERMINAL RÁPIDA</h3>
+            <p>Navega por teclado como en Linux o pulsa cualquier comando rápido de abajo (incluye Easter Eggs ocultos):</p>
+          </div>
+          <div class="cmd-chips" id="cmd-chips">
+            <button class="cmd-chip" data-cmd="help" type="button">help</button>
+            <button class="cmd-chip" data-cmd="ls" type="button">ls</button>
+            <button class="cmd-chip" data-cmd="open pmdm" type="button">open pmdm</button>
+            <button class="cmd-chip" data-cmd="examen" type="button">examen</button>
+            <button class="cmd-chip" data-cmd="whoami" type="button">whoami</button>
+            <button class="cmd-chip" data-cmd="theme" type="button">theme</button>
+            <button class="cmd-chip egg" data-cmd="matrix" type="button">matrix *</button>
+            <button class="cmd-chip" data-cmd="clear" type="button">clear</button>
+          </div>
+          <div style="font-family:'Space Mono',monospace;font-size:0.7rem;color:#a1a1aa;">
+            TIP: Escribe el nombre de cualquier asignatura (<code>pmdm</code>, <code>ad</code>, <code>di</code>, <code>psp</code>, <code>sge</code>, <code>ipe</code>) para abrir sus archivos.
+          </div>
+        </aside>
+      </div>
+    </div>
+  </footer>
+
+  <!-- BARRA DE ESTADO ESTILO VS CODE / ANDROID STUDIO -->
+  <div class="vs-bar" id="vscode-bar" role="status" aria-label="Barra de estado DAM2">
+    <div class="vs-grp">
+      <span class="vs-item branch">git:(main) · DAM2</span>
+      <a class="vs-item btn" href="#asignaturas"><span class="vs-dot"></span>PROGRESO: <span id="vs-prog">0%</span></a>
+      <a class="vs-item btn" href="#calendario" id="vs-next">PRÓXIMO: ---</a>
+      <a class="vs-item btn" href="#aimlab">AIM BEST: <span id="vs-aim">0</span></a>
+    </div>
+    <div class="vs-grp">
+      <button class="vs-item btn" id="vs-theme" type="button" title="Cambiar paleta">TEMA: ÁCIDO</button>
+      <span class="vs-item">UTF-8 · GSAP+LENIS</span>
+      <span class="vs-item" id="vs-clock">00:00:00</span>
+      <a class="vs-item top-btn" href="#top">↑ SUBIR</a>
+    </div>
+  </div>
+
+  <!-- EASTER EGG: MATRIX CODE RAIN OVERLAY -->
+  <div class="matrix-ov" id="matrix-ov" aria-label="Easter Egg Matrix">
+    <canvas id="matrix-canvas"></canvas>
+    <div class="matrix-hud">MODO MATRIX DAM2 ACTIVADO · PULSA ESC O HAZ CLIC PARA SALIR</div>
+  </div>
+
+  <!-- #5 MINIMAPA LATERAL ESTILO VS CODE -->
+  <nav class="scroll-rail" id="scroll-rail" aria-label="Mapa rápido de secciones">
+    <a class="sr-node active" href="#top" data-sec="top" data-lbl="01 · HERO"></a>
+    <a class="sr-node" href="#arquitectura" data-sec="arquitectura" data-lbl="02 · STACK DAM"></a>
+    <a class="sr-node" href="#calendario" data-sec="calendario" data-lbl="03 · AGENDA"></a>
+    <a class="sr-node" href="#asignaturas" data-sec="asignaturas" data-lbl="04 · ASIGNATURAS"></a>
+    <a class="sr-node" href="#countdown-band" data-sec="countdown-band" data-lbl="05 · CUENTA ATRÁS"></a>
+    <a class="sr-node" href="#aimlab" data-sec="aimlab" data-lbl="06 · AIM LAB"></a>
+    <a class="sr-node" href="#geek" data-sec="geek" data-lbl="07 · TOOLS & GEEK"></a>
+    <a class="sr-node" href="#terminal" data-sec="terminal" data-lbl="08 · TERMINAL"></a>
+    <div class="sr-bar-wrap" aria-hidden="true"><div class="sr-bar-fill" id="sr-bar-fill"></div></div>
+    <span class="sr-pct" id="sr-pct">0%</span>
+  </nav>
+
+  <div class="chapter-hud" id="chapter-hud" aria-hidden="true"><span class="ch-dot"></span><span id="ch-hud-txt">01 // HERO</span></div>
+  <div class="nav-wipe" id="nav-wipe" aria-hidden="true"></div>
+  <a class="float-top" id="float-top" href="#top" aria-label="Volver arriba">↑ SUBIR</a>
+
+  <script>
+    (() => {
+      // ===== 1. THEME + TICKER PAUSE =====
+      const newsBar = document.getElementById('news-bar');
+      const newsBtn = document.getElementById('news-toggle');
+      newsBtn.addEventListener('click', () => {
+        const p = newsBar.classList.toggle('paused');
+        newsBtn.textContent = p ? 'SEGUIR' : 'PAUSA';
+      });
+      const thBtns = Array.from(document.querySelectorAll('.th-btn'));
+      const themeNames = { acid: 'ÁCIDO', editorial: 'EDITORIAL', dark: 'DARK' };
+      function setTheme(name) {
+        document.body.dataset.theme = name;
+        thBtns.forEach(x => x.classList.toggle('active', x.dataset.th === name));
+        const vsTh = document.getElementById('vs-theme');
+        if (vsTh) vsTh.textContent = 'TEMA: ' + (themeNames[name] || name.toUpperCase());
+      }
+      thBtns.forEach(b => b.addEventListener('click', () => setTheme(b.dataset.th)));
+
+      // ===== 2. HERO COLLAGE =====
+      let cnt = 0;
+      const emuNum = document.getElementById('emu-num');
+      document.getElementById('emu-add').addEventListener('click', () => {
+        cnt++; emuNum.textContent = cnt;
+        emuNum.classList.remove('flash'); void emuNum.offsetWidth; emuNum.classList.add('flash');
+        document.getElementById('wpf-val').textContent = 'SYNC: ' + cnt;
+        document.getElementById('wpf-fill').style.width = Math.min(100, 15 + cnt * 12) + '%';
+        document.getElementById('sql-log').innerHTML =
+          `<div>INSERT INTO dam2_clics(val) VALUES (${cnt});</div>` +
+          `<div style="color:#c6ff00;">&gt; StateFlow emitió #${cnt} → Android + WPF sincronizados.</div>`;
+      });
+      document.getElementById('emu-ui').addEventListener('click', () => {
+        document.getElementById('emu-screen').classList.toggle('dark-ui');
+      });
+
+      // ===== 3. ARCHITECTURE HORIZONTAL CIRCUIT CONTROLS =====
+      const archNodes = Array.from(document.querySelectorAll('#arch-nodes .arch-nbtn'));
+      const archSlides = Array.from(document.querySelectorAll('#arch-track .arch-slide'));
+      const archWire = document.getElementById('arch-wire-fill');
+      const archViewport = document.getElementById('arch-viewport');
+      const archTrack = document.getElementById('arch-track');
+      let horizST = null, globalLenis = null;
+
+      function setArchNode(idx) {
+        archNodes.forEach((n, i) => n.classList.toggle('active', i === idx));
+        archSlides.forEach((s, i) => s.classList.toggle('is-focus', i === idx));
+      }
+      setArchNode(0);
+
+      function goToArchSlide(idx, smoothDur) {
+        setArchNode(idx);
+        const pct = (idx / Math.max(1, archNodes.length - 1));
+        if (horizST) {
+          const targetY = horizST.start + (horizST.end - horizST.start) * pct;
+          if (globalLenis) globalLenis.scrollTo(targetY, { duration: smoothDur || 1.45 });
+          else window.scrollTo({ top: targetY, behavior: 'smooth' });
+        } else if (archViewport) {
+          const maxLeft = Math.max(0, archViewport.scrollWidth - archViewport.clientWidth);
+          archViewport.scrollTo({ left: maxLeft * pct, behavior: 'smooth' });
+          if (archWire) archWire.style.width = Math.round(12 + pct * 88) + '%';
+        }
+      }
+      archNodes.forEach(btn => btn.addEventListener('click', () => goToArchSlide(Number(btn.dataset.idx), 1.35)));
+      document.getElementById('run-flow').addEventListener('click', () => {
+        if (horizST && globalLenis) {
+          globalLenis.scrollTo(horizST.start, {
+            duration: 0.7,
+            onComplete: () => globalLenis.scrollTo(horizST.end, { duration: 4.8, easing: t => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2 })
+          });
+        } else {
+          [0, 1, 2, 3].forEach((i, step) => setTimeout(() => goToArchSlide(i, 1.2), step * 1150));
+        }
+      });
+      if (archViewport) {
+        archViewport.addEventListener('scroll', () => {
+          if (horizST) return;
+          const maxL = Math.max(1, archViewport.scrollWidth - archViewport.clientWidth);
+          const p = archViewport.scrollLeft / maxL;
+          if (archWire) archWire.style.width = Math.round(12 + p * 88) + '%';
+          setArchNode(Math.min(3, Math.round(p * 3)));
+        }, { passive: true });
+      }
+
+      // ===== 4. CALENDARIO OPCIÓN A (SOLO LECTURA + actividades.json + ADMIN JSON) =====
+      const LS_PERSONAL_DONE = 'dam2_personal_ev_done_v1';
+      const pad2 = n => String(n).padStart(2, '0');
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      function toIso(d) { return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; }
+      function addDaysIso(offset) { const d = new Date(today); d.setDate(d.getDate() + offset); return toIso(d); }
+
+      let officialEvents = [
+        { id: 'ev1', title: 'Examen PMDM: Compose, Hilos y Room 2.8', type: 'examen', sub: 'PMDM', date: addDaysIso(2) },
+        { id: 'ev2', title: 'Entrega Práctica Hibernate ORM + JPA', type: 'entrega', sub: 'AD', date: addDaysIso(5) },
+        { id: 'ev3', title: 'Presentación Defensa Oral Odoo RA4', type: 'presentacion', sub: 'SGE', date: addDaysIso(8) },
+        { id: 'ev4', title: 'Entrega App WPF Data Binding', type: 'entrega', sub: 'DI', date: addDaysIso(12) }
+      ];
+      let personalDone = {};
+      try { personalDone = JSON.parse(localStorage.getItem(LS_PERSONAL_DONE) || '{}'); } catch { personalDone = {}; }
+
+      // Try loading ./actividades.json when hosted on Netlify/GitHub
+      fetch('./actividades.json').then(r => r.ok ? r.json() : null).then(data => {
+        if (Array.isArray(data) && data.length) {
+          officialEvents = data;
+          renderCalendar(); renderEventList(); renderLiveTicker(); if (typeof syncCountdown === 'function') syncCountdown();
+        }
+      }).catch(() => {});
+
+      let viewYear = today.getFullYear(), viewMonth = today.getMonth();
+      let filterType = 'all', filterDate = null;
+      const monthNames = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+      const typeLabel = { examen: 'EXAMEN', entrega: 'ENTREGA', presentacion: 'PRESENTACIÓN' };
+
+      function diffDays(iso) { const p = iso.split('-').map(Number); return Math.round((new Date(p[0], p[1] - 1, p[2]) - today) / 86400000); }
+      function dueText(iso) { const d = diffDays(iso); if (d < 0) return `HACE ${Math.abs(d)}D`; if (d === 0) return 'HOY'; if (d === 1) return 'MAÑANA'; return `EN ${d} DÍAS`; }
+
+      function renderLiveTicker() {
+        const track = document.getElementById('live-ticker-track');
+        const upcoming = officialEvents.filter(e => diffDays(e.date) >= 0).sort((a, b) => a.date.localeCompare(b.date));
+        document.getElementById('stat-upcoming').textContent = pad2(upcoming.length);
+        const html = upcoming.length
+          ? upcoming.map(e => `<span class="news-item"><span class="news-pill ${e.type}">${typeLabel[e.type]} · ${e.sub}</span> ${e.title} <strong>(${dueText(e.date)})</strong> <span class="news-sep">///</span></span>`).join('')
+          : `<span class="news-item"><span class="news-pill entrega">TODO AL DÍA</span> Sin exámenes ni entregas próximas en actividades.json <span class="news-sep">///</span></span>`;
+        track.innerHTML = html + html + (upcoming.length <= 2 ? html + html : '');
+      }
+
+      function renderCalendar() {
+        document.getElementById('cal-month-label').textContent = `${monthNames[viewMonth]} ${viewYear}`;
+        const daysEl = document.getElementById('cal-days');
+        daysEl.innerHTML = '';
+        const first = new Date(viewYear, viewMonth, 1);
+        const startPad = (first.getDay() + 6) % 7;
+        const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+        for (let i = 0; i < startPad; i++) { const e = document.createElement('div'); e.className = 'cal-day empty'; daysEl.appendChild(e); }
+        const todayIso = toIso(today);
+        for (let d = 1; d <= daysInMonth; d++) {
+          const iso = `${viewYear}-${pad2(viewMonth + 1)}-${pad2(d)}`;
+          const dayEvs = officialEvents.filter(e => e.date === iso);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'cal-day' + (iso === todayIso ? ' today' : '') + (iso === filterDate ? ' selected' : '');
+          btn.innerHTML = `<span class="cal-dnum">${d}</span><span class="cal-dots">${dayEvs.map(e => `<span class="cal-dot ${e.type}" title="${e.sub}: ${e.title}"></span>`).join('')}</span>`;
+          btn.addEventListener('click', () => {
+            filterDate = (filterDate === iso) ? null : iso;
+            document.getElementById('clear-day-filter').style.display = filterDate ? 'inline-block' : 'none';
+            renderCalendar(); renderEventList();
+          });
+          daysEl.appendChild(btn);
+        }
+      }
+
+      function renderEventList() {
+        const list = document.getElementById('ev-list');
+        let items = [...officialEvents].sort((a, b) => a.date.localeCompare(b.date));
+        if (filterType !== 'all') items = items.filter(e => e.type === filterType);
+        if (filterDate) items = items.filter(e => e.date === filterDate);
+        const pend = officialEvents.filter(e => !personalDone[e.id] && diffDays(e.date) >= 0).length;
+        document.getElementById('ev-count').textContent = `${pend} pendientes`;
+
+        if (!items.length) {
+          list.innerHTML = `<div style="padding:1rem;border:2px dashed var(--border);font-family:Space Mono,monospace;font-size:0.78rem;">No hay actividades para este filtro${filterDate ? ' (' + filterDate + ')' : ''}.</div>`;
+          return;
+        }
+        list.innerHTML = items.map(e => {
+          const isDone = Boolean(personalDone[e.id]);
+          return `
+            <div class="ev-item ${isDone ? 'done' : ''}">
+              <div>
+                <div class="ev-meta">
+                  <span class="ev-badge ${e.type}">${typeLabel[e.type]}</span>
+                  <span class="ev-sub">${e.sub}</span>
+                  <span class="ev-due">${e.date} · ${dueText(e.date)}</span>
+                </div>
+                <div class="ev-title">${e.title}</div>
+              </div>
+              <button class="ev-act" data-id="${e.id}" type="button">${isDone ? '✓ LISTO' : 'MARCAR MÍO'}</button>
+            </div>`;
+        }).join('');
+        list.querySelectorAll('.ev-act').forEach(btn => btn.addEventListener('click', () => {
+          personalDone[btn.dataset.id] = !personalDone[btn.dataset.id];
+          try { localStorage.setItem(LS_PERSONAL_DONE, JSON.stringify(personalDone)); } catch {}
+          renderEventList();
+        }));
+      }
+
+      document.getElementById('cal-prev').addEventListener('click', () => { viewMonth--; if (viewMonth < 0) { viewMonth = 11; viewYear--; } renderCalendar(); });
+      document.getElementById('cal-next').addEventListener('click', () => { viewMonth++; if (viewMonth > 11) { viewMonth = 0; viewYear++; } renderCalendar(); });
+      document.getElementById('cal-today').addEventListener('click', () => { viewYear = today.getFullYear(); viewMonth = today.getMonth(); filterDate = null; document.getElementById('clear-day-filter').style.display = 'none'; renderCalendar(); renderEventList(); });
+      document.getElementById('clear-day-filter').addEventListener('click', () => { filterDate = null; document.getElementById('clear-day-filter').style.display = 'none'; renderCalendar(); renderEventList(); });
+      document.querySelectorAll('#ev-filters .ev-fbtn[data-ef]').forEach(b => b.addEventListener('click', () => {
+        document.querySelectorAll('#ev-filters .ev-fbtn[data-ef]').forEach(x => x.classList.toggle('active', x === b));
+        filterType = b.dataset.ef; renderEventList();
+      }));
+      renderCalendar(); renderEventList(); renderLiveTicker();
+
+      // Admin Modal (Option A JSON Generator)
+      const adminModal = document.getElementById('admin-modal');
+      document.getElementById('adm-date').value = addDaysIso(4);
+      function renderAdmin() {
+        const sorted = [...officialEvents].sort((a, b) => a.date.localeCompare(b.date));
+        document.getElementById('adm-json').value = JSON.stringify(sorted, null, 2);
+        const list = document.getElementById('adm-list');
+        list.innerHTML = sorted.map(e => `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;padding:0.45rem 0.65rem;border:2px solid var(--border);background:var(--bg);font-size:0.8rem;">
+            <span><strong>[${typeLabel[e.type]} · ${e.sub}]</strong> ${e.title} (${e.date})</span>
+            <button class="ev-act" data-del="${e.id}" type="button">BORRAR</button>
+          </div>`).join('');
+        list.querySelectorAll('[data-del]').forEach(btn => btn.addEventListener('click', () => {
+          officialEvents = officialEvents.filter(x => x.id !== btn.dataset.del);
+          renderAdmin(); renderCalendar(); renderEventList(); renderLiveTicker(); if (typeof syncCountdown === 'function') syncCountdown();
+        }));
+      }
+      document.getElementById('open-admin-btn').addEventListener('click', () => { renderAdmin(); adminModal.classList.add('open'); });
+      document.getElementById('admin-close').addEventListener('click', () => adminModal.classList.remove('open'));
+      adminModal.addEventListener('click', e => { if (e.target === adminModal) adminModal.classList.remove('open'); });
+      document.getElementById('adm-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const t = document.getElementById('adm-t').value.trim();
+        const type = document.getElementById('adm-type').value;
+        const sub = document.getElementById('adm-sub').value;
+        const date = document.getElementById('adm-date').value;
+        if (!t || !date) return;
+        officialEvents.push({ id: 'ev_' + Date.now(), title: t, type, sub, date });
+        document.getElementById('adm-t').value = '';
+        renderAdmin(); renderCalendar(); renderEventList(); renderLiveTicker(); if (typeof syncCountdown === 'function') syncCountdown();
+      });
+      document.getElementById('adm-copy').addEventListener('click', () => {
+        const txt = document.getElementById('adm-json').value;
+        if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
+        const b = document.getElementById('adm-copy'); b.textContent = '¡JSON COPIADO!';
+        setTimeout(() => { b.textContent = 'COPIAR actividades.json'; }, 1600);
+      });
+      document.getElementById('adm-dl').addEventListener('click', () => {
+        const blob = new Blob([document.getElementById('adm-json').value], { type: 'application/json' });
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'actividades.json'; a.click();
+      });
+
+      // ===== 5. ASIGNATURAS =====
+      const subBtns = Array.from(document.querySelectorAll('#sub-filters .sub-fbtn'));
+      const subCards = Array.from(document.querySelectorAll('#sub-bento .b-card'));
+      subBtns.forEach(b => b.addEventListener('click', () => {
+        const cat = b.dataset.cat;
+        subBtns.forEach(x => x.classList.toggle('active', x === b));
+        subCards.forEach(c => c.classList.toggle('hidden-card', cat !== 'all' && c.dataset.cat !== cat));
+      }));
+      const LS_TOPICS = 'dam2_topics_done_v1';
+      let doneTopics = {};
+      try { doneTopics = JSON.parse(localStorage.getItem(LS_TOPICS) || '{}'); } catch { doneTopics = {}; }
+      const chips = Array.from(document.querySelectorAll('.t-chip'));
+      function refreshTopics() {
+        let done = 0;
+        chips.forEach(ch => {
+          const isDone = Boolean(doneTopics[ch.dataset.tid]); if (isDone) done++;
+          ch.classList.toggle('checked', isDone);
+          ch.textContent = (isDone ? '[✓] ' : '[ ] ') + ch.textContent.replace(/^\[.?\]\s*/, '');
+        });
+        const pct = Math.round((done / chips.length) * 100);
+        document.getElementById('sub-global-fill').style.width = pct + '%';
+        document.getElementById('sub-global-pct').textContent = pct + '%';
+        const vsP = document.getElementById('vs-prog');
+        if (vsP) vsP.textContent = pct + '%';
+      }
+      chips.forEach(ch => ch.addEventListener('click', () => {
+        doneTopics[ch.dataset.tid] = !doneTopics[ch.dataset.tid];
+        try { localStorage.setItem(LS_TOPICS, JSON.stringify(doneTopics)); } catch {}
+        refreshTopics();
+      }));
+      refreshTopics();
+
+      let modFlipped = false;
+      document.getElementById('mod-flip').addEventListener('click', () => {
+        modFlipped = !modFlipped;
+        document.getElementById('mod-code').textContent = modFlipped ? 'Modifier.background(Verde).padding(16.dp) → Fondo CUBRE también el padding' : 'Modifier.padding(16.dp).background(Verde) → Fondo SOLO dentro del margen';
+      });
+      let adOrm = false;
+      document.getElementById('ad-flip').addEventListener('click', () => {
+        adOrm = !adOrm;
+        document.getElementById('ad-code').textContent = adOrm ? 'Ruta r = em.find(Ruta.class, 1L); // Hibernate ORM sin SQL manual' : 'PreparedStatement ps = cn.prepareStatement("SELECT * FROM rutas WHERE id=?");';
+      });
+      let diCs = false;
+      document.getElementById('di-flip').addEventListener('click', () => {
+        diCs = !diCs;
+        document.getElementById('di-code').textContent = diCs ? 'C#: public string Nombre { get; set; } // Propiedad automática' : 'Java: private String nombre; public String getNombre() { return nombre; }';
+      });
+      let tcpCount = 0;
+      document.getElementById('tcp-send').addEventListener('click', () => {
+        tcpCount++;
+        const pkt = document.getElementById('tcp-pkt'), ack = document.getElementById('tcp-ack');
+        pkt.classList.remove('go'); void pkt.offsetWidth; pkt.classList.add('go');
+        ack.textContent = 'ENVIANDO...';
+        setTimeout(() => { ack.textContent = '200 ACK #' + tcpCount; }, 560);
+      });
+
+      const subResources = {
+        pmdm: { tag: '01 · PMDM', title: 'Android: Java + Kotlin + Compose', desc: 'Espacio reservado para los apuntes y ejercicios de esta asignatura.', items: [] },
+        ad:   { tag: '02 · AD', title: 'Acceso a Datos (JDBC & Hibernate)', desc: 'Espacio reservado para las guías y tests de esta asignatura.', items: [] },
+        di:   { tag: '03 · DI', title: 'Desarrollo de Interfaces (C# & WPF)', desc: 'Espacio reservado para el temario y prácticas de esta asignatura.', items: [] },
+        psp:  { tag: '04 · PSP', title: 'Servicios y Procesos (TCP & Hilos)', desc: 'Espacio reservado para las prácticas de red y concurrencia.', items: [] },
+        sge:  { tag: '05 · SGE', title: 'Sistemas de Gestión (Odoo ERP)', desc: 'Espacio reservado para informes y defensa oral de Odoo.', items: [] },
+        ipe:  { tag: '06 · IPE2', title: 'IPE2 y Sostenibilidad Aplicada', desc: 'Espacio reservado para guías y resúmenes interactivos.', items: [] }
+      };
+      const subModal = document.getElementById('sub-modal');
+      function openSubModal(key) {
+        const d = subResources[key];
+        if (!d) return;
+        document.getElementById('modal-tag').textContent = d.tag;
+        document.getElementById('modal-title').textContent = d.title;
+        document.getElementById('modal-desc').textContent = d.desc;
+        document.getElementById('modal-list').innerHTML = d.items.length
+          ? d.items.map(it => `<a class="modal-res" href="${it[2]}" target="_blank" rel="noopener noreferrer"><span>${it[0]}</span><span class="ev-sub">${it[1]} →</span></a>`).join('')
+          : `<div class="modal-res" style="justify-content:center;text-align:center;border-style:dashed;"><span>CONTENIDOS EN CONSTRUCCIÓN · PRÓXIMAMENTE AQUÍ LOS TEMAS DE CLASE</span></div>`;
+        subModal.classList.add('open');
+      }
+      document.querySelectorAll('.open-sub-btn').forEach(btn => btn.addEventListener('click', () => openSubModal(btn.dataset.modal)));
+      document.getElementById('modal-close').addEventListener('click', () => subModal.classList.remove('open'));
+      subModal.addEventListener('click', e => { if (e.target === subModal) subModal.classList.remove('open'); });
+
+      // ===== 5B. CUENTA ATRÁS EN VIVO CONECTADA AL TEMARIO =====
+      const subToKey = { PMDM: 'pmdm', AD: 'ad', DI: 'di', PSP: 'psp', SGE: 'sge', IPE2: 'ipe' };
+      let nextEvTarget = null, nextEvSubKey = 'pmdm';
+
+      function syncCountdown() {
+        const now = new Date();
+        const upcoming = officialEvents
+          .filter(e => diffDays(e.date) >= 0)
+          .sort((a, b) => a.date.localeCompare(b.date));
+        const ev = upcoming[0] || null;
+        if (!ev) {
+          nextEvTarget = null;
+          nextEvSubKey = 'pmdm';
+          document.getElementById('cd-type').textContent = 'SIN FECHAS PRÓXIMAS';
+          document.getElementById('cd-sub').textContent = 'DAM2';
+          document.getElementById('cd-date').textContent = 'TODO AL DÍA';
+          document.getElementById('cd-title').textContent = '¡No tienes exámenes ni entregas pendientes!';
+          document.getElementById('cd-desc').textContent = 'Aprovecha para repasar cualquier módulo o jugar una ronda en Aim Lab abajo.';
+          document.getElementById('cd-quick').innerHTML = '';
+          ['cd-d','cd-h','cd-m','cd-s'].forEach(id => { document.getElementById(id).textContent = '00'; });
+          return;
+        }
+        const parts = ev.date.split('-').map(Number);
+        // Set target deadline at 09:00 local time on the exam/delivery date
+        nextEvTarget = new Date(parts[0], parts[1] - 1, parts[2], 9, 0, 0);
+        if (nextEvTarget <= now) nextEvTarget = new Date(parts[0], parts[1] - 1, parts[2], 23, 59, 59);
+        nextEvSubKey = subToKey[ev.sub] || 'pmdm';
+        const res = subResources[nextEvSubKey];
+
+        document.getElementById('cd-type').textContent = 'PRÓXIMO · ' + (typeLabel[ev.type] || 'EVENTO');
+        document.getElementById('cd-sub').textContent = ev.sub;
+        document.getElementById('cd-date').textContent = `${ev.date} · ${dueText(ev.date)}`;
+        const vsN = document.getElementById('vs-next');
+        if (vsN) vsN.textContent = `PRÓXIMO: ${ev.sub} (${dueText(ev.date)})`;
+        document.getElementById('cd-title').textContent = ev.title;
+        document.getElementById('cd-desc').textContent = `Pulsa esta tarjeta para abrir todos los apuntes de ${ev.sub}, o entra directo a los archivos clave abajo:`;
+        document.getElementById('cd-cta-txt').textContent = res && res.items.length
+          ? `→ PULSA PARA ESTUDIAR ${ev.sub} (${res.items.length} RECURSOS)`
+          : `→ PULSA PARA VER EL MÓDULO ${ev.sub} (PRÓXIMAMENTE)`;
+        if (res && res.items.length) {
+          document.getElementById('cd-quick').innerHTML = res.items.slice(0, 3).map(it =>
+            `<a class="cd-qlink" href="${it[2]}" target="_blank" rel="noopener noreferrer">${it[0].split('(')[0].trim()} →</a>`
+          ).join('');
+          document.querySelectorAll('#cd-quick .cd-qlink').forEach(a => a.addEventListener('click', e => e.stopPropagation()));
+        } else {
+          document.getElementById('cd-quick').innerHTML = `<span class="cd-qlink" style="pointer-events:none;">TEMARIO EN CONSTRUCCIÓN</span>`;
+        }
+        tickCountdown();
+      }
+
+      function tickCountdown() {
+        if (!nextEvTarget) return;
+        const diff = Math.max(0, nextEvTarget - new Date());
+        const d = Math.floor(diff / 86400000);
+        const h = Math.floor((diff % 86400000) / 3600000);
+        const m = Math.floor((diff % 3600000) / 60000);
+        const s = Math.floor((diff % 60000) / 1000);
+        document.getElementById('cd-d').textContent = pad2(d);
+        document.getElementById('cd-h').textContent = pad2(h);
+        document.getElementById('cd-m').textContent = pad2(m);
+        document.getElementById('cd-s').textContent = pad2(s);
+      }
+
+      const cdCard = document.getElementById('cd-card');
+      cdCard.addEventListener('click', () => openSubModal(nextEvSubKey));
+      cdCard.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openSubModal(nextEvSubKey); } });
+      syncCountdown();
+      setInterval(tickCountdown, 1000);
+
+      // ===== 6. AIM LAB // DAM GRIDSHOT =====
+      const LS_AIM = 'dam2_aimlab_best_v1';
+      let aimBest = Number(localStorage.getItem(LS_AIM) || 0);
+      document.getElementById('aim-best').textContent = aimBest;
+      document.getElementById('stat-aim-best').textContent = aimBest;
+      const vsAimInit = document.getElementById('vs-aim');
+      if (vsAimInit) vsAimInit.textContent = aimBest;
+
+      const aimCfg = {
+        gridshot:  { dur: 30, count: 3, size: 54, label: 'GRIDSHOT', col: 'aim_gridshot' },
+        precision: { dur: 20, count: 2, size: 32, label: 'PRECISIÓN', col: 'aim_precision' },
+        flick:     { dur: 25, count: 1, size: 42, label: 'FLICK', col: 'aim_flick' }
+      };
+      let aimMode = 'gridshot', aimRunning = false, aimScore = 0, aimHits = 0, aimClicks = 0, aimRts = [], aimEnd = 0, aimRaf = null;
+      let lastRound = null;
+      const arena = document.getElementById('aim-arena');
+      const overlay = document.getElementById('aim-overlay');
+      const saveForm = document.getElementById('aim-save-form');
+      const nickInput = document.getElementById('aim-nick');
+      const saveMsg = document.getElementById('aim-save-msg');
+      const saveBtn = document.getElementById('aim-save-btn');
+      try { nickInput.value = localStorage.getItem('dam2_aim_nick') || ''; } catch {}
+
+      // ===== 6B. SCOREBOARD GLOBAL (FIREBASE FIRESTORE MODULAR + FALLBACK LOCAL) =====
+      const LS_LB = 'dam2_aim_local_lb_v1';
+      let fbDb = null, fbMods = null, fbUnsub = null, fbLive = false;
+      let hideDemo = false;
+
+      const demoLb = {
+        gridshot: [
+          { name: 'David_DAM', score: 4200, acc: 96, ms: 218 },
+          { name: 'Steve_KT', score: 3850, acc: 93, ms: 241 },
+          { name: 'NullPointer', score: 3500, acc: 91, ms: 264 },
+          { name: 'ComposeKing', score: 3175, acc: 89, ms: 289 },
+          { name: 'SQL_Sniper', score: 2900, acc: 88, ms: 305 },
+          { name: 'GradleWait', score: 2650, acc: 85, ms: 332 },
+          { name: 'SocketTCP', score: 2300, acc: 84, ms: 358 }
+        ],
+        precision: [
+          { name: 'Steve_KT', score: 2400, acc: 95, ms: 290 },
+          { name: 'David_DAM', score: 2250, acc: 92, ms: 312 },
+          { name: 'XAML_Pro', score: 1950, acc: 89, ms: 344 },
+          { name: 'OdooBoss', score: 1700, acc: 86, ms: 379 },
+          { name: 'Room28', score: 1450, acc: 82, ms: 410 }
+        ],
+        flick: [
+          { name: 'David_DAM', score: 3100, acc: 94, ms: 232 },
+          { name: 'KotlinFlow', score: 2800, acc: 90, ms: 255 },
+          { name: 'JavaThread', score: 2550, acc: 88, ms: 279 },
+          { name: 'HibernateX', score: 2150, acc: 84, ms: 318 },
+          { name: 'Cafeína99', score: 1900, acc: 81, ms: 349 }
+        ]
+      };
+
+      function getLocalLb() {
+        try { return JSON.parse(localStorage.getItem(LS_LB) || '{}'); } catch { return {}; }
+      }
+      function saveLocalScore(mode, entry) {
+        const all = getLocalLb();
+        const arr = Array.isArray(all[mode]) ? all[mode] : [];
+        arr.push(entry);
+        arr.sort((a, b) => b.score - a.score);
+        all[mode] = arr.slice(0, 10);
+        try { localStorage.setItem(LS_LB, JSON.stringify(all)); } catch {}
+        return all[mode];
+      }
+      function escHtml(s) {
+        return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      }
+      function renderLeaderboard(rows, isDemo) {
+        document.getElementById('lb-title').textContent = `TOP 10 CLASE · ${aimCfg[aimMode].label}`;
+        const podEl = document.getElementById('lb-podium');
+        const listEl = document.getElementById('lb-list');
+        const noteEl = document.getElementById('lb-note');
+        const demoBtn = document.getElementById('lb-clear-demo');
+        if (noteEl) noteEl.textContent = isDemo ? 'Vista previa con datos de ejemplo' : 'Puntuaciones reales guardadas';
+        if (demoBtn) {
+          demoBtn.style.display = fbLive ? 'none' : 'inline-block';
+          demoBtn.textContent = isDemo ? 'OCULTAR DEMO' : 'VER DEMO';
+        }
+
+        if (!rows || !rows.length) {
+          podEl.innerHTML = '';
+          listEl.innerHTML = `<div style="grid-column:1 / -1;padding:0.8rem;border:2px dashed #52525b;font-family:'Space Mono',monospace;font-size:0.75rem;color:#a1a1aa;">Aún no hay puntuaciones en ${aimCfg[aimMode].label}. ¡Juega una partida y estrena el #1!</div>`;
+          return;
+        }
+        const top3 = rows.slice(0, 3);
+        const rest = rows.slice(3, 10);
+        const medals = ['1ST · LÍDER', '2ND · PLATA', '3RD · BRONCE'];
+        podEl.innerHTML = top3.map((r, i) => `
+          <div class="lb-pod r${i + 1}">
+            <div class="lb-pod-top">
+              <span class="lb-pod-tag">${medals[i]}</span>
+              <span>${r.acc}% ACC</span>
+            </div>
+            <div class="lb-pod-name">${escHtml(r.name)}</div>
+            <div style="display:flex;justify-content:space-between;align-items:baseline;gap:0.5rem;">
+              <span class="lb-pod-score">${r.score} PTS</span>
+              <span class="lb-pod-meta">${r.ms} ms</span>
+            </div>
+          </div>`).join('');
+
+        listEl.innerHTML = rest.map((r, i) => `
+          <div class="lb-row">
+            <div style="display:flex;align-items:center;gap:0.55rem;min-width:0;">
+              <span class="lb-rank">#${i + 4}</span>
+              <span class="lb-name">${escHtml(r.name)}</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:0.65rem;">
+              <span class="lb-meta">${r.acc}% · ${r.ms}ms</span>
+              <span class="lb-score">${r.score} PTS</span>
+            </div>
+          </div>`).join('');
+      }
+
+      function showLocalOrDemo() {
+        const real = getLocalLb()[aimMode] || [];
+        if (!hideDemo && (!real.length || forceDemo)) renderLeaderboard(demoLb[aimMode] || [], true);
+        else renderLeaderboard(real, false);
+      }
+
+      let forceDemo = false;
+      document.getElementById('lb-clear-demo').addEventListener('click', () => {
+        const real = getLocalLb()[aimMode] || [];
+        if (real.length) {
+          forceDemo = !forceDemo;
+          hideDemo = false;
+        } else {
+          hideDemo = !hideDemo;
+        }
+        showLocalOrDemo();
+      });
+
+      // Render immediately without waiting for window.load / external CDNs
+      showLocalOrDemo();
+
+      function subscribeLeaderboard() {
+        if (fbUnsub) { try { fbUnsub(); } catch {} fbUnsub = null; }
+        if (fbLive && fbDb && fbMods) {
+          const colRef = fbMods.collection(fbDb, aimCfg[aimMode].col);
+          const q = fbMods.query(colRef, fbMods.orderBy('score', 'desc'), fbMods.limit(10));
+          fbUnsub = fbMods.onSnapshot(q, snap => {
+            const rows = [];
+            snap.forEach(doc => rows.push(doc.data()));
+            renderLeaderboard(rows, false);
+          }, () => {
+            showLocalOrDemo();
+          });
+        } else {
+          showLocalOrDemo();
+        }
+      }
+
+      async function initFirebaseScoreboard() {
+        const cfg = window.DAM2_FIREBASE_CONFIG;
+        const st = document.getElementById('lb-status');
+        if (!cfg || !cfg.apiKey || !cfg.projectId) {
+          st.textContent = 'MODO LOCAL (PEGA TU CONFIG EN firebase-config.js)';
+          subscribeLeaderboard();
+          return;
+        }
+        st.textContent = 'CONECTANDO FIREBASE...';
+        try {
+          const [appMod, fsMod] = await Promise.all([
+            import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js'),
+            import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js')
+          ]);
+          const app = appMod.initializeApp(cfg);
+          fbDb = fsMod.getFirestore(app);
+          fbMods = fsMod;
+          fbLive = true;
+          st.textContent = 'GLOBAL EN VIVO · FIREBASE';
+          st.classList.add('live');
+          subscribeLeaderboard();
+        } catch {
+          fbLive = false;
+          st.textContent = 'MODO LOCAL (OFFLINE)';
+          subscribeLeaderboard();
+        }
+      }
+      if (document.readyState === 'complete') initFirebaseScoreboard();
+      else window.addEventListener('load', initFirebaseScoreboard);
+
+      document.querySelectorAll('#aim-modes .aim-mbtn').forEach(b => b.addEventListener('click', () => {
+        document.querySelectorAll('#aim-modes .aim-mbtn').forEach(x => x.classList.toggle('active', x === b));
+        aimMode = b.dataset.mode;
+        if (!aimRunning) document.getElementById('aim-time').textContent = aimCfg[aimMode].dur.toFixed(1) + 's';
+        subscribeLeaderboard();
+      }));
+
+      saveForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!lastRound) return;
+        const cleanName = nickInput.value.trim().slice(0, 16);
+        if (!cleanName) return;
+        if (lastRound.score < 100) {
+          saveMsg.textContent = 'Necesitas al menos 100 puntos para entrar en el Top 10.';
+          return;
+        }
+        try { localStorage.setItem('dam2_aim_nick', cleanName); } catch {}
+        saveBtn.disabled = true;
+        saveMsg.textContent = 'Guardando puntuación...';
+        const safeMs = Math.max(80, Math.min(5000, Math.round(lastRound.ms || 350)));
+        const safeScore = Math.min(15000, Math.round(lastRound.score));
+        const safeAcc = Math.max(0, Math.min(100, Math.round(lastRound.acc)));
+
+        if (fbLive && fbDb && fbMods) {
+          try {
+            await fbMods.addDoc(fbMods.collection(fbDb, aimCfg[lastRound.mode].col), {
+              name: cleanName,
+              score: safeScore,
+              acc: safeAcc,
+              ms: safeMs,
+              createdAt: fbMods.serverTimestamp()
+            });
+            saveMsg.textContent = `¡Guardado en el Top 10 Global como ${cleanName}!`;
+            saveLocalScore(lastRound.mode, { name: cleanName, score: safeScore, acc: safeAcc, ms: safeMs });
+          } catch (err) {
+            saveLocalScore(lastRound.mode, { name: cleanName, score: safeScore, acc: safeAcc, ms: safeMs });
+            renderLeaderboard(getLocalLb()[aimMode] || [], false);
+            saveMsg.textContent = 'Guardado en local (revisa las reglas de Firebase si no subió a la nube).';
+          }
+        } else {
+          const rows = saveLocalScore(lastRound.mode, { name: cleanName, score: safeScore, acc: safeAcc, ms: safeMs });
+          renderLeaderboard(rows, false);
+          saveMsg.textContent = `Guardado en tu Top 10 local como ${cleanName}.`;
+        }
+      });
+
+      document.getElementById('aim-share-score').addEventListener('click', () => {
+        if (!lastRound) return;
+        const who = nickInput.value.trim() || 'DAM2 Player';
+        const txt = `AIM LAB DAM2 (${aimCfg[lastRound.mode].label}) · ${who}: ${lastRound.score} pts | ${lastRound.acc}% precisión | ${lastRound.ms || '—'} ms — ¿Me superas?`;
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(txt).catch(() => {});
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+          document.body.appendChild(ta); ta.select();
+          try { document.execCommand('copy'); } catch {}
+          ta.remove();
+        }
+        saveMsg.textContent = '¡Reto copiado! Pégalo en el grupo de WhatsApp de clase.';
+      });
+
+      function spawnTarget() {
+        const cfg = aimCfg[aimMode];
+        const rect = arena.getBoundingClientRect();
+        const pad = cfg.size + 14;
+        const x = pad + Math.random() * Math.max(40, rect.width - pad * 2);
+        const y = pad + Math.random() * Math.max(40, rect.height - pad * 2);
+        const btn = document.createElement('button');
+        const isBonus = Math.random() < 0.16;
+        btn.type = 'button';
+        btn.className = 'aim-target' + (isBonus ? ' bonus' : '');
+        btn.style.width = cfg.size + 'px';
+        btn.style.height = cfg.size + 'px';
+        btn.style.left = x + 'px';
+        btn.style.top = y + 'px';
+        btn.dataset.born = String(performance.now());
+        btn.setAttribute('aria-label', 'Objetivo Aim Lab');
+        btn.addEventListener('pointerdown', (e) => {
+          e.stopPropagation();
+          if (!aimRunning) return;
+          aimClicks++; aimHits++;
+          const rt = Math.round(performance.now() - Number(btn.dataset.born));
+          aimRts.push(rt);
+          aimScore += isBonus ? 200 : 100;
+          const rip = document.createElement('div');
+          rip.className = 'aim-ripple'; rip.style.left = x + 'px'; rip.style.top = y + 'px';
+          arena.appendChild(rip); setTimeout(() => rip.remove(), 300);
+          btn.remove();
+          updateAimHud();
+          spawnTarget();
+        });
+        arena.appendChild(btn);
+      }
+
+      arena.addEventListener('pointerdown', (e) => {
+        if (!aimRunning || e.target !== arena) return;
+        aimClicks++;
+        aimScore = Math.max(0, aimScore - 25);
+        const rect = arena.getBoundingClientRect();
+        const m = document.createElement('div');
+        m.className = 'aim-miss'; m.style.left = (e.clientX - rect.left) + 'px'; m.style.top = (e.clientY - rect.top) + 'px';
+        arena.appendChild(m); setTimeout(() => m.remove(), 300);
+        updateAimHud();
+      });
+
+      function updateAimHud() {
+        document.getElementById('aim-score').textContent = aimScore;
+        const acc = aimClicks ? Math.round((aimHits / aimClicks) * 100) : 100;
+        document.getElementById('aim-acc').textContent = acc + '%';
+        const avg = aimRts.length ? Math.round(aimRts.reduce((a, b) => a + b, 0) / aimRts.length) : 0;
+        document.getElementById('aim-ms').textContent = avg ? avg + ' ms' : '— ms';
+      }
+
+      function clearTargets() { arena.querySelectorAll('.aim-target').forEach(t => t.remove()); }
+
+      function startAim() {
+        cancelAnimationFrame(aimRaf);
+        clearTargets();
+        const cfg = aimCfg[aimMode];
+        aimRunning = true; aimScore = 0; aimHits = 0; aimClicks = 0; aimRts = []; lastRound = null;
+        aimEnd = performance.now() + cfg.dur * 1000;
+        saveForm.classList.remove('show');
+        saveMsg.textContent = '';
+        saveBtn.disabled = false;
+        overlay.classList.add('hide');
+        updateAimHud();
+        for (let i = 0; i < cfg.count; i++) spawnTarget();
+
+        function tick(now) {
+          const left = Math.max(0, (aimEnd - now) / 1000);
+          document.getElementById('aim-time').textContent = left.toFixed(1) + 's';
+          if (left > 0 && aimRunning) {
+            aimRaf = requestAnimationFrame(tick);
+          } else {
+            aimRunning = false; clearTargets();
+            const acc = aimClicks ? Math.round((aimHits / aimClicks) * 100) : 0;
+            const avg = aimRts.length ? Math.round(aimRts.reduce((a, b) => a + b, 0) / aimRts.length) : 0;
+            const rank = aimScore >= 3800 ? 'RADIANT DEV' : aimScore >= 2400 ? 'DIAMANTE' : aimScore >= 1300 ? 'PLATINO' : 'BRONCE';
+            if (aimScore > aimBest) {
+              aimBest = aimScore;
+              try { localStorage.setItem(LS_AIM, String(aimBest)); } catch {}
+              document.getElementById('aim-best').textContent = aimBest;
+              document.getElementById('stat-aim-best').textContent = aimBest;
+              const vsAimUp = document.getElementById('vs-aim');
+              if (vsAimUp) vsAimUp.textContent = aimBest;
+            }
+            lastRound = { mode: aimMode, score: aimScore, acc, ms: avg || 350 };
+            saveForm.classList.add('show');
+            saveBtn.disabled = false;
+            saveMsg.textContent = aimScore >= 100 ? 'Pon tu nickname y guárdalo en el ranking de clase:' : 'Saca al menos 100 pts para guardar tu marca.';
+            document.getElementById('aim-ov-title').textContent = `${aimScore} PTS · RANGO ${rank}`;
+            document.getElementById('aim-ov-desc').innerHTML = `Aciertos: <strong>${aimHits}</strong> · Precisión: <strong>${acc}%</strong> · Reacción media: <strong>${avg || '—'} ms</strong>.`;
+            document.getElementById('aim-go-ov').textContent = '▶ JUGAR OTRA VEZ';
+            overlay.classList.remove('hide');
+          }
+        }
+        aimRaf = requestAnimationFrame(tick);
+      }
+      document.getElementById('aim-restart').addEventListener('click', startAim);
+      document.getElementById('aim-go-ov').addEventListener('click', startAim);
+
+      // ===== 7. CAJA DE HERRAMIENTAS DEV =====
+      const toolTabs = Array.from(document.querySelectorAll('#tool-tabs .tab-btn'));
+      toolTabs.forEach(b => b.addEventListener('click', () => {
+        toolTabs.forEach(x => x.classList.toggle('active', x === b));
+        document.querySelectorAll('.tool-pane').forEach(p => p.classList.toggle('active', p.id === 'tp-' + b.dataset.tp));
+      }));
+
+      const jIn = document.getElementById('json-in'), jSt = document.getElementById('j-st');
+      document.getElementById('j-fmt').addEventListener('click', () => {
+        try { jIn.value = JSON.stringify(JSON.parse(jIn.value), null, 2); jSt.textContent = 'OK · JSON formateado correctamente.'; }
+        catch (err) { jSt.textContent = 'ERROR JSON: ' + err.message; }
+      });
+      document.getElementById('j-min').addEventListener('click', () => {
+        try { jIn.value = JSON.stringify(JSON.parse(jIn.value)); jSt.textContent = 'OK · JSON minificado.'; }
+        catch (err) { jSt.textContent = 'ERROR JSON: ' + err.message; }
+      });
+      document.getElementById('j-copy').addEventListener('click', () => {
+        if (navigator.clipboard) navigator.clipboard.writeText(jIn.value).catch(() => {});
+        jSt.textContent = 'Copiado al portapapeles.';
+      });
+
+      const snippets = {
+        kotlin: '// ViewModel + StateFlow en Kotlin\nprivate val _ui = MutableStateFlow(UiState())\nval ui: StateFlow<UiState> = _ui.asStateFlow()\nfun sumar() { _ui.update { it.copy(n = it.n + 1) } }',
+        java:   '// Consulta segura PreparedStatement en JDBC\nString sql = "SELECT * FROM alumnos WHERE curso = ?";\ntry (PreparedStatement ps = conn.prepareStatement(sql)) {\n    ps.setString(1, "DAM2");\n    ResultSet rs = ps.executeQuery();\n}',
+        csharp: '// Propiedad reactiva WPF (INotifyPropertyChanged)\nprivate string _nombre;\npublic string Nombre {\n    get => _nombre;\n    set { _nombre = value; OnPropertyChanged(); }\n}',
+        sql:    '-- DAO Room 2.8 con Flow reactivo\n@Query("SELECT * FROM rutas ORDER BY km DESC")\nfun observarRutas(): Flow<List<RutaEntity>>'
+      };
+      const snipBtns = Array.from(document.querySelectorAll('#snip-langs .ev-fbtn'));
+      function loadSnip(k) {
+        snipBtns.forEach(x => x.classList.toggle('active', x.dataset.sl === k));
+        document.getElementById('snip-code').textContent = snippets[k];
+      }
+      snipBtns.forEach(b => b.addEventListener('click', () => loadSnip(b.dataset.sl)));
+      loadSnip('kotlin');
+      document.getElementById('snip-copy').addEventListener('click', () => {
+        if (navigator.clipboard) navigator.clipboard.writeText(document.getElementById('snip-code').textContent).catch(() => {});
+        const b = document.getElementById('snip-copy'); b.textContent = '¡COPIADO!';
+        setTimeout(() => { b.textContent = 'COPIAR SNIPPET'; }, 1400);
+      });
+
+      function genUuid() {
+        if (crypto && crypto.randomUUID) return crypto.randomUUID();
+        return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); });
+      }
+      document.getElementById('u-uuid').value = genUuid();
+      document.getElementById('u-uuid-btn').addEventListener('click', () => { document.getElementById('u-uuid').value = genUuid(); });
+      document.getElementById('u-color').addEventListener('input', e => {
+        const h = e.target.value;
+        const r = parseInt(h.slice(1, 3), 16), g = parseInt(h.slice(3, 5), 16), b = parseInt(h.slice(5, 7), 16);
+        document.getElementById('u-rgb').value = `rgb(${r}, ${g}, ${b})`;
+      });
+      document.getElementById('u-b64-enc').addEventListener('click', () => {
+        try { document.getElementById('u-b64-out').textContent = 'B64: ' + btoa(unescape(encodeURIComponent(document.getElementById('u-b64-in').value))); } catch { document.getElementById('u-b64-out').textContent = 'Error al codificar.'; }
+      });
+      document.getElementById('u-b64-dec').addEventListener('click', () => {
+        try { document.getElementById('u-b64-out').textContent = 'TXT: ' + decodeURIComponent(escape(atob(document.getElementById('u-b64-in').value.trim()))); } catch { document.getElementById('u-b64-out').textContent = 'Base64 inválido.'; }
+      });
+
+      // ===== 8. UN DÍA COMO HOY (TECH & VIDEOJUEGOS) + RADAR ACTUALIDAD =====
+      const historyDb = [
+        { m: 12, d: 28, y: 1969, tag: 'TECH & OS', t: 'Nace Linus Torvalds, creador de Linux y Git', desc: 'Sin su kernel Linux (en el que corre Android) y sin Git, literalmente no existiría el flujo moderno de DAM ni GitHub.' },
+        { m: 12, d: 10, y: 1993, tag: 'VIDEOJUEGOS', t: 'Se lanza DOOM de id Software', desc: 'Revolucionó los FPS, los motores 3D en tiempo real, el multijugador en red y el modding comunitario.' },
+        { m: 12, d: 3,  y: 1994, tag: 'VIDEOJUEGOS', t: 'Lanzamiento original de PlayStation en Japón', desc: 'Sony entró al mercado de consolas con gráficos 3D en CD-ROM y cambió la industria del videojuego para siempre.' },
+        { m: 11, d: 18, y: 2011, tag: 'VIDEOJUEGOS', t: 'Sale Minecraft 1.0 (programado en Java)', desc: 'La prueba definitiva de que con Java se puede construir el videojuego más vendido de toda la historia.' },
+        { m: 9,  d: 23, y: 2008, tag: 'MÓVIL · DAM', t: 'Se presenta el HTC Dream, primer móvil con Android', desc: 'Arranca la plataforma Android que hoy programamos en PMDM con Kotlin, Jetpack Compose y Room.' },
+        { m: 6,  d: 12, y: 2017, tag: 'IA & CÓDIGO', t: 'Se publica el paper "Attention Is All You Need"', desc: 'Nace la arquitectura Transformer que dio origen a todos los modelos modernos de Inteligencia Artificial generativa.' },
+        { m: 2,  d: 15, y: 2016, tag: 'LENGUAJES', t: 'JetBrains lanza Kotlin 1.0 oficial', desc: 'El lenguaje pragmático 100% interoperable con Java que Google acabó adoptando como lenguaje principal de Android.' },
+        { m: 5,  d: 23, y: 1995, tag: 'LENGUAJES', t: 'Sun Microsystems anuncia Java 1.0', desc: '"Write once, run anywhere": la base de la JVM que atraviesa casi todo el ciclo de DAM.' },
+        { m: 3,  d: 3,  y: 2017, tag: 'VIDEOJUEGOS', t: 'Sale Nintendo Switch + Breath of the Wild', desc: 'Redefinió el diseño de mundos abiertos sistémicos y la arquitectura híbrida portátil/sobremesa.' },
+        { m: 6,  d: 6,  y: 1984, tag: 'VIDEOJUEGOS', t: 'Alexey Pajitnov crea Tetris', desc: 'Programado originalmente en un ordenador soviético Elektronika 60 sin gráficos, usando solo corchetes de texto.' }
+      ];
+      // Sort so closest milestone to today's real month/day appears first!
+      const curM = today.getMonth() + 1, curD = today.getDate();
+      document.getElementById('otd-date-lbl').textContent = `EFEMÉRIDE TECH · ${pad2(curD)}/${pad2(curM)}`;
+      const sortedHist = [...historyDb].sort((a, b) => {
+        const da = Math.abs((a.m * 31 + a.d) - (curM * 31 + curD));
+        const db = Math.abs((b.m * 31 + b.d) - (curM * 31 + curD));
+        return da - db;
+      });
+      let histIdx = 0;
+      function showOtd() {
+        const h = sortedHist[histIdx];
+        document.getElementById('otd-year').textContent = `${pad2(h.d)}/${pad2(h.m)} · ${h.y}`;
+        document.getElementById('otd-title').textContent = h.t;
+        document.getElementById('otd-desc').textContent = h.desc;
+        document.getElementById('otd-tag').textContent = h.tag;
+      }
+      showOtd();
+      document.getElementById('otd-next').addEventListener('click', () => {
+        histIdx = (histIdx + 1) % sortedHist.length; showOtd();
+      });
+
+      // Radar Tech / AI / Gaming (Live Dev.to API + Offline Fallback)
+      const fallbackNews = [
+        { cat: 'ai', src: 'IA & DEV', date: 'RADAR', title: 'Agentes de código y modelos multimodales: cómo integrarlos en apps Android y backend', url: 'https://dev.to/t/ai' },
+        { cat: 'gamedev', src: 'GAMING', date: 'RADAR', title: 'Motores indie (Godot, Unity C#, Unreal) y optimización de shaders en tiempo real', url: 'https://dev.to/t/gamedev' },
+        { cat: 'programming', src: 'ANDROID', date: 'RADAR', title: 'Kotlin Multiplatform + Jetpack Compose: un solo código para Android, Desktop e iOS', url: 'https://developer.android.com/compose' },
+        { cat: 'ai', src: 'IA', date: 'RADAR', title: 'Modelos locales pequeños (SLMs) corriendo en móviles Android y portátiles sin nube', url: 'https://dev.to/t/machinelearning' },
+        { cat: 'gamedev', src: 'VIDEOJUEGOS', date: 'RADAR', title: 'Cómo funciona la sincronización de red (Sockets y Netcode) en juegos multijugador', url: 'https://dev.to/t/gamedev' },
+        { cat: 'programming', src: 'TECH', date: 'RADAR', title: 'De Java clásico a arquitecturas reactivas con Flows, Coroutines y ORM modernos', url: 'https://dev.to/t/kotlin' }
+      ];
+      let liveArticles = [];
+      let curNewsCat = 'all';
+
+      function renderFeed() {
+        const feedEl = document.getElementById('news-feed');
+        const source = liveArticles.length ? liveArticles : fallbackNews;
+        const list = curNewsCat === 'all' ? source : source.filter(a => a.cat === curNewsCat);
+        feedEl.innerHTML = (list.length ? list : source).slice(0, 6).map(a => `
+          <a class="nf-item" href="${a.url}" target="_blank" rel="noopener noreferrer">
+            <div class="nf-meta"><span>${a.src}</span><span>${a.date}</span></div>
+            <div class="nf-title">${a.title}</div>
+          </a>`).join('');
+      }
+
+      async function fetchLiveRadar() {
+        const badge = document.getElementById('feed-mode');
+        badge.textContent = 'ACTUALIZANDO...';
+        try {
+          const tags = ['ai', 'gamedev', 'programming'];
+          const res = await Promise.all(tags.map(t =>
+            fetch(`https://dev.to/api/articles?tag=${t}&top=7&per_page=3`)
+              .then(r => r.ok ? r.json() : [])
+              .then(arr => arr.map(x => ({
+                cat: t,
+                src: t === 'ai' ? 'IA · LIVE' : t === 'gamedev' ? 'GAMING · LIVE' : 'TECH · LIVE',
+                date: x.readable_publish_date || 'HOY',
+                title: x.title,
+                url: x.url
+              })))
+          ));
+          const merged = res.flat();
+          if (merged.length) {
+            liveArticles = merged;
+            badge.textContent = 'FEED EN VIVO';
+          } else {
+            badge.textContent = 'MODO OFFLINE';
+          }
+        } catch {
+          badge.textContent = 'MODO OFFLINE';
+        }
+        renderFeed();
+      }
+
+      document.querySelectorAll('#news-cats .ev-fbtn[data-nc]').forEach(b => b.addEventListener('click', () => {
+        document.querySelectorAll('#news-cats .ev-fbtn[data-nc]').forEach(x => x.classList.toggle('active', x === b));
+        curNewsCat = b.dataset.nc; renderFeed();
+      }));
+      document.getElementById('feed-refresh').addEventListener('click', fetchLiveRadar);
+      renderFeed();
+      fetchLiveRadar();
+
+      // Share button (compatible con file:// y https://)
+      const shareBtn = document.getElementById('share-btn');
+      shareBtn.addEventListener('click', () => {
+        const url = window.location.href;
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(url).catch(() => {});
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = url; ta.style.position = 'fixed'; ta.style.opacity = '0';
+          document.body.appendChild(ta); ta.select();
+          try { document.execCommand('copy'); } catch {}
+          ta.remove();
+        }
+        shareBtn.textContent = '¡ENLACE COPIADO!';
+        shareBtn.style.background = 'var(--accent)';
+        shareBtn.style.color = '#111111';
+        setTimeout(() => {
+          shareBtn.textContent = 'COPIAR ENLACE PARA CLASE';
+          shareBtn.style.background = '';
+          shareBtn.style.color = '';
+        }, 1700);
+      });
+
+      // ===== 9. TÍTULO HERO INTERACTIVO (HOVER + CLICK SCRAMBLE + SYNC COLLAGE) =====
+      const devMap = {
+        phone: document.getElementById('dev-phone'),
+        wpf:   document.getElementById('dev-wpf'),
+        sql:   document.getElementById('dev-sql')
+      };
+      const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#$%';
+      function scrambleWord(el) {
+        const orig = el.dataset.orig;
+        const txtEl = el.querySelector('.hw-txt');
+        let frame = 0;
+        const iv = setInterval(() => {
+          txtEl.textContent = orig.split('').map((ch, i) => (i < frame ? ch : chars[Math.floor(Math.random() * chars.length)])).join('');
+          frame++;
+          if (frame > orig.length) { clearInterval(iv); txtEl.textContent = orig; }
+        }, 42);
+      }
+      function pulseDev(key) {
+        const d = devMap[key];
+        if (!d) return;
+        d.classList.remove('collage-pop'); void d.offsetWidth; d.classList.add('collage-pop');
+        setTimeout(() => d.classList.remove('collage-pop'), 420);
+      }
+      document.querySelectorAll('.hero-word').forEach(w => {
+        w.addEventListener('mouseenter', () => pulseDev(w.dataset.dev));
+        const triggerWord = () => {
+          scrambleWord(w);
+          pulseDev(w.dataset.dev);
+          if (w.dataset.dev === 'phone') {
+            document.getElementById('emu-add').click();
+          } else if (w.dataset.dev === 'wpf') {
+            const pct = 30 + Math.floor(Math.random() * 68);
+            document.getElementById('wpf-fill').style.width = pct + '%';
+            document.getElementById('wpf-val').textContent = 'BIND: ' + pct + '%';
+          } else if (w.dataset.dev === 'sql') {
+            document.getElementById('sql-log').innerHTML =
+              `<div>SELECT * FROM dam2_notas WHERE nota >= 9;</div>` +
+              `<div style="color:#c6ff00;">&gt; 6 filas devueltas en 1.4 ms (Room 2.8 OK)</div>`;
+          }
+        };
+        w.addEventListener('click', triggerWord);
+        w.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); triggerWord(); } });
+      });
+
+      // ===== 10. MOTOR DE ANIMACIÓN: GSAP SCROLLTRIGGER + LENIS SMOOTH SCROLL (CON FALLBACK OFFLINE) =====
+      const progEl = document.getElementById('scroll-prog');
+      const floatTop = document.getElementById('float-top');
+      const secIds = ['arquitectura', 'calendario', 'asignaturas', 'aimlab', 'geek'];
+      const navLinks = Array.from(document.querySelectorAll('.nav-pill'));
+
+      function initScrollEngine() {
+        const hasGsap = typeof window.gsap !== 'undefined' && typeof window.ScrollTrigger !== 'undefined';
+        const hasLenis = typeof window.Lenis !== 'undefined';
+
+        // 1. Lenis Smooth Inertial Scroll
+        let lenis = null;
+        if (hasLenis) {
+          lenis = new window.Lenis({
+            duration: 1.35,
+            easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+            smoothWheel: true,
+            wheelMultiplier: 0.88,
+            touchMultiplier: 1.35
+          });
+          globalLenis = lenis;
+          if (hasGsap) {
+            lenis.on('scroll', window.ScrollTrigger.update);
+            window.gsap.ticker.add((time) => { lenis.raf(time * 1000); });
+            window.gsap.ticker.lagSmoothing(0);
+          } else {
+            function rafLenis(time) { lenis.raf(time); requestAnimationFrame(rafLenis); }
+            requestAnimationFrame(rafLenis);
+          }
+
+          // Smooth anchor scrolling via Lenis + Neo-Brutalist Shutter Wipe on tab jump
+          const navWipe = document.getElementById('nav-wipe');
+          document.querySelectorAll('a[href^="#"]').forEach(a => {
+            a.addEventListener('click', (e) => {
+              const target = a.getAttribute('href');
+              if (target && target.length > 1) {
+                const el = document.querySelector(target);
+                if (el) {
+                  e.preventDefault();
+                  const isTabJump = a.classList.contains('nav-pill') || a.classList.contains('sr-node');
+                  if (hasGsap && navWipe && isTabJump) {
+                    const tl = window.gsap.timeline();
+                    tl.fromTo(navWipe, { x: '-105%' }, { x: '0%', duration: 0.22, ease: 'power3.in' })
+                      .add(() => lenis.scrollTo(el, { offset: -54, immediate: true }))
+                      .to(navWipe, { x: '105%', duration: 0.34, ease: 'power3.out' });
+                  } else {
+                    lenis.scrollTo(el, { offset: -54, duration: 1.3 });
+                  }
+                }
+              }
+            });
+          });
+        }
+
+        // 2. GSAP + ScrollTrigger Pro Choreography
+        if (hasGsap) {
+          const gsap = window.gsap;
+          const ScrollTrigger = window.ScrollTrigger;
+          gsap.registerPlugin(ScrollTrigger);
+
+          // Top Scroll Progress Bar, Right Scroll Rail & Floating Top Button
+          const srFill = document.getElementById('sr-bar-fill');
+          const srPct = document.getElementById('sr-pct');
+          ScrollTrigger.create({
+            trigger: document.body, start: 'top top', end: 'bottom bottom',
+            onUpdate: self => {
+              const p = Math.round(self.progress * 100);
+              progEl.style.width = (self.progress * 100).toFixed(2) + '%';
+              if (srFill) srFill.style.height = p + '%';
+              if (srPct) srPct.textContent = p + '%';
+            }
+          });
+
+          ScrollTrigger.create({
+            start: 420,
+            onEnter: () => floatTop && floatTop.classList.add('show'),
+            onLeaveBack: () => floatTop && floatTop.classList.remove('show')
+          });
+
+          // #1 HORIZONTAL SCROLL PIN IN "QUÉ ES DAM" (Desktop >= 960px, lento y sedoso)
+          const mm = gsap.matchMedia();
+          mm.add('(min-width: 960px)', () => {
+            if (!archTrack || !archViewport) return;
+            const getDist = () => Math.max(0, archTrack.scrollWidth - archViewport.clientWidth);
+            const tween = gsap.to(archTrack, {
+              x: () => -getDist(),
+              ease: 'none',
+              scrollTrigger: {
+                trigger: '#arquitectura',
+                pin: true,
+                scrub: 1.65,
+                start: 'top 52px',
+                end: () => '+=' + Math.round(getDist() * 1.95 + 620),
+                invalidateOnRefresh: true,
+                anticipatePin: 1,
+                onUpdate: self => {
+                  if (archWire) archWire.style.width = (10 + self.progress * 90).toFixed(1) + '%';
+                  setArchNode(Math.min(3, Math.round(self.progress * 3)));
+                }
+              }
+            });
+            horizST = tween.scrollTrigger;
+            return () => { horizST = null; };
+          });
+
+          // #3 PHYSICAL VELOCITY SKEW INERTIA ON NEO-BRUTALIST CARDS
+          const skewEls = gsap.utils.toArray('.b-card, .cal-card, .tool-box, .radar-box, .cd-card');
+          const skewTo = gsap.quickTo(skewEls, 'skewY', { duration: 0.32, ease: 'power3.out' });
+          let skewReset = null;
+          ScrollTrigger.create({
+            onUpdate: self => {
+              const vel = self.getVelocity();
+              const clamped = gsap.utils.clamp(-3.2, 3.2, vel / -460);
+              skewTo(clamped);
+              clearTimeout(skewReset);
+              skewReset = setTimeout(() => skewTo(0), 110);
+            }
+          });
+
+          // #4 OUTLINE -> FILL KINETIC SECTION TITLES
+          document.querySelectorAll('.sec-title').forEach(title => {
+            title.classList.add('fill-ready');
+            gsap.to(title, {
+              backgroundSize: '100% 100%',
+              ease: 'none',
+              scrollTrigger: {
+                trigger: title,
+                start: 'top 88%',
+                end: 'top 46%',
+                scrub: 0.45
+              }
+            });
+          });
+
+          // Hero Collage Parallax Scrub
+          gsap.to('#collage-bg', {
+            y: 44, rotation: 6,
+            scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 0.8 }
+          });
+          gsap.to('#collage-sticker', {
+            y: -36, rotation: -6,
+            scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 0.6 }
+          });
+          gsap.to('#dev-phone', {
+            y: -26, rotation: -4,
+            scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 0.9 }
+          });
+          gsap.to('#dev-wpf', {
+            y: 22, rotation: 4,
+            scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 0.9 }
+          });
+
+          // Diagonal Hazard Ribbon Scroll Shift
+          gsap.to('#hazard-ribbon', {
+            backgroundPosition: '360px 0px',
+            ease: 'none',
+            scrollTrigger: { trigger: '#hazard-ribbon', start: 'top bottom', end: 'bottom top', scrub: 0.4 }
+          });
+
+          // Live Next-Deadline Countdown Reveal
+          gsap.from('#cd-card', {
+            y: 44, scale: 0.96, opacity: 0, duration: 0.7, ease: 'back.out(1.25)',
+            scrollTrigger: { trigger: '#countdown-band', start: 'top 84%', once: true }
+          });
+          gsap.from('#cd-digits .cd-unit', {
+            y: 26, opacity: 0, duration: 0.5, stagger: 0.08, ease: 'back.out(1.5)',
+            scrollTrigger: { trigger: '#countdown-band', start: 'top 82%', once: true }
+          });
+
+          // Staggered Neo-Brutalist Reveals across sections
+          gsap.from('.cal-card', {
+            x: -44, opacity: 0, rotation: -1.5, duration: 0.7, ease: 'power3.out',
+            scrollTrigger: { trigger: '.cal-grid', start: 'top 84%', once: true }
+          });
+          gsap.from('.cal-side', {
+            x: 44, opacity: 0, rotation: 1.5, duration: 0.7, delay: 0.1, ease: 'power3.out',
+            scrollTrigger: { trigger: '.cal-grid', start: 'top 84%', once: true }
+          });
+          gsap.from('#sub-bento .b-card', {
+            y: 52, opacity: 0, scale: 0.96, duration: 0.65, stagger: 0.08, ease: 'back.out(1.25)',
+            scrollTrigger: { trigger: '#sub-bento', start: 'top 84%', once: true }
+          });
+          gsap.from('.aim-panel', {
+            y: 50, scale: 0.95, opacity: 0, duration: 0.75, ease: 'back.out(1.3)',
+            scrollTrigger: { trigger: '.aim-panel', start: 'top 85%', once: true }
+          });
+          gsap.from('.tool-box', {
+            x: -40, opacity: 0, duration: 0.68, ease: 'power3.out',
+            scrollTrigger: { trigger: '.geek-grid', start: 'top 85%', once: true }
+          });
+          gsap.from('.radar-box', {
+            x: 40, opacity: 0, duration: 0.68, delay: 0.1, ease: 'power3.out',
+            scrollTrigger: { trigger: '.geek-grid', start: 'top 85%', once: true }
+          });
+
+          // SECTION-TO-SECTION CHAPTER TRANSITIONS (Depth scale-in / shutter wipe + gentle exit recede)
+          const sceneIds = ['calendario', 'asignaturas', 'countdown-band', 'aimlab', 'terminal'];
+          sceneIds.forEach(id => {
+            const sec = document.getElementById(id);
+            if (!sec) return;
+            const inner = sec.querySelector('.container');
+            if (!inner) return;
+            inner.classList.add('scene-inner');
+
+            // Smooth shutter-expand + depth rise on entrance
+            gsap.fromTo(inner,
+              { y: 46, scale: 0.955, opacity: 0.35, clipPath: 'inset(0% 3.5% 0% 3.5%)' },
+              {
+                y: 0, scale: 1, opacity: 1, clipPath: 'inset(0% 0% 0% 0%)', ease: 'power2.out',
+                scrollTrigger: { trigger: sec, start: 'top 94%', end: 'top 42%', scrub: 0.85 }
+              }
+            );
+
+            // Subtle depth recede when scrolling past the section
+            gsap.to(inner, {
+              scale: 0.965, opacity: 0.72, y: -18, ease: 'none', immediateRender: false,
+              scrollTrigger: { trigger: sec, start: 'bottom 42%', end: 'bottom top', scrub: 0.85 }
+            });
+          });
+
+          // Active Nav + #5 Right Scroll Rail + Chapter HUD Stamp via ScrollTrigger
+          const railNodes = Array.from(document.querySelectorAll('#scroll-rail .sr-node'));
+          const chHud = document.getElementById('chapter-hud');
+          const chTxt = document.getElementById('ch-hud-txt');
+          const chLabels = {
+            top: '01 // HERO DAM2',
+            arquitectura: '02 // STACK HORIZONTAL',
+            calendario: '03 // CALENDARIO OFICIAL',
+            asignaturas: '04 // ASIGNATURAS',
+            'countdown-band': '05 // CUENTA ATRÁS',
+            aimlab: '06 // AIM LAB & TOP 10',
+            geek: '07 // DEV TOOLS & GEEK',
+            terminal: '08 // DAM2 SHELL'
+          };
+          const allTrackIds = Object.keys(chLabels);
+          allTrackIds.forEach(id => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            ScrollTrigger.create({
+              trigger: el, start: 'top 48%', end: 'bottom 48%',
+              onToggle: self => {
+                if (self.isActive) {
+                  navLinks.forEach(a => a.classList.toggle('in-view', a.getAttribute('href') === '#' + id));
+                  railNodes.forEach(n => n.classList.toggle('active', n.dataset.sec === id));
+                  if (chHud && chTxt) {
+                    chHud.classList.toggle('show', id !== 'top');
+                    chTxt.textContent = chLabels[id];
+                    chHud.classList.remove('bump'); void chHud.offsetWidth; chHud.classList.add('bump');
+                  }
+                }
+              }
+            });
+          });
+          return;
+        }
+
+        // 3. Native Fallback if Offline (no CDN)
+        if ('IntersectionObserver' in window) {
+          document.body.classList.add('sr-on');
+          const revObs = new IntersectionObserver((entries) => {
+            entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); revObs.unobserve(en.target); } });
+          }, { threshold: 0.05 });
+          document.querySelectorAll('[data-reveal]').forEach(el => revObs.observe(el));
+
+          const navObs = new IntersectionObserver((entries) => {
+            entries.forEach(en => {
+              if (en.isIntersecting) navLinks.forEach(a => a.classList.toggle('in-view', a.getAttribute('href') === '#' + en.target.id));
+            });
+          }, { threshold: 0.22 });
+          secIds.forEach(id => { const el = document.getElementById(id); if (el) navObs.observe(el); });
+        }
+
+        const ribbonEl = document.getElementById('hazard-ribbon');
+        const colBg = document.getElementById('collage-bg');
+        const colStk = document.getElementById('collage-sticker');
+        let ticking = false;
+        function onScrollFrame() {
+          ticking = false;
+          const y = window.scrollY || document.documentElement.scrollTop || 0;
+          const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+          const pct = Math.round((y / max) * 100);
+          progEl.style.width = ((y / max) * 100).toFixed(2) + '%';
+          const srF = document.getElementById('sr-bar-fill'), srP = document.getElementById('sr-pct');
+          if (srF) srF.style.height = pct + '%';
+          if (srP) srP.textContent = pct + '%';
+          if (floatTop) floatTop.classList.toggle('show', y > 420);
+          if (ribbonEl) ribbonEl.style.backgroundPosition = `${Math.round(y * 0.65)}px 0`;
+          if (colBg && y < 750) colBg.style.transform = `rotate(${(2.1 + y * 0.011).toFixed(2)}deg) translateY(${(y * 0.06).toFixed(1)}px)`;
+          if (colStk && y < 750) colStk.style.transform = `rotate(${(7 - y * 0.022).toFixed(2)}deg) translateY(${(-y * 0.05).toFixed(1)}px)`;
+        }
+        window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScrollFrame); } }, { passive: true });
+        onScrollFrame();
+      }
+
+      if (document.readyState === 'complete') initScrollEngine();
+      else window.addEventListener('load', initScrollEngine);
+
+      // ===== 11. MINI-TERMINAL INTERACTIVA + EASTER EGG MATRIX + STATUS BAR VS CODE =====
+      const termOut = document.getElementById('term-out');
+      const termIn = document.getElementById('term-in');
+      const matrixOv = document.getElementById('matrix-ov');
+      const matrixCanvas = document.getElementById('matrix-canvas');
+      let matrixTimer = null;
+
+      function startMatrix() {
+        matrixOv.classList.add('on');
+        const ctx = matrixCanvas.getContext('2d');
+        matrixCanvas.width = window.innerWidth;
+        matrixCanvas.height = window.innerHeight;
+        const tokens = ['KT', '01', 'val', 'fun', 'SQL', 'TCP', 'C#', 'VM', '0x', '{}', '=>'];
+        const cols = Math.floor(matrixCanvas.width / 26);
+        const drops = Array(cols).fill(1);
+        clearInterval(matrixTimer);
+        matrixTimer = setInterval(() => {
+          ctx.fillStyle = 'rgba(5, 10, 5, 0.14)';
+          ctx.fillRect(0, 0, matrixCanvas.width, matrixCanvas.height);
+          ctx.fillStyle = '#c6ff00';
+          ctx.font = '700 14px JetBrains Mono, monospace';
+          for (let i = 0; i < drops.length; i++) {
+            const txt = tokens[Math.floor(Math.random() * tokens.length)];
+            ctx.fillText(txt, i * 26, drops[i] * 20);
+            if (drops[i] * 20 > matrixCanvas.height && Math.random() > 0.96) drops[i] = 0;
+            drops[i]++;
+          }
+        }, 55);
+      }
+      function stopMatrix() {
+        matrixOv.classList.remove('on');
+        clearInterval(matrixTimer); matrixTimer = null;
+      }
+      matrixOv.addEventListener('click', stopMatrix);
+      window.addEventListener('keydown', e => { if (e.key === 'Escape' && matrixOv.classList.contains('on')) stopMatrix(); });
+
+      function tPrint(cls, txt) {
+        const d = document.createElement('div');
+        d.className = 't-line ' + cls;
+        d.textContent = txt;
+        termOut.appendChild(d);
+        termOut.scrollTop = termOut.scrollHeight;
+      }
+
+      const themeOrder = ['acid', 'editorial', 'dark'];
+      function execTerm(raw) {
+        const c = raw.trim().toLowerCase();
+        if (!c) return;
+        if (c === 'clear') { termOut.innerHTML = ''; return; }
+        tPrint('cmd', 'dam2@shell:~$ ' + raw);
+
+        if (c === 'help') {
+          tPrint('hi', 'Comandos: ls | open <pmdm|ad|di|psp|sge|ipe> | examen | aim | theme | whoami | admin | matrix | clear');
+        } else if (c === 'ls') {
+          tPrint('ok', 'pmdm/   acceso-datos/   interfaces/   psp/   sge/   ipe2/   actividades.json');
+        } else if (c === 'whoami') {
+          tPrint('hi', 'student@2-dam | stack: Kotlin + Java + C# WPF + SQL + TCP | estado: listo para aprobar');
+        } else if (c === 'examen' || c === 'next') {
+          const ev = officialEvents.filter(e => diffDays(e.date) >= 0).sort((a, b) => a.date.localeCompare(b.date))[0];
+          if (ev) {
+            tPrint('hi', `PRÓXIMO: [${typeLabel[ev.type]} · ${ev.sub}] ${ev.title} (${ev.date} · ${dueText(ev.date)})`);
+            document.getElementById('countdown-band').scrollIntoView({ behavior: 'smooth' });
+          } else {
+            tPrint('ok', 'No hay exámenes ni entregas pendientes.');
+          }
+        } else if (c === 'aim') {
+          tPrint('hi', `Saltando a Aim Lab Gridshot... Tu récord actual: ${aimBest} pts.`);
+          document.getElementById('aimlab').scrollIntoView({ behavior: 'smooth' });
+        } else if (c === 'admin') {
+          tPrint('ok', 'Abriendo editor de actividades.json...');
+          document.getElementById('open-admin-btn').click();
+        } else if (c === 'theme' || themeOrder.includes(c)) {
+          const cur = document.body.dataset.theme || 'acid';
+          const nxt = themeOrder.includes(c) ? c : themeOrder[(themeOrder.indexOf(cur) + 1) % themeOrder.length];
+          setTheme(nxt);
+          tPrint('hi', `Paleta cambiada a: ${themeNames[nxt]}`);
+        } else if (c === 'matrix' || c === 'secret') {
+          tPrint('hi', 'Iniciando protocolo Matrix DAM2... (ESC o clic para volver)');
+          startMatrix();
+        } else {
+          const target = c.replace(/^open\s+/, '').replace('ipe2', 'ipe');
+          if (subResources[target]) {
+            tPrint('hi', `Abriendo recursos de ${subResources[target].title}...`);
+            openSubModal(target);
+          } else {
+            tPrint('err', `bash: "${raw}": comando no encontrado. Escribe "help".`);
+          }
+        }
+      }
+
+      termIn.addEventListener('keydown', e => {
+        if (e.key === 'Enter') { execTerm(termIn.value); termIn.value = ''; }
+      });
+      document.querySelectorAll('#cmd-chips .cmd-chip').forEach(btn => btn.addEventListener('click', () => {
+        execTerm(btn.dataset.cmd);
+      }));
+
+      // VS Code Status Bar: theme toggle + live clock
+      document.getElementById('vs-theme').addEventListener('click', () => {
+        const cur = document.body.dataset.theme || 'acid';
+        const nxt = themeOrder[(themeOrder.indexOf(cur) + 1) % themeOrder.length];
+        setTheme(nxt);
+      });
+      function tickVsClock() {
+        const now = new Date();
+        document.getElementById('vs-clock').textContent = `${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())}`;
+      }
+      tickVsClock();
+      setInterval(tickVsClock, 1000);
+    })();
+  </script>
+</body>
+</html>
