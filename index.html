@@ -1602,7 +1602,7 @@ public class Maraton {
       <span class="vs-item branch">git:(main) · DAM2</span>
       <a class="vs-item btn" href="#asignaturas"><span class="vs-dot"></span>PROGRESO: <span id="vs-prog">0%</span></a>
       <a class="vs-item btn" href="#calendario" id="vs-next">PRÓXIMO: ---</a>
-      <a class="vs-item btn" href="#aimlab">AIM BEST: <span id="vs-aim">0</span></a>
+      <a class="vs-item btn" href="#aimlab" id="vs-aim-link">AIM #1: <span id="vs-aim">---</span></a>
     </div>
     <div class="vs-grp">
       <button class="vs-item btn" id="vs-theme" type="button" title="Cambiar paleta">TEMA: ÁCIDO</button>
@@ -1991,12 +1991,26 @@ public class Maraton {
       const LS_AIM = 'dam2_aimlab_best_v1';
       let aimBest = Number(localStorage.getItem(LS_AIM) || 0);
       let globalTop = null;
+      let fbDb = null, fbMods = null, fbUnsub = null, fbLive = false, fbReady = false;
+      const hasFbCfg = Boolean(window.DAM2_FIREBASE_CONFIG && window.DAM2_FIREBASE_CONFIG.apiKey && window.DAM2_FIREBASE_CONFIG.projectId);
       function syncAimBestUI() {
-        const bestVal = Math.max(aimBest, globalTop ? Number(globalTop.score || 0) : 0);
-        document.getElementById('aim-best').textContent = bestVal;
-        document.getElementById('stat-aim-best').textContent = bestVal;
         const vsA = document.getElementById('vs-aim');
-        if (vsA) vsA.textContent = bestVal;
+        const hudBest = document.getElementById('aim-best');
+        const statBest = document.getElementById('stat-aim-best');
+        if (fbLive) {
+          const score = globalTop ? Number(globalTop.score || 0) : 0;
+          if (hudBest) hudBest.textContent = score;
+          if (statBest) statBest.textContent = score;
+          if (vsA) vsA.textContent = globalTop ? `${score} (${globalTop.name})` : '0 · SIN MARCAS';
+        } else if (hasFbCfg && !fbReady) {
+          if (hudBest) hudBest.textContent = '---';
+          if (statBest) statBest.textContent = '---';
+          if (vsA) vsA.textContent = 'CARGANDO...';
+        } else {
+          if (hudBest) hudBest.textContent = aimBest;
+          if (statBest) statBest.textContent = aimBest;
+          if (vsA) vsA.textContent = String(aimBest);
+        }
       }
       syncAimBestUI();
 
@@ -2017,7 +2031,6 @@ public class Maraton {
 
       // ===== 6B. SCOREBOARD GLOBAL (FIREBASE FIRESTORE MODULAR + FALLBACK LOCAL) =====
       const LS_LB = 'dam2_aim_local_lb_v1';
-      let fbDb = null, fbMods = null, fbUnsub = null, fbLive = false;
       let hideDemo = false;
 
       const demoLb = {
@@ -2141,9 +2154,12 @@ public class Maraton {
             renderLeaderboard(rows, false);
           }, () => {
             globalTop = null;
+            fbLive = false;
+            syncAimBestUI();
             showLocalOrDemo();
           });
         } else {
+          syncAimBestUI();
           showLocalOrDemo();
         }
       }
@@ -2152,6 +2168,7 @@ public class Maraton {
         const cfg = window.DAM2_FIREBASE_CONFIG;
         const st = document.getElementById('lb-status');
         if (!cfg || !cfg.apiKey || !cfg.projectId) {
+          fbReady = true;
           st.textContent = 'MODO LOCAL (PEGA TU CONFIG EN firebase-config.js)';
           subscribeLeaderboard();
           return;
@@ -2166,11 +2183,13 @@ public class Maraton {
           fbDb = fsMod.getFirestore(app);
           fbMods = fsMod;
           fbLive = true;
+          fbReady = true;
           st.textContent = 'GLOBAL EN VIVO · FIREBASE';
           st.classList.add('live');
           subscribeLeaderboard();
         } catch {
           fbLive = false;
+          fbReady = true;
           st.textContent = 'MODO LOCAL (OFFLINE)';
           subscribeLeaderboard();
         }
@@ -2977,8 +2996,14 @@ public class Maraton {
             tPrint('ok', 'No hay exámenes ni entregas pendientes.');
           }
         } else if (c === 'aim') {
-          const topStr = globalTop ? ` | Récord global (${aimCfg[aimMode].label}): ${globalTop.name} con ${globalTop.score} pts` : '';
-          tPrint('hi', `Saltando a Aim Lab (${aimCfg[aimMode].label})... Tu mejor marca: ${aimBest} pts${topStr}.`);
+          if (fbLive) {
+            const msg = globalTop
+              ? `Récord global real (${aimCfg[aimMode].label}): ${globalTop.name} con ${globalTop.score} pts (${globalTop.acc}% · ${globalTop.ms}ms)`
+              : `Récord global real (${aimCfg[aimMode].label}): sin puntuaciones guardadas aún en Firebase`;
+            tPrint('hi', `Saltando a Aim Lab... ${msg}.`);
+          } else {
+            tPrint('hi', `Saltando a Aim Lab (${aimCfg[aimMode].label})... Tu mejor marca local: ${aimBest} pts.`);
+          }
           if (lenisInst) lenisInst.scrollTo('#aimlab', { offset: -54 });
           else document.getElementById('aimlab').scrollIntoView({ behavior: 'smooth' });
         } else if (c === 'theme' || themeOrder.includes(c)) {
