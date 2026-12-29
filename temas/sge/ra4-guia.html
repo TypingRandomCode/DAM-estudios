@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SGE · RA-4 — Implantación Odoo, Metodología, ORM/XML/QWeb 18-19 y Defensa Oral</title>
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg?v=2" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../dam2-neobrutal.css" />
+  <script src="../dam2-neobrutal.js" data-back="../../asignatura.html?id=sge" data-back-label="← VOLVER A SGE (RA-4)" data-tag="SGE · RA-4 · IMPLANTACIÓN Y DEFENSA ORAL"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html { font-size: 16px; scroll-behavior: smooth; }
+    body { margin: 0; line-height: 1.6; min-height: 100vh; }
+    button, input, select { font-family: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 3px solid var(--nb-accent-2); outline-offset: 2px; }
+
+    .app-frame { display: grid; grid-template-columns: 276px minmax(0, 1fr); min-height: calc(100vh - 46px); }
+    body.focus-mode .app-frame { grid-template-columns: minmax(0, 1fr); }
+    body.focus-mode .rail { display: none; }
+    body.focus-mode .stage-inner { max-width: 900px; }
+
+    .rail {
+      position: sticky; top: 46px; height: calc(100vh - 46px); overflow-y: auto;
+      padding: 1.1rem 0.95rem 1.5rem; display: flex; flex-direction: column; gap: 1rem; z-index: 30;
+    }
+    .rail-brand { display: flex; align-items: center; gap: 0.65rem; padding: 0.3rem; }
+    .rail-logo {
+      width: 38px; height: 38px; display: grid; place-items: center;
+      background: var(--nb-accent); color: #111111; border: 2.5px solid var(--nb-border);
+      box-shadow: 3px 3px 0 var(--nb-accent-2); font-family: 'Archivo Black', sans-serif; font-size: 0.88rem;
+    }
+    .rail-title { font-family: 'Archivo Black', sans-serif; font-size: 0.92rem; line-height: 1.1; }
+    .rail-sub { font-family: 'Space Mono', monospace; font-size: 0.67rem; color: var(--text-muted); }
+
+    .xp-card {
+      background: var(--nb-surface-alt); border: 2.5px solid var(--nb-border); box-shadow: 4px 4px 0 var(--nb-border);
+      padding: 0.75rem; display: flex; flex-direction: column; gap: 0.45rem;
+    }
+    .xp-top { display: flex; justify-content: space-between; align-items: baseline; font-family: 'Space Mono', monospace; font-weight: 800; font-size: 0.78rem; }
+    .xp-bar { height: 12px; border: 2px solid var(--nb-border); background: var(--nb-bg); overflow: hidden; }
+    .xp-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--nb-accent-2), var(--nb-accent)); transition: width 260ms ease; }
+    .xp-sub { font-family: 'Space Mono', monospace; font-size: 0.66rem; color: var(--text-muted); }
+
+    .rail-label { font-family: 'Space Mono', monospace; font-size: 0.66rem; font-weight: 800; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.35rem; }
+    .nav-list { display: flex; flex-direction: column; gap: 0.34rem; }
+    .nav-item {
+      width: 100%; display: flex; align-items: center; gap: 0.55rem; padding: 0.48rem 0.6rem;
+      background: transparent; color: var(--text); text-align: left; font-size: 0.82rem; font-weight: 700;
+      transition: transform 90ms ease;
+    }
+    .nav-badge {
+      width: 24px; height: 24px; flex-shrink: 0; display: grid; place-items: center;
+      background: var(--nb-ink); color: var(--nb-accent); font-family: 'Space Mono', monospace; font-size: 0.7rem; font-weight: 800;
+    }
+    .nav-text { flex: 1; min-width: 0; line-height: 1.2; }
+    .nav-stat { font-family: 'Space Mono', monospace; font-size: 0.66rem; opacity: 0.8; }
+
+    .main-col { min-width: 0; display: flex; flex-direction: column; }
+    .topbar {
+      position: sticky; top: 46px; z-index: 25;
+      padding: 0.62rem 1.2rem; display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap;
+    }
+    .search-box { position: relative; flex: 1; min-width: 210px; max-width: 440px; }
+    .search-box input { width: 100%; padding: 0.46rem 0.75rem; font-size: 0.84rem; font-weight: 600; }
+    .search-results {
+      position: absolute; top: calc(100% + 6px); left: 0; right: 0; max-height: 300px; overflow-y: auto;
+      background: var(--nb-surface); border: 2.5px solid var(--nb-border); box-shadow: 6px 6px 0 var(--nb-border);
+      display: none; z-index: 60;
+    }
+    .search-results.open { display: block; }
+    .search-hit {
+      width: 100%; text-align: left; padding: 0.55rem 0.75rem; background: transparent; color: var(--text);
+      border: 0; border-bottom: 1.5px solid var(--nb-border); display: flex; justify-content: space-between; gap: 0.5rem; font-size: 0.8rem;
+    }
+    .search-hit:hover { background: var(--nb-accent); color: #111111; }
+
+    .tb-actions { display: flex; align-items: center; gap: 0.45rem; margin-left: auto; flex-wrap: wrap; }
+    .pill-btn {
+      padding: 0.36rem 0.68rem; font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 800;
+      text-transform: uppercase; background: var(--nb-surface); color: var(--nb-ink);
+    }
+    .pill-btn.running { background: var(--nb-accent-2) !important; color: #ffffff !important; }
+
+    .stage { padding: 1.5rem 1.35rem 4rem; }
+    .stage-inner { max-width: 1020px; margin: 0 auto; }
+    .view { display: none; animation: fadeIn 180ms ease; }
+    .view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .hero-panel { padding: 1.7rem 1.85rem; margin-bottom: 1.4rem; }
+    .hero-panel h1 { margin: 0.45rem 0 0.55rem; font-size: clamp(1.55rem, 3.1vw, 2.3rem); line-height: 1.05; }
+    .hero-panel p { margin: 0; font-size: 0.96rem; max-width: 68ch; }
+    .chips { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+    .chip { padding: 0.18rem 0.55rem; font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 800; }
+
+    .bento { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 1rem; margin-top: 1.2rem; }
+    .bento-card { padding: 1.15rem; display: flex; flex-direction: column; gap: 0.5rem; text-align: left; color: var(--text); }
+    .bento-card h3 { margin: 0; font-family: 'Archivo Black', sans-serif; font-size: 1.02rem; }
+    .bento-card p { margin: 0; font-size: 0.85rem; color: var(--text-soft); flex: 1; }
+    .bento-foot { display: flex; justify-content: space-between; align-items: center; font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 800; margin-top: 0.4rem; }
+
+    .chunk { padding: 1.35rem 1.45rem; margin-bottom: 1.2rem; }
+    .chunk-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.8rem; flex-wrap: wrap; margin-bottom: 0.8rem; }
+    .chunk-kicker { font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 800; text-transform: uppercase; color: var(--text-muted); display: block; }
+    .chunk-title { margin: 0.15rem 0 0; font-size: 1.22rem; line-height: 1.15; }
+    .done-btn {
+      padding: 0.34rem 0.68rem; font-family: 'Space Mono', monospace; font-size: 0.7rem; font-weight: 800;
+      background: var(--nb-surface-alt); color: var(--nb-ink); border: 2px solid var(--nb-border); box-shadow: 2px 2px 0 var(--nb-border);
+    }
+    .done-btn.is-done { background: var(--nb-accent); color: #111111; }
+
+    .g2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 0.9rem; margin: 0.75rem 0; }
+    .g3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.8rem; margin: 0.75rem 0; }
+    .card-sm { padding: 0.95rem 1rem; }
+    .card-sm h4 { margin: 0 0 0.35rem; font-family: 'Archivo Black', sans-serif; font-size: 0.94rem; }
+    .card-sm p, .card-sm li { margin: 0; font-size: 0.86rem; color: var(--text-soft); }
+    .card-sm ul { margin: 0.35rem 0 0; padding-left: 1.1rem; }
+
+    .alert { padding: 0.85rem 1rem; margin: 0.85rem 0; font-size: 0.88rem; }
+    .alert strong { font-weight: 800; }
+
+    .code-win { margin: 0.85rem 0; overflow: hidden; }
+    .code-bar {
+      padding: 0.45rem 0.85rem; display: flex; justify-content: space-between; align-items: center;
+      font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 700; color: #f4f4f0;
+    }
+    .copy-btn {
+      padding: 0.2rem 0.55rem; background: var(--nb-accent); color: #111111;
+      border: 2px solid #000000; font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 800;
+    }
+    .code-win pre {
+      margin: 0; padding: 0.95rem 1rem; overflow-x: auto; font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem; line-height: 1.55; color: #f4f4f0;
+    }
+
+    .tbl-wrap { overflow-x: auto; margin: 0.85rem 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { padding: 0.58rem 0.72rem; text-align: left; border: 2px solid var(--nb-border); vertical-align: top; }
+
+    .lab { padding: 1.05rem; margin: 0.9rem 0; }
+    .lab-head { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.7rem; }
+    .lab-title { font-family: 'Space Mono', monospace; font-size: 0.74rem; font-weight: 800; text-transform: uppercase; background: #111111; color: var(--nb-accent); padding: 0.2rem 0.55rem; }
+    .lab-btns { display: flex; gap: 0.45rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+    .btn { padding: 0.42rem 0.78rem; font-size: 0.76rem; background: var(--nb-surface); color: var(--nb-ink); }
+    .lab-out {
+      padding: 0.9rem 1rem; background: #111111; color: #f4f4f0; border: 2.5px solid var(--nb-border);
+      font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; line-height: 1.55; white-space: pre-wrap;
+    }
+    .lab-out .hi { color: #c6ff00; font-weight: 700; }
+    .lab-out .err { color: #ff6b4a; font-weight: 700; }
+    .lab-out .ok { color: #4ade80; font-weight: 700; }
+
+    .matrix-2x2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; margin-bottom: 0.75rem; }
+    .mx-cell { padding: 0.75rem; border: 2.5px solid var(--nb-border); background: var(--nb-surface); text-align: left; }
+    .mx-cell.hi-win { background: var(--nb-accent); color: #111111; }
+    .mx-cell h4 { margin: 0 0 0.25rem; font-family: 'Archivo Black', sans-serif; font-size: 0.86rem; text-transform: uppercase; }
+    .mx-cell p { margin: 0; font-size: 0.78rem; }
+
+    .oral-nav { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+    .oral-pill { padding: 0.3rem 0.55rem; border: 2px solid var(--nb-border); background: var(--nb-surface); color: var(--nb-ink); font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 800; }
+    .oral-pill.active { background: var(--nb-accent); color: #111111; }
+
+    .fc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.85rem; margin: 0.85rem 0; }
+    .fc { perspective: 900px; height: 158px; cursor: pointer; background: transparent; border: 0; padding: 0; text-align: left; }
+    .fc-inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 380ms cubic-bezier(.2,.8,.2,1); }
+    .fc.flipped .fc-inner { transform: rotateY(180deg); }
+    .fc-face {
+      position: absolute; inset: 0; backface-visibility: hidden; padding: 0.9rem;
+      display: flex; flex-direction: column; justify-content: space-between;
+      border: 2.5px solid var(--nb-border); box-shadow: 4px 4px 0 var(--nb-border);
+    }
+    .fc-front { background: var(--nb-surface); color: var(--nb-ink); }
+    .fc-back { background: #111111; color: #f4f4f0; transform: rotateY(180deg); }
+    .fc-tag { font-family: 'Space Mono', monospace; font-size: 0.64rem; font-weight: 800; text-transform: uppercase; opacity: 0.75; }
+    .fc-q { font-weight: 800; font-size: 0.88rem; line-height: 1.3; }
+    .fc-a { font-size: 0.82rem; line-height: 1.38; color: var(--nb-accent); font-weight: 700; }
+
+    .quiz-box { display: flex; flex-direction: column; gap: 0.85rem; margin-top: 0.7rem; }
+    .q-card { padding: 1rem; border: 2.5px solid var(--nb-border); background: var(--nb-surface); box-shadow: 4px 4px 0 var(--nb-border); }
+    .q-stem { font-weight: 800; font-size: 0.92rem; margin: 0 0 0.65rem; }
+    .q-opts { display: grid; gap: 0.45rem; }
+    .q-opt {
+      width: 100%; text-align: left; padding: 0.55rem 0.75rem; font-size: 0.84rem; font-weight: 600;
+      background: var(--nb-surface-alt); color: var(--nb-ink); border: 2px solid var(--nb-border);
+    }
+    .q-opt:hover:not(:disabled) { background: var(--nb-accent); color: #111111; }
+    .q-opt.ok { background: #c6ff00 !important; color: #111111 !important; font-weight: 800; }
+    .q-opt.bad { background: #ff4500 !important; color: #ffffff !important; }
+    .q-fb { margin-top: 0.55rem; font-size: 0.82rem; font-weight: 700; display: none; padding: 0.48rem 0.65rem; border-left: 4px solid var(--nb-border); background: var(--nb-surface-alt); }
+    .q-fb.show { display: block; }
+
+    .mod-footer { display: flex; justify-content: space-between; align-items: center; gap: 0.7rem; flex-wrap: wrap; margin-top: 1.4rem; padding-top: 1rem; border-top: 2.5px solid var(--nb-border); }
+    .mob-menu-btn { display: none; }
+    .sr-ref { font-size: 0.76rem; color: var(--text-muted); margin-top: 0.75rem; border-top: 1.5px dashed var(--nb-border); padding-top: 0.55rem; }
+    .sr-ref a { color: inherit; font-weight: 700; }
+
+    @media (max-width: 900px) {
+      .app-frame { grid-template-columns: 1fr; }
+      .rail { position: fixed; left: 0; top: 46px; bottom: 0; width: 280px; transform: translateX(-105%); transition: transform 180ms ease; z-index: 60; }
+      .rail.open { transform: translateX(0); }
+      .mob-menu-btn { display: inline-flex; }
+      .stage { padding: 1rem 0.85rem 3.5rem; }
+      .hero-panel { padding: 1.2rem; }
+      .chunk { padding: 1.05rem; }
+      .matrix-2x2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-frame">
+    <aside class="rail" id="rail" aria-label="Navegación de módulos SGE RA-4">
+      <div class="rail-brand">
+        <div class="rail-logo">RA4</div>
+        <div>
+          <div class="rail-title">SGE · RA-4</div>
+          <div class="rail-sub">IMPLANTACIÓN + ORAL</div>
+        </div>
+      </div>
+
+      <div class="xp-card">
+        <div class="xp-top"><span>PROGRESO RA-4</span><span id="xp-val">0 XP</span></div>
+        <div class="xp-bar"><div class="xp-fill" id="xp-fill"></div></div>
+        <div class="xp-sub" id="xp-sub">0 de 24 bloques dominados</div>
+      </div>
+
+      <div>
+        <div class="rail-label">Mapa de Módulos (0–7)</div>
+        <div class="nav-list">
+          <button class="nav-item active" data-view="home" type="button"><span class="nav-badge">0</span><span class="nav-text">Panel Bento RA-4</span></button>
+          <button class="nav-item" data-view="m1" type="button"><span class="nav-badge">1</span><span class="nav-text">Empresa, Módulos y Fracasos</span><span class="nav-stat" data-stat="m1">0/4</span></button>
+          <button class="nav-item" data-view="m2" type="button"><span class="nav-badge">2</span><span class="nav-text">Metodología Odoo, SPoC y ROI</span><span class="nav-stat" data-stat="m2">0/4</span></button>
+          <button class="nav-item" data-view="m3" type="button"><span class="nav-badge">3</span><span class="nav-text">Deuda Técnica y 5 Casos</span><span class="nav-stat" data-stat="m3">0/4</span></button>
+          <button class="nav-item" data-view="m4" type="button"><span class="nav-badge">4</span><span class="nav-text">ORM, XML &lt;list&gt; y QWeb</span><span class="nav-stat" data-stat="m4">0/4</span></button>
+          <button class="nav-item" data-view="m5" type="button"><span class="nav-badge">5</span><span class="nav-text">Supuesto e Integraciones</span><span class="nav-stat" data-stat="m5">0/4</span></button>
+          <button class="nav-item" data-view="m6" type="button"><span class="nav-badge">6</span><span class="nav-text">Defensa Oral (18 Preguntas)</span><span class="nav-stat" data-stat="m6">0/4</span></button>
+          <button class="nav-item" data-view="m7" type="button"><span class="nav-badge">7</span><span class="nav-text">Chuleta + Examen 20 Q</span></button>
+        </div>
+      </div>
+
+      <div style="margin-top:auto;">
+        <a class="btn primary" href="./ra4-ejercicios.html" style="display:block;text-align:center;text-decoration:none;width:100%;">IR A 20 EJERCICIOS →</a>
+      </div>
+    </aside>
+
+    <div class="main-col">
+      <header class="topbar">
+        <button class="pill-btn mob-menu-btn" id="btn-menu" type="button">☰ TEMAS</button>
+        <div class="search-box">
+          <input id="search-input" type="search" placeholder="Buscar en SGE RA-4 (atajo /): SPoC, deuda técnica, <list>, t-out, x_, SEPA, Redsys, oral, stock..." autocomplete="off" />
+          <div class="search-results" id="search-results"></div>
+        </div>
+        <div class="tb-actions">
+          <button class="pill-btn" id="btn-pomo" type="button" title="Sprint TDAH 10 min (doble clic reinicia)">⏱ <span id="pomo-txt">10:00</span></button>
+          <button class="pill-btn" id="btn-focus" type="button">MODO FOCO</button>
+          <button class="pill-btn" id="btn-resume" type="button">REANUDAR</button>
+        </div>
+      </header>
+
+      <main class="stage">
+        <div class="stage-inner">
+
+          <!-- ==================== HOME ==================== -->
+          <section class="view active" id="view-home">
+            <div class="hero-panel">
+              <div class="chips">
+                <span class="chip">SGE · RA-4 · ADAPTACIÓN DE UN SGE</span>
+                <span class="chip">UD4 + METODOLOGÍA ODOO (83 P.) + SUPUESTO + 18 PREGUNTAS ORAL</span>
+                <span class="chip">ACTUALIZADO ODOO 18/19 (&lt;list&gt; · t-out · REDSYS 19)</span>
+              </div>
+              <h1>Implantación de Odoo, Metodología, ORM/XML y Defensa Oral</h1>
+              <p>Todo el bloque final de <strong>SGE RA-4</strong> unificado y actualizado a Odoo 18/19: <strong>UD4</strong>, el libro completo de <strong>Metodología de Implantación de Odoo</strong>, los <strong>7 epígrafes del Supuesto Empresarial (5 pts)</strong> y el <strong>Entrenador interactivo de las 18 preguntas oficiales de la Defensa Oral (5 pts)</strong>.</p>
+              <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:1rem;">
+                <button class="btn primary" data-goto="m1" type="button">EMPEZAR POR MÓDULO 01 →</button>
+                <button class="btn" data-goto="m6" type="button">ENTRENAR 18 PREGUNTAS ORAL →</button>
+                <a class="btn" href="./ra4-ejercicios.html" style="text-decoration:none;">20 EJERCICIOS + PLANTILLA PDF</a>
+              </div>
+            </div>
+
+            <div class="bento">
+              <button class="bento-card" data-goto="m1" type="button">
+                <span class="chip">MÓDULO 01 · UD4 FUNDAMENTOS</span>
+                <h3>Tipos de Empresa, Módulos, Usabilidad y 13 Causas de Fracaso</h3>
+                <p>5 sectores, 3 tamaños, ciclo en 6 fases, 6 reglas de usabilidad y los 13 errores habituales que tumban una implantación ERP + <strong>Selector de Módulos</strong>.</p>
+                <div class="bento-foot"><span>4 bloques · 1 sim</span><span data-stat="m1">0/4</span></div>
+              </button>
+              <button class="bento-card" data-goto="m2" type="button">
+                <span class="chip">MÓDULO 02 · METODOLOGÍA ODOO</span>
+                <h3>Roles (SPoC), Fases (10/5/80/5 %) y Matriz Digital</h3>
+                <p>Por qué Odoo supera el 95 % de éxito, el rol decisivo del <strong>SPoC</strong> (autoridad y tiempo), ROI/GAP, Go-Live y <strong>Matriz de Oportunidades Digitales</strong>.</p>
+                <div class="bento-foot"><span>4 bloques · 1 sim</span><span data-stat="m2">0/4</span></div>
+              </button>
+              <button class="bento-card" data-goto="m3" type="button">
+                <span class="chip">MÓDULO 03 · RETOS Y 5 CASOS</span>
+                <h3>Deuda Técnica (25 %/año), 4 Tácticas, Gestión del Cambio y Casos</h3>
+                <p>Minimizar desarrollo a medida (caso <em>Mecatis</em>), no importar historial (<em>Ibbeo</em>), 4 perfiles de personalidad y <strong>Simulador de los 5 Casos Prácticos</strong>.</p>
+                <div class="bento-foot"><span>4 bloques · 1 sim</span><span data-stat="m3">0/4</span></div>
+              </button>
+              <button class="bento-card" data-goto="m4" type="button">
+                <span class="chip">MÓDULO 04 · ORM, XML Y QWEB 18/19</span>
+                <h3><code>&lt;list&gt;</code> (adiós <code>&lt;tree&gt;</code>), Campos <code>x_</code>, <code>t-out</code> y SQL Seguro</h3>
+                <p>Correcciones obligatorias de Odoo 18/19 sobre UD4: herencia <code>inherit_id</code> + <code>xpath</code>, <code>_read_group()</code>, riesgos de SQL directo y <strong>Validador de Código</strong>.</p>
+                <div class="bento-foot"><span>4 bloques · 1 sim</span><span data-stat="m4">0/4</span></div>
+              </button>
+              <button class="bento-card" data-goto="m5" type="button">
+                <span class="chip">MÓDULO 05 · SUPUESTO E INTEGRACIONES</span>
+                <h3>Variantes, Pasarelas (Redsys 19), SEPA, EDI, Webhooks y Stock</h3>
+                <p>Epígrafe 5 del supuesto (web, variantes, fichaje Kiosk, gastos OCR), SEPA <code>pain.001</code>, <code>l10n_es_edi_verifactu</code>, Shopify/Amazon y <strong>Simulador Pedido sin Stock</strong>.</p>
+                <div class="bento-foot"><span>4 bloques · 1 sim</span><span data-stat="m5">0/4</span></div>
+              </button>
+              <button class="bento-card" data-goto="m6" type="button">
+                <span class="chip">MÓDULO 06 · DEFENSA ORAL (5 PTS)</span>
+                <h3>Entrenador Interactivo de las 18 Preguntas Reales (Palomeras)</h3>
+                <p>Todas las 18 preguntas oficiales del guión de defensa oral individual con respuesta técnica de 10, estructura de memoria PDF y 6 flashcards clave.</p>
+                <div class="bento-foot"><span>18 preguntas · 1 sim</span><span data-stat="m6">0/4</span></div>
+              </button>
+              <button class="bento-card" data-goto="m7" type="button">
+                <span class="chip">MÓDULO 07 · REPASO GLOBAL</span>
+                <h3>Top 12 Trampas SGE RA-4 + Examen Global (20 Q)</h3>
+                <p>Las 12 correcciones y principios clave de implantación + simulacro mezclable de 20 preguntas con explicación inmediata.</p>
+                <div class="bento-foot"><span>Chuleta + Test 20 Q</span><span>ABRIR →</span></div>
+              </button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 1: TIPOS DE EMPRESA, MÓDULOS, USABILIDAD Y FRACASOS ==================== -->
+          <section class="view" id="view-m1">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 01 · UD4 DIAP. 3–8 Y 15</span><span class="chip">SECTORES · 6 FASES · USABILIDAD · 13 FRACASOS</span><span class="chip">~7 MIN</span></div>
+              <h1>Tipos de Empresa, Selección de Módulos, Usabilidad y Fracasos ERP</h1>
+              <p>Antes de abrir Odoo hay que mapear qué empresa tenemos delante, qué módulos resuelven sus procesos críticos, qué hace usable el ERP y cuáles son los <strong>13 errores clásicos que hunden una implantación</strong>.</p>
+            </div>
+
+            <article class="chunk" data-block="m1:1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 1.1 · Clasificación y Necesidades</span><h2 class="chunk-title">5 Sectores, 3 Tamaños y Selección de Módulos en 5 Pasos</h2></div>
+                <button class="done-btn" data-done="m1:1" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Tipo de empresa (actividad)</th><th>Módulos ERP-CRM prioritarios</th><th>Enfoque por tamaño</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>Comercial / Distribución</strong></td><td>CRM, Ventas, Compras, Facturación, Inventario</td><td><strong>Pequeña:</strong> centralizar ventas, compras y facturación.</td></tr>
+                    <tr><td><strong>Industrial / Producción</strong></td><td>Fabricación (MRP), Calidad, Mantenimiento, Inventario</td><td><strong>Mediana:</strong> control avanzado stock, CRM completo, informes.</td></tr>
+                    <tr><td><strong>Servicios / Consultoría</strong></td><td>CRM, Proyectos, Facturación, Partes de horas</td><td><strong>Grande:</strong> integraciones externas, personalización mínima y BI.</td></tr>
+                    <tr><td><strong>Hostelería / Retail</strong></td><td>Punto de Venta (TPV), Inventario, Compras</td><td rowspan="2"><strong>5 necesidades comunes:</strong> unificación de datos, automatización, trazabilidad, informes tiempo real y conectividad externa.</td></tr>
+                    <tr><td><strong>E-commerce</strong></td><td>Sitio web, eCommerce, CRM, Inventario, Pasarelas</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m1:2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 1.2 · Ciclo de Implantación y Usabilidad</span><h2 class="chunk-title">6 Fases de Despliegue, 6 Criterios de Usabilidad y 13 Causas de Fracaso</h2></div>
+                <button class="done-btn" data-done="m1:2" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4>6 Fases (Slide 7) + 6 Claves de Usabilidad (Slide 8)</h4>
+                  <ul>
+                    <li><strong>Fases:</strong> 1) Preparación inicial (análisis/alcance) → 2) Infraestructura (propia/Cloud SaaS/PaaS) → 3) Instalación → 4) Parametrización y migración → 5) Producción (formación/puesta en marcha) → 6) Soporte/Helpdesk.</li>
+                    <li><strong>Usabilidad:</strong> personalización de pantallas, búsquedas potentes, <strong>alta sin salir de pantalla actual</strong>, avisos de actividades, ayuda contextual y coherencia visual.</li>
+                  </ul>
+                </div>
+                <div class="card-sm">
+                  <h4>Los 13 Errores que Provocan el Fracaso (Slide 15)</h4>
+                  <ul>
+                    <li>Partner no cualificado · Elección errónea del software · Implantar sin reingeniería de procesos.</li>
+                    <li>Enfoque solo técnico (olvidar negocio) · Expectativas irreales · Objetivos indefinidos · Falta de liderazgo.</li>
+                    <li>Mala gestión del cambio · Comunicación ausente · <strong>Elección errónea de los key users</strong> · Baja implicación · Resistencia al cambio · Mala formación.</li>
+                  </ul>
+                </div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m1:3">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 1.3 · Simulador 1</span><h2 class="chunk-title">Arquitecto de Módulos y Detector de Riesgo ERP</h2></div>
+                <button class="done-btn" data-done="m1:3" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="lab">
+                <div class="lab-head"><span class="lab-title">SIMULADOR 1 · MAPA DE MÓDULOS POR EMPRESA (SUPUESTO RA-4)</span></div>
+                <div class="lab-btns" id="emp-btns">
+                  <button class="btn primary" data-ep="ecom" type="button">Tienda Online + Física</button>
+                  <button class="btn" data-ep="serv" type="button">Consultora Software DAM</button>
+                  <button class="btn" data-ep="ind" type="button">Fábrica Muebles</button>
+                  <button class="btn" data-ep="fail" type="button">Autopsia: ¿por qué fracasa el 50 %?</button>
+                </div>
+                <div class="lab-out" id="emp-out"></div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m1:4">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 1.4 · Mini-Quiz M1</span><h2 class="chunk-title">Comprobación de sectores, usabilidad y riesgos ERP</h2></div>
+                <button class="done-btn" data-done="m1:4" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="quiz-box" id="quiz-m1"></div>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-goto="home" type="button">← PANEL BENTO</button>
+              <button class="btn primary" data-goto="m2" type="button">MÓDULO 02: METODOLOGÍA ODOO Y SPOC →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 2: METODOLOGÍA DE IMPLANTACIÓN ODOO ==================== -->
+          <section class="view" id="view-m2">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 02 · METODOLOGÍA ODOO (PÁGS. 1–40)</span><span class="chip">ÉXITO · SPOC · FASES 10/5/80/5 % · MATRIZ DIGITAL</span><span class="chip">~8 MIN</span></div>
+              <h1>Metodología Oficial de Implantación Odoo: Roles, Fases y ROI</h1>
+              <p>Más del <strong>50 % de implantaciones ERP tradicionales fracasan</strong> por sobrecostes y retrasos. Odoo supera el <strong>95 % de éxito</strong> aplicando una regla férrea: <strong>entregar a tiempo y dentro del presupuesto ciñéndose al estándar</strong>.</p>
+            </div>
+
+            <article class="chunk" data-block="m2:1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 2.1 · Roles en el Proyecto (Odoo vs Cliente)</span><h2 class="chunk-title">Jefe de Proyecto «Múltiples Sombreros» y el Poder del SPoC</h2></div>
+                <button class="done-btn" data-done="m2:1" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4>Equipo Odoo (Evitar «demasiados cocineros»)</h4>
+                  <ul>
+                    <li><strong>Jefe de Proyecto:</strong> une 3 roles (gestor + analista de negocio + experto en producto). Configura Odoo/Studio y desafía peticiones.</li>
+                    <li><strong>Director de Proyecto:</strong> solo en grandes proyectos políticos (comité directivo).</li>
+                    <li><strong>Experto en Aplicaciones:</strong> realiza <em>revisiones por pares</em> (análisis GAP) desde fuera para ser objetivo.</li>
+                    <li><strong>Desarrollador:</strong> solo entra si el código a medida es <strong>estrictamente imprescindible</strong> (&lt;50 usuarios suelen ir 100 % estándar).</li>
+                  </ul>
+                </div>
+                <div class="card-sm">
+                  <h4>Equipo Cliente (El SPoC decide el éxito)</h4>
+                  <ul>
+                    <li><strong>SPoC (Punto de Contacto Único):</strong> «superusuario» aliado del cliente. Debe cumplir <strong>2 condiciones obligatorias: disponibilidad de tiempo + autoridad para decidir</strong> (sin pedir permiso a un comité por cada detalle).</li>
+                    <li><strong>Usuarios clave (Key Users):</strong> validan requisitos en su departamento.</li>
+                    <li><strong>Patrocinador (CEO/CFO):</strong> financia y apoya el cambio cuando llegan quejas.</li>
+                  </ul>
+                </div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m2:2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 2.2 · Las 5 Fases QuickStart</span><h2 class="chunk-title">Reparto de Esfuerzo: 10 % ROI · 5 % Kick-Off · 80 % Aplicación · 5 % Go-Live</h2></div>
+                <button class="done-btn" data-done="m2:2" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Fase</th><th>Tiempo</th><th>Objetivo crítico y truco oficial</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>1. Análisis del ROI / GAP</strong></td><td><strong>10 %</strong></td><td>Entrevistas con usuarios clave, POC (demo), presupuesto/plan y revisión por pares. <em>(En proyectos &lt;4 meses se hace dentro del arranque).</em></td></tr>
+                    <tr><td><strong>2. Pistoletazo de salida (Kick-Off)</strong></td><td><strong>5 %</strong></td><td>Alinear metodología con SPoC, fijar expectativas realistas («si prometes menos, cumples más») y formación inicial.</td></tr>
+                    <tr><td><strong>3. Aplicación (Implantación)</strong></td><td><strong>80 %</strong></td><td>Ciclos cortos semanales: configuración + migración de maestros + validación por el SPoC. <strong>El cliente maneja el ratón y escribe su manual.</strong></td></tr>
+                    <tr><td><strong>4. Go-Live</strong></td><td><strong>5 %</strong> <em>(10–15 % grandes)</em></td><td>Formación final y corrección rápida. <strong>Evitar retrasar la fecha de lanzamiento</strong> (perder impulso dispara costes).</td></tr>
+                    <tr><td><strong>5. Segundo despliegue + Informe Progreso</strong></td><td>Variable</td><td>Al mes del Go-Live se reevalúan desarrollos aplazados (el 50 % ya ni se piden!) y se presentan oportunidades con la <strong>Matriz Digital</strong>.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m2:3">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 2.3 · Simulador 2 (Págs. 40–42 del Libro)</span><h2 class="chunk-title">Matriz Interactiva de Oportunidades Digitales</h2></div>
+                <button class="done-btn" data-done="m2:3" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="lab">
+                <div class="lab-head"><span class="lab-title">SIMULADOR 2 · IMPACTO POTENCIAL × FACILIDAD DE TRANSFORMACIÓN</span></div>
+                <div class="matrix-2x2">
+                  <button class="mx-cell" data-mx="gc" type="button"><h4>GAME CHANGERS</h4><p>Alto impacto · Baja facilidad (complejo)</p></button>
+                  <button class="mx-cell hi-win" data-mx="qw" type="button"><h4>QUICK WINS (1.ª PRIORIDAD!)</h4><p>Alto impacto · Alta facilidad</p></button>
+                  <button class="mx-cell" data-mx="av" type="button"><h4>TO AVOID (EVITAR)</h4><p>Bajo impacto · Baja facilidad</p></button>
+                  <button class="mx-cell" data-mx="ft" type="button"><h4>FINE TUNING (AJUSTE FINO)</h4><p>Bajo impacto · Alta facilidad</p></button>
+                </div>
+                <div class="lab-out" id="mx-out"></div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m2:4">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 2.4 · Mini-Quiz M2</span><h2 class="chunk-title">Comprobación de Metodología Odoo, Roles y Fases</h2></div>
+                <button class="done-btn" data-done="m2:4" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="quiz-box" id="quiz-m2"></div>
+              <p class="sr-ref">Fuente oficial: <a href="https://www.odoo.com/es_ES/slides/all/tag/implementation-methodology" target="_blank" rel="noopener">Odoo Implementation Methodology (eLearning)</a></p>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-goto="m1" type="button">← MÓDULO 01</button>
+              <button class="btn primary" data-goto="m3" type="button">MÓDULO 03: DEUDA TÉCNICA Y 5 CASOS →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 3: DEUDA TÉCNICA, 4 TÁCTICAS Y 5 CASOS ==================== -->
+          <section class="view" id="view-m3">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 03 · METODOLOGÍA (PÁGS. 41–76)</span><span class="chip">DEUDA 25 % · 4 TÁCTICAS · GESTIÓN DEL CAMBIO · 5 CASOS</span><span class="chip">~7 MIN</span></div>
+              <h1>Deuda Técnica, 4 Tácticas contra Desarrollo a Medida y 5 Casos</h1>
+              <p>Las reglas más contraintuitivas (y más preguntadas) del libro de Odoo: <strong>por qué decir «no» al cliente a corto plazo salva el proyecto a largo plazo</strong>.</p>
+            </div>
+
+            <article class="chunk" data-block="m3:1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 3.1 · 5 Reglas de Oro del Libro de Odoo</span><h2 class="chunk-title">Deuda Técnica del 25 % Anual, Historial, Documentación y 4 Tácticas</h2></div>
+                <button class="done-btn" data-done="m3:1" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4>Por qué ceñirse al estándar («Stick to standard»)</h4>
+                  <ul>
+                    <li><strong>Deuda técnica = ~25 %/año</strong> del coste de desarrollo (~17 % mantenimiento + ~8 % migraciones). La complejidad crece <strong>exponencialmente</strong> (caso <em>Mecatis</em>: 59 módulos → pasaron a Odoo Online estándar y bajaron costes 10×!).</li>
+                    <li><strong>Satisfacción a corto plazo ≠ KPI:</strong> el CEO quiere plazo y presupuesto; el usuario clave quiere funciones extra.</li>
+                    <li><strong>No importar 7 años de historial:</strong> importar solo <strong>datos maestros + saldos iniciales</strong> (caso <em>Ibbeo</em>: 2,5 semanas vs 2 meses).</li>
+                    <li><strong>El cliente escribe su propio manual:</strong> asegura que el SPoC domina los flujos con su propia terminología.</li>
+                  </ul>
+                </div>
+                <div class="card-sm">
+                  <h4>Las 4 Tácticas ante peticiones a medida + 4 Perfiles</h4>
+                  <ul>
+                    <li><strong>4 Tácticas:</strong> 1) ¿Es realmente necesario (lo tenía en su antiguo ERP)? · 2) ¿Compensa el coste × 2–3 en 5 años? · 3) ¿Hay volumen suficiente? · 4) ¿Hay alternativa estándar/política interna?</li>
+                    <li><strong>4 Perfiles de personalidad:</strong> <em>Hazlo ahora</em> (va muy rápido → triple check) · <em>Hacerlo bien</em> (apegado a normas → App Expert) · <em>Armonía</em> (quiere control → cursos eLearning) · <em>Do it together</em> (1000 ideas → cliente define <em>qué/por qué</em>, tú decides <em>cómo</em>).</li>
+                    <li><strong>Ventas:</strong> mejor vender 2 apps que 10 (es <strong>7× más fácil upselling</strong> tras el Go-Live).</li>
+                  </ul>
+                </div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m3:2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 3.2 · Pliego de Condiciones (Especificación)</span><h2 class="chunk-title">Cómo redactar una especificación breve cuando el desarrollo es inevitable</h2></div>
+                <button class="done-btn" data-done="m3:2" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="g3">
+                <div class="card-sm"><h4>1. Necesidad empresarial</h4><p>Qué caso de uso resuelve y por qué es imprescindible para operar (máx. 2–3 párrafos).</p></div>
+                <div class="card-sm"><h4>2. Especificación funcional</h4><p>Cómo encaja en Odoo ilustrado con capturas/maquetas y escenarios de prueba para el SPoC.</p></div>
+                <div class="card-sm"><h4>3. Consejos técnicos</h4><p>Restricciones, rendimiento y pruebas automatizadas que debe cubrir el desarrollador.</p></div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m3:3">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 3.3 · Simulador 3 (Págs. 61–65 del Libro)</span><h2 class="chunk-title">Consultor Odoo en Crisis: Los 5 Casos Prácticos Oficiales</h2></div>
+                <button class="done-btn" data-done="m3:3" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="lab">
+                <div class="lab-head"><span class="lab-title">SIMULADOR 3 · RESUELVE LOS 5 DILEMAS REALES DEL CUESTIONARIO ODOO</span></div>
+                <div class="lab-btns" id="cas-btns">
+                  <button class="btn primary" data-cs="c1" type="button">Caso 1: Cambio 2 semanas</button>
+                  <button class="btn" data-cs="c2" type="button">Caso 2: Gastos &gt;500 €</button>
+                  <button class="btn" data-cs="c3" type="button">Caso 3: CFO enfadado en demo</button>
+                  <button class="btn" data-cs="c4" type="button">Caso 4: 10 asistentes cliente</button>
+                  <button class="btn" data-cs="c5" type="button">Caso 5: Retrasar Go-Live 6 m</button>
+                </div>
+                <div class="lab-out" id="cas-out"></div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m3:4">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 3.4 · Mini-Quiz M3</span><h2 class="chunk-title">Comprobación de deuda técnica y gestión del cambio</h2></div>
+                <button class="done-btn" data-done="m3:4" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="quiz-box" id="quiz-m3"></div>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-goto="m2" type="button">← MÓDULO 02</button>
+              <button class="btn primary" data-goto="m4" type="button">MÓDULO 04: ORM, XML &lt;list&gt; Y QWEB →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 4: ORM, VISTAS XML Y QWEB (CORREGIDO ODOO 18/19) ==================== -->
+          <section class="view" id="view-m4">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 04 · UD4 DIAP. 9–13 ACTUALIZADAS</span><span class="chip">&lt;LIST&gt; · CAMPOS X_ · QWEB T-OUT · ORM vs SQL</span><span class="chip">~8 MIN</span></div>
+              <h1>Adaptación Técnica en Odoo 18/19: ORM, Vistas XML y QWeb</h1>
+              <p>Las diapositivas de UD4 enseñan herencia XML, ORM y QWeb con sintaxis de versiones anteriores. Aquí tienes los patrones exactos que <strong>compilan y pasan auditoría en Odoo 18 y 19</strong>.</p>
+            </div>
+
+            <article class="chunk" data-block="m4:1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 4.1 · Correcciones Críticas de Odoo 18/19 sobre UD4</span><h2 class="chunk-title"><code>&lt;list&gt;</code> (adiós <code>&lt;tree&gt;</code>), <code>t-out</code> (adiós <code>t-esc</code>) y Prefijo <code>x_</code></h2></div>
+                <button class="done-btn" data-done="m4:1" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="alert">
+                <strong>3 errores de las diapositivas de UD4 si ejecutas en Odoo 18/19:</strong><br />
+                1) <strong><code>&lt;tree&gt;</code> → <code>&lt;list&gt;</code>:</strong> en Odoo 18/19 <code>&lt;tree&gt;</code> y <code>view_mode="tree"</code> lanzan <code>ValueError</code>; usa siempre <code>&lt;list&gt;</code> y <code>view_mode="list,form"</code>.<br />
+                2) <strong><code>&lt;t t-esc&gt;</code> → <code>&lt;t t-out&gt;</code>:</strong> <code>t-esc</code> está deprecado (error en informes de Odoo 19); usa <strong><code>&lt;t t-out="o.name"/&gt;</code></strong> (mantiene auto-escape contra XSS).<br />
+                3) <strong>Campos manuales sin código/Studio:</strong> creados en <em>Ajustes → Técnico → Modelos</em> (<code>ir.model.fields</code>) deben empezar <strong>obligatoriamente por <code>x_</code></strong> (ej. <code>x_nombre_mascota</code>; Studio usa <code>x_studio_</code>) y las vistas siempre por <strong>herencia (<code>inherit_id</code>)</strong> para no perder cambios al actualizar (<code>-u</code>).
+              </div>
+              <div class="code-win">
+                <div class="code-bar"><span>Herencia XML + Informe QWeb modernos (Odoo 18/19)</span><button class="copy-btn" type="button">COPIAR</button></div>
+                <pre><code>&lt;!-- 1. Herencia segura de vista formulario (nunca editar la vista base directamente) --&gt;
+&lt;record id="view_partner_form_custom" model="ir.ui.view"&gt;
+    &lt;field name="name"&gt;res.partner.form.custom&lt;/field&gt;
+    &lt;field name="model"&gt;res.partner&lt;/field&gt;
+    &lt;field name="inherit_id" ref="base.view_partner_form"/&gt;
+    &lt;field name="arch" type="xml"&gt;
+        &lt;xpath expr="//field[@name='phone']" position="after"&gt;
+            &lt;field name="x_nombre_mascota"/&gt;
+        &lt;/xpath&gt;
+    &lt;/field&gt;
+&lt;/record&gt;
+
+&lt;!-- 2. Informe QWeb PDF moderno (t-out en vez del obsoleto t-esc) --&gt;
+&lt;template id="report_custom_invoice"&gt;
+    &lt;t t-foreach="docs" t-as="o"&gt;
+        &lt;p&gt;Factura: &lt;t t-out="o.name"/&gt;&lt;/p&gt;
+    &lt;/t&gt;
+&lt;/template&gt;</code></pre>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m4:2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 4.2 · Consultas ORM vs SQL directo (Slide 10)</span><h2 class="chunk-title">Por qué preferir el ORM (<code>search</code>, <code>search_count</code>, <code>_read_group</code>)</h2></div>
+                <button class="done-btn" data-done="m4:2" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4>Por qué el ORM es obligatorio por defecto</h4>
+                  <ul>
+                    <li>Respeta automáticamente <strong><code>ir.model.access</code> y <code>ir.rule</code></strong> (evitando fugas entre compañías o departamentos).</li>
+                    <li>Mantiene la caché ORM, campos computados no almacenados y restricciones <code>@api.constrains</code>.</li>
+                    <li>En Odoo 17–19 usa <code>_read_group()</code> y <code>search_count()</code>.</li>
+                  </ul>
+                </div>
+                <div class="card-sm">
+                  <h4>Si necesitas SQL directo (<code>self.env.cr.execute</code>)</h4>
+                  <ul>
+                    <li>Solo para informes masivos o migraciones críticas tras verificar con <code>EXPLAIN</code>.</li>
+                    <li><strong>Regla anti-SQL Injection:</strong> pasa siempre parámetros como tupla con <code>%s</code>: <code>cr.execute("SELECT name FROM res_partner WHERE customer_rank &gt; %s", (0,))</code> (nunca f-strings ni <code>+</code>!).</li>
+                  </ul>
+                </div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m4:3">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 4.3 · Simulador 4</span><h2 class="chunk-title">Validador de Código Odoo 18/19 (Detecta los 4 Fallos de UD4)</h2></div>
+                <button class="done-btn" data-done="m4:3" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="lab">
+                <div class="lab-head"><span class="lab-title">SIMULADOR 4 · AUDITORÍA DE SNIPPETS DE ODOO 18/19</span></div>
+                <div class="lab-btns" id="val-btns">
+                  <button class="btn primary" data-vl="tree" type="button">&lt;tree&gt; vs &lt;list&gt;</button>
+                  <button class="btn" data-vl="qweb" type="button">t-esc vs t-out</button>
+                  <button class="btn" data-vl="xfield" type="button">Campo sin prefijo x_</button>
+                  <button class="btn" data-vl="sqli" type="button">SQL directo inseguro</button>
+                </div>
+                <div class="lab-out" id="val-out"></div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m4:4">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 4.4 · Mini-Quiz M4</span><h2 class="chunk-title">Comprobación de ORM, XML y QWeb en Odoo 18/19</h2></div>
+                <button class="done-btn" data-done="m4:4" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="quiz-box" id="quiz-m4"></div>
+              <p class="sr-ref">Fuentes verificadas: <a href="https://www.odoo.com/documentation/18.0/developer/reference/user_interface/view_architectures.html" target="_blank" rel="noopener">Odoo 18 View Architectures (&lt;list&gt;)</a> · <a href="https://www.odoo.com/documentation/18.0/developer/reference/frontend/qweb.html" target="_blank" rel="noopener">QWeb t-out</a></p>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-goto="m3" type="button">← MÓDULO 03</button>
+              <button class="btn primary" data-goto="m5" type="button">MÓDULO 05: SUPUESTO E INTEGRACIONES →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 5: SUPUESTO EMPRESARIAL E INTEGRACIONES ==================== -->
+          <section class="view" id="view-m5">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 05 · SUPUESTO RA-4 + UD4 SLIDE 14</span><span class="chip">VARIANTES · REDSYS 19 · FICHAJE · SEPA · EDI · STOCK</span><span class="chip">~8 MIN</span></div>
+              <h1>Preparación del Supuesto Empresarial e Integraciones Reales</h1>
+              <p>Todos los módulos que pide el <strong>Epígrafe 5 del Supuesto Empresarial</strong> (web, variantes, pasarelas, fichajes, gastos) más las <strong>integraciones de producción (SEPA, EDI Veri*Factu, Webhooks, e-commerce)</strong> y la respuesta exacta a la temida <strong>Pregunta #17 del oral</strong>.</p>
+            </div>
+
+            <article class="chunk" data-block="m5:1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 5.1 · Módulos del Epígrafe 5 (Supuesto Empresarial)</span><h2 class="chunk-title">Variantes, Pasarelas (Redsys/Bizum en v19), Fichaje Kiosk y Gastos OCR</h2></div>
+                <button class="done-btn" data-done="m5:1" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4>Variantes y Pasarelas de Pago</h4>
+                  <ul>
+                    <li><strong>Variantes:</strong> <code>product.template</code> (plantilla, ej. Camiseta) → <code>product.product</code> (SKU concreto, ej. Camiseta Roja L con suplemento <code>price_extra</code>). Modos de creación: <em>Al instante / Dinámicamente / Nunca</em>.</li>
+                    <li><strong>Pasarelas (<code>payment.provider</code>):</strong> en el supuesto usa proveedor <strong>Demo</strong> o <strong>Modo Prueba (Test Mode)</strong> en Stripe/PayPal/Adyen. <strong>Matiz España:</strong> <strong>Redsys (tarjetas + Bizum)</strong> pasó a ser <strong>nativo oficial en Odoo 19.0</strong> (en v18 requería OCA <code>payment_redsys</code>).</li>
+                  </ul>
+                </div>
+                <div class="card-sm">
+                  <h4>Fichaje de Jornada y Gastos</h4>
+                  <ul>
+                    <li><strong>Asistencias (<code>hr_attendance</code>):</strong> fichaje desde barra superior o <strong>Modo Quiosco (Kiosk)</strong> (URL dedicada con PIN/RFID/código de barras/geolocalización) y cálculo automático de horas extra.</li>
+                    <li><strong>Gastos (<code>hr_expense</code>):</strong> subir ticket → digitalización <strong>OCR</strong> → aprobación del responsable → contabilización y reembolso por pago directo o en nómina.</li>
+                  </ul>
+                </div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m5:2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 5.2 · Integraciones Empresariales (UD4 Slide 14 actualizada)</span><h2 class="chunk-title">SEPA, EDI España (<code>l10n_es</code>), Webhooks y Conectores E-commerce</h2></div>
+                <button class="done-btn" data-done="m5:2" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Integración</th><th>Estándar / Módulo Odoo</th><th>Matiz oficial Odoo 18/19</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>Integración bancaria SEPA</strong></td><td>SCT (<code>pain.001.001.09</code>) · SDD (<code>pain.008</code>)</td><td>Exclusivo Contabilidad Enterprise (en Community: <code>OCA/bank-payment</code>).</td></tr>
+                    <tr><td><strong>EDI y Fiscalidad España</strong></td><td><code>l10n_es_edi_facturae</code>, <code>_sii</code>, <code>_tbai</code>, <strong><code>_verifactu</code></strong></td><td>Facturae/FACe, Peppol/UBL, SII, TicketBAI y <strong>Veri*Factu</strong> (hash + QR AEAT).</td></tr>
+                    <tr><td><strong>Webhooks bidireccionales</strong></td><td><code>base.automation</code> (salientes y entrantes)</td><td>URL única JSON entrante o disparo saliente sin programar código Python.</td></tr>
+                    <tr><td><strong>E-commerce externos</strong></td><td>Amazon · Shopify · WooCommerce</td><td><strong>Amazon</strong> nativo (Enterprise) · <strong>Shopify nativo desde Odoo 19.0</strong> · <strong>WooCommerce</strong> siempre terceros/OCA.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m5:3">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 5.3 · Simulador 5 (¡Respuesta de 10 a la Pregunta #17 del Oral!)</span><h2 class="chunk-title">¿Qué hace Odoo exactamente si confirmas un Pedido sin stock suficiente?</h2></div>
+                <button class="done-btn" data-done="m5:3" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="lab">
+                <div class="lab-head"><span class="lab-title">SIMULADOR 5 · CONFIRMAR PEDIDO SIN STOCK (4 ESCENARIOS REALES)</span></div>
+                <div class="lab-btns" id="stk-btns">
+                  <button class="btn primary" data-st="std" type="button">1. Comportamiento estándar (sin reglas)</button>
+                  <button class="btn" data-st="neg" type="button">2. Forzar validar albarán con stock 0</button>
+                  <button class="btn" data-st="par" type="button">3. Stock parcial (Backorder)</button>
+                  <button class="btn" data-st="auto" type="button">4. Con regla 0/0/1 o ruta MTO</button>
+                </div>
+                <div class="lab-out" id="stk-out"></div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m5:4">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 5.4 · Mini-Quiz M5</span><h2 class="chunk-title">Comprobación de variantes, pasarelas, SEPA y stock</h2></div>
+                <button class="done-btn" data-done="m5:4" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="quiz-box" id="quiz-m5"></div>
+              <p class="sr-ref">Fuentes verificadas: <a href="https://www.odoo.com/documentation/19.0/applications/finance/payment_providers/redsys.html" target="_blank" rel="noopener">Odoo 19 Redsys</a> · <a href="https://www.odoo.com/documentation/18.0/applications/finance/fiscal_localizations/spain.html" target="_blank" rel="noopener">Localización España Veri*Factu</a> · <a href="https://www.odoo.com/documentation/18.0/applications/hr/attendances.html" target="_blank" rel="noopener">Odoo Attendances</a></p>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-goto="m4" type="button">← MÓDULO 04</button>
+              <button class="btn primary" data-goto="m6" type="button">MÓDULO 06: DEFENSA ORAL (18 PREGUNTAS) →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 6: DEFENSA ORAL (18 PREGUNTAS REALES) ==================== -->
+          <section class="view" id="view-m6">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 06 · IES PALOMERAS-VALLECAS</span><span class="chip">18 PREGUNTAS REALES · VALE 5 DE 10 PUNTOS</span><span class="chip">ENTRENADOR ORAL</span></div>
+              <h1>Entrenador de Defensa Oral RA-4 (Las 18 Preguntas del Examen)</h1>
+              <p>La nota de RA-4 se divide en <strong>5 puntos el PDF grupal</strong> (epígrafes 1–7) y <strong>5 puntos la defensa oral individual</strong>. Aquí tienes las <strong>18 preguntas literales</strong> de tu profesor con la respuesta técnica exacta que espera escuchar.</p>
+            </div>
+
+            <article class="chunk" data-block="m6:1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 6.1 · Estructura del PDF grupal (5 pts)</span><h2 class="chunk-title">Rúbrica Oficial de <code>RA4_SGE_Actividad_nombreEmpresa.pdf</code></h2></div>
+                <button class="done-btn" data-done="m6:1" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Epígrafe del PDF</th><th>Puntos</th><th>Qué no puede faltar en las capturas</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>1–3.</strong> Empresa, modalidad de instalación y módulos</td><td>1,5 pts</td><td>Necesidades reales, justificación de Odoo Online (`edu-` 24 m) frente a Odoo.sh/On-Prem y mapa de apps.</td></tr>
+                    <tr><td><strong>4–5.</strong> Usuarios/permisos y preparación de la BD</td><td>1,0 pt</td><td>Usuarios con vistas distintas, clientes/proveedores, web, variantes, pasarela Demo/Test, RRHH/fichaje/gastos/flota.</td></tr>
+                    <tr><td><strong>6.</strong> Volcado de datos (mínimo diciembre)</td><td>0,5 pts</td><td>Proyectos, pedidos, fichajes, pagos y gastos reales fechados en diciembre.</td></tr>
+                    <tr><td><strong>7.</strong> Informes y gráficos del mes de diciembre</td><td><strong>1,0 pt</strong></td><td>Gráficos filtrados a <strong>diciembre</strong> (finanzas, pedidos, gastos, fichajes, estado proyectos) + claridad (1 pt).</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m6:2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 6.2 · Simulador 6 (¡Oro puro para el oral!)</span><h2 class="chunk-title">Simulador Interactivo: Practica las 18 Preguntas de la Defensa Oral</h2></div>
+                <button class="done-btn" data-done="m6:2" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="lab">
+                <div class="lab-head">
+                  <span class="lab-title">SIMULADOR 6 · BANCO OFICIAL DE 18 PREGUNTAS ORALES</span>
+                  <button class="btn primary" id="oral-rnd" type="button">🎲 PREGUNTA ALEATORIA</button>
+                </div>
+                <div class="oral-nav" id="oral-nav"></div>
+                <div class="lab-out" id="oral-out"></div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m6:3">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 6.3 · Flashcards de Defensa Rápida</span><h2 class="chunk-title">6 Tarjetas Flash de RA-4 — Toca para girar</h2></div>
+                <button class="done-btn" data-done="m6:3" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="fc-grid">
+                <button class="fc" type="button"><div class="fc-inner"><div class="fc-face fc-front"><span class="fc-tag">ORAL · LIMITACIONES EDU</span><div class="fc-q">¿Qué limitaciones reales tiene Odoo Online Educativo (<code>edu-</code>)?</div><span class="fc-tag">TOCA PARA VER ↻</span></div><div class="fc-face fc-back"><span class="fc-tag">RESPUESTA</span><div class="fc-a">No admite módulos Python/OCA propios, caduca a los 24 meses sin poder descargar/restaurar backup para extenderlo y exige login cada ≤3 meses.</div></div></div></button>
+                <button class="fc" type="button"><div class="fc-inner"><div class="fc-face fc-front"><span class="fc-tag">ORAL · ADMIN vs EMPLEADO</span><div class="fc-q">¿Qué diferencia a un Usuario Administrador de un Usuario Empleado en Odoo?</div><span class="fc-tag">TOCA PARA VER ↻</span></div><div class="fc-face fc-back"><span class="fc-tag">RESPUESTA</span><div class="fc-a">Admin tiene acceso a Ajustes, instalación de apps, usuarios y seguridad; Empleado solo opera los módulos y registros permitidos por su rol RBAC.</div></div></div></button>
+                <button class="fc" type="button"><div class="fc-inner"><div class="fc-face fc-front"><span class="fc-tag">ORAL · FILTRAR DICIEMBRE</span><div class="fc-q">¿Cómo filtras un informe o gráfico en Odoo para mostrar solo el mes de diciembre?</div><span class="fc-tag">TOCA PARA VER ↻</span></div><div class="fc-face fc-back"><span class="fc-tag">RESPUESTA</span><div class="fc-a">Barra de búsqueda → Filtros → Fecha de pedido/factura → seleccionar año y mes «Diciembre» (o Filtro personalizado entre 01/12 y 31/12) + Guardar en Favoritos.</div></div></div></button>
+                <button class="fc" type="button"><div class="fc-inner"><div class="fc-face fc-front"><span class="fc-tag">METODOLOGÍA · SPOC</span><div class="fc-q">¿Qué 2 requisitos obligatorios debe cumplir el SPoC del cliente para que el proyecto no se hunda?</div><span class="fc-tag">TOCA PARA VER ↻</span></div><div class="fc-face fc-back"><span class="fc-tag">RESPUESTA</span><div class="fc-a">1) Disponibilidad real de tiempo para el proyecto y 2) Autoridad para tomar decisiones sin bloqueos burocráticos.</div></div></div></button>
+                <button class="fc" type="button"><div class="fc-inner"><div class="fc-face fc-front"><span class="fc-tag">XML · ODOO 18/19</span><div class="fc-q">¿Por qué falla <code>&lt;tree&gt;</code> y <code>&lt;t t-esc&gt;</code> al pasar de UD4 a Odoo 18/19?</div><span class="fc-tag">TOCA PARA VER ↻</span></div><div class="fc-face fc-back"><span class="fc-tag">RESPUESTA</span><div class="fc-a"><code>&lt;tree&gt;</code> se sustituyó por <code>&lt;list&gt;</code> en Odoo 18 y <code>t-esc</code> se reemplazó por <code>t-out</code> en QWeb (error en Odoo 19).</div></div></div></button>
+                <button class="fc" type="button"><div class="fc-inner"><div class="fc-face fc-front"><span class="fc-tag">DEUDA TÉCNICA</span><div class="fc-q">¿Cuánto cuesta cada año mantener el desarrollo a medida según la Metodología Odoo?</div><span class="fc-tag">TOCA PARA VER ↻</span></div><div class="fc-face fc-back"><span class="fc-tag">RESPUESTA</span><div class="fc-a">Alrededor del <strong>25 % anual</strong> de su coste inicial (~17 % mantenimiento + ~8 % actualizaciones de versión).</div></div></div></button>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m6:4">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 6.4 · Mini-Quiz M6</span><h2 class="chunk-title">Comprobación express de defensa oral</h2></div>
+                <button class="done-btn" data-done="m6:4" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="quiz-box" id="quiz-m6"></div>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-goto="m5" type="button">← MÓDULO 05</button>
+              <button class="btn primary" data-goto="m7" type="button">MÓDULO 07: CHULETA + EXAMEN 20 Q →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 7: TOP 12 TRAMPAS + EXAMEN 20 Q ==================== -->
+          <section class="view" id="view-m7">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 07 · REPASO GLOBAL</span><span class="chip">TOP 12 TRAMPAS · EXAMEN 20 Q</span><span class="chip">MODO EXAMEN</span></div>
+              <h1>Chuleta Maestra SGE RA-4 + Simulacro Global (20 Preguntas)</h1>
+              <p>Repasa las 12 claves definitivas de UD4, Metodología Odoo y la Defensa Oral, y completa el simulacro de 20 preguntas mezclables.</p>
+            </div>
+
+            <article class="chunk">
+              <div class="chunk-head"><div><span class="chunk-kicker">Top 12 Claves SGE RA-4</span><h2 class="chunk-title">Si dominas estas 12 reglas, clavas el escrito y el oral</h2></div></div>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4>Metodología e Implantación (1–6)</h4>
+                  <ul>
+                    <li><strong>1.</strong> Éxito = <strong>a tiempo y en presupuesto</strong> (satisfacción a corto plazo NO es KPI).</li>
+                    <li><strong>2.</strong> Reparto QuickStart: <strong>ROI 10 % · Kick-Off 5 % · Aplicación 80 % · Go-Live 5 %</strong>.</li>
+                    <li><strong>3.</strong> El <strong>SPoC</strong> necesita <strong>disponibilidad + autoridad</strong> y es quien redacta el manual interno.</li>
+                    <li><strong>4.</strong> Deuda técnica del código a medida: <strong>~25 %/año</strong> (~17 % mant. + ~8 % upgrades).</li>
+                    <li><strong>5.</strong> Migrar <strong>datos maestros + saldos iniciales</strong>; evitar importar 7 años de historial.</li>
+                    <li><strong>6.</strong> Matriz Digital: atacar primero los <strong>Quick Wins</strong> (alto impacto + alta facilidad).</li>
+                  </ul>
+                </div>
+                <div class="card-sm">
+                  <h4>Odoo 18/19 Técnico y Defensa Oral (7–12)</h4>
+                  <ul>
+                    <li><strong>7.</strong> En Odoo 18/19: <strong><code>&lt;list&gt;</code></strong> reemplaza a <code>&lt;tree&gt;</code>; <strong><code>t-out</code></strong> reemplaza a <code>t-esc</code>.</li>
+                    <li><strong>8.</strong> Campos manuales en UI llevan prefijo obligatorio <strong><code>x_</code></strong>; vistas siempre por <code>inherit_id</code>.</li>
+                    <li><strong>9.</strong> SQL directo salta <code>ir.model.access</code>/<code>ir.rule</code>; si se usa, solo con tupla <code>%s</code>.</li>
+                    <li><strong>10.</strong> <strong>Redsys (Bizum)</strong> y <strong>Shopify</strong> son nativos desde <strong>Odoo 19</strong>; WooCommerce es siempre terceros.</li>
+                    <li><strong>11.</strong> Confirmar pedido sin stock: Odoo confirma, muestra <strong>previsión roja</strong> y albarán en <strong>Waiting</strong> (o dispara <code>0/0/1</code> / MTO).</li>
+                    <li><strong>12.</strong> Restringir a 1 módulo: en <em>Ajustes → Usuarios</em> dejar todos los demás desplegables en blanco (solo ese módulo activo).</li>
+                  </ul>
+                </div>
+              </div>
+            </article>
+
+            <article class="chunk">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Simulacro Interactivo</span><h2 class="chunk-title">Examen Global SGE RA-4 (20 Preguntas)</h2></div>
+                <div style="display:flex;gap:0.45rem;align-items:center;flex-wrap:wrap;">
+                  <span class="chip" id="exam-score">0 / 20</span>
+                  <button class="btn" id="exam-shuffle" type="button">MEZCLAR ORDEN</button>
+                  <button class="btn primary" id="exam-reset" type="button">REINICIAR</button>
+                </div>
+              </div>
+              <div class="quiz-box" id="exam-container"></div>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-goto="m6" type="button">← MÓDULO 06 (ORAL)</button>
+              <a class="btn primary" href="./ra4-ejercicios.html" style="text-decoration:none;">IR A 20 EJERCICIOS + PLANTILLA SUPUESTO →</a>
+            </div>
+          </section>
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const STORE = 'dam2_sge_ra4_v1';
+      const loadState = () => { try { return JSON.parse(localStorage.getItem(STORE)) || { done: {}, last: 'home' }; } catch { return { done: {}, last: 'home' }; } };
+      const saveState = (s) => { try { localStorage.setItem(STORE, JSON.stringify(s)); } catch {} };
+      const state = loadState();
+
+      const views = Array.from(document.querySelectorAll('.view'));
+      const navItems = Array.from(document.querySelectorAll('.nav-item[data-view]'));
+      const rail = document.getElementById('rail');
+
+      function showView(id, pushUrl = true) {
+        const target = document.getElementById('view-' + id) ? id : 'home';
+        views.forEach(v => v.classList.toggle('active', v.id === 'view-' + target));
+        navItems.forEach(n => n.classList.toggle('active', n.dataset.view === target));
+        rail.classList.remove('open');
+        state.last = target;
+        saveState(state);
+        if (pushUrl && history.replaceState) {
+          const u = new URL(location.href);
+          if (target === 'home') u.searchParams.delete('view'); else u.searchParams.set('view', target);
+          history.replaceState(null, '', u);
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      document.querySelectorAll('[data-view]').forEach(el => el.addEventListener('click', () => showView(el.dataset.view)));
+      document.querySelectorAll('[data-goto]').forEach(el => el.addEventListener('click', () => showView(el.dataset.goto)));
+      document.getElementById('btn-menu').addEventListener('click', () => rail.classList.toggle('open'));
+      document.getElementById('btn-focus').addEventListener('click', () => document.body.classList.toggle('focus-mode'));
+      document.getElementById('btn-resume').addEventListener('click', () => showView(state.last || 'm1'));
+
+      const initView = new URLSearchParams(location.search).get('view');
+      if (initView && document.getElementById('view-' + initView)) showView(initView, false);
+
+      // ===== XP Y PROGRESO =====
+      const blocks = Array.from(document.querySelectorAll('.chunk[data-block]'));
+      function syncProgress() {
+        let total = 0;
+        const perMod = { m1: 0, m2: 0, m3: 0, m4: 0, m5: 0, m6: 0 };
+        blocks.forEach(b => {
+          const key = b.dataset.block;
+          const ok = Boolean(state.done[key]);
+          const btn = b.querySelector('.done-btn');
+          if (btn) { btn.classList.toggle('is-done', ok); btn.textContent = ok ? '[✓] DOMINADO' : '[ ] MARCAR DOMINADO'; }
+          if (ok) { total++; const m = key.split(':')[0]; if (perMod[m] !== undefined) perMod[m]++; }
+        });
+        const pct = Math.round((total / blocks.length) * 100);
+        document.getElementById('xp-val').textContent = (total * 50) + ' XP';
+        document.getElementById('xp-fill').style.width = pct + '%';
+        document.getElementById('xp-sub').textContent = `${total} de ${blocks.length} bloques dominados (${pct}%)`;
+        Object.keys(perMod).forEach(m => {
+          document.querySelectorAll(`[data-stat="${m}"]`).forEach(el => { el.textContent = `${perMod[m]}/4`; });
+        });
+      }
+      document.querySelectorAll('.done-btn[data-done]').forEach(btn => btn.addEventListener('click', () => {
+        state.done[btn.dataset.done] = !state.done[btn.dataset.done];
+        saveState(state); syncProgress();
+      }));
+      syncProgress();
+
+      // ===== POMODORO 10 MIN =====
+      let pomoSec = 600, pomoTimer = null;
+      const pomoBtn = document.getElementById('btn-pomo'), pomoTxt = document.getElementById('pomo-txt');
+      const paintPomo = () => {
+        pomoTxt.textContent = `${String(Math.floor(pomoSec / 60)).padStart(2, '0')}:${String(pomoSec % 60).padStart(2, '0')}`;
+      };
+      pomoBtn.addEventListener('click', () => {
+        if (pomoTimer) { clearInterval(pomoTimer); pomoTimer = null; pomoBtn.classList.remove('running'); return; }
+        pomoBtn.classList.add('running');
+        pomoTimer = setInterval(() => {
+          if (pomoSec > 0) { pomoSec--; paintPomo(); }
+          else { clearInterval(pomoTimer); pomoTimer = null; pomoBtn.classList.remove('running'); pomoTxt.textContent = '¡SPRINT!'; }
+        }, 1000);
+      });
+      pomoBtn.addEventListener('dblclick', () => { clearInterval(pomoTimer); pomoTimer = null; pomoBtn.classList.remove('running'); pomoSec = 600; paintPomo(); });
+
+      // ===== BUSCADOR INSTANTÁNEO (/) =====
+      const searchIn = document.getElementById('search-input'), searchRes = document.getElementById('search-results');
+      const index = [
+        { t: 'Tipos de empresa, módulos, usabilidad y 13 errores de fracaso ERP', v: 'm1', k: 'empresa sectores modulos usabilidad 13 errores fracaso implantacion' },
+        { t: 'Metodología Odoo: SPoC, fases 10/5/80/5 % y Matriz Oportunidades', v: 'm2', k: 'metodologia spoc roi gap kickoff golive quick wins game changers matriz' },
+        { t: 'Deuda técnica (25 %/año), 4 tácticas, historial y 5 Casos Prácticos', v: 'm3', k: 'deuda tecnica 25 mecatis ibbeo historial manual 4 tacticas casos practicos cambio' },
+        { t: 'ORM, Herencia XML (<list> vs <tree>), prefijo x_, QWeb (t-out) y SQL', v: 'm4', k: 'orm xml list tree xpath inherit_id x_ qweb t-out t-esc sql injection' },
+        { t: 'Supuesto Empresarial: Variantes, Redsys 19, Fichaje, Gastos, SEPA y EDI', v: 'm5', k: 'variantes product.product redsys bizum payment.provider fichaje kiosk gastos ocr sepa edi verifactu shopify woocommerce webhooks' },
+        { t: '¿Qué hace Odoo al confirmar un pedido sin stock suficiente? (Pregunta #17)', v: 'm5', k: 'stock sin stock confirmar pedido waiting backorder negativo 0/0/1 mto' },
+        { t: 'Entrenador Defensa Oral RA-4 (Las 18 Preguntas Reales del IES)', v: 'm6', k: 'defensa oral 18 preguntas palomeras rubrica diciembre proveedor empleado permisos' },
+        { t: 'Top 12 Claves + Examen Global SGE RA-4 (20 Q)', v: 'm7', k: 'chuleta trampas examen 20 preguntas repaso' }
+      ];
+      searchIn.addEventListener('input', () => {
+        const q = searchIn.value.trim().toLowerCase();
+        if (!q) { searchRes.classList.remove('open'); return; }
+        const hits = index.filter(it => (it.t + ' ' + it.k).toLowerCase().includes(q));
+        searchRes.innerHTML = hits.length
+          ? hits.map(h => `<button class="search-hit" type="button" data-go="${h.v}"><span>${h.t}</span><strong>${h.v.toUpperCase()}</strong></button>`).join('')
+          : '<div class="search-hit"><span>Sin resultados en SGE RA-4</span></div>';
+        searchRes.classList.add('open');
+        searchRes.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => {
+          showView(b.dataset.go); searchRes.classList.remove('open'); searchIn.value = '';
+        }));
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === '/' && document.activeElement !== searchIn && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) {
+          e.preventDefault(); searchIn.focus();
+        } else if (e.key === 'Escape') { searchRes.classList.remove('open'); searchIn.blur(); }
+      });
+
+      document.querySelectorAll('.copy-btn').forEach(btn => btn.addEventListener('click', () => {
+        const pre = btn.closest('.code-win').querySelector('pre');
+        if (pre && navigator.clipboard) navigator.clipboard.writeText(pre.textContent).catch(() => {});
+        const old = btn.textContent; btn.textContent = '¡COPIADO!';
+        setTimeout(() => { btn.textContent = old; }, 1200);
+      }));
+      document.querySelectorAll('.fc').forEach(fc => fc.addEventListener('click', () => fc.classList.toggle('flipped')));
+
+      // ===== SIM 1: SELECTOR MÓDULOS Y RIESGOS =====
+      const empData = {
+        ecom: '<span class="ok">EMPRESA: Tienda Online + Tienda Física (Retail/eCommerce)</span>\n  • Módulos core: Sitio Web + eCommerce + Punto de Venta (TPV) + Inventario + Ventas + Compras + Facturación.\n  • Extras Supuesto RA-4: Variantes (talla/color), Pasarela Demo/Redsys, Empleados, Fichajes, Gastos y Tablero.',
+        serv: '<span class="ok">EMPRESA: Consultora / Desarrollo Software DAM (Servicios)</span>\n  • Módulos core: CRM + Ventas + Proyectos (Gantt) + Partes de Horas + Facturación + Empleados + Ausencias.\n  • Clave: los servicios no se inventarían (facturación por hitos u horas imputadas).',
+        ind: '<span class="ok">EMPRESA: Fábrica de Muebles (Industrial / Producción)</span>\n  • Módulos core: Fabricación (MRP + BoM) + Inventario (reglas 0/0/1 o MTO) + Compras + Calidad + Mantenimiento + Flota.',
+        fail: '<span class="err">POR QUÉ FRACASAN &gt;50 % DE ERPs TRADICIONALES (UD4 Slide 15 + Libro):</span>\n  1) Querer personalizar todo en lugar de adaptar procesos al estándar (deuda técnica 25 %/año).\n  2) Elegir mal al SPoC / Key Users (sin tiempo ni autoridad).\n  3) Enfoque puramente técnico olvidando gestión del cambio y formación práctica.'
+      };
+      const empOut = document.getElementById('emp-out'), empBtns = Array.from(document.querySelectorAll('#emp-btns .btn'));
+      function showEp(k) { empOut.innerHTML = empData[k]; empBtns.forEach(b => b.classList.toggle('primary', b.dataset.ep === k)); }
+      empBtns.forEach(b => b.addEventListener('click', () => showEp(b.dataset.ep)));
+      showEp('ecom');
+
+      // ===== SIM 2: MATRIZ DE OPORTUNIDADES DIGITALES =====
+      const mxData = {
+        qw: '<span class="ok">QUICK WINS (Ganancias rápidas — 1.ª PRIORIDAD ABSOLUTA):</span>\n  • Alto impacto potencial + alta facilidad de implantación.\n  • Ejemplos del libro: Administración sin papel (Paperless Admin), automatización OCR de facturas, app de Contratación.\n  • Estrategia: implántalos primero para demostrar valor rápido y ganar apoyo interno.',
+        gc: '<span class="hi">GAME CHANGERS (Cambian las reglas del juego):</span>\n  • Alto impacto potencial pero complejos de aplicar (mayor riesgo).\n  • Ejemplos: rediseño completo del proceso de compras, reducir pedidos parciales (backorders), e-commerce avanzado.\n  • Estrategia: abordar en Fase 2 / Segundo despliegue cuando el núcleo ya funciona.',
+        ft: '<span class="hi">FINE TUNING (Ajuste fino):</span>\n  • Bajo impacto pero fáciles y baratos de activar (ej. racionalizar herramientas menores de RRHH).\n  • Estrategia: no prioritarios; considerar más adelante según estrategia de la empresa.',
+        av: '<span class="err">TO AVOID (EVITAR):</span>\n  • Bajo impacto potencial y alta complejidad/coste (ej. integraciones a medida complejas con bajo volumen).\n  • Estrategia: descartar tajantemente — destruyen ROI y generan deuda técnica.'
+      };
+      const mxOut = document.getElementById('mx-out');
+      document.querySelectorAll('[data-mx]').forEach(b => b.addEventListener('click', () => {
+        mxOut.innerHTML = mxData[b.dataset.mx];
+      }));
+      mxOut.innerHTML = mxData.qw;
+
+      // ===== SIM 3: 5 CASOS PRÁCTICOS OFICIALES =====
+      const casData = {
+        c1: '<span class="ok">CASO 1 (Cambio no estándar de 2 semanas en proyecto de 9 meses):</span>\n  Respuesta oficial: <strong>C — Añadirla a la lista de desarrollos para DESPUÉS del Go-Live.</strong>\n  Por qué: el usuario ya vivía sin ella en su software anterior; meter 2 semanas de retraso ahora abre la puerta a otros 10 retrasos y pone en riesgo el proyecto.',
+        c2: '<span class="ok">CASO 2 (Doble aprobación de gastos &gt;500 € en pyme de 20 emp. = 2 días desarrollo):</span>\n  Respuesta oficial: <strong>B — Definir una política interna por email (sin código a medida).</strong>\n  Por qué: en pymes las normas cambian a menudo; una política humana permite sentido común (si tu jefe está de vacaciones aprueba el CFO) sin deuda técnica.',
+        c3: '<span class="ok">CASO 3 (CFO irrumpe en la demo exigiendo validación masiva; Key User callado):</span>\n  Respuesta oficial: <strong>D — Volver a los fundamentos compartiendo el Análisis GAP en pantalla.</strong>\n  Por qué: recuerda el alcance firmado, ofrece una sesión aparte con CFO + Key User para evaluar la petición en el backlog post Go-Live (o sustituir otro ítem).',
+        c4: '<span class="ok">CASO 4 (Reunión de estado con 10 representantes de 7 departamentos del cliente):</span>\n  Respuesta oficial: <strong>A — Solo 1 o 2 jefes de proyecto de Odoo (más sería perder el tiempo).</strong>\n  Por qué: el Jefe de Proyecto conoce negocio y producto; solo suma un junior para aprender o un App Expert puntual si hay un tema muy especializado.',
+        c5: '<span class="ok">CASO 5 (El CEO tiene miedo y pide retrasar el Go-Live 6 meses o garantía de 0 problemas):</span>\n  Respuesta oficial: <strong>C — «Una puesta en marcha siempre es difícil, pero resolveremos los problemas rápido».</strong>\n  Por qué: nunca mientas diciendo «todo irá perfecto» ni retrases 6 meses (dispara costes y desmotiva). La transparencia honesta genera confianza y compromiso del CEO.'
+      };
+      const casOut = document.getElementById('cas-out'), casBtns = Array.from(document.querySelectorAll('#cas-btns .btn'));
+      function showCas(k) { casOut.innerHTML = casData[k]; casBtns.forEach(b => b.classList.toggle('primary', b.dataset.cs === k)); }
+      casBtns.forEach(b => b.addEventListener('click', () => showCas(b.dataset.cs)));
+      showCas('c1');
+
+      // ===== SIM 4: VALIDADOR CÓDIGO ODOO 18/19 =====
+      const valData = {
+        tree: '<span class="err">ROTO EN ODOO 18/19 (Slide 9 UD4):</span>  &lt;tree&gt;&lt;field name="name"/&gt;&lt;/tree&gt;  |  view_mode = "tree,form"\n  Error real: ValueError: Wrong value for ir.ui.view.type: \'tree\'\n<span class="ok">FIX ODOO 18/19:</span>  &lt;list&gt;&lt;field name="name"/&gt;&lt;/list&gt;  |  view_mode = "list,form"  |  xpath="//list"',
+        qweb: '<span class="err">DEPRECADO / ERROR EN ODOO 19 (Slide 12 UD4):</span>  &lt;p&gt;Factura: &lt;t t-esc="o.name"/&gt;&lt;/p&gt;\n<span class="ok">FIX ODOO 15–19:</span>  &lt;p&gt;Factura: &lt;t t-out="o.name"/&gt;&lt;/p&gt;  (auto-escape seguro XSS; Markup solo si HTML confiable).',
+        xfield: '<span class="err">RECHAZADO POR ODOO (campo manual en ir.model.fields sin prefijo):</span>  name = "nombre_mascota"\n  Error real: Custom fields must have a name that starts with \'x_\' !\n<span class="ok">FIX ODOO:</span>  name = "x_nombre_mascota" (o "x_studio_nombre_mascota" si lo creas con Studio).',
+        sqli: '<span class="err">INSEGURO (SQL Injection + salta ir.rule multicompañía):</span>\n  self.env.cr.execute(f"SELECT name FROM res_partner WHERE name = \'{q}\'")\n<span class="ok">FIX ORM (preferido):</span>  self.env[\'res.partner\'].search([(\'name\', \'=\', q)])\n<span class="ok">FIX SQL (solo casos extremos):</span>  self.env.cr.execute("SELECT name FROM res_partner WHERE name = %s", (q,))'
+      };
+      const valOut = document.getElementById('val-out'), valBtns = Array.from(document.querySelectorAll('#val-btns .btn'));
+      function showVal(k) { valOut.innerHTML = valData[k]; valBtns.forEach(b => b.classList.toggle('primary', b.dataset.vl === k)); }
+      valBtns.forEach(b => b.addEventListener('click', () => showVal(b.dataset.vl)));
+      showVal('tree');
+
+      // ===== SIM 5: CONFIRMAR PEDIDO SIN STOCK (PREGUNTA #17 ORAL) =====
+      const stkData = {
+        std: '<span class="hi">1. ODOO ESTÁNDAR (sin reglas de reabastecimiento ni MTO):</span>\n  • Odoo <strong>NO bloquea</strong> la confirmación del Pedido de Venta.\n  • En la línea del pedido aparece el <strong>icono de gráfico de previsión en ROJO</strong> avisando falta de stock.\n  • Genera el albarán de salida (WH/OUT) pero queda en estado <strong>En espera (Waiting)</strong> sin reservar unidades.',
+        neg: '<span class="err">2. FORZAR VALIDACIÓN DEL ALBARÁN CON STOCK = 0:</span>\n  • Si el operario de almacén introduce manualmente la cantidad hecha y pulsa Validar,\n    Odoo permite la salida y deja el inventario en <strong>STOCK NEGATIVO</strong> (ej. −5 uds) para regularizar luego.',
+        par: '<span class="ok">3. STOCK PARCIAL (ej. piden 10 uds y solo tienes 4 en almacén):</span>\n  • Al validar la entrega de las 4 disponibles, Odoo abre un asistente preguntando si deseas\n    crear una <strong>Entrega parcial (Backorder)</strong> por las 6 restantes o dar el pedido por cerrado sin entrega parcial.',
+        auto: '<span class="ok">4. CON REABASTECIMIENTO AUTOMÁTICO ACTIVO:</span>\n  • Con <strong>Regla 0/0/1</strong>: dispara RFQ (Compra) o MO (Fabricación) solo por el déficit (p. ej. 6 uds si había 4).\n  • Con <strong>Ruta MTO</strong> (desarchivada): dispara RFQ/MO por las 10 uds completas reservadas y enlazadas al pedido.'
+      };
+      const stkOut = document.getElementById('stk-out'), stkBtns = Array.from(document.querySelectorAll('#stk-btns .btn'));
+      function showStk(k) { stkOut.innerHTML = stkData[k]; stkBtns.forEach(b => b.classList.toggle('primary', b.dataset.st === k)); }
+      stkBtns.forEach(b => b.addEventListener('click', () => showStk(b.dataset.st)));
+      showStk('std');
+
+      // ===== SIM 6: ENTRENADOR DE LAS 18 PREGUNTAS REALES DE DEFENSA ORAL =====
+      const oralQs = [
+        { q: '1. ¿Cuál era vuestro objetivo general en esta práctica con Odoo?', a: 'Implantar y adaptar un ERP/CRM integral en Odoo para una empresa ficticia realista: desde elegir modalidad y módulos hasta configurar permisos RBAC, cargar datos operativos (diciembre) y extraer cuadros de mando para la toma de decisiones.' },
+        { q: '2. ¿Qué papel desempeñaste tú dentro del grupo?', a: 'Estructura recomendada: indica tu rol concreto (ej. configuración de Ventas/Inventario + usuarios RBAC + informes de diciembre) y demuestra dominio global del resto de módulos mencionando cómo se integraba tu parte con la de tus compañeros.' },
+        { q: '3. ¿Por qué escogisteis ese tipo de empresa?', a: 'Justifícalo con criterios de UD4: sector (comercial/servicios/eCommerce) y tamaño (pyme), explicando que permite probar el ciclo completo B2B/B2C (web, variantes, stock, RRHH, fichajes y finanzas) sin sobredimensionar la complejidad.' },
+        { q: '4. ¿Qué necesidades reales debía cubrir Odoo en vuestro caso?', a: 'Cita las 5 necesidades de UD4 aterrizadas a tu empresa: (1) unificar datos en una sola BD PostgreSQL sin Excels sueltos, (2) automatizar pedidos→albarán→factura, (3) trazabilidad de stock/clientes, (4) fichajes/ausencias y gastos de personal, y (5) informes en tiempo real.' },
+        { q: '5. ¿Por qué usasteis Odoo Online y no otra modalidad?', a: 'Porque Odoo Online (SaaS) no requiere administrar servidores Linux/PostgreSQL ni proxy Nginx, incluye actualizaciones/hosting gestionado y con la licencia educativa (prefijo edu-) da 24 meses gratis con apps Enterprise (incluido Gantt, Nóminas y Studio). Odoo.sh u On-Premise solo se justifican si necesitas módulos Python a medida.' },
+        { q: '6. ¿Qué limitaciones tiene la versión educativa que os afectaron?', a: 'Tres limitaciones reales verificadas: (1) Al correr en Odoo Online no permite instalar módulos Python propios ni de la comunidad OCA; (2) la BD caduca a los 24 meses sin poder descargar/restaurar backup para prolongarla y exige iniciar sesión al menos cada 3 meses; (3) sin pasarelas bancarias reales activas en producción (hay que usar modo Demo/Test).' },
+        { q: '7. Dime un módulo que añadisteis tú mismo y por qué era necesario.', a: 'Prepara 1 ejemplo redondo con nombre técnico y valor de negocio: ej. Asistencias (hr_attendance) para cumplir el registro horario obligatorio en España, Gastos (hr_expense) para controlar tickets con OCR, o Punto de Venta (point_of_sale) para ventas en tienda física integradas con stock.' },
+        { q: '8. Elige uno de vuestros usuarios: ¿qué permisos tenía concretamente?', a: 'Sé exacto: nombra el usuario (ej. Vendedor o Encargado), indica qué app tenía activada y en qué nivel (Usuario vs Administrador) y qué apps tenía en blanco (Ajustes vacío para impedir cambiar configuración o ver nóminas).' },
+        { q: '9. ¿Qué diferencia hay entre un usuario Administrador y uno de Empleado dentro de Odoo?', a: 'El Administrador tiene acceso a Ajustes, instalación/desinstalación de apps, creación de usuarios y reglas de seguridad (ir.model.access/ir.rule); un Empleado (Usuario Interno estándar) solo ve los iconos y registros autorizados por sus grupos RBAC (principio de mínimo privilegio).' },
+        { q: '10. ¿Cómo se restringe el acceso de un usuario a un solo módulo?', a: 'En Ajustes → Usuarios y compañías → Usuarios → abrir el usuario → pestaña «Permisos de acceso»: seleccionar únicamente el nivel deseado (ej. Usuario) en ese módulo concreto y dejar el resto de aplicaciones en blanco (vacío), verificándolo luego iniciando sesión en ventana de incógnito.' },
+        { q: '11. Explícame paso a paso cómo creasteis un proveedor.', a: 'Compras → Órdenes → Proveedores → Nuevo (o Contactos → Nuevo) → elegir Compañía → rellenar Nombre, NIF/CIF, dirección, email y teléfono → pestaña «Ventas y compras» (plazos de pago) y «Contabilidad» (cuenta bancaria). Al facturarle o vincularlo en la pestaña Compra de un producto, Odoo incrementa automáticamente su supplier_rank.' },
+        { q: '12. ¿Qué campos tuvisteis que rellenar para crear un empleado?', a: 'En Empleados (hr.employee): Nombre, Puesto de trabajo (job_id), Departamento (department_id), Responsable/Monitor (parent_id para organigrama), email/teléfono laboral y jornada (resource.calendar); en Información privada (domicilio, cuenta bancaria, DNI — solo visible por RRHH); y en Configuración RRHH vincular su Usuario relacionado (user_id) si inicia sesión.' },
+        { q: '13. ¿Qué problema o incidencia tuvisteis al configurar algo?', a: 'Cuenta una incidencia real y cómo la diagnosticaste (clasificándola como Funcional, Técnica o de Usuario): p. ej. no encontrar la ruta MTO porque en Odoo 18/19 viene archivada, un usuario sin permisos por olvidar vincularlo, o duplicar clientes al importar sin External ID y resolverlo fusionándolos.' },
+        { q: '14. ¿Cómo filtrasteis los datos para mostrar solo los del mes de diciembre?', a: 'En la vista de informes (Gráfico/Pivot) de Ventas, Gastos o Asistencias: barra de búsqueda superior → desplegable Filtros → Fecha de pedido/factura → elegir año + mes «Diciembre» (o «Añadir filtro personalizado» entre 01/12 y 31/12) y guardarlo en Favoritos.' },
+        { q: '15. Háblame de un pedido de venta que creaste tú: productos, cliente, proceso.', a: 'Recita el flujo exacto con datos de tu empresa: Cliente (res.partner) → Presupuesto con producto almacenable (Bienes + Rastrear inventario, o con variante) y/o servicio + IVA 21 % → Confirmar (pasa a Pedido de venta) → Validar entrega en Inventario → Crear factura → Publicar (asiento 430/477) → Registrar pago (etiqueta Pagado).' },
+        { q: '16. ¿Cómo generasteis un gráfico de ventas? Explícalo paso a paso.', a: 'Ventas → Informes → Ventas → seleccionar vista Gráfico (icono de barras/líneas/circular arriba derecha) → elegir Medida (ej. Total o Importe sin impuestos) → Agrupar por (Cliente, Producto o Fecha: Día/Semana) → aplicar Filtro de fecha «Diciembre» → opcionalmente pulsar «Insertar en hoja de cálculo / Tablero».' },
+        { q: '17. ¿Qué informe te pareció más útil y por qué?', a: 'Elige uno con argumento de negocio: p. ej. el Análisis de Ventas en vista Pivot/Gráfico (detecta qué productos y clientes generan el margen en diciembre) o el Balance/PyG + Tesorería en Contabilidad (permite distinguir beneficio devengado de dinero real en banco).' },
+        { q: '18. Si intentas confirmar un pedido y no hay stock suficiente, ¿qué hace Odoo? (+ ¿Qué cambiarías si volvieras a hacer el proyecto?)', a: 'STOCK: Odoo estándar NO bloquea la confirmación: marca el icono de previsión en ROJO y deja el albarán (WH/OUT) en estado «En espera (Waiting)»; si hay stock parcial ofrece Entrega parcial (Backorder); si se fuerza con 0 deja stock negativo; y si hay regla 0/0/1 o MTO lanza compra/fabricación automática.\nQUÉ CAMBIARÍAS: aplicar la Metodología Odoo desde el día 1 (definir un SPoC, ceñirse al estándar en fases cortas y diseñar los filtros/informes de diciembre antes del volcado de datos).' }
+      ];
+      const oralNav = document.getElementById('oral-nav'), oralOut = document.getElementById('oral-out');
+      oralNav.innerHTML = oralQs.map((_, i) => `<button class="oral-pill${i === 0 ? ' active' : ''}" data-oi="${i}" type="button">P${i + 1}</button>`).join('');
+      function showOral(idx) {
+        const it = oralQs[idx];
+        oralOut.innerHTML = `<span class="hi">PREGUNTA DEL PROFESOR:</span>\n${it.q}\n────────────────────────────────────────────────────────\n<span class="ok">RESPUESTA TÉCNICA DE 10 (GUÍA PARA EL ORAL):</span>\n${it.a}`;
+        oralNav.querySelectorAll('.oral-pill').forEach((b, i) => b.classList.toggle('active', i === idx));
+      }
+      oralNav.querySelectorAll('.oral-pill').forEach(b => b.addEventListener('click', () => showOral(Number(b.dataset.oi))));
+      document.getElementById('oral-rnd').addEventListener('click', () => showOral(Math.floor(Math.random() * oralQs.length)));
+      showOral(0);
+
+      // ===== MINI-QUIZZES + EXAMEN GLOBAL 20 Q =====
+      function renderQuiz(containerId, list, onAnswer) {
+        const el = document.getElementById(containerId);
+        el.innerHTML = list.map((q, qi) => `
+          <div class="q-card" data-qi="${qi}">
+            <p class="q-stem">${qi + 1}. ${q.q}</p>
+            <div class="q-opts">${q.opts.map((o, oi) => `<button class="q-opt" type="button" data-oi="${oi}">${o}</button>`).join('')}</div>
+            <div class="q-fb"></div>
+          </div>`).join('');
+        el.querySelectorAll('.q-card').forEach(card => {
+          const qi = Number(card.dataset.qi), q = list[qi];
+          const btns = Array.from(card.querySelectorAll('.q-opt'));
+          const fb = card.querySelector('.q-fb');
+          btns.forEach(btn => btn.addEventListener('click', () => {
+            if (card.dataset.done) return;
+            card.dataset.done = '1';
+            const oi = Number(btn.dataset.oi), ok = oi === q.ans;
+            btns.forEach((b, idx) => { b.disabled = true; if (idx === q.ans) b.classList.add('ok'); else if (idx === oi) b.classList.add('bad'); });
+            fb.textContent = (ok ? '✓ CORRECTO: ' : '✗ FALLO: ') + q.exp;
+            fb.classList.add('show');
+            if (onAnswer) onAnswer(ok);
+          }));
+        });
+      }
+
+      renderQuiz('quiz-m1', [
+        { q: 'Según UD4, ¿qué criterio mejora directamente la usabilidad diaria de un ERP como Odoo?', opts: ['Exigir SQL manual para cada venta', 'Dar de alta elementos sin salir de la pantalla', 'Crear 20 pantallas distintas por proceso', 'Ocultar todos los filtros de búsqueda'], ans: 1, exp: 'Crear clientes o productos sobre la marcha sin salir de la pantalla actual, junto a búsquedas potentes y coherencia, es clave en usabilidad ERP.' },
+        { q: '¿Qué combinación de módulos corresponde prioritariamente a una empresa de Servicios / Consultoría?', opts: ['MRP, Calidad y Mantenimiento', 'CRM, Proyectos, Partes de horas y Facturación', 'Solo Punto de Venta y Flota', 'Solo eCommerce y Pasarelas'], ans: 1, exp: 'Las empresas de servicios gestionan oportunidades (CRM), proyectos, imputación de horas y facturación.' }
+      ]);
+
+      renderQuiz('quiz-m2', [
+        { q: 'En la Metodología de Implantación de Odoo, ¿qué porcentaje del tiempo total absorbe la fase de Aplicación (ciclos cortos)?', opts: ['10 % del proyecto', '80 % del proyecto', '5 % del proyecto', '40 % del proyecto'], ans: 1, exp: 'El reparto oficial es: Análisis ROI 10 %, Kick-Off 5 %, Aplicación 80 % y Go-Live 5 %.' },
+        { q: 'En la Matriz de Oportunidades Digitales, ¿qué iniciativas deben ejecutarse como primera prioridad?', opts: ['To Avoid (bajo impacto, complejo)', 'Quick Wins (alto impacto, fácil)', 'Fine Tuning (bajo impacto, fácil)', 'Solo desarrollos a medida complejos'], ans: 1, exp: 'Los Quick Wins (Ganancias rápidas) aportan alto impacto con baja complejidad, generando valor inmediato.' }
+      ]);
+
+      renderQuiz('quiz-m3', [
+        { q: 'Según el libro de Metodología de Odoo, ¿qué coste anual aproximado de deuda técnica genera el desarrollo a medida?', opts: ['0 % una vez programado', '~25 % anual (~17 % mant. + ~8 % upgrades)', '~2 % cada diez años', 'Solo cuesta licencias de PostgreSQL'], ans: 1, exp: 'Cada personalización añade complejidad exponencial y ~25 % anual en mantenimiento y migraciones.' },
+        { q: '¿Quién debe redactar el manual de usuario final según la Metodología de Odoo?', opts: ['El cliente (SPoC) con su terminología', 'El desarrollador de Python', 'Siempre una consultora externa', 'No debe existir formación interna'], ans: 0, exp: 'Hacer que el SPoC escriba su manual garantiza que domina los flujos reales con el vocabulario de la empresa.' }
+      ]);
+
+      renderQuiz('quiz-m4', [
+        { q: 'Al definir una vista lista XML en Odoo 18 o 19, ¿qué etiqueta sustituyó obligatoriamente al antiguo `<tree>`?', opts: ['<table>', '<list>', '<grid>', '<rows>'], ans: 1, exp: 'Desde Odoo 18, <tree> lanza ValueError; se usa <list> y view_mode="list,form".' },
+        { q: '¿Qué prefijo exige obligatoriamente Odoo al crear un campo manual desde *Ajustes → Técnico → Modelos*?', opts: ['custom_', 'x_', 'my_', 'odoo_'], ans: 1, exp: 'ir_model.py exige que todos los campos manuales (state="manual") empiecen por x_ (Studio usa x_studio_).' }
+      ]);
+
+      renderQuiz('quiz-m5', [
+        { q: '¿Qué ocurre en Odoo estándar al confirmar un Pedido de Venta de un producto almacenable sin stock disponible?', opts: ['Bloquea la confirmación con error fatal', 'Confirma, marca previsión roja y albarán en Waiting', 'Convierte el producto a tipo Servicio', 'Borra automáticamente la línea sin stock'], ans: 1, exp: 'Odoo permite confirmar el pedido, muestra el icono de previsión en rojo y deja el albarán WH/OUT en estado Waiting.' },
+        { q: '¿Qué pasarela española (con tarjetas y Bizum) y qué conector e-commerce pasaron a ser nativos oficiales en Odoo 19.0?', opts: ['Redsys y Shopify', 'Solo WooCommerce y PayPal', 'Ninguno cambió en Odoo 19', 'Solo SEPA en Community'], ans: 0, exp: 'En Odoo 19.0 Redsys (tarjetas + Bizum) y Shopify se incorporan como conectores nativos; WooCommerce sigue siendo terceros/OCA.' }
+      ]);
+
+      renderQuiz('quiz-m6', [
+        { q: 'En la defensa oral (Pregunta #10), ¿cómo restringes un usuario para que acceda ÚNICAMENTE al módulo Punto de Venta?', opts: ['Dejando las demás apps en blanco en Permisos de acceso', 'Desinstalando Ventas y Compras para toda la empresa', 'Cambiando el idioma del usuario a inglés', 'Creándolo solo como contacto en res.partner'], ans: 0, exp: 'En Ajustes → Usuarios → Permisos de acceso activas solo Punto de Venta y dejas en blanco el resto de módulos.' },
+        { q: 'En la rúbrica de RA-4, ¿cuánto vale la defensa oral individual respecto a la nota total de 10 puntos?', opts: ['2 puntos de 10', '5 puntos de 10 (la mitad de la nota)', '1 punto de 10', 'No puntúa si el PDF está bien'], ans: 1, exp: 'El documento PDF grupal vale 5 puntos y la defensa oral individual vale los otros 5 puntos.' }
+      ]);
+
+      const globalExam = [
+        { q: '¿Qué define el éxito de una implantación ERP según la Metodología Oficial de Odoo?', opts: ['Programar 50 módulos a medida', 'Entregar a tiempo y dentro del presupuesto', 'Mantener 100 % satisfacción diaria en fase 1', 'Vender el máximo de horas antes del Go-Live'], ans: 1, exp: 'Los proyectos ERP fracasan por tiempo o presupuesto; integrar a los usuarios a tiempo y en presupuesto es el único criterio clave.' },
+        { q: '¿Qué dos cualidades son irrenunciables en el SPoC (Punto de Contacto Único) del cliente?', opts: ['Saber programar Python y SQL', 'Disponibilidad de tiempo y autoridad para decidir', 'Ser un consultor externo ajeno a la empresa', 'No asistir a las demos semanales'], ans: 1, exp: 'Sin disponibilidad ni autoridad del SPoC, cada decisión se bloquea días esperando validaciones (caso Benjamin en el libro).' },
+        { q: '¿Qué porcentaje aproximado de implementaciones ERP tradicionales fracasan según la introducción de la Metodología Odoo?', opts: ['Menos del 5 %', 'Más del 50 %', 'Exactamente el 10 %', 'Ninguna si usa Oracle'], ans: 1, exp: 'El libro destaca que más del 50 % de implantaciones ERP tradicionales fracasan por complejidad y sobrecostes.' },
+        { q: '¿Cuál es el papel de los *App Experts* (Expertos en Aplicaciones) en la metodología Odoo?', opts: ['Ejecutar el proyecto 100 % solos', 'Hacer revisiones por pares objetivas en análisis GAP', 'Impedir el uso de Odoo Online', 'Sustituir al SPoC del cliente'], ans: 1, exp: 'Al ser externos al proyecto, aportan una mirada fría y objetiva para cuestionar desarrollos a medida en el análisis GAP.' },
+        { q: 'Ante la petición de importar 7 años de facturas históricas desde un ERP antiguo, ¿qué recomienda la Metodología Odoo?', opts: ['Importarlo todo antes del Go-Live sin dudar', 'Importar solo datos maestros y saldos iniciales', 'Escribir las facturas a mano una por una', 'Descartar la contabilidad en Odoo'], ans: 1, exp: 'Importar historial consume presupuesto y retrasa el Go-Live con bajísimo ROI (caso Ibbeo: en 3 meses no miraron ni 1 asiento antiguo).' },
+        { q: '¿Por qué es un error aceptar que un proyecto retrase su Go-Live 6 meses ante el miedo del cliente?', opts: ['Porque Odoo caduca cada 6 meses', 'Aumenta costes, desmotiva y genera cambios nuevos', 'Porque PostgreSQL borra las tablas', 'Porque se pierden los roles RBAC'], ans: 1, exp: 'Retrasar el Go-Live hace perder el impulso, exige reimportar datos y multiplica el riesgo de fracaso.' },
+        { q: 'En el caso práctico 2 del libro (doble aprobación de gastos >500 € en pyme de 20 emp.), ¿cuál es la solución óptima?', opts: ['2 días de desarrollo Python a medida', 'Una política interna por correo (flexible y 0 € deuda)', 'Desactivar el módulo de Gastos', 'Dar rol Administrador a todos'], ans: 1, exp: 'Las políticas internas son flexibles y evitan código rígido difícil de mantener.' },
+        { q: '¿Cuántas veces más fácil es hacer *upselling* a un cliente que ya tuvo éxito en Go-Live frente a captar uno nuevo?', opts: ['2 veces más fácil', '7 veces más fácil', 'Igual de difícil', 'Imposible en SaaS'], ans: 1, exp: 'El libro subraya que es 7 veces más fácil vender ampliaciones tras un Go-Live exitoso que vender servicios antes.' },
+        { q: '¿Qué directiva QWeb sustituye al deprecado `<t t-esc="..."/>` en informes de Odoo 18/19?', opts: ['<t t-raw="..."/>', '<t t-out="..."/>', '<t t-print="..."/>', '<t t-sql="..."/>'], ans: 1, exp: 't-raw fue eliminado por XSS y t-esc deprecado (error en v19) en favor de t-out.' },
+        { q: '¿Por qué nunca se debe editar directamente una vista XML estándar de Odoo en lugar de usar `inherit_id`?', opts: ['Porque Odoo no guarda XML en BD', 'Se sobrescribe o rompe al actualizar el módulo (-u)', 'Porque impide usar PostgreSQL', 'Porque desactiva el modo debug'], ans: 1, exp: 'Las vistas estándar llevan noupdate="0": al actualizar el módulo, tus ediciones directas se pierden.' },
+        { q: '¿Qué riesgo grave implica abusar de `self.env.cr.execute()` (SQL directo) en lugar del ORM de Odoo?', opts: ['Es siempre más lento que Python', 'Salta ir.model.access, ir.rule y caché ORM (riesgo fuga)', 'No funciona con tablas res_partner', 'Borra los índices de PostgreSQL'], ans: 1, exp: 'SQL directo omite las reglas de seguridad RBAC/multicompañía y campos computados; además exige tuplas %s contra SQLi.' },
+        { q: '¿Qué diferencia existe entre `product.template` y `product.product` cuando activas Variantes en Odoo?', opts: ['Son el mismo modelo con otro nombre', 'template es la plantilla general; product cada variante/SKU', 'product solo sirve para servicios', 'template guarda solo las fotos'], ans: 1, exp: 'Una camiseta es 1 product.template y sus combinaciones talla/color son registros distintos en product.product.' },
+        { q: 'En Odoo 18/19, ¿qué modo de `hr_attendance` permite que varios operarios fichen desde una tablet compartida con PIN o tarjeta?', opts: ['Modo Quiosco (Kiosk Mode)', 'Modo Desarrollador con activos', 'Modo Backorder', 'Modo Sandbox'], ans: 0, exp: 'El Modo Quiosco ofrece una pantalla dedicada de fichaje con PIN, RFID/código de barras o geolocalización.' },
+        { q: '¿Qué conector e-commerce NO es nativo oficial ni en Odoo 18 ni en Odoo 19 (requiere conector externo/OCA)?', opts: ['Amazon', 'Shopify (en v19)', 'WooCommerce', 'Odoo eCommerce propio'], ans: 2, exp: 'Amazon es nativo Enterprise y Shopify pasó a nativo en Odoo 19.0; WooCommerce siempre requiere terceros/OCA.' },
+        { q: '¿Qué formato XML ISO 20022 utiliza Odoo Contabilidad Enterprise para emitir remesas de transferencias a proveedores SEPA?', opts: ['pain.001 (pain.001.001.09 en v18)', 'CSV sin cabecera', 'HTML QWeb', 'JSON-2'], ans: 0, exp: 'SEPA Credit Transfer (SCT) usa pain.001 y SEPA Direct Debit (SDD) usa pain.008.' },
+        { q: '¿Qué módulo oficial de localización española en Odoo implementa los requisitos de la Ley Antifraude (hash + QR + AEAT)?', opts: ['l10n_es_edi_verifactu', 'web_gantt', 'hr_appraisal', 'fleet_spain'], ans: 0, exp: 'l10n_es_edi_verifactu (junto a l10n_es_edi_verifactu_pos) implementa el reglamento Veri*Factu en Odoo.' },
+        { q: 'En el supuesto empresarial RA-4, ¿cómo pruebas el checkout de la tienda online sin cobrar dinero real en tu tarjeta?', opts: ['Con proveedor Demo o Modo Prueba (Test Mode)', 'Desactivando la facturación', 'Cambiando todos los precios a 0 €', 'Borrando la pasarela de pago'], ans: 0, exp: 'payment.provider ofrece el proveedor Demo y el Modo Prueba (Test Mode) con tarjetas de prueba.' },
+        { q: 'Un producto almacenable tiene stock = 3 y el cliente pide 10. Al validar la entrega de las 3 disponibles, ¿qué ofrece Odoo?', opts: ['Crear una Entrega parcial (Backorder) por las 7 restantes', 'Eliminar al cliente de res.partner', 'Cerrar la sesión de caja TPV', 'Convertir el pedido en nómina'], ans: 0, exp: 'El asistente de entrega parcial genera un albarán Backorder por la diferencia pendiente.' },
+        { q: 'En la defensa oral (Pregunta #6), ¿qué sucede con una base de datos `edu-` al cumplirse los 24 meses gratuitos?', opts: ['Se convierte en Community gratis para siempre', 'Se elimina sin poder descargar/restaurar backup para extenderla', 'Se migra automáticamente a SAP HANA', 'Duplica su límite a 48 meses automáticamente'], ans: 1, exp: 'Las BD educativas edu- duran 24 meses en Odoo Online (con login cada ≤3 meses) y luego caducan.' },
+        { q: '¿Cuál de los siguientes perfiles de personalidad del libro tiende a tener «1000 ideas por minuto y cambiar de opinión»?', opts: ['Hacerlo bien', 'Do it together (trabajar juntos)', 'Hazlo ahora', 'Hazlo con armonía'], ans: 1, exp: 'Con un SPoC "Do it together" hay que dejar clarísima la frontera: el cliente define qué/por qué y tú decides el cómo.' }
+      ];
+
+      let examOrder = globalExam.map((_, i) => i), examOk = 0;
+      function mountExam() {
+        examOk = 0;
+        document.getElementById('exam-score').textContent = `0 / ${globalExam.length}`;
+        renderQuiz('exam-container', examOrder.map(i => globalExam[i]), (ok) => {
+          if (ok) examOk++;
+          document.getElementById('exam-score').textContent = `${examOk} / ${globalExam.length}`;
+        });
+      }
+      mountExam();
+      document.getElementById('exam-reset').addEventListener('click', mountExam);
+      document.getElementById('exam-shuffle').addEventListener('click', () => {
+        for (let i = examOrder.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [examOrder[i], examOrder[j]] = [examOrder[j], examOrder[i]];
+        }
+        mountExam();
+      });
+    })();
+  </script>
+</body>
+</html>

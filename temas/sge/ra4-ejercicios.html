@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SGE · RA-4 — 20 Ejercicios Progresivos + Plantilla Supuesto Empresarial y Defensa Oral</title>
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg?v=2" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../dam2-neobrutal.css" />
+  <script src="../dam2-neobrutal.js" data-back="../../asignatura.html?id=sge" data-back-label="← VOLVER A SGE (RA-4)" data-tag="SGE · RA-4 · 20 EJERCICIOS"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; line-height: 1.58; min-height: 100vh; }
+    button, input, select { font-family: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 3px solid var(--nb-accent-2); outline-offset: 2px; }
+
+    .topbar {
+      position: sticky; top: 46px; z-index: 30;
+      padding: 0.65rem 1.25rem; display: flex; justify-content: space-between; align-items: center; gap: 0.7rem; flex-wrap: wrap;
+    }
+    .tb-brand { font-family: 'Archivo Black', sans-serif; font-size: 0.96rem; }
+    .tb-stats { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; font-family: 'Space Mono', monospace; font-size: 0.74rem; font-weight: 800; }
+    .stat-pill { padding: 0.3rem 0.65rem; background: var(--nb-surface-alt); border: 2.5px solid var(--nb-border); }
+    .prog-track { height: 5px; background: #27272a; }
+    .prog-fill { height: 100%; width: 0%; transition: width 260ms ease; }
+
+    .wrap { max-width: 1060px; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
+    .hero { padding: 1.65rem 1.8rem; margin-bottom: 1.35rem; }
+    .hero h1 { margin: 0.45rem 0 0.5rem; font-size: clamp(1.5rem, 3vw, 2.2rem); line-height: 1.06; }
+    .hero p { margin: 0; max-width: 68ch; font-size: 0.95rem; }
+    .chips { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+    .chip { padding: 0.18rem 0.55rem; font-family: 'Space Mono', monospace; font-size: 0.67rem; font-weight: 800; }
+
+    .filters { display: flex; gap: 0.45rem; flex-wrap: wrap; margin-bottom: 1.3rem; }
+    .filter-btn { padding: 0.38rem 0.72rem; background: var(--nb-surface); color: var(--nb-ink); font-size: 0.72rem; }
+
+    .level-banner {
+      padding: 0.85rem 1.15rem; margin: 1.6rem 0 0.9rem;
+      background: #111111; color: #ffffff;
+      display: flex; justify-content: space-between; align-items: center; gap: 0.7rem; flex-wrap: wrap;
+    }
+    .level-banner h2 { margin: 0; font-size: 1.12rem; color: var(--nb-accent); text-transform: uppercase; }
+    .level-banner span { font-family: 'Space Mono', monospace; font-size: 0.7rem; color: #d4d4d8; }
+
+    .ex-card { padding: 1.25rem 1.35rem; margin-bottom: 1rem; transition: transform 110ms ease; }
+    .ex-card.hidden { display: none; }
+    .ex-top { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 0.55rem; }
+    .ex-badge {
+      padding: 0.16rem 0.55rem; background: var(--nb-accent); color: #111111;
+      border: 2px solid var(--nb-border); font-family: 'Space Mono', monospace; font-size: 0.67rem; font-weight: 800;
+    }
+    .ex-status { font-family: 'Space Mono', monospace; font-size: 0.7rem; font-weight: 800; padding: 0.16rem 0.5rem; border: 2px solid var(--nb-border); background: var(--nb-surface-alt); }
+    .ex-status.ok { background: var(--nb-accent); color: #111111; }
+    .ex-card h3 { margin: 0.2rem 0 0.45rem; font-family: 'Archivo Black', sans-serif; font-size: 1.08rem; }
+    .ex-prompt { margin: 0 0 0.75rem; font-size: 0.89rem; color: var(--text-soft); }
+
+    .bug-code { border: 2.5px solid var(--nb-border); background: #111111; padding: 0.5rem 0; margin: 0.6rem 0; }
+    .bug-line {
+      width: 100%; text-align: left; display: flex; gap: 0.75rem; align-items: baseline;
+      padding: 0.34rem 0.85rem; background: transparent; border: 0; color: #f4f4f0;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.8rem;
+    }
+    .bug-line:hover { background: rgba(198,255,0,0.14); }
+    .bug-line.ok { background: #c6ff00 !important; color: #111111 !important; font-weight: 800; }
+    .bug-line.bad { background: #ff4500 !important; color: #ffffff !important; }
+    .ln { opacity: 0.45; min-width: 18px; user-select: none; }
+
+    .fill-box {
+      padding: 0.9rem 1rem; background: #111111; color: #f4f4f0; border: 2.5px solid var(--nb-border);
+      font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; line-height: 1.75; overflow-x: auto; white-space: pre-wrap;
+    }
+    .fill-in {
+      width: 175px; padding: 0.16rem 0.42rem; border: 2px solid var(--nb-accent); background: #1c1c20; color: #c6ff00;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; font-weight: 700;
+    }
+
+    .opts { display: grid; gap: 0.45rem; margin: 0.6rem 0; }
+    .opt-btn {
+      width: 100%; text-align: left; padding: 0.55rem 0.75rem; font-size: 0.84rem; font-weight: 600;
+      background: var(--nb-surface-alt); color: var(--nb-ink); border: 2px solid var(--nb-border);
+    }
+    .opt-btn:hover:not(:disabled) { background: var(--nb-accent); color: #111111; }
+    .opt-btn.ok { background: #c6ff00 !important; color: #111111 !important; font-weight: 800; }
+    .opt-btn.bad { background: #ff4500 !important; color: #ffffff !important; }
+
+    .ex-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.75rem; }
+    .btn { padding: 0.42rem 0.78rem; font-size: 0.75rem; background: var(--nb-surface); color: var(--nb-ink); }
+    .fb { margin-top: 0.65rem; padding: 0.6rem 0.8rem; font-size: 0.84rem; font-weight: 700; display: none; border-left: 4px solid var(--nb-border); background: var(--nb-surface-alt); }
+    .fb.show { display: block; }
+
+    .sol-box { display: none; margin-top: 0.75rem; border: 2.5px solid var(--nb-border); background: #111111; color: #f4f4f0; }
+    .sol-box.open { display: block; }
+    .sol-bar { padding: 0.42rem 0.8rem; background: #1c1c20; display: flex; justify-content: space-between; align-items: center; font-family: 'Space Mono', monospace; font-size: 0.7rem; color: var(--nb-accent); font-weight: 800; }
+    .sol-box pre { margin: 0; padding: 0.85rem 1rem; overflow-x: auto; font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; line-height: 1.5; white-space: pre-wrap; }
+    .copy-sol { padding: 0.18rem 0.5rem; background: var(--nb-accent); color: #111; border: 2px solid #000; font-family: 'Space Mono', monospace; font-size: 0.66rem; font-weight: 800; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="tb-brand">SGE · RA-4 · DOJO 20 EJERCICIOS</div>
+    <div class="tb-stats">
+      <span class="stat-pill" id="stat-done">0 / 20 RESUELTOS</span>
+      <span class="stat-pill" id="stat-xp">0 XP</span>
+      <a class="btn" href="./ra4-guia.html" style="text-decoration:none;">← VOLVER A GUÍA RA-4</a>
+    </div>
+  </header>
+  <div class="prog-track"><div class="prog-fill" id="prog-fill"></div></div>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="chips">
+        <span class="chip">5 NIVELES PROGRESIVOS</span>
+        <span class="chip">XML &lt;LIST&gt; · QWEB T-OUT · METODOLOGÍA</span>
+        <span class="chip">SUPUESTO EMPRESARIAL (5 PTS) + ORAL (5 PTS)</span>
+      </div>
+      <h1>20 Ejercicios Progresivos SGE RA-4 (Implantación y Defensa Oral)</h1>
+      <p>Caza errores reales de <strong>Odoo 18/19 (<code>&lt;list&gt;</code>, <code>t-out</code>, <code>x_</code>, SQLi)</strong>, entrena decisiones de <strong>Jefe de Proyecto Odoo</strong>, prepara el PDF grupal de los <strong>7 epígrafes</strong> y ensaya las preguntas más duras del <strong>examen oral</strong>.</p>
+    </section>
+
+    <div class="filters" role="group" aria-label="Filtrar ejercicios por nivel">
+      <button class="filter-btn active" data-lvl="all" type="button">TODOS (20)</button>
+      <button class="filter-btn" data-lvl="1" type="button">N1 · CAZA EL BUG 18/19 (4)</button>
+      <button class="filter-btn" data-lvl="2" type="button">N2 · COMPLETA XML/ORM (4)</button>
+      <button class="filter-btn" data-lvl="3" type="button">N3 · DECISIONES DE CONSULTOR (4)</button>
+      <button class="filter-btn" data-lvl="4" type="button">N4 · PLANTILLA SUPUESTO + ORAL (5)</button>
+      <button class="filter-btn" data-lvl="5" type="button">N5 · LABS ODOO RA-4 (3)</button>
+    </div>
+
+    <!-- ==================== NIVEL 1 ==================== -->
+    <div class="level-banner" data-banner="1"><h2>Nivel 1 · Caza el error técnico en Odoo 18/19</h2><span>Toca la línea que falla en producción (+50 XP c/u)</span></div>
+
+    <article class="ex-card" data-ex="e01" data-lvl="1">
+      <div class="ex-top"><span class="ex-badge">E01 · VISTA LISTA ODOO 18/19</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Esta vista XML de UD4 lanza <code>ValueError: Wrong value for ir.ui.view.type</code> al instalarla en Odoo 18</h3>
+      <p class="ex-prompt">Toca la línea culpable.</p>
+      <div class="bug-code" data-bug="4" data-ok="¡Exacto! En Odoo 18 y 19 desapareció la etiqueta <tree>: debe sustituirse por <list> (y view_mode='list,form')." data-bad="Esa línea es correcta; busca la etiqueta XML de vista lista eliminada en Odoo 18.">
+        <button class="bug-line" data-i="1" type="button"><span class="ln">1</span>&lt;record id="view_cliente_list" model="ir.ui.view"&gt;</button>
+        <button class="bug-line" data-i="2" type="button"><span class="ln">2</span>    &lt;field name="model"&gt;res.partner&lt;/field&gt;</button>
+        <button class="bug-line" data-i="3" type="button"><span class="ln">3</span>    &lt;field name="arch" type="xml"&gt;</button>
+        <button class="bug-line" data-i="4" type="button"><span class="ln">4</span>        &lt;tree&gt;&lt;field name="name"/&gt;&lt;/tree&gt;</button>
+        <button class="bug-line" data-i="5" type="button"><span class="ln">5</span>    &lt;/field&gt;&lt;/record&gt;</button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e02" data-lvl="1">
+      <div class="ex-top"><span class="ex-badge">E02 · INFORME QWEB ODOO 19</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Plantilla de factura QWeb copiada de UD4 que falla al compilarse en Odoo 19</h3>
+      <p class="ex-prompt">Toca la línea con la directiva obsoleta.</p>
+      <div class="bug-code" data-bug="3" data-ok="¡Bingo! t-esc está deprecado y falla en informes QWeb de Odoo 19: usa <t t-out='o.name'/> (mantiene auto-escape seguro frente a XSS)." data-bad="Esa directiva QWeb sigue vigente; busca la etiqueta que imprime el nombre de factura.">
+        <button class="bug-line" data-i="1" type="button"><span class="ln">1</span>&lt;template id="report_custom_invoice"&gt;</button>
+        <button class="bug-line" data-i="2" type="button"><span class="ln">2</span>  &lt;t t-foreach="docs" t-as="o"&gt;</button>
+        <button class="bug-line" data-i="3" type="button"><span class="ln">3</span>    &lt;p&gt;Factura: &lt;t t-esc="o.name"/&gt;&lt;/p&gt;</button>
+        <button class="bug-line" data-i="4" type="button"><span class="ln">4</span>  &lt;/t&gt;</button>
+        <button class="bug-line" data-i="5" type="button"><span class="ln">5</span>&lt;/template&gt;</button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e03" data-lvl="1">
+      <div class="ex-top"><span class="ex-badge">E03 · CAMPO MANUAL SIN MÓDULO</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Odoo rechaza guardar un campo personalizado creado en *Ajustes → Técnico → Modelos*</h3>
+      <p class="ex-prompt">Toca la línea que viola la validación de `ir_model.py`.</p>
+      <div class="bug-code" data-bug="2" data-ok="Exacto: todo campo manual (state='manual') creado desde la UI sin módulo debe comenzar obligatoriamente por el prefijo x_ (ej. x_nombre_mascota)." data-bad="Ese parámetro es correcto; fíjate en el nombre técnico obligatorio de los campos manuales.">
+        <button class="bug-line" data-i="1" type="button"><span class="ln">1</span>Modelo destino: res.partner</button>
+        <button class="bug-line" data-i="2" type="button"><span class="ln">2</span>Nombre del campo: nombre_mascota</button>
+        <button class="bug-line" data-i="3" type="button"><span class="ln">3</span>Tipo de campo: char (Texto)</button>
+        <button class="bug-line" data-i="4" type="button"><span class="ln">4</span>Vista: herencia inherit_id="base.view_partner_form"</button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e04" data-lvl="1">
+      <div class="ex-top"><span class="ex-badge">E04 · SEGURIDAD SQL DIRECTO</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Esta consulta directa en un módulo custom abre una vulnerabilidad crítica de SQL Injection</h3>
+      <p class="ex-prompt">Toca la línea vulnerable.</p>
+      <div class="bug-code" data-bug="2" data-ok="¡Correcto! Concatenar o usar f-strings en self.env.cr.execute() permite SQL Injection (y además salta ir.rule!). Usa el ORM search() o tupla parametrizada (%s)." data-bad="Fíjate en cómo se inyecta la variable ciudad dentro de la sentencia SQL.">
+        <button class="bug-line" data-i="1" type="button"><span class="ln">1</span>def buscar_clientes(self, ciudad):</button>
+        <button class="bug-line" data-i="2" type="button"><span class="ln">2</span>    self.env.cr.execute(f"SELECT name FROM res_partner WHERE city = '{ciudad}'")</button>
+        <button class="bug-line" data-i="3" type="button"><span class="ln">3</span>    return self.env.cr.fetchall()</button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <!-- ==================== NIVEL 2 ==================== -->
+    <div class="level-banner" data-banner="2"><h2>Nivel 2 · Completa Herencia XML, QWeb y Metodología</h2><span>Escribe el valor exacto en cada hueco (+60 XP c/u)</span></div>
+
+    <article class="ex-card" data-ex="e05" data-lvl="2">
+      <div class="ex-top"><span class="ex-badge">E05 · HERENCIA XML SEGURA</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Completa la herencia de vista formulario para añadir un campo manual después de `phone`</h3>
+      <div class="fill-box">&lt;field name="<input class="fill-in" data-ans="inherit_id" placeholder="atributo herencia" />" ref="base.view_partner_form"/&gt;
+&lt;field name="arch" type="xml"&gt;
+    &lt;xpath expr="//field[@name='phone']" position="<input class="fill-in" data-ans="after" placeholder="posición" />"&gt;
+        &lt;field name="<input class="fill-in" data-ans="x_mascota" placeholder="x_mascota" />"/&gt;
+    &lt;/xpath&gt;
+&lt;/field&gt;</div>
+      <div class="ex-actions"><button class="btn primary check-fill" type="button">COMPROBAR HUECOS</button></div>
+      <div class="fb" data-ok="Perfecto: inherit_id, position='after' y prefijo x_ (x_mascota)."></div>
+    </article>
+
+    <article class="ex-card" data-ex="e06" data-lvl="2">
+      <div class="ex-top"><span class="ex-badge">E06 · FASES METODOLOGÍA ODOO</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Completa el porcentaje oficial de las fases y el acrónimo del aliado del cliente</h3>
+      <div class="fill-box">Porcentaje de tiempo de la fase de Aplicación (ciclos cortos): <input class="fill-in" data-ans="80%" placeholder="ej. 80%" />
+Deuda técnica anual aproximada del código a medida: <input class="fill-in" data-ans="25%" placeholder="ej. 25%" />
+Acrónimo del Punto de Contacto Único del cliente: <input class="fill-in" data-ans="SPoC" placeholder="4 letras" /></div>
+      <div class="ex-actions"><button class="btn primary check-fill" type="button">COMPROBAR HUECOS</button></div>
+      <div class="fb" data-ok="¡Clavado! 80% en Aplicación, ~25% deuda técnica anual y SPoC (Single Point of Contact)."></div>
+    </article>
+
+    <article class="ex-card" data-ex="e07" data-lvl="2">
+      <div class="ex-top"><span class="ex-badge">E07 · MODELOS DEL SUPUESTO RA-4</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Completa los modelos clave de variantes, fichaje y localización Veri*Factu España</h3>
+      <div class="fill-box">Modelo de cada variante concreta (SKU): <input class="fill-in" data-ans="product.product" placeholder="modelo SKU" />
+Módulo de fichaje de jornada (Modo Quiosco): <input class="fill-in" data-ans="hr_attendance" placeholder="módulo" />
+Módulo oficial Veri*Factu España: <input class="fill-in" data-ans="l10n_es_edi_verifactu" placeholder="módulo ES" /></div>
+      <div class="ex-actions"><button class="btn primary check-fill" type="button">COMPROBAR HUECOS</button></div>
+      <div class="fb" data-ok="Excelente: product.product, hr_attendance y l10n_es_edi_verifactu."></div>
+    </article>
+
+    <article class="ex-card" data-ex="e08" data-lvl="2">
+      <div class="ex-top"><span class="ex-badge">E08 · ORM Y SEPA</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Completa el método ORM moderno de conteo y el formato XML de transferencias SEPA</h3>
+      <div class="fill-box">Conteo moderno en ORM (en vez de search(..., count=True)): <input class="fill-in" data-ans="search_count" placeholder="método ORM" />
+Estándar XML de transferencias SEPA a proveedores (SCT): <input class="fill-in" data-ans="pain.001" placeholder="pain.xxx" />
+Pasarela española (tarjetas + Bizum) nativa desde Odoo 19: <input class="fill-in" data-ans="Redsys" placeholder="pasarela" /></div>
+      <div class="ex-actions"><button class="btn primary check-fill" type="button">COMPROBAR HUECOS</button></div>
+      <div class="fb" data-ok="¡Genial! search_count, pain.001 y Redsys (nativo en Odoo 19.0)."></div>
+    </article>
+
+    <!-- ==================== NIVEL 3 ==================== -->
+    <div class="level-banner" data-banner="3"><h2>Nivel 3 · Decisiones de Consultor y Defensa Oral</h2><span>Elige la mejor respuesta profesional (+70 XP c/u)</span></div>
+
+    <article class="ex-card" data-ex="e09" data-lvl="3">
+      <div class="ex-top"><span class="ex-badge">E09 · METODOLOGÍA (HISTORIAL)</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Una empresa de 15 empleados quiere importar los últimos 6 años de facturas y asientos de Sage antes del Go-Live</h3>
+      <p class="ex-prompt">¿Qué aconsejas como Jefe de Proyecto Odoo siguiendo el caso real *Ibbeo* del libro?</p>
+      <div class="opts" data-ans="1" data-ok="Importar historial multiplica el coste y retrasa el Go-Live para datos que rara vez se consultan. Lo óptimo es migrar solo datos maestros y saldos iniciales, dejando el historial en un archivo/fase 2 si hiciera falta.">
+        <button class="opt-btn" data-i="0" type="button">A) Importar los 6 años completos aunque retrase 2 meses el Go-Live</button>
+        <button class="opt-btn" data-i="1" type="button">B) Importar solo datos maestros y saldos iniciales, manteniendo el historial en exportación aparte</button>
+        <button class="opt-btn" data-i="2" type="button">C) Rechazar el proyecto porque Odoo no importa CSV</button>
+        <button class="opt-btn" data-i="3" type="button">D) Desarrollar un módulo Python a medida para reescribir 6 años de asientos</button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e10" data-lvl="3">
+      <div class="ex-top"><span class="ex-badge">E10 · DEFENSA ORAL (#17)</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>En el examen oral el profesor te pregunta: «Si confirmas un Pedido de Venta sin stock suficiente, ¿qué hace Odoo?»</h3>
+      <p class="ex-prompt">Elige la respuesta de 10 puntos.</p>
+      <div class="opts" data-ans="2" data-ok="Exacto: Odoo estándar permite confirmar el pedido, muestra el icono de previsión en rojo, deja el albarán WH/OUT en Waiting (y dispara compra/fabricación si hay regla 0/0/1 o ruta MTO).">
+        <button class="opt-btn" data-i="0" type="button">A) Lanza una excepción roja y prohíbe confirmar el presupuesto</button>
+        <button class="opt-btn" data-i="1" type="button">B) Borra la línea sin stock y factura solo el resto automáticamente</button>
+        <button class="opt-btn" data-i="2" type="button">C) Permite confirmar, marca previsión en rojo y deja el albarán en Waiting (o dispara 0/0/1 / MTO)</button>
+        <button class="opt-btn" data-i="3" type="button">D) Cierra la base de datos hasta que un proveedor envíe una factura</button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e11" data-lvl="3">
+      <div class="ex-top"><span class="ex-badge">E11 · MATRIZ OPORTUNIDADES</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>En tu Informe de Progreso post Go-Live identificas «Digitalización OCR de facturas de proveedor» (alto impacto + fácil de activar)</h3>
+      <p class="ex-prompt">¿En qué cuadrante de la Matriz de Oportunidades Digitales encaja?</p>
+      <div class="opts" data-ans="0" data-ok="Alto impacto potencial + alta facilidad de transformación = Quick Win (Ganancia rápida), primera prioridad absoluta.">
+        <button class="opt-btn" data-i="0" type="button">A) Quick Wins (Ganancias rápidas — 1.ª prioridad)</button>
+        <button class="opt-btn" data-i="1" type="button">B) To Avoid (Evitar)</button>
+        <button class="opt-btn" data-i="2" type="button">C) Fine Tuning (Ajuste fino de bajo impacto)</button>
+        <button class="opt-btn" data-i="3" type="button">D) Game Changers (complejo y de alto riesgo)</button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e12" data-lvl="3">
+      <div class="ex-top"><span class="ex-badge">E12 · GESTIÓN DEL CAMBIO</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Durante la implantación, el contable cuestiona todos tus flujos y se muestra muy escéptico frente al nuevo ERP. ¿Qué haces?</h3>
+      <div class="opts" data-ans="3" data-ok="Como demostró el caso Casual Cushions del libro, nunca ignores al usuario resistente: invierte tiempo en demostrarle cómo resuelve sus puntos débiles; suelen convertirse en tus mejores usuarios en producción.">
+        <button class="opt-btn" data-i="0" type="button">A) Dejarlo fuera de las formaciones para avanzar más rápido</button>
+        <button class="opt-btn" data-i="1" type="button">B) Decirle que el cambio «no es para tanto» ni tiene riesgo</button>
+        <button class="opt-btn" data-i="2" type="button">C) Programarle pantallas idénticas a su antiguo software</button>
+        <button class="opt-btn" data-i="3" type="button">D) Dedicarle tiempo con demos prácticas mostrando cómo resuelve sus puntos de dolor</button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <!-- ==================== NIVEL 4 ==================== -->
+    <div class="level-banner" data-banner="4"><h2>Nivel 4 · Plantilla del Supuesto Empresarial + Ensayo Oral</h2><span>Estructura completa para sacar 5/5 en el PDF y 5/5 en el Oral (+100 XP c/u)</span></div>
+
+    <article class="ex-card" data-ex="e13" data-lvl="4">
+      <div class="ex-top"><span class="ex-badge">E13 · PDF GRUPAL (EPÍGRAFES 1–3)</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Redacta los Epígrafes 1, 2 y 3 de `RA4_SGE_Actividad_nombreEmpresa.pdf`</h3>
+      <p class="ex-prompt">Empresa ficticia, justificación fundada de Odoo Online (`edu-`) y selección de módulos integrados.</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER PLANTILLA EPÍGRAFES 1–3</button>
+        <button class="btn primary mark-lab" type="button">MARCAR HECHO (+100 XP)</button>
+      </div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>Bloque 1 del PDF · Empresa, Modalidad y Módulos</span><button class="copy-sol" type="button">Copiar</button></div>
+        <pre>1. EMPRESA Y NECESIDADES:
+   Ej. "UrbanBike Madrid S.L." (tienda física + eCommerce de bicicletas y taller de reparación, 15 emp.).
+   Necesidades: unificar stock físico/online, gestionar variantes (talla/color), registrar fichajes y gastos,
+   facturar con IVA 21 % (Veri*Factu) y analizar ventas de diciembre en tiempo real.
+
+2. MODALIDAD DE INSTALACIÓN JUSTIFICADA:
+   Elegimos Odoo Online (SaaS) con programa educativo (prefijo edu-, 24 meses gratis):
+   • Ventajas: sin administrar servidor Linux/PostgreSQL, Enterprise completo (Nóminas, Gantt, Studio), acceso web en grupo.
+   • Por qué NO Odoo.sh ni On-Premise: el proyecto cubre 100 % con módulos estándar (regla "Stick to standard", 0 % deuda técnica).
+   • Limitaciones reconocidas: sin módulos Python/OCA propios, caduca a 24 meses y requiere login cada ≤3 meses.
+
+3. MÓDULOS INSTALADOS:
+   Sitio Web + eCommerce, Punto de Venta (TPV), Ventas, Compras, Inventario, Facturación/Contabilidad,
+   Proyectos + Partes de Horas, Empleados, Asistencias (Fichaje), Ausencias, Gastos, Flota y Tablero.</pre>
+      </div>
+    </article>
+
+    <article class="ex-card" data-ex="e14" data-lvl="4">
+      <div class="ex-top"><span class="ex-badge">E14 · PDF GRUPAL (EPÍGRAFES 4–5)</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Checklist de Usuarios RBAC y Preparación completa de la BD (Epígrafes 4 y 5)</h3>
+      <p class="ex-prompt">Cubre todos los elementos citados en el enunciado: proveedores, clientes, web, variantes, pasarela, RRHH/fichaje/ausencias/nóminas, flota y finanzas.</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER CHECKLIST EPÍGRAFES 4–5</button>
+        <button class="btn primary mark-lab" type="button">MARCAR HECHO (+100 XP)</button>
+      </div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>Bloque 2 del PDF · Usuarios y Preparación de BD</span><button class="copy-sol" type="button">Copiar</button></div>
+        <pre>4. USUARIOS CON VISTAS DISTINTAS (RBAC):
+   - Dirección / Admin (todos los módulos + Ajustes).
+   - Comercial / Tienda (solo Ventas + CRM + TPV; Ajustes y Nóminas en blanco).
+   - Logística / Compras (solo Compras + Inventario + Flota).
+   [Capturas: ficha de permisos + menú principal real iniciando sesión con cada uno!]
+
+5. PREPARACIÓN DE DATOS MAESTROS:
+   • Proveedores (3+) y Clientes (5+) con NIF, dirección y plazos de pago.
+   • Productos con Variantes (ej. Bicicleta Urbana → Talla M/L + Color Negro/Verde con price_extra) + Servicio taller.
+   • Página Web + Tienda Online publicada + Pasarela de pago Demo (o Stripe/Redsys en Test Mode).
+   • RRHH: Departamentos, Empleados con organigrama, Contratos activos, Asistencias (Kiosk), Ausencias, Nóminas y Flota (1 furgoneta reparto).</pre>
+      </div>
+    </article>
+
+    <article class="ex-card" data-ex="e15" data-lvl="4">
+      <div class="ex-top"><span class="ex-badge">E15 · PDF GRUPAL (EPÍGRAFES 6–7)</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Volcado de datos y Gráficos filtrados del Mes de Diciembre (Epígrafes 6 y 7)</h3>
+      <p class="ex-prompt">Recuerda que el Epígrafe 7 vale 1 punto entero del PDF y además protagoniza las preguntas 14, 16 y 17 del examen oral.</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER CHECKLIST DICIEMBRE</button>
+        <button class="btn primary mark-lab" type="button">MARCAR HECHO (+100 XP)</button>
+      </div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>Bloque 3 del PDF · Operativa e Informes de Diciembre</span><button class="copy-sol" type="button">Copiar</button></div>
+        <pre>6. VOLCADO DE DATOS FECHADOS EN DICIEMBRE:
+   • 6–10 Pedidos de venta confirmados en diciembre (entregados, facturados y cobrados).
+   • 2–3 Pedidos de compra a proveedores + 2–3 Gastos de empleados (combustible, dietas) aprobados.
+   • Fichajes de jornada (Asistencias) y 1–2 Ausencias aprobadas en diciembre.
+   • 1 Proyecto activo con tareas e imputación de horas en diciembre.
+
+7. INFORMES Y GRÁFICOS FILTRADOS A DICIEMBRE (Barra búsqueda → Filtros → Fecha → Diciembre):
+   • Finanzas: Cuenta de Pérdidas y Ganancias (PyG) + Facturas pagadas/pendientes de diciembre.
+   • Ventas: Gráfico de barras (Top productos) y de líneas (evolución semanal diciembre).
+   • Gastos: Gráfico circular por categoría de gasto en diciembre.
+   • RRHH / Proyectos: Gráfico de horas fichadas (Asistencias) + estado de tareas (Kanban/Gantt).
+   • Conclusiones: 2 incidencias reales documentadas y qué mejorarías con la Metodología Odoo.</pre>
+      </div>
+    </article>
+
+    <article class="ex-card" data-ex="e16" data-lvl="4">
+      <div class="ex-top"><span class="ex-badge">E16 · ENSAYO ORAL BLOQUE A</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Guión relámpago de 90 segundos para preguntas 1–10 del oral (Contexto + Permisos)</h3>
+      <p class="ex-prompt">Ensaya en voz alta cómo responder sin titubear sobre rol, limitaciones `edu-`, Admin vs Empleado y restricción a 1 módulo.</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER GUIÓN BLOQUE A</button>
+        <button class="btn primary mark-lab" type="button">MARCAR HECHO (+100 XP)</button>
+      </div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>Chuleta Oral · Preguntas 1 a 10</span><button class="copy-sol" type="button">Copiar</button></div>
+        <pre>• Objetivo y Rol: implantar ERP/CRM unificado sin Excels; indica tus 2 módulos propios + visión global del grupo.
+• Por qué Odoo Online (edu-): 0 mantenimiento Linux/PostgreSQL, Enterprise 24 meses gratis; limitación: no admite código Python/OCA propio ni backup para renovar tras 24 meses (login ≤3 meses).
+• Admin vs Empleado: Admin configura Ajustes, apps y seguridad (ir.model.access/ir.rule); Empleado solo ve lo autorizado por sus grupos RBAC.
+• Restringir a 1 módulo: Ajustes → Usuarios → Permisos de acceso → activar solo ese módulo y dejar el resto en blanco → verificar entrando en incógnito.</pre>
+      </div>
+    </article>
+
+    <article class="ex-card" data-ex="e17" data-lvl="4">
+      <div class="ex-top"><span class="ex-badge">E17 · ENSAYO ORAL BLOQUE B</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Guión relámpago de 90 segundos para preguntas 11–18 del oral (Operativa + Informes + Stock)</h3>
+      <p class="ex-prompt">Clava los pasos exactos de proveedor, empleado, filtro de diciembre, gráfico de ventas y pedido sin stock.</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER GUIÓN BLOQUE B</button>
+        <button class="btn primary mark-lab" type="button">MARCAR HECHO (+100 XP)</button>
+      </div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>Chuleta Oral · Preguntas 11 a 18</span><button class="copy-sol" type="button">Copiar</button></div>
+        <pre>• Proveedor: Compras → Proveedores → Nuevo → Compañía, NIF, dirección, email, plazo pago, banco (supplier_rank sube al facturar).
+• Empleado: Empleados → Nuevo → Trabajo (puesto, depto, monitor parent_id, horario), Privado (DNI, cuenta, domicilio solo RRHH) y Configuración RRHH (vincular user_id si inicia sesión).
+• Filtro diciembre + Gráfico: Ventas → Informes → Ventas → Filtros → Fecha: Diciembre → Vista Gráfico (barras/líneas) → Medida Total + Agrupar por Producto/Cliente.
+• Pedido sin stock: Odoo confirma sin bloquear, muestra icono de previsión ROJO, deja WH/OUT en Waiting (Backorder si parcial, stock negativo si fuerzas 0, o dispara RFQ/MO si hay 0/0/1 o MTO).</pre>
+      </div>
+    </article>
+
+    <!-- ==================== NIVEL 5 ==================== -->
+    <div class="level-banner" data-banner="5"><h2>Nivel 5 · Laboratorios Prácticos de Adaptación en Odoo 18/19</h2><span>Demuéstralo en vivo en tu base de datos (+120 XP c/u)</span></div>
+
+    <article class="ex-card" data-ex="e18" data-lvl="5">
+      <div class="ex-top"><span class="ex-badge">E18 · LAB CAMPO X_ SIN STUDIO NI CÓDIGO</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Añade un campo `x_codigo_fidelidad` a Contactos (`res.partner`) heredando su vista formulario</h3>
+      <p class="ex-prompt">Reproduce en Odoo 18/19 la personalización técnica de las diapositivas 9 y 11 sin tocar la vista base.</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER PASOS DEL LAB</button>
+        <button class="btn primary mark-lab" type="button">MARCAR HECHO (+120 XP)</button>
+      </div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>Lab 1 · Campo x_ + Herencia XML en Modo Desarrollador</span><button class="copy-sol" type="button">Copiar</button></div>
+        <pre>1. Activa Modo Desarrollador (?debug=1).
+2. Ajustes → Técnico → Estructura de la BD → Modelos → busca "res.partner" → pestaña Campos → Añadir línea:
+   - Nombre del campo: x_codigo_fidelidad (obligatorio prefijo x_!)
+   - Etiqueta: Código Fidelidad · Tipo: char → Guardar.
+3. Abre cualquier contacto → icono del bicho → "Editar vista: Formulario" → pestaña "Vistas heredadas" → Añadir línea:
+   - Nombre: res.partner.form.fidelidad
+   - Arquitectura XML:
+     &lt;xpath expr="//field[@name='phone']" position="after"&gt;
+         &lt;field name="x_codigo_fidelidad"/&gt;
+     &lt;/xpath&gt;
+4. Recarga (F5) y comprueba el campo nuevo intacto incluso tras actualizar módulos.</pre>
+      </div>
+    </article>
+
+    <article class="ex-card" data-ex="e19" data-lvl="5">
+      <div class="ex-top"><span class="ex-badge">E19 · LAB VARIANTES + CHECKOUT DEMO</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Crea un producto con variantes (`price_extra`) y completa una compra de prueba en eCommerce</h3>
+      <p class="ex-prompt">Comprueba el flujo completo B2C del Epígrafe 5 sin cargos bancarios reales.</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER PASOS DEL LAB</button>
+        <button class="btn primary mark-lab" type="button">MARCAR HECHO (+120 XP)</button>
+      </div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>Lab 2 · Variantes + Pasarela Demo en Sitio Web</span><button class="copy-sol" type="button">Copiar</button></div>
+        <pre>1. Ventas → Configuración → Ajustes → activar "Variantes".
+2. Crea producto "Sudadera DAM" (Bienes + Rastrear inventario, 35 €) → pestaña Atributos y variantes:
+   - Atributo Talla: S, M, L · Atributo Color: Negro (+0 €), Lima (+5 € en Configurar → price_extra).
+3. Sitio Web → Configuración → Proveedores de pago → activa "Demo" en Modo Prueba (Test Mode).
+4. Publica "Sudadera DAM" en la tienda web → simula compra en incógnito → comprueba que nace el Pedido de Venta en Odoo y el albarán WH/OUT.</pre>
+      </div>
+    </article>
+
+    <article class="ex-card" data-ex="e20" data-lvl="5">
+      <div class="ex-top"><span class="ex-badge">E20 · LAB FICHAJE KIOSK + GRÁFICO DICIEMBRE</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Registra fichajes en `hr_attendance`, gastos en `hr_expense` y filtra los gráficos al mes de diciembre</h3>
+      <p class="ex-prompt">Genera las evidencias finales exactas del Epígrafe 7 del supuesto empresarial.</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER PASOS DEL LAB</button>
+        <button class="btn primary mark-lab" type="button">MARCAR HECHO (+120 XP)</button>
+      </div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>Lab 3 · Fichajes, Gastos e Informes Filtrados a Diciembre</span><button class="copy-sol" type="button">Copiar</button></div>
+        <pre>1. Asistencias → Modo Quiosco (o botón entrada/salida superior) → registra entradas/salidas con fecha de diciembre para 2 empleados.
+2. Gastos → Nuevo → crea 2 tickets fechados en diciembre (ej. Dietas 42 €, Gasolina 65 €) → Enviar al responsable → Aprobar → Contabilizar.
+3. Abre Ventas → Informes → Ventas (y Gastos → Informes → Análisis de gastos):
+   - En la barra de búsqueda → Filtros → Fecha → selecciona Diciembre.
+   - Alterna vista Gráfico (Barras / Líneas / Circular) y Pivot → haz capturas limpias para tu PDF y ensaya explicarlas en 30 segundos.</pre>
+      </div>
+    </article>
+  </main>
+
+  <script>
+    (() => {
+      const STORE = 'dam2_sge_ra4_ex_v1';
+      const load = () => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch { return {}; } };
+      const save = (s) => { try { localStorage.setItem(STORE, JSON.stringify(s)); } catch {} };
+      const done = load();
+      const cards = Array.from(document.querySelectorAll('.ex-card[data-ex]'));
+      const xpByLvl = { 1: 50, 2: 60, 3: 70, 4: 100, 5: 120 };
+
+      function sync() {
+        let n = 0, xp = 0;
+        cards.forEach(c => {
+          const ok = Boolean(done[c.dataset.ex]);
+          const st = c.querySelector('.ex-status');
+          if (st) { st.textContent = ok ? '✓ RESUELTO' : 'PENDIENTE'; st.classList.toggle('ok', ok); }
+          if (ok) { n++; xp += xpByLvl[Number(c.dataset.lvl)] || 50; }
+        });
+        document.getElementById('stat-done').textContent = `${n} / ${cards.length} RESUELTOS`;
+        document.getElementById('stat-xp').textContent = `${xp} XP`;
+        document.getElementById('prog-fill').style.width = Math.round((n / cards.length) * 100) + '%';
+      }
+      function markDone(card) { done[card.dataset.ex] = true; save(done); sync(); }
+
+      const fBtns = Array.from(document.querySelectorAll('.filter-btn'));
+      const banners = Array.from(document.querySelectorAll('.level-banner'));
+      fBtns.forEach(b => b.addEventListener('click', () => {
+        const lvl = b.dataset.lvl;
+        fBtns.forEach(x => x.classList.toggle('active', x === b));
+        cards.forEach(c => c.classList.toggle('hidden', lvl !== 'all' && c.dataset.lvl !== lvl));
+        banners.forEach(bn => { bn.style.display = (lvl === 'all' || bn.dataset.banner === lvl) ? '' : 'none'; });
+      }));
+
+      document.querySelectorAll('.bug-code').forEach(box => {
+        const card = box.closest('.ex-card'), fb = card.querySelector('.fb');
+        const target = box.dataset.bug;
+        const lines = Array.from(box.querySelectorAll('.bug-line'));
+        lines.forEach(ln => ln.addEventListener('click', () => {
+          lines.forEach(l => l.classList.remove('ok', 'bad'));
+          const ok = ln.dataset.i === target;
+          ln.classList.add(ok ? 'ok' : 'bad');
+          fb.textContent = (ok ? '✓ ' + box.dataset.ok : '✗ ' + box.dataset.bad);
+          fb.classList.add('show');
+          if (ok) markDone(card);
+        }));
+      });
+
+      document.querySelectorAll('.check-fill').forEach(btn => btn.addEventListener('click', () => {
+        const card = btn.closest('.ex-card'), fb = card.querySelector('.fb');
+        const inputs = Array.from(card.querySelectorAll('.fill-in'));
+        let okAll = true;
+        inputs.forEach(inp => {
+          const good = inp.value.trim().toLowerCase() === inp.dataset.ans.toLowerCase();
+          inp.style.borderColor = good ? '#c6ff00' : '#ff4500';
+          if (!good) okAll = false;
+        });
+        fb.textContent = okAll ? '✓ ' + fb.dataset.ok : '✗ Algún hueco no coincide exactamente (revisa escritura).';
+        fb.classList.add('show');
+        if (okAll) markDone(card);
+      }));
+
+      document.querySelectorAll('.opts').forEach(box => {
+        const card = box.closest('.ex-card'), fb = card.querySelector('.fb');
+        const ans = Number(box.dataset.ans);
+        const btns = Array.from(box.querySelectorAll('.opt-btn'));
+        btns.forEach(btn => btn.addEventListener('click', () => {
+          if (box.dataset.locked) return;
+          box.dataset.locked = '1';
+          const i = Number(btn.dataset.i), ok = i === ans;
+          btns.forEach((b, idx) => { b.disabled = true; if (idx === ans) b.classList.add('ok'); else if (idx === i) b.classList.add('bad'); });
+          fb.textContent = (ok ? '✓ CORRECTO: ' : '✗ OJO: ') + box.dataset.ok;
+          fb.classList.add('show');
+          if (ok) markDone(card);
+        }));
+      });
+
+      document.querySelectorAll('.toggle-sol').forEach(btn => btn.addEventListener('click', () => {
+        const sol = btn.closest('.ex-card').querySelector('.sol-box');
+        sol.classList.toggle('open');
+        btn.textContent = sol.classList.contains('open') ? 'OCULTAR GUÍA' : 'VER PLANTILLA / GUÍA';
+      }));
+      document.querySelectorAll('.mark-lab').forEach(btn => btn.addEventListener('click', () => markDone(btn.closest('.ex-card'))));
+      document.querySelectorAll('.copy-sol').forEach(btn => btn.addEventListener('click', () => {
+        const pre = btn.closest('.sol-box').querySelector('pre');
+        if (pre && navigator.clipboard) navigator.clipboard.writeText(pre.textContent).catch(() => {});
+        const old = btn.textContent; btn.textContent = '¡Copiado!';
+        setTimeout(() => { btn.textContent = old; }, 1200);
+      }));
+
+      sync();
+    })();
+  </script>
+</body>
+</html>

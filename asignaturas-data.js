@@ -655,6 +655,77 @@ window.DAM2_ASIGNATURAS = {
             href: './temas/sge/ra3-ejercicios.html'
           }
         ]
+      },
+      {
+        id: 'RA-4',
+        title: 'Adaptación e Implantación de un SGE: Metodología Odoo, ORM/XML 18-19 y Defensa Oral',
+        summary: 'Unificación de UD4, el libro oficial de Metodología de Implantación de Odoo (83 p.), el Supuesto Empresarial grupal (5 pts) y las 18 preguntas reales de la Defensa Oral individual (5 pts), verificada contra Odoo 18/19.',
+        topics: [
+          {
+            id: 'sge-ra4-t1',
+            tag: 'TEMA 01 · UD4 FUNDAMENTOS',
+            title: 'Tipos de Empresa, Módulos, Usabilidad y 13 Fracasos ERP',
+            summary: '5 sectores, 3 tamaños, ciclo de implantación en 6 fases, 6 reglas de usabilidad, los 13 errores que tumban un ERP y selector interactivo de módulos para el supuesto empresarial.',
+            keywords: ['Sectores ERP', 'Usabilidad', '13 Fracasos', '6 Fases'],
+            href: './temas/sge/ra4-guia.html?view=m1'
+          },
+          {
+            id: 'sge-ra4-t2',
+            tag: 'TEMA 02 · METODOLOGÍA ODOO',
+            title: 'Roles (SPoC), Fases QuickStart (10/5/80/5 %) y Matriz Digital',
+            summary: 'Jefe de Proyecto «múltiples sombreros», SPoC (autoridad + tiempo), App Experts, fases ROI/Kick-Off/Aplicación/Go-Live y Matriz interactiva de Oportunidades Digitales (Quick Wins).',
+            keywords: ['SPoC', 'Fases 10/5/80/5', 'Quick Wins', 'ROI / GAP'],
+            href: './temas/sge/ra4-guia.html?view=m2'
+          },
+          {
+            id: 'sge-ra4-t3',
+            tag: 'TEMA 03 · RETOS Y 5 CASOS',
+            title: 'Deuda Técnica (25 %/año), 4 Tácticas, Cambio y 5 Casos',
+            summary: 'Por qué ceñirse al estándar (caso Mecatis), no importar 7 años de historial (Ibbeo), el cliente escribe su manual, 4 perfiles de personalidad y simulador de los 5 casos prácticos.',
+            keywords: ['Deuda 25 %', '4 Tácticas', 'Gestión Cambio', '5 Casos'],
+            href: './temas/sge/ra4-guia.html?view=m3'
+          },
+          {
+            id: 'sge-ra4-t4',
+            tag: 'TEMA 04 · ORM, XML Y QWEB',
+            title: '<list> (adiós <tree>), Prefijo x_, QWeb t-out y SQL Seguro',
+            summary: 'Correcciones obligatorias de Odoo 18/19 sobre UD4: <list>, herencia inherit_id + xpath, campos manuales x_, t-out vs t-esc, riesgos de SQL directo (RBAC/SQLi) y validador de código.',
+            keywords: ['<list> v18/19', 'QWeb t-out', 'Prefijo x_', 'SQL Seguro'],
+            href: './temas/sge/ra4-guia.html?view=m4'
+          },
+          {
+            id: 'sge-ra4-t5',
+            tag: 'TEMA 05 · SUPUESTO E INTEGRACIÓN',
+            title: 'Variantes, Redsys 19, Fichaje, SEPA, EDI y Pedido sin Stock',
+            summary: 'Epígrafe 5 completo (variantes, pasarelas Demo/Redsys 19, Kiosk, gastos OCR), SEPA pain.001, l10n_es_edi_verifactu, Webhooks, Shopify 19/Amazon y simulador de pedido sin stock.',
+            keywords: ['Redsys / Bizum 19', 'SEPA / EDI', 'Sin Stock', 'Webhooks'],
+            href: './temas/sge/ra4-guia.html?view=m5'
+          },
+          {
+            id: 'sge-ra4-t6',
+            tag: 'TEMA 06 · DEFENSA ORAL (5 PTS)',
+            title: 'Entrenador Interactivo: Las 18 Preguntas Reales del Oral',
+            summary: 'Rúbrica del PDF grupal (5 pts) + banco interactivo con las 18 preguntas literales de la defensa oral individual del IES Palomeras-Vallecas, respuestas modelo de 10 y 6 flashcards.',
+            keywords: ['18 Preguntas Oral', '5 Puntos', 'Rúbrica PDF', 'Flashcards'],
+            href: './temas/sge/ra4-guia.html?view=m6'
+          },
+          {
+            id: 'sge-ra4-t7',
+            tag: 'TEMA 07 · REPASO GLOBAL',
+            title: 'Top 12 Claves SGE RA-4 + Examen Global (20 Q)',
+            summary: 'Las 12 reglas clave de Metodología Odoo, XML/QWeb 18-19 y Defensa Oral + simulacro interactivo de 20 preguntas mezclables con explicación inmediata.',
+            keywords: ['Top 12 Claves', 'Odoo 18/19', 'Examen 20 Q'],
+            href: './temas/sge/ra4-guia.html?view=m7'
+          },
+          {
+            id: 'sge-ra4-t8',
+            tag: 'TEMA 08 · PRÁCTICA + PLANTILLA',
+            title: '20 Ejercicios Progresivos + Plantilla Supuesto y Ensayo Oral',
+            summary: '5 niveles: caza el bug 18/19 (<list>/t-out/x_/SQLi), completa herencia y fases, decisiones de consultor, plantillas de los 7 epígrafes del PDF + guiones orales y 3 labs Odoo.',
+            keywords: ['20 Ejercicios', 'Supuesto PDF', 'Ensayo Oral'],
+            href: './temas/sge/ra4-ejercicios.html'
+          }
+        ]
       }
     ]
   }
