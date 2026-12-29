@@ -352,7 +352,9 @@
     .p-node {
       border-radius: 0 !important; border: 2.5px solid var(--nb-border) !important;
       background: var(--nb-surface) !important; box-shadow: 3px 3px 0 var(--nb-border) !important;
+      overflow: hidden;
     }
+    .p-sub code { font-size: 0.72rem !important; overflow-wrap: anywhere; display: inline-block; max-width: 100%; }
     .p-node.lit {
       background: var(--nb-accent) !important; color: #111111 !important;
       border-color: var(--nb-border) !important; box-shadow: 4px 4px 0 var(--nb-accent-2) !important;
@@ -377,6 +379,7 @@
     .code-win { border-radius: 0 !important; overflow: hidden; }
     .code-bar .chip { background: #111114 !important; color: var(--nb-accent) !important; border-color: var(--nb-accent) !important; }
     .code-win pre { font-size: 0.76rem !important; line-height: 1.54 !important; padding: 0.85rem 0.95rem !important; overflow-x: auto; }
+    .g2 .code-win pre { white-space: pre-wrap !important; overflow-wrap: break-word !important; }
 
     .tbl-wrap {
       border-radius: 0 !important; border: 3px solid var(--nb-border) !important;
