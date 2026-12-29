@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kotlin · RA-1 — Guía Interactiva Unificada (Fundamentos, POO, Gradle y Compose)</title>
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg?v=2" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../dam2-neobrutal.css" />
+  <script src="../dam2-neobrutal.js" data-back="../../asignatura.html?id=kotlin" data-back-label="← VOLVER A KOTLIN (RA-1)" data-tag="KOTLIN · RA-1 · GUÍA UNIFICADA"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html { font-size: 16px; scroll-behavior: smooth; }
+    body { margin: 0; line-height: 1.6; min-height: 100vh; }
+    button, input { font-family: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 3px solid var(--nb-accent-2); outline-offset: 2px; }
+
+    /* Layout App Frame (idéntico al de RA-2) */
+    .app-frame { display: grid; grid-template-columns: 276px minmax(0, 1fr); min-height: calc(100vh - 46px); }
+    body.focus-mode .app-frame { grid-template-columns: minmax(0, 1fr); }
+    body.focus-mode .rail { display: none; }
+    body.focus-mode .stage-inner { max-width: 900px; }
+
+    .rail {
+      position: sticky; top: 46px; height: calc(100vh - 46px); overflow-y: auto;
+      padding: 1.1rem 0.95rem 1.5rem; display: flex; flex-direction: column; gap: 1rem; z-index: 30;
+    }
+    .rail-brand { display: flex; align-items: center; gap: 0.65rem; padding: 0.3rem; }
+    .rail-logo {
+      width: 38px; height: 38px; display: grid; place-items: center;
+      background: var(--nb-accent); color: #111111; border: 2.5px solid var(--nb-border);
+      box-shadow: 3px 3px 0 var(--nb-accent-2); font-family: 'Archivo Black', sans-serif; font-size: 0.95rem;
+    }
+    .rail-title { font-family: 'Archivo Black', sans-serif; font-size: 0.92rem; line-height: 1.1; }
+    .rail-sub { font-family: 'Space Mono', monospace; font-size: 0.67rem; color: var(--text-muted); }
+
+    .xp-card {
+      background: var(--nb-surface-alt); border: 2.5px solid var(--nb-border); box-shadow: 4px 4px 0 var(--nb-border);
+      padding: 0.75rem; display: flex; flex-direction: column; gap: 0.45rem;
+    }
+    .xp-top { display: flex; justify-content: space-between; align-items: baseline; font-family: 'Space Mono', monospace; font-weight: 800; font-size: 0.78rem; }
+    .xp-bar { height: 12px; border: 2px solid var(--nb-border); background: var(--nb-bg); overflow: hidden; }
+    .xp-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--nb-accent-2), var(--nb-accent)); transition: width 260ms ease; }
+    .xp-sub { font-family: 'Space Mono', monospace; font-size: 0.66rem; color: var(--text-muted); }
+
+    .rail-label { font-family: 'Space Mono', monospace; font-size: 0.66rem; font-weight: 800; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.35rem; }
+    .nav-list { display: flex; flex-direction: column; gap: 0.34rem; }
+    .nav-item {
+      width: 100%; display: flex; align-items: center; gap: 0.55rem; padding: 0.48rem 0.6rem;
+      background: transparent; color: var(--text); text-align: left; font-size: 0.82rem; font-weight: 700;
+      transition: transform 90ms ease;
+    }
+    .nav-badge {
+      width: 24px; height: 24px; flex-shrink: 0; display: grid; place-items: center;
+      background: var(--nb-ink); color: var(--nb-accent); font-family: 'Space Mono', monospace; font-size: 0.7rem; font-weight: 800;
+    }
+    .nav-text { flex: 1; min-width: 0; line-height: 1.2; }
+    .nav-stat { font-family: 'Space Mono', monospace; font-size: 0.66rem; opacity: 0.8; }
+    .rail-foot { margin-top: auto; padding-top: 0.75rem; border-top: 2px dashed var(--nb-border); font-family: 'Space Mono', monospace; font-size: 0.66rem; color: var(--text-muted); display: flex; flex-direction: column; gap: 0.4rem; }
+    .kbd { display: inline-block; padding: 0.06rem 0.36rem; border: 2px solid var(--nb-border); background: var(--nb-bg); color: var(--nb-ink); font-weight: 800; font-size: 0.68rem; }
+
+    /* Main Column & Topbar */
+    .main-col { min-width: 0; display: flex; flex-direction: column; }
+    .topbar {
+      position: sticky; top: 46px; z-index: 25;
+      padding: 0.6rem 1.2rem; display: flex; align-items: center; justify-content: space-between; gap: 0.7rem; flex-wrap: wrap;
+    }
+    .top-left { display: flex; align-items: center; gap: 0.6rem; flex: 1; min-width: 200px; }
+    .mobile-menu-btn { display: none; background: var(--nb-accent); color: #111111; border: 2.5px solid var(--nb-border); padding: 0.36rem 0.6rem; font-family: 'Space Mono', monospace; font-weight: 800; font-size: 0.74rem; }
+    .search-box { position: relative; flex: 1; max-width: 440px; }
+    .search-input {
+      width: 100%; padding: 0.42rem 0.75rem; background: var(--nb-bg); color: var(--nb-ink);
+      border: 2.5px solid var(--nb-border); font-family: 'Space Mono', monospace; font-size: 0.76rem; font-weight: 700;
+    }
+    .search-results {
+      position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 80;
+      background: var(--nb-surface); border: 3px solid var(--nb-border); box-shadow: 6px 6px 0 var(--nb-border);
+      display: none; max-height: 310px; overflow-y: auto;
+    }
+    .search-results.open { display: block; }
+    .sr-item {
+      width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 0.6rem;
+      padding: 0.55rem 0.75rem; background: transparent; border: none; border-bottom: 2px solid var(--nb-border);
+      color: var(--nb-ink); text-align: left; font-size: 0.8rem; font-weight: 700;
+    }
+    .sr-item:hover { background: var(--nb-accent); color: #111111; }
+    .top-actions { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
+    .pill-btn { padding: 0.36rem 0.68rem; background: var(--nb-surface-alt); color: var(--nb-ink); font-size: 0.72rem; }
+    .pill-btn.running { background: var(--nb-accent-2) !important; color: #ffffff !important; }
+
+    /* Stage & Views */
+    .stage { padding: 1.45rem 1.35rem 4rem; flex: 1; }
+    .stage-inner { max-width: 980px; margin: 0 auto; }
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .hero-panel { padding: 1.75rem; margin-bottom: 1.45rem; }
+    .hero-panel h1 { margin: 0.45rem 0 0.55rem; font-size: clamp(1.55rem, 3.2vw, 2.35rem); line-height: 1.06; }
+    .hero-panel p { margin: 0; max-width: 68ch; font-size: 0.96rem; }
+    .chips { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 0.5rem; }
+    .chip { display: inline-flex; align-items: center; padding: 0.18rem 0.55rem; font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 800; }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 0.55rem; margin-top: 0.95rem; }
+    .btn { padding: 0.5rem 0.9rem; background: var(--nb-surface); color: var(--nb-ink); font-size: 0.76rem; text-decoration: none; display: inline-flex; align-items: center; gap: 0.35rem; }
+
+    /* Bento Home */
+    .bento { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1rem; }
+    .b-span-12 { grid-column: span 12; }
+    .b-span-6 { grid-column: span 6; }
+    .b-span-4 { grid-column: span 4; }
+    @media (max-width: 820px) { .b-span-6, .b-span-4 { grid-column: span 12; } }
+    .bento-tile {
+      padding: 1.2rem; display: flex; flex-direction: column; justify-content: space-between; gap: 0.75rem;
+      cursor: pointer; transition: transform 110ms ease;
+    }
+    .bento-tile h3 { margin: 0.3rem 0; font-family: 'Archivo Black', sans-serif; font-size: 1.08rem; line-height: 1.15; }
+    .bento-tile p { margin: 0; font-size: 0.86rem; color: var(--text-muted); }
+
+    /* Chunks (micro-bloques TDAH) */
+    .chunk { padding: 1.35rem 1.45rem; margin-bottom: 1.25rem; }
+    .chunk-head {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 0.8rem; flex-wrap: wrap;
+      padding-bottom: 0.75rem; margin-bottom: 0.95rem; border-bottom: 2.5px solid var(--nb-border);
+    }
+    .chunk-kicker {
+      display: inline-block; background: var(--nb-accent); color: #111111; border: 2px solid var(--nb-border);
+      padding: 0.12rem 0.5rem; font-family: 'Space Mono', monospace; font-size: 0.66rem; font-weight: 800; margin-bottom: 0.35rem;
+    }
+    .chunk-title { margin: 0; font-size: clamp(1.15rem, 2.2vw, 1.48rem); line-height: 1.12; }
+    .done-btn {
+      background: var(--nb-surface-alt); color: var(--nb-ink); border: 2.5px solid var(--nb-border); box-shadow: 3px 3px 0 var(--nb-border);
+      padding: 0.34rem 0.68rem; font-family: 'Space Mono', monospace; font-size: 0.7rem; font-weight: 800; white-space: nowrap;
+    }
+    .done-btn.is-done { background: var(--nb-accent); color: #111111; }
+
+    /* Tablas, Grid 2 columnas, Callouts, Código */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.95rem; margin: 0.75rem 0; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.8rem; margin: 0.75rem 0; }
+    @media (max-width: 740px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+    .mini-card {
+      background: var(--nb-surface-alt); border: 2.5px solid var(--nb-border); box-shadow: 4px 4px 0 var(--nb-border);
+      padding: 0.9rem 1rem;
+    }
+    .mini-card h4 { margin: 0 0 0.35rem; font-family: 'Archivo Black', sans-serif; font-size: 0.95rem; }
+    .mini-card p, .mini-card li { margin: 0.25rem 0; font-size: 0.86rem; }
+    .mini-card ul { padding-left: 1.1rem; margin: 0.35rem 0 0; }
+
+    .callout {
+      padding: 0.85rem 1rem; margin: 0.85rem 0; font-size: 0.88rem;
+      background: var(--accent-soft); color: var(--nb-ink);
+    }
+    .callout.warn { background: var(--danger-soft); }
+    .callout.pro { background: var(--kotlin-soft); }
+    .callout strong { font-family: 'Space Mono', monospace; font-size: 0.78rem; text-transform: uppercase; }
+
+    table.cmp-tbl { width: 100%; border-collapse: collapse; margin: 0.8rem 0; font-size: 0.84rem; }
+    table.cmp-tbl th, table.cmp-tbl td { border: 2.5px solid var(--nb-border); padding: 0.52rem 0.68rem; text-align: left; vertical-align: top; }
+    table.cmp-tbl th { background: #111111; color: var(--nb-accent); font-family: 'Space Mono', monospace; font-size: 0.72rem; text-transform: uppercase; }
+    table.cmp-tbl tr:nth-child(even) td { background: var(--nb-surface-alt); }
+    .tbl-wrap { overflow-x: auto; }
+
+    .code-wrap { margin: 0.8rem 0; }
+    .code-head {
+      display: flex; justify-content: space-between; align-items: center; padding: 0.38rem 0.75rem;
+      font-family: 'Space Mono', monospace; font-size: 0.69rem; font-weight: 800;
+    }
+    pre { margin: 0; padding: 0.95rem 1.05rem; overflow-x: auto; font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; line-height: 1.56; }
+
+    /* Simuladores interactivos */
+    .sim-box { padding: 1.05rem; margin: 0.9rem 0; background: var(--nb-surface-alt); }
+    .sim-out {
+      margin-top: 0.75rem; padding: 0.85rem 1rem; background: #111114; color: #c6ff00;
+      border: 2.5px solid var(--nb-border); font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; line-height: 1.55;
+      white-space: pre-wrap;
+    }
+
+    /* Stack 6 capas Android interactivo */
+    .stack-layers { display: flex; flex-direction: column; gap: 0.45rem; }
+    .layer-btn {
+      width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 0.6rem;
+      padding: 0.62rem 0.9rem; border: 2.5px solid var(--nb-border); box-shadow: 4px 4px 0 var(--nb-border);
+      background: var(--nb-surface); color: var(--nb-ink); font-family: 'Space Mono', monospace; font-size: 0.76rem; font-weight: 800;
+      text-align: left;
+    }
+    .layer-btn.active { background: var(--nb-accent); color: #111111; transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--nb-accent-2); }
+
+    /* Compose Lab */
+    .compose-demo {
+      display: flex; align-items: center; justify-content: center; min-height: 118px;
+      background: #111114; border: 3px solid var(--nb-border); padding: 1rem; margin-top: 0.75rem;
+    }
+    .arr-stage { display: flex; gap: 8px; min-height: 78px; padding: 12px; align-items: center; margin-top: 0.7rem; }
+    .arr-box { padding: 0.5rem 0.95rem; background: var(--nb-accent); color: #111111; border: 2.5px solid #ffffff; font-family: 'Archivo Black', sans-serif; font-size: 0.9rem; }
+
+    /* Flashcards 3D */
+    .flash-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0.85rem; margin: 0.8rem 0; }
+    .flip-card { background: transparent; border: none; padding: 0; perspective: 900px; min-height: 146px; width: 100%; text-align: left; }
+    .flip-inner { position: relative; width: 100%; height: 100%; min-height: 146px; transform-style: preserve-3d; transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1); }
+    .flip-card.flipped .flip-inner { transform: rotateY(180deg); }
+    .flash-face {
+      position: absolute; inset: 0; backface-visibility: hidden; padding: 0.95rem;
+      display: flex; flex-direction: column; justify-content: space-between;
+      background: var(--nb-surface); color: var(--nb-ink);
+    }
+    .flash-face.back { transform: rotateY(180deg); background: #111114; color: #ffffff; }
+    .flash-face.back strong { color: var(--nb-accent); }
+
+    /* Quiz interactivo */
+    .q-card {
+      background: var(--nb-surface-alt); border: 2.5px solid var(--nb-border); box-shadow: 4px 4px 0 var(--nb-border);
+      padding: 1rem; margin-bottom: 0.85rem;
+    }
+    .q-title { font-weight: 800; font-size: 0.92rem; margin: 0 0 0.65rem; }
+    .q-opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+    @media (max-width: 640px) { .q-opts { grid-template-columns: 1fr; } }
+    .q-opt {
+      padding: 0.55rem 0.72rem; background: var(--nb-surface); color: var(--nb-ink);
+      border: 2px solid var(--nb-border); text-align: left; font-size: 0.82rem; font-weight: 600;
+    }
+    .q-opt:hover:not(:disabled) { background: var(--nb-accent); color: #111111; }
+    .q-opt.ok { background: #c6ff00 !important; color: #111111 !important; font-weight: 800; }
+    .q-opt.bad { background: #ff4d1c !important; color: #ffffff !important; font-weight: 800; }
+    .q-fb { margin-top: 0.55rem; font-family: 'Space Mono', monospace; font-size: 0.74rem; font-weight: 700; display: none; }
+    .q-fb.show { display: block; }
+
+    /* Fuentes + Pie de módulo */
+    .src-box {
+      margin-top: 1.1rem; padding: 0.85rem 1rem; background: var(--nb-surface-alt);
+      border: 2.5px dashed var(--nb-border); font-family: 'Space Mono', monospace; font-size: 0.72rem;
+    }
+    .src-box a { color: var(--bridge); font-weight: 700; }
+    .mod-nav { display: flex; justify-content: space-between; align-items: center; gap: 0.7rem; flex-wrap: wrap; margin-top: 1.4rem; }
+
+    @media (max-width: 960px) {
+      .app-frame { grid-template-columns: minmax(0, 1fr); }
+      .rail { position: fixed; left: 0; top: 44px; bottom: 0; width: 276px; transform: translateX(-105%); transition: transform 220ms ease; z-index: 90; }
+      .rail.open { transform: translateX(0); box-shadow: 12px 0 0 rgba(0, 0, 0, 0.45); }
+      .mobile-menu-btn { display: inline-flex; }
+      .stage { padding: 1.05rem 0.9rem 3.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-frame">
+    <!-- SIDEBAR RAIL -->
+    <aside class="rail" id="rail">
+      <div class="rail-brand">
+        <div class="rail-logo">R1</div>
+        <div>
+          <div class="rail-title">KOTLIN RA-1 STUDIO</div>
+          <div class="rail-sub">5 PDFs unificados · Modo TDAH</div>
+        </div>
+      </div>
+
+      <div class="xp-card">
+        <div class="xp-top"><span>PROGRESO RA-1</span><span id="xp-val">0 XP</span></div>
+        <div class="xp-bar"><div class="xp-fill" id="xp-fill"></div></div>
+        <div class="xp-sub" id="xp-sub">0 de 24 bloques dominados</div>
+      </div>
+
+      <div>
+        <div class="rail-label">Ruta de estudio RA-1</div>
+        <nav class="nav-list" id="nav-list">
+          <button class="nav-item active" data-view="home" type="button"><span class="nav-badge">0</span><span class="nav-text">Panel Bento RA-1</span><span class="nav-stat">Hub</span></button>
+          <button class="nav-item" data-view="m1" type="button"><span class="nav-badge">1</span><span class="nav-text">Ecosistema y Android</span><span class="nav-stat" data-stat="m1">0/3</span></button>
+          <button class="nav-item" data-view="m2" type="button"><span class="nav-badge">2</span><span class="nav-text">Kotlin Básico y Flujo</span><span class="nav-stat" data-stat="m2">0/4</span></button>
+          <button class="nav-item" data-view="m3" type="button"><span class="nav-badge">3</span><span class="nav-text">Colecciones, Lambdas y Nulos</span><span class="nav-stat" data-stat="m3">0/4</span></button>
+          <button class="nav-item" data-view="m4" type="button"><span class="nav-badge">4</span><span class="nav-text">POO Idiomática e Interop</span><span class="nav-stat" data-stat="m4">0/4</span></button>
+          <button class="nav-item" data-view="m5" type="button"><span class="nav-badge">5</span><span class="nav-text">Proyecto, Gradle y Manifest</span><span class="nav-stat" data-stat="m5">0/4</span></button>
+          <button class="nav-item" data-view="m6" type="button"><span class="nav-badge">6</span><span class="nav-text">Compose, Material 3 y Receta</span><span class="nav-stat" data-stat="m6">0/5</span></button>
+          <button class="nav-item" data-view="m7" type="button"><span class="nav-badge">★</span><span class="nav-text">Chuleta + Examen (20 Q)</span><span class="nav-stat">20 Q</span></button>
+        </nav>
+      </div>
+
+      <div class="rail-foot">
+        <div>Atajos: <span class="kbd">/</span> buscar · <span class="kbd">0</span>–<span class="kbd">7</span> módulos</div>
+        <a class="btn primary" href="./ra1-ejercicios.html" style="justify-content:center;">IR A 20 EJERCICIOS RA-1 →</a>
+      </div>
+    </aside>
+
+    <!-- MAIN COLUMN -->
+    <div class="main-col">
+      <header class="topbar">
+        <div class="top-left">
+          <button class="mobile-menu-btn" id="btn-menu" type="button">☰ TEMAS</button>
+          <div class="search-box">
+            <input id="search-input" class="search-input" type="search" placeholder="Buscar concepto (ej. Elvis, open, LazyColumn, minSdk, when)..." autocomplete="off" />
+            <div class="search-results" id="search-results"></div>
+          </div>
+        </div>
+        <div class="top-actions">
+          <button id="btn-pomo" class="pill-btn" type="button" title="Sprint TDAH 10 min (doble clic reinicia)">⏱ <span id="pomo-txt">10:00</span></button>
+          <button id="btn-focus" class="pill-btn" type="button">MODO ENFOQUE</button>
+        </div>
+      </header>
+
+      <main class="stage">
+        <div class="stage-inner">
+
+          <!-- ==================== VIEW 0: HOME BENTO ==================== -->
+          <section class="view active" id="view-home">
+            <div class="hero-panel">
+              <div class="chips">
+                <span class="chip">RA-1 UNIFICADO · 5 PDFs EN 1</span>
+                <span class="chip">KOTLIN 2.0 (K2) + JAVA</span>
+                <span class="chip">ANDROID + COMPOSE + MATERIAL 3</span>
+              </div>
+              <h1>Kotlin RA-1: De 0 a tu Primera App en Compose</h1>
+              <p>Los 5 PDFs del profesor (276 diapositivas) condensados, sin duplicados y ampliados con documentación oficial de <strong>JetBrains</strong> y <strong>Android Developers</strong>. Estudia en micro-bloques de 2 minutos, prueba los simuladores y practica con 20 retos reales.</p>
+              <div class="btn-row">
+                <button class="btn primary" id="btn-resume" type="button">▶ EMPEZAR / RETOMAR RA-1</button>
+                <button class="btn" data-goto="m7" type="button">CHULETA + EXAMEN GLOBAL (20 Q)</button>
+                <a class="btn" href="./ra1-ejercicios.html">20 EJERCICIOS Y LABS RA-1 →</a>
+              </div>
+            </div>
+
+            <div class="bento">
+              <article class="bento-tile b-span-6" data-goto="m1">
+                <div><span class="chunk-kicker">MÓDULO 01 · 2 PDFs UNIFICADOS</span><h3>Ecosistema Móvil y Arquitectura Android</h3><p>Nativas vs Multiplataforma vs PWA (Flutter, React Native, KMP) + simulador de las 6 capas de Android (Linux → HAL → ART → API Framework).</p></div>
+                <strong style="font-family:'Space Mono',monospace;font-size:0.72rem;">ENTRAR AL MÓDULO 01 →</strong>
+              </article>
+              <article class="bento-tile b-span-6" data-goto="m2">
+                <div><span class="chunk-kicker">MÓDULO 02 · SINTAXIS</span><h3>Kotlin desde Java: Variables, Funciones y Flujo</h3><p>val/var, inferencia, tipos sin conversión implícita, string templates, argumentos por defecto/nombre, if expresión, when avanzado y rangos.</p></div>
+                <strong style="font-family:'Space Mono',monospace;font-size:0.72rem;">ENTRAR AL MÓDULO 02 →</strong>
+              </article>
+              <article class="bento-tile b-span-6" data-goto="m3">
+                <div><span class="chunk-kicker">MÓDULO 03 · FUNCIONAL + NULOS</span><h3>Colecciones, Lambdas, Excepciones y Null Safety</h3><p>List/Set/Map inmutables vs mutables, pipeline filter/map/fold, excepciones sin checked y laboratorio completo contra NullPointerException.</p></div>
+                <strong style="font-family:'Space Mono',monospace;font-size:0.72rem;">ENTRAR AL MÓDULO 03 →</strong>
+              </article>
+              <article class="bento-tile b-span-6" data-goto="m4">
+                <div><span class="chunk-kicker">MÓDULO 04 · POO MODERNA</span><h3>POO en Kotlin e Interoperabilidad con Java</h3><p>Propiedades (get/set/field), init, open vs final, data class, object/companion, sealed + data object, extensiones, delegación by y @Jvm*.</p></div>
+                <strong style="font-family:'Space Mono',monospace;font-size:0.72rem;">ENTRAR AL MÓDULO 04 →</strong>
+              </article>
+              <article class="bento-tile b-span-6" data-goto="m5">
+                <div><span class="chunk-kicker">MÓDULO 05 · PROYECTO ANDROID</span><h3>Android Studio, Gradle KTS, Manifest y Recursos</h3><p>Carpetas del proyecto, pipeline .kt → D8 .dex + AAPT2 → APK, build.gradle.kts, libs.versions.toml, Compose BOM, minSdk/targetSdk y res/.</p></div>
+                <strong style="font-family:'Space Mono',monospace;font-size:0.72rem;">ENTRAR AL MÓDULO 05 →</strong>
+              </article>
+              <article class="bento-tile b-span-6" data-goto="m6">
+                <div><span class="chunk-kicker">MÓDULO 06 · INTERFACES</span><h3>Jetpack Compose, Modifiers, Material 3 y App Receta</h3><p>Árbol UI, Text/Image/Icon, laboratorio de orden de Modifiers y Arrangement, LazyColumn vs verticalScroll, Scaffold y la App Receta completa.</p></div>
+                <strong style="font-family:'Space Mono',monospace;font-size:0.72rem;">ENTRAR AL MÓDULO 06 →</strong>
+              </article>
+              <article class="bento-tile b-span-12" data-goto="m7">
+                <div><span class="chunk-kicker" style="background:var(--nb-accent-2);color:#ffffff;">MÓDULO 07 · CIERRE DE EXAMEN</span><h3>Chuleta Maestra Java → Kotlin + Top 12 Errores + Examen Global RA-1 (20 Preguntas)</h3><p>Toda la traducción directa Java → Kotlin de los 5 PDFs en tablas escaneables y un examen tipo test cronometrable con corrección inmediata.</p></div>
+                <strong style="font-family:'Space Mono',monospace;font-size:0.72rem;">IR AL EXAMEN GLOBAL →</strong>
+              </article>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 1: ECOSISTEMA Y ARQUITECTURA ANDROID ==================== -->
+          <section class="view" id="view-m1">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 01</span><span class="chip">PDF INTRODUCCIÓN + LENGUAJES MÓVILES</span></div>
+              <h1>Ecosistema Móvil y Arquitectura Android</h1>
+              <p>Cómo elegir entre apps nativas, multiplataforma o PWA, qué limitaciones físicas tiene un móvil y cómo funcionan las 6 capas internas de Android.</p>
+            </div>
+
+            <article class="chunk" data-block="m1:b1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 1.1 · TIPOS DE APPS</span><h2 class="chunk-title">Nativas vs Multiplataforma vs Web / PWA</h2></div>
+                <button class="done-btn" data-done="m1:b1" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="tbl-wrap">
+                <table class="cmp-tbl">
+                  <thead><tr><th>Tipo</th><th>Tecnologías clave</th><th>Ventaja principal</th><th>Punto débil</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>Nativas</strong></td><td>Android: <code>Kotlin / Java</code><br/>iOS: <code>Swift / Obj-C</code></td><td>Máximo rendimiento y acceso inmediato a cámara, GPS, sensores y APIs nuevas.</td><td>Hay que mantener dos bases de código distintas (más tiempo y coste).</td></tr>
+                    <tr><td><strong>Multiplataforma</strong></td><td><code>Flutter (Dart)</code>, <code>React Native</code>, <code>Kotlin Multiplatform (KMP)</code></td><td>Una sola base de código para Android e iOS; actualizaciones simultáneas.</td><td>Dependes de plugins/puentes para hardware muy específico o APIs recién salidas.</td></tr>
+                    <tr><td><strong>Web / PWA</strong></td><td><code>HTML5 + CSS3 + JS</code> + <code>Service Worker</code></td><td>Se instala desde el navegador, actualiza sola, funciona offline y envía push.</td><td>Menor integración profunda con hardware y restricciones mayores en iOS.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="callout pro"><strong>AMPLIACIÓN OFICIAL:</strong> Además de <strong>Flutter</strong> (SDK de Google en Dart que compila a código nativo) y <strong>React Native</strong>, hoy destaca <strong>Kotlin Multiplatform (KMP)</strong>, que permite compartir la lógica de negocio en Kotlin entre Android, iOS y Desktop manteniendo interfaces nativas (o Compose Multiplatform).</div>
+              <div class="grid-2">
+                <div class="mini-card"><h4>Limitaciones reales del móvil</h4><ul><li>Pantalla pequeña y cambios de iluminación exterior.</li><li>Entrada táctil (dedos, botones y menús claros, nunca formularios eternos).</li><li>Batería, memoria y red intermitente → no sobrecargar de multimedia.</li></ul></div>
+                <div class="mini-card"><h4>Cuota de mercado móvil</h4><ul><li><strong>Android (~71%)</strong> domina en casi todo el mundo (España, Europa, LatAm, Asia).</li><li><strong>iOS (~28%)</strong> lidera en EE. UU., Reino Unido, Canadá y Australia.</li><li>Por eso aprender Android + Kotlin abre el mercado global más amplio.</li></ul></div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m1:b2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 1.2 · SIMULADOR DE 6 CAPAS</span><h2 class="chunk-title">Arquitectura de Android (de arriba abajo)</h2></div>
+                <button class="done-btn" data-done="m1:b2" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <p>Android es una pila de software de código abierto basada en <strong>Linux</strong>. Toca cada capa para ver qué vive dentro y por qué importa en examen:</p>
+              <div class="sim-box">
+                <div class="stack-layers" id="android-stack">
+                  <button class="layer-btn active" data-layer="apps" type="button"><span>6. SYSTEM APPS (Apps del Sistema)</span><span>Teléfono · Email · Cámara</span></button>
+                  <button class="layer-btn" data-layer="framework" type="button"><span>5. JAVA API FRAMEWORK</span><span>Managers · Content Providers · Views</span></button>
+                  <button class="layer-btn" data-layer="art" type="button"><span>4A. ANDROID RUNTIME (ART) + CORE LIBS</span><span>AOT / JIT · GC · Sustituyó a Dalvik</span></button>
+                  <button class="layer-btn" data-layer="native" type="button"><span>4B. NATIVE C/C++ LIBRARIES</span><span>OpenGL ES · Media · Libc · WebKit</span></button>
+                  <button class="layer-btn" data-layer="hal" type="button"><span>3. HARDWARE ABSTRACTION LAYER (HAL)</span><span>Interfaces estándar: Cámara · Audio · BT</span></button>
+                  <button class="layer-btn" data-layer="kernel" type="button"><span>1–2. LINUX KERNEL</span><span>Drivers · Seguridad · Binder IPC · Batería</span></button>
+                </div>
+                <div class="sim-out" id="stack-out">CAPA 6 · SYSTEM APPS: Apps preinstaladas (llamadas, SMS, calendario, cámara, navegador) que cualquier app tuya puede invocar o reemplazar.</div>
+              </div>
+              <div class="callout warn"><strong>PREGUNTA CLÁSICA DE EXAMEN:</strong> Antes de Android 5.0 (<strong>API 21</strong>), el entorno de ejecución era <strong>Dalvik</strong>. Desde API 21 se usa <strong>ART (Android Runtime)</strong>, que ejecuta cada app en su propio proceso con compilación <strong>AOT</strong> (Ahead-Of-Time) + <strong>JIT</strong> (Just-In-Time) y recolección de basura (GC) optimizada.</div>
+            </article>
+
+            <article class="chunk" data-block="m1:b3">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 1.3 · HISTORIA, API LEVELS Y QUIZ</span><h2 class="chunk-title">Orígenes, Niveles de API y Repaso Rápido</h2></div>
+                <button class="done-btn" data-done="m1:b3" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="grid-2">
+                <div class="mini-card"><h4>Hitos clave de Android</h4><ul><li><strong>2005:</strong> Google compra Android Inc.</li><li><strong>2007:</strong> Nace la <em>Open Handset Alliance</em> (estándares abiertos) + 1.er Android SDK.</li><li><strong>2010:</strong> Se consolida como SO móvil líder.</li><li><strong>2017–2019:</strong> Google adopta Kotlin y Android pasa a ser <strong>Kotlin-first</strong>.</li></ul></div>
+                <div class="mini-card"><h4>Versiones y API Levels (Actualizado)</h4><ul><li><strong>API 21 (Android 5.0):</strong> llega ART; mínimo histórico antiguo.</li><li><strong>API 24 (Android 7.0):</strong> <code>minSdk</code> habitual hoy en plantillas Compose.</li><li><strong>API 33 → 37:</strong> Android 13 (33), 14 (34), 15 (35), 16 (36) y <strong>Android 17 (API 37)</strong>.</li><li><strong>Regla de oro:</strong> elige el menor <code>minSdk</code> que cubra las APIs que necesitas.</li></ul></div>
+              </div>
+              <div class="flash-grid">
+                <button class="flip-card" type="button"><div class="flip-inner"><div class="flash-face"><span class="chunk-kicker">FLASHCARD</span><strong>¿Para qué sirve la capa HAL en Android?</strong><span style="font-size:0.72rem;opacity:0.7;">Toca para girar →</span></div><div class="flash-face back"><strong>Hardware Abstraction Layer</strong><span>Expone interfaces estándar (cámara, audio, sensores, Bluetooth) para que el framework Java no dependa del hardware concreto del fabricante.</span></div></div></button>
+                <button class="flip-card" type="button"><div class="flip-inner"><div class="flash-face"><span class="chunk-kicker">FLASHCARD</span><strong>¿Qué aporta un Service Worker a una PWA?</strong><span style="font-size:0.72rem;opacity:0.7;">Toca para girar →</span></div><div class="flash-face back"><strong>Segundo plano y modo offline</strong><span>Permite cachear recursos para funcionar sin conexión, recibir notificaciones push y actualizar la app automáticamente desde la web.</span></div></div></button>
+                <button class="flip-card" type="button"><div class="flip-inner"><div class="flash-face"><span class="chunk-kicker">FLASHCARD</span><strong>¿Cuál es el IDE oficial de Android y en qué se basa?</strong><span style="font-size:0.72rem;opacity:0.7;">Toca para girar →</span></div><div class="flash-face back"><strong>Android Studio (IntelliJ IDEA)</strong><span>Entorno gratuito oficial de Google basado en IntelliJ IDEA; incluye SDK Manager, emulador (Device Manager) y compilación con Gradle.</span></div></div></button>
+              </div>
+              <div id="quiz-m1"></div>
+              <div class="src-box"><strong>FUENTE PRIMARIA:</strong> <a href="https://developer.android.com/guide/platform" target="_blank" rel="noopener noreferrer">Android Platform Architecture — developer.android.com</a> · <a href="https://developer.android.com/studio" target="_blank" rel="noopener noreferrer">Android Studio</a></div>
+            </article>
+
+            <div class="mod-nav"><button class="btn" data-goto="home" type="button">← PANEL BENTO</button><button class="btn primary" data-goto="m2" type="button">SIGUIENTE: KOTLIN BÁSICO →</button></div>
+          </section>
+
+          <!-- ==================== MÓDULO 2: KOTLIN BÁSICO ==================== -->
+          <section class="view" id="view-m2">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 02</span><span class="chip">PDF KOTLIN PARTE 1 · 67 DIAPOS</span></div>
+              <h1>Kotlin desde Java: Variables, Funciones y Flujo</h1>
+              <p>Todo lo esencial del lenguaje comparándolo directamente con Java: menos código repetitivo, cero puntos y coma, expresiones potentes y bucles limpios.</p>
+            </div>
+
+            <article class="chunk" data-block="m2:b1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 2.1 · HOLA MUNDO E INTEROP</span><h2 class="chunk-title">De Java a Kotlin y cómo conviven en la JVM</h2></div>
+                <button class="done-btn" data-done="m2:b1" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <p>Kotlin (JetBrains 2011 → 1.0 en 2016 → soporte Google 2017 → Kotlin-first 2019 → <strong>Kotlin 2.0 con compilador K2 en 2024</strong>) es <strong>estáticamente tipado</strong>, multiparadigma (POO + funcional) y compila al mismo bytecode JVM (<code>.class</code> → <code>.dex</code> → ART) que Java.</p>
+              <div class="grid-2">
+                <div class="code-wrap"><div class="code-head"><span>JAVA (5 LÍNEAS)</span><span>Main.java</span></div><pre>public class Main {
+    public static void main(String[] args) {
+        System.out.println("Hello, world!");
+    }
+}</pre></div>
+                <div class="code-wrap"><div class="code-head"><span>KOTLIN (3 LÍNEAS · SIN CLASE NI ;)</span><span>Main.kt</span></div><pre>import java.time.LocalDate // usa clases Java directo!
+
+fun main() {
+    val hoy = LocalDate.now()
+    println("Hello, world! Hoy es $hoy")
+}</pre></div>
+              </div>
+              <div class="callout"><strong>GUÍA DE ESTILO OFICIAL:</strong> Nombres de funciones/variables en <code>camelCase</code> (<code>calcularPropina</code>), sangría de <strong>4 espacios</strong> (sin tabuladores), llave <code>{</code> al final de la línea con espacio delante, una sentencia por línea y <strong>sin punto y coma</strong>.</div>
+            </article>
+
+            <article class="chunk" data-block="m2:b2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 2.2 · VARIABLES, TIPOS Y TEXTO</span><h2 class="chunk-title">val vs var, Tipos Básicos y Formato de Salida</h2></div>
+                <button class="done-btn" data-done="m2:b2" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="grid-2">
+                <div class="mini-card"><h4>Regla de oro: val primero</h4><ul><li><code>val</code> = solo lectura (como <code>final</code> en Java). Úsalo siempre por defecto.</li><li><code>var</code> = mutable (reasignable, siempre con el mismo tipo).</li><li><strong>Inferencia de tipos:</strong> <code>val n = 2</code> deduce <code>Int</code>. Sin valor inicial el tipo es obligatorio: <code>val n: Int</code>.</li><li><strong>Sin conversiones implícitas:</strong> <code>val b: Long = i</code> da error; exige <code>i.toLong()</code>.</li></ul></div>
+                <div class="mini-card"><h4>Tipos básicos y salida</h4><ul><li><code>Int</code> (32b), <code>Long</code> (64b, sufijo <code>L</code>), <code>Double</code> (64b), <code>Float</code> (32b, sufijo <code>f</code>), <code>Boolean</code>, <code>Char</code>, <code>String</code>.</li><li>Todo empieza en mayúscula y tiene métodos (<code>42.toString()</code>), pero en JVM compilan a primitivos cuando es posible.</li><li><code>print(x)</code> sin salto · <code>println(x)</code> con salto · <code>println()</code> solo salto.</li></ul></div>
+              </div>
+              <div class="code-wrap"><div class="code-head"><span>PLANTILLAS, FORMATO Y LA TRAMPA DEL +</span><span>Kotlin</span></div><pre>val pi = 3.14159
+println("Tienes $count y en total ${count + leidos}") // String templates
+println("%.2f".format(pi))                            // 3.14 (usa locale del sistema)
+println("Pan".padEnd(8, '.') + "1.50")                // Pan.....1.50
+
+val menu = """
+    MENÚ DEL DÍA
+    1. Lentejas
+""".trimIndent()                                      // Quita la sangría común
+
+// ¡TRAMPA DE EXAMEN! Int + String NO compila:
+println("Total: " + 2 + 3)       // "Total: 23" (concatena de izq. a der.)
+// println(2 + 3 + " manzanas")  // ERROR DE COMPILACIÓN
+println("${2 + 3} manzanas")     // OK -> "5 manzanas"</pre></div>
+            </article>
+
+            <article class="chunk" data-block="m2:b3">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 2.3 · FUNCIONES MODERNAS</span><h2 class="chunk-title">Parámetros por Defecto, Con Nombre y Expresión Única</h2></div>
+                <button class="done-btn" data-done="m2:b3" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="code-wrap"><div class="code-head"><span>FUNCIONES EN KOTLIN (ADIOS A LA SOBRECARGA INFINITA DE JAVA)</span><span>Funciones.kt</span></div><pre>// 1. Bloque normal: visibilidad public por defecto, parámetros son val (solo lectura)
+fun saludo(nombre: String = "Rover", edad: Int): String {
+    return "$nombre cumple $edad"
+}
+// Llamadas usando valores por defecto y argumentos con nombre:
+saludo("Rex", 2)                      // Rex cumple 2
+saludo(edad = 5)                      // Rover cumple 5 (omite nombre!)
+saludo(edad = 3, nombre = "Kira")     // Kira cumple 3 (el orden ya no importa)
+
+// 2. Sin retorno: devuelve Unit (equivale a void y se puede omitir)
+fun avisar(msg: String) { println(msg) }
+
+// 3. Expresión única (=) + if como expresión (NO existe ternario c ? a : b)
+fun doble(x: Int) = x * 2
+fun maximo(a: Int, b: Int) = if (a > b) a else b  // Con if expresión, else es OBLIGATORIO</pre></div>
+              <div class="callout warn"><strong>NO TE CONFUNDAS CON JAVA:</strong> En Kotlin los parámetros de función son siempre <code>val</code> (no puedes reasignar <code>n = n * 2</code> dentro). Además, <strong>no existe operador ternario</strong>: <code>?:</code> es el operador <em>Elvis</em> para nulos, nunca un ternario.</div>
+            </article>
+
+            <article class="chunk" data-block="m2:b4">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 2.4 · WHEN Y SIMULADOR DE RANGOS</span><h2 class="chunk-title">Comparaciones, when Avanzado y Bucles for</h2></div>
+                <button class="done-btn" data-done="m2:b4" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="grid-2">
+                <div class="mini-card"><h4><code>==</code> vs <code>===</code></h4><p><code>a == b</code> compara <strong>contenido</strong> (llama a <code>equals()</code>, vale para <code>String</code>).</p><p><code>a === b</code> compara <strong>referencias</strong> en memoria (el viejo <code>==</code> de Java).</p></div>
+                <div class="mini-card"><h4><code>when</code> (el super-switch)</h4><ul><li>Sin <code>break</code> (no existe <em>fall-through</em>).</li><li>Varios valores por coma (<code>1, 2, 3 -&gt;</code>), rangos (<code>in 0..4 -&gt;</code>), tipos (<code>is String -&gt;</code> con smart cast) o <strong>sin sujeto</strong> sustituyendo <code>if/else if</code>.</li></ul></div>
+              </div>
+              <div class="code-wrap"><div class="code-head"><span>LOS 3 SUPERPODERES DE WHEN</span><span>When.kt</span></div><pre>// 1. Con rangos y comas       // 2. Sin sujeto              // 3. Con tipos (is + smart cast)
+val res = when (nota) {        val ropa = when {              fun tipo(x: Any) = when (x) {
+    in 0..4 -> "Suspenso"          temp < 10 -> "Abrigo"          is Int -> "Entero: $x"
+    5, 6    -> "Aprobado"          temp < 20 -> "Chaqueta"        is String -> x.uppercase()
+    in 7..8 -> "Notable"           else      -> "Camiseta"        else -> "Otro"
+    9, 10   -> "Sobresaliente" }                              }
+    else    -> "No válida"
+}</pre></div>
+              <div class="sim-box">
+                <strong style="font-family:'Space Mono',monospace;font-size:0.75rem;">SIMULADOR INTERACTIVO DE RANGOS Y BUCLES EN KOTLIN (SIN FOR DE 3 PARTES):</strong>
+                <div class="btn-row" id="range-btns">
+                  <button class="btn active" data-rng="closed" type="button">1..5</button>
+                  <button class="btn" data-rng="open" type="button">1..&lt;5 / until</button>
+                  <button class="btn" data-rng="down" type="button">5 downTo 1</button>
+                  <button class="btn" data-rng="step" type="button">1..10 step 3</button>
+                  <button class="btn" data-rng="char" type="button">'a'..'e'</button>
+                  <button class="btn" data-rng="idx" type="button">withIndex()</button>
+                  <button class="btn" data-rng="rep" type="button">repeat(3)</button>
+                </div>
+                <div class="sim-out" id="range-out">for (i in 1..5) print("$i ")
+// Salida: 1 2 3 4 5   (ambos extremos incluidos)</div>
+              </div>
+              <p style="font-size:0.86rem;"><code>while</code>, <code>do-while</code> (se ejecuta al menos una vez), <code>break</code> y <code>continue</code> funcionan igual que en Java.</p>
+              <div id="quiz-m2"></div>
+              <div class="src-box"><strong>FUENTE PRIMARIA:</strong> <a href="https://kotlinlang.org/docs/control-flow.html" target="_blank" rel="noopener noreferrer">Conditions and loops — kotlinlang.org</a> · <a href="https://developer.android.com/kotlin/style-guide" target="_blank" rel="noopener noreferrer">Android Kotlin Style Guide</a></div>
+            </article>
+
+            <div class="mod-nav"><button class="btn" data-goto="m1" type="button">← MÓDULO 01</button><button class="btn primary" data-goto="m3" type="button">SIGUIENTE: COLECCIONES, LAMBDAS Y NULOS →</button></div>
+          </section>
+
+          <!-- ==================== MÓDULO 3: COLECCIONES, LAMBDAS, EXCEPCIONES Y NULOS ==================== -->
+          <section class="view" id="view-m3">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 03</span><span class="chip">PDF KOTLIN PARTE 2 · 69 DIAPOS</span></div>
+              <h1>Colecciones, Lambdas, Excepciones y Null Safety</h1>
+              <p>Domina las colecciones inmutables vs mutables, el estilo funcional que impulsa Jetpack Compose, las excepciones sin <code>throws</code> y todas las armas contra <code>null</code>.</p>
+            </div>
+
+            <article class="chunk" data-block="m3:b1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 3.1 · COLECCIONES</span><h2 class="chunk-title">Array, List, Set y Map (Solo Lectura vs Mutable)</h2></div>
+                <button class="done-btn" data-done="m3:b1" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="tbl-wrap">
+                <table class="cmp-tbl">
+                  <thead><tr><th>Familia Kotlin</th><th>Equivalente Java</th><th>Creación</th><th>Clave de examen</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>Array / IntArray</code></td><td><code>Integer[] / int[]</code></td><td><code>arrayOf()</code> / <code>intArrayOf()</code></td><td>Tamaño fijo. Usa <code>contentToString()</code> y <code>contentEquals()</code> (<code>==</code> compara referencias!).</td></tr>
+                    <tr><td><code>List / MutableList</code></td><td><code>List.of / ArrayList</code></td><td><code>listOf()</code> / <code>mutableListOf()</code></td><td>Ordenada con repetidos. <code>List</code> NO tiene <code>add</code> ni <code>remove</code>.</td></tr>
+                    <tr><td><code>Set / MutableSet</code></td><td><code>LinkedHashSet</code></td><td><code>setOf()</code> / <code>mutableSetOf()</code></td><td>Sin duplicados ni índices; búsqueda <code>in</code> ultra rápida por <code>hashCode()</code>.</td></tr>
+                    <tr><td><code>Map / MutableMap</code></td><td><code>LinkedHashMap</code></td><td><code>mapOf("a" to 1)</code></td><td>Pares clave-valor con <code>to</code>. <code>mapa["x"]</code> devuelve tipo anulable (<code>Int?</code>).</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="code-wrap"><div class="code-head"><span>TRAMPA CLÁSICA: val FRENTE A mutable</span><span>Colecciones.kt</span></div><pre>// val + mutableListOf -> NO puedes reasignar la variable, SÍ cambiar su contenido
+val compra = mutableListOf("Pan")
+compra.add("Leche")             // OK
+// compra = mutableListOf()     // ERROR: val cannot be reassigned
+
+// var + listOf -> NO puedes modificarla, SÍ reasignarla a una lista nueva
+var notas = listOf(5, 7)
+notas = notas + 9               // OK -> crea lista nueva [5, 7, 9]
+
+// ¡OJO! sorted() y reversed() devuelven una lista NUEVA; la original NO cambia.
+// Recorrer Map con desestructuración:
+for ((nombre, edad) in edades) println("$nombre: $edad")</pre></div>
+            </article>
+
+            <article class="chunk" data-block="m3:b2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 3.2 · LAMBDAS + PIPELINE VISUAL</span><h2 class="chunk-title">Lambdas, <code>it</code>, Trailing Lambda y Funciones de Colección</h2></div>
+                <button class="done-btn" data-done="m3:b2" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <p>En Kotlin una función es un valor con tipo <code>(Parámetros) -&gt; Resultado</code> (adiós a las 40 interfaces de <code>java.util.function</code>). Si solo hay un parámetro se llama <code>it</code>, y si la lambda es el <strong>último parámetro</strong> sale fuera de los paréntesis (<strong>trailing lambda</strong>, usada en todo Compose).</p>
+              <div class="code-wrap"><div class="code-head"><span>SINTAXIS LAMBDA + ORDEN SUPERIOR + REFERENCIAS ::</span><span>Lambdas.kt</span></div><pre>val sumar: (Int, Int) -> Int = { a, b -> a + b }   // última expresión = retorno (sin return)
+val doble: (Int) -> Int = { it * 2 }               // parámetro único implícito: it
+
+fun operar(a: Int, b: Int, op: (Int, Int) -> Int) = op(a, b)
+operar(6, 3) { x, y -> x * y }                     // Trailing lambda (fuera del paréntesis)
+
+// Funciones estrella sobre listas y mapas (sin .stream() ni .collect() de Java!):
+notas.count { it >= 5 }      // cuántos cumplen        notas.any { it == 10 }   // ¿alguno?
+notas.all { it > 2 }         // ¿todos?                notas.find { it < 5 }    // 1.º o null
+frutas.sortedBy { it.length }                          frutas.groupBy { it.length } // Map
+precios.fold(0.0) { acc, p -> acc + p }                nombres.joinToString(", ")
+numeros.filter(::esPar)      // Referencia ::          textos.map(String::toInt)</pre></div>
+              <div class="sim-box">
+                <strong style="font-family:'Space Mono',monospace;font-size:0.75rem;">SIMULADOR PASO A PASO: PIPELINE FUNCIONAL SOBRE <code>listOf("sol", "estrella", "luna", "planeta", "cometa")</code></strong>
+                <div class="btn-row" id="pipe-btns">
+                  <button class="btn active" data-step="0" type="button">0. Lista original</button>
+                  <button class="btn" data-step="1" type="button">1. .filter { it.length &gt; 4 }</button>
+                  <button class="btn" data-step="2" type="button">2. .map { it.uppercase() }</button>
+                  <button class="btn" data-step="3" type="button">3. .sorted()</button>
+                  <button class="btn" data-step="4" type="button">4. .joinToString(", ")</button>
+                </div>
+                <div class="sim-out" id="pipe-out">ENTRADA: ["sol", "estrella", "luna", "planeta", "cometa"]  (List&lt;String&gt;, 5 elementos · inmutable)</div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m3:b3">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 3.3 · EXCEPCIONES</span><h2 class="chunk-title">Excepciones sin <code>throws</code>, <code>try</code> Expresión y Validadores</h2></div>
+                <button class="done-btn" data-done="m3:b3" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="grid-2">
+                <div class="mini-card"><h4>Reglas clave en Kotlin</h4><ul><li><strong>No existen excepciones comprobadas (checked):</strong> <code>File("x").readLines()</code> compila sin <code>try</code> ni <code>throws</code>. (Para avisar a Java usa <code>@Throws(IOException::class)</code>).</li><li><code>try</code> es una <strong>expresión</strong> que devuelve valor.</li><li>No existe multi-catch <code>catch (A | B e)</code>: captura el padre y usa <code>when</code>.</li><li><code>throw</code> se escribe <strong>sin <code>new</code></strong>.</li></ul></div>
+                <div class="mini-card"><h4>Validadores estándar (estúdialos!)</h4><ul><li><code>require(cond) { "msg" }</code> → argumentos → <code>IllegalArgumentException</code></li><li><code>check(cond) { "msg" }</code> → estado → <code>IllegalStateException</code></li><li><code>error("msg")</code> → falla siempre → <code>IllegalStateException</code></li><li><code>requireNotNull(x)</code> / <code>checkNotNull(x)</code> → valida nulos con mensaje claro.</li></ul></div>
+              </div>
+              <div class="code-wrap"><div class="code-head"><span>TRY COMO EXPRESIÓN + EXCEPCIÓN PROPIA</span><span>Excepciones.kt</span></div><pre>class SinSaldoException(msg: String) : Exception(msg) // equivale a extends Exception + super(msg)
+
+val edad: Int = try { texto.toInt() } catch (e: NumberFormatException) { 0 }
+// Aún más idiomático sin excepciones para errores esperables:
+val edadLimpia = texto.toIntOrNull() ?: 0</pre></div>
+            </article>
+
+            <article class="chunk" data-block="m3:b4">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 3.4 · LABORATORIO NULL SAFETY</span><h2 class="chunk-title">Blindaje Total Frente a <code>NullPointerException</code></h2></div>
+                <button class="done-btn" data-done="m3:b4" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="sim-box">
+                <strong style="font-family:'Space Mono',monospace;font-size:0.75rem;">PRUEBA EN VIVO QUÉ DEVUELVE CADA OPERADOR CON <code>apodo</code>:</strong>
+                <div class="btn-row" id="null-val-btns">
+                  <button class="btn active" data-nv="null" type="button">apodo = null</button>
+                  <button class="btn" data-nv="ada" type="button">apodo = "Ada"</button>
+                </div>
+                <div class="sim-out" id="null-out"></div>
+              </div>
+              <div class="grid-2">
+                <div class="mini-card"><h4>Nulabilidad en colecciones</h4><ul><li><code>List&lt;String&gt;</code>: ni lista ni elementos nulos.</li><li><code>List&lt;String?&gt;</code>: lista segura, elementos sí pueden ser null.</li><li><code>List&lt;String&gt;?</code>: lista puede ser null, elementos no.</li><li><code>List&lt;String?&gt;?</code>: ambos pueden ser null.</li><li>Limpia nulos con <code>filterNotNull()</code> y <code>mapNotNull { ... }</code>.</li></ul></div>
+                <div class="mini-card"><h4>Funciones <code>*OrNull</code> + Cast seguro</h4><ul><li><code>"abc".toIntOrNull()</code> · <code>lista.getOrNull(9)</code></li><li><code>lista.firstOrNull()</code> · <code>lista.maxOrNull()</code> · <code>mapa["x"]</code></li><li><code>dato as? Int</code> devuelve <code>null</code> en vez de <code>ClassCastException</code>.</li><li><strong>Elvis con salida:</strong> <code>val n = nombre ?: return</code> o <code>?: throw ...</code></li><li><strong>Evita <code>!!</code>:</strong> usa <code>?.</code>, <code>?:</code>, <code>?.let { }</code> o <code>requireNotNull</code>.</li></ul></div>
+              </div>
+              <div id="quiz-m3"></div>
+              <div class="src-box"><strong>FUENTES PRIMARIAS:</strong> <a href="https://kotlinlang.org/docs/collections-overview.html" target="_blank" rel="noopener noreferrer">Collections</a> · <a href="https://kotlinlang.org/docs/lambdas.html" target="_blank" rel="noopener noreferrer">Lambdas</a> · <a href="https://kotlinlang.org/docs/null-safety.html" target="_blank" rel="noopener noreferrer">Null Safety — kotlinlang.org</a></div>
+            </article>
+
+            <div class="mod-nav"><button class="btn" data-goto="m2" type="button">← MÓDULO 02</button><button class="btn primary" data-goto="m4" type="button">SIGUIENTE: POO IDIOMÁTICA E INTEROP →</button></div>
+          </section>
+
+          <!-- ==================== MÓDULO 4: POO EN KOTLIN ==================== -->
+          <section class="view" id="view-m4">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 04</span><span class="chip">PDF 1.3 POO EN KOTLIN · 36 DIAPOS</span></div>
+              <h1>POO Moderna en Kotlin e Interop con Java</h1>
+              <p>Mismos principios (encapsulación, herencia, polimorfismo), pero con una fracción del código de Java y superpoderes propios de Kotlin.</p>
+            </div>
+
+            <article class="chunk" data-block="m4:b1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 4.1 · CLASES, PROPIEDADES Y CONSTRUCTORES</span><h2 class="chunk-title">Propiedades, <code>field</code>, Constructor Primario e <code>init</code></h2></div>
+                <button class="done-btn" data-done="m4:b1" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="code-wrap"><div class="code-head"><span>CONSTRUCTOR PRIMARIO + INIT + SETTER PRIVADO + PROPIEDAD CALCULADA</span><span>Curso.kt</span></div><pre>class Curso(val nombre: String, private val plazas: Int) {
+    var matriculados = 0
+        private set                                    // lectura pública, escritura solo interna
+
+    val libre: Boolean
+        get() = matriculados < plazas                  // propiedad calculada (no ocupa memoria)
+
+    var etiqueta: String = ""
+        set(valor) { field = valor.trim() }            // field = backing field real
+
+    init { require(plazas > 0) { "Plazas no válidas" } } // se ejecuta al construir
+
+    constructor(nombre: String) : this(nombre, 30)     // secundario SIEMPRE delega con : this(...)
+}</pre></div>
+            </article>
+
+            <article class="chunk" data-block="m4:b2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 4.2 · HERENCIA, ABSTRACCIÓN Y VISIBILIDAD</span><h2 class="chunk-title"><code>open</code> vs <code>final</code>, Interfaces y Modificadores</h2></div>
+                <button class="done-btn" data-done="m4:b2" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="grid-2">
+                <div class="mini-card"><h4>Herencia (regla inversa a Java)</h4><ul><li>En Kotlin toda clase y método es <strong><code>final</code> por defecto</strong>.</li><li>Para heredar y redefinir hay que marcar <strong><code>open</code> dos veces</strong>: la clase padre y el método.</li><li><code>:</code> sustituye a <code>extends</code> e <code>implements</code> (la clase base lleva <code>()</code> por su constructor).</li><li><code>override</code> es <strong>obligatorio</strong> en la subclase.</li></ul></div>
+                <div class="mini-card"><h4><code>interface</code> vs <code>abstract class</code></h4><ul><li><strong><code>interface</code>:</strong> define contrato; puede tener propiedades abstractas y métodos con cuerpo, pero <strong>no guarda estado</strong> ni constructor. Una clase implementa muchas.</li><li><strong><code>abstract class</code>:</strong> puede guardar estado y tener constructor; sus miembros <code>abstract</code> ya son <code>open</code>. Solo se hereda de una.</li></ul></div>
+              </div>
+              <div class="tbl-wrap">
+                <table class="cmp-tbl">
+                  <thead><tr><th>Modificador</th><th>En Java</th><th>En Kotlin</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>public</code></td><td>Hay que escribirlo</td><td><strong>Por defecto</strong> (no hace falta escribirlo)</td></tr>
+                    <tr><td><code>private</code></td><td>Solo la clase</td><td>La clase, o todo el <strong>archivo</strong> si es de nivel superior</td></tr>
+                    <tr><td><code>protected</code></td><td>Clase, subclases y paquete</td><td><strong>Solo clase y subclases</strong> (más estricto: NO incluye paquete)</td></tr>
+                    <tr><td><code>internal</code></td><td>No existe</td><td>Visible en todo el <strong>módulo</strong> que compila junto</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m4:b3">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 4.3 · KOTLIN IDIOMÁTICO</span><h2 class="chunk-title">data class, object, sealed, Extensiones y Delegación <code>by</code></h2></div>
+                <button class="done-btn" data-done="m4:b3" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="code-wrap"><div class="code-head"><span>LOS 5 SUPERPODERES DE LA POO EN KOTLIN</span><span>Idiomatico.kt</span></div><pre>// 1. data class: genera equals(), hashCode(), toString(), copy() y desestructuración
+data class Punto(val x: Int, val y: Int)
+val b = Punto(1, 2).copy(y = 5)
+val (x, y) = b
+
+// 2. object (Singleton thread-safe) y companion object (reemplaza a static)
+object Config { val url = "https://api.ejemplo.com" }
+class Usuario private constructor(val id: Int) {
+    companion object { const val ANONIMO = -1; fun crear(id: Int) = Usuario(id) }
+}
+
+// 3. sealed interface + data object (Kotlin 1.9+/2.x) -> when exhaustivo SIN else!
+sealed interface Estado {
+    data class Exito(val datos: List<String>) : Estado
+    data class Error(val causa: String) : Estado
+    data object Cargando : Estado    // data object imprime "Cargando" en vez de hash!
+}
+
+// 4. Función de extensión (compila a método estático; base de Android KTX)
+fun String.esDni() = length == 9 && substring(0, 8).all { it.isDigit() }
+
+// 5. Delegación: interfaz con `by` y carga perezosa con `by lazy` (para val) vs `lateinit var`
+class Coche(m: Motor) : Motor by m
+val fotos: List<String> by lazy { cargarFotos() }   // se calcula solo en la 1.ª lectura
+private lateinit var binding: ActivityMainBinding   // promete inicializar var antes de usar</pre></div>
+            </article>
+
+            <article class="chunk" data-block="m4:b4">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 4.4 · INTEROPERABILIDAD JAVA ↔ KOTLIN</span><h2 class="chunk-title">Anotaciones <code>@Jvm*</code> y Tipos Plataforma (<code>String!</code>)</h2></div>
+                <button class="done-btn" data-done="m4:b4" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="grid-2">
+                <div class="mini-card"><h4>De Java hacia Kotlin</h4><ul><li><code>@JvmStatic</code>: expone un método de <code>companion object</code> como <code>static</code> real (<code>Util.saludar()</code> en vez de <code>Util.Companion.saludar()</code>).</li><li><code>@JvmOverloads</code>: genera sobrecargas por cada valor por defecto.</li><li><code>@JvmField</code>: expone la propiedad como campo público sin getter (no válido con <code>private</code>, <code>open</code>, <code>override</code> o <code>const</code>).</li><li>Propiedades Kotlin se ven en Java como <code>getNombre()</code> / <code>setNombre()</code>.</li></ul></div>
+                <div class="mini-card"><h4>De Kotlin hacia Java: Tipo Plataforma <code>String!</code></h4><p>Si código Java no lleva <code>@Nullable</code> / <code>@NonNull</code>, Kotlin lo recibe como <strong><code>String!</code></strong> (nulabilidad desconocida → puede explotar con NPE).</p><p><strong>Solución segura:</strong> tipar explícitamente al recibirlo: <code>val seguro: String? = persona.nombre</code> y usar <code>?.</code> / <code>?:</code>. (Android SDK incluye anotaciones desde API 28).</p></div>
+              </div>
+              <div id="quiz-m4"></div>
+              <div class="src-box"><strong>FUENTES PRIMARIAS:</strong> <a href="https://kotlinlang.org/docs/sealed-classes.html" target="_blank" rel="noopener noreferrer">Sealed Classes</a> · <a href="https://kotlinlang.org/docs/object-declarations.html#data-objects" target="_blank" rel="noopener noreferrer">Data Objects</a> · <a href="https://kotlinlang.org/docs/java-to-kotlin-interop.html" target="_blank" rel="noopener noreferrer">Calling Kotlin from Java</a></div>
+            </article>
+
+            <div class="mod-nav"><button class="btn" data-goto="m3" type="button">← MÓDULO 03</button><button class="btn primary" data-goto="m5" type="button">SIGUIENTE: PROYECTO ANDROID Y GRADLE →</button></div>
+          </section>
+
+          <!-- ==================== MÓDULO 5: PROYECTO ANDROID, GRADLE Y MANIFEST ==================== -->
+          <section class="view" id="view-m5">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 05</span><span class="chip">PDF PRIMER PROYECTO ANDROID · PARTES 1 Y 2</span></div>
+              <h1>Primer Proyecto, Gradle KTS, Manifest y Recursos</h1>
+              <p>Qué hay dentro de un proyecto Empty Activity, cómo compila Gradle tu código Kotlin hasta un APK instalable, qué significa cada SDK y cómo funciona <code>res/</code>.</p>
+            </div>
+
+            <article class="chunk" data-block="m5:b1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 5.1 · ESTRUCTURA Y DISPOSITIVOS</span><h2 class="chunk-title">Carpetas de un Proyecto Android y Cómo Ejecutarlo</h2></div>
+                <button class="done-btn" data-done="m5:b1" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="grid-2">
+                <div class="code-wrap"><div class="code-head"><span>VISTA ANDROID DEL PANEL PROJECT</span><span>Estructura</span></div><pre>app/
+├── manifests/
+│   └── AndroidManifest.xml   ← ficha de la app
+├── kotlin+java/
+│   └── com.example.miapp/
+│       ├── ui.theme/         ← Color, Theme, Type
+│       └── MainActivity.kt   ← pantalla inicial
+└── res/
+    ├── drawable/             ← imágenes y vectores XML
+    ├── mipmap/               ← icono app (densidades)
+    ├── values/               ← strings, colors, themes
+    └── xml/                  ← backup rules
+Gradle Scripts/</pre></div>
+                <div class="mini-card"><h4>Emulador vs Móvil Real</h4><ul><li><strong>Crear proyecto:</strong> <code>File &gt; New &gt; New Project</code> → <em>Phone and Tablet</em> → <strong>Empty Activity</strong> (Kotlin DSL).</li><li><strong>Emulador:</strong> <code>Device Manager</code> → <code>+</code> → <em>Create Virtual Device</em> (ej. Pixel) → descargar imagen → <code>Run 'app'</code>.</li><li><strong>Móvil real:</strong> toca <strong>7 veces</strong> <em>Número de compilación</em> → activa <strong>Depuración USB</strong> o <strong>Depuración inalámbrica</strong> (desde Android 11, emparejar con QR en la misma Wi-Fi).</li></ul></div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m5:b2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 5.2 · PIPELINE INTERACTIVO</span><h2 class="chunk-title">Del Código Kotlin al Fichero APK Instalable</h2></div>
+                <button class="done-btn" data-done="m5:b2" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="sim-box">
+                <strong style="font-family:'Space Mono',monospace;font-size:0.75rem;">PULSA CADA FASE DE COMPILACIÓN DE GRADLE:</strong>
+                <div class="btn-row" id="apk-btns">
+                  <button class="btn active" data-apk="1" type="button">1. Código .kt + Compose</button>
+                  <button class="btn" data-apk="2" type="button">2. D8 (.dex)</button>
+                  <button class="btn" data-apk="3" type="button">3. AAPT2 (Recursos)</button>
+                  <button class="btn" data-apk="4" type="button">4. Empaquetado y Firma (.apk)</button>
+                  <button class="btn" data-apk="5" type="button">5. Instalación en ART</button>
+                </div>
+                <div class="sim-out" id="apk-out">FASE 1 · COMPILADOR KOTLIN + COMPOSE: Traduce tus archivos .kt y anotaciones @Composable a bytecode JVM (.class).</div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m5:b3">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 5.3 · GRADLE KTS Y DEPENDENCIAS</span><h2 class="chunk-title">Ficheros Gradle, Bloque <code>android {}</code> y Compose BOM</h2></div>
+                <button class="done-btn" data-done="m5:b3" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="tbl-wrap">
+                <table class="cmp-tbl">
+                  <thead><tr><th>Fichero Gradle</th><th>Para qué sirve</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>settings.gradle.kts</code></td><td>Nombre del proyecto, lista de módulos y repositorios (Google, Maven Central).</td></tr>
+                    <tr><td><code>build.gradle.kts</code> (raíz)</td><td>Plugins comunes para todos los módulos del proyecto.</td></tr>
+                    <tr><td><code>app/build.gradle.kts</code></td><td>Configuración de la app (<code>namespace</code>, <code>applicationId</code>, SDKs) y sus <code>dependencies</code>.</td></tr>
+                    <tr><td><code>gradle/libs.versions.toml</code></td><td><strong>Catálogo de versiones:</strong> centraliza alias y versiones usados con <code>libs.*</code>.</td></tr>
+                    <tr><td><code>gradle-wrapper.properties</code></td><td>Fija la versión exacta de Gradle del proyecto y la descarga sola (Wrapper).</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="grid-2">
+                <div class="code-wrap"><div class="code-head"><span>app/build.gradle.kts</span><span>Kotlin DSL</span></div><pre>android {
+    namespace = "com.example.miapp" // paquete clase R
+    compileSdk = 37                 // SDK de compilación
+    defaultConfig {
+        applicationId = "com.example.miapp" // ID Play Store
+        minSdk = 24       // versión mínima instalable
+        targetSdk = 37    // comportamiento probado
+        versionCode = 1   // entero interno (sube en cada release)
+        versionName = "1.0" // texto visible al usuario
+    }
+}</pre></div>
+                <div class="mini-card"><h4>Dependencias y Compose BOM</h4><ul><li><strong>BOM (Bill of Materials):</strong> <code>implementation(platform(libs.androidx.compose.bom))</code> fija a la vez versiones compatibles de todas las librerías Compose sin escribir cada versión.</li><li><code>debugImplementation</code>: solo se incluye en builds de depuración (ej. <code>ui-tooling</code>).</li><li><strong>¡Regla vital!:</strong> tras editar cualquier <code>.kts</code>, pulsa <strong>Sync Now</strong> o los <code>import</code> saldrán en rojo.</li></ul></div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m5:b4">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 5.4 · MANIFEST Y CARPETA RES</span><h2 class="chunk-title"><code>AndroidManifest.xml</code>, <code>strings.xml</code> e Iconos</h2></div>
+                <button class="done-btn" data-done="m5:b4" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="grid-2">
+                <div class="code-wrap"><div class="code-head"><span>AndroidManifest.xml</span><span>XML</span></div><pre>&lt;uses-permission android:name="android.permission.INTERNET"/&gt;
+&lt;application
+    android:icon="@mipmap/ic_launcher"
+    android:label="@string/app_name"&gt;
+  &lt;activity android:name=".MainActivity"
+            android:exported="true"&gt;
+    &lt;intent-filter&gt;
+      &lt;action android:name="android.intent.action.MAIN"/&gt;
+      &lt;category android:name="android.intent.category.LAUNCHER"/&gt;
+    &lt;/intent-filter&gt;
+  &lt;/activity&gt;
+&lt;/application&gt;</pre></div>
+                <div class="mini-card"><h4>Referencias de recursos (<code>res/</code>)</h4><ul><li>En <strong>XML</strong> se escribe <code>@string/app_name</code> o <code>@mipmap/ic_launcher</code>.</li><li>En <strong>Kotlin</strong> se accede vía clase generada <code>R</code>: <code>R.string.app_name</code> o <code>R.drawable.avatar</code>.</li><li>En <strong>Compose</strong> lee textos con <code>stringResource(R.string.saludo, "Ana")</code> (soporta placeholders <code>%1$s</code> e idiomas).</li><li>Icono app: clic derecho en <code>res</code> → <code>New &gt; Image Asset</code> (genera <code>mipmap</code>).</li></ul></div>
+              </div>
+              <div id="quiz-m5"></div>
+              <div class="src-box"><strong>FUENTES PRIMARIAS:</strong> <a href="https://developer.android.com/build" target="_blank" rel="noopener noreferrer">Configure your build</a> · <a href="https://developer.android.com/guide/topics/manifest/manifest-intro" target="_blank" rel="noopener noreferrer">App Manifest Overview</a></div>
+            </article>
+
+            <div class="mod-nav"><button class="btn" data-goto="m4" type="button">← MÓDULO 04</button><button class="btn primary" data-goto="m6" type="button">SIGUIENTE: COMPOSE, MATERIAL 3 Y RECETA →</button></div>
+          </section>
+
+          <!-- ==================== MÓDULO 6: JETPACK COMPOSE, MATERIAL 3 Y RECETA ==================== -->
+          <section class="view" id="view-m6">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 06</span><span class="chip">PDF INTERFACES COMPOSE · PARTES 3 A 6</span></div>
+              <h1>Jetpack Compose, Modifiers, Layouts y App Receta</h1>
+              <p>UI declarativa en Kotlin sin layouts XML: componibles, elementos básicos, laboratorio visual de Modifiers y Layouts, Material 3 y la práctica guiada completa.</p>
+            </div>
+
+            <article class="chunk" data-block="m6:b1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 6.1 · PENSAR EN COMPOSE</span><h2 class="chunk-title"><code>MainActivity</code>, <code>@Composable</code>, Árbol UI y <code>@Preview</code></h2></div>
+                <button class="done-btn" data-done="m6:b1" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="grid-2">
+                <div class="mini-card"><h4>4 Reglas de una función <code>@Composable</code></h4><ul><li>Lleva la anotación <code>@Composable</code>.</li><li>Su nombre empieza en <strong>Mayúscula</strong> y es un sustantivo (<code>Saludo</code>, <code>Tarjeta</code>).</li><li>No devuelve valor: describe interfaz recibiendo datos por parámetros.</li><li>Solo puede llamarse desde otro componible (todo arranca en <code>setContent { }</code>).</li></ul></div>
+                <div class="mini-card"><h4>Anatomía de la plantilla</h4><ul><li><code>enableEdgeToEdge()</code>: dibuja también detrás de las barras del sistema.</li><li><code>MiAppTheme { }</code>: aplica colores y tipografía Material 3.</li><li><code>Scaffold</code>: estructura pantalla y entrega <code>innerPadding</code> para no tapar el contenido con las barras.</li><li><code>@Preview(showBackground = true)</code> y <code>@PreviewLightDark</code>: vista previa en Split/Design sin lanzar emulador.</li></ul></div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m6:b2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 6.2 · ELEMENTOS BÁSICOS</span><h2 class="chunk-title"><code>Text</code>, Tipografía M3, <code>Image</code> e <code>Icon</code></h2></div>
+                <button class="done-btn" data-done="m6:b2" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="grid-3">
+                <div class="mini-card"><h4><code>Text</code> + 5 escalas M3</h4><p>Usa <code>MaterialTheme.typography.*</code> (<code>Large/Medium/Small</code>): <code>display</code> (gigante), <code>headline</code> (titular), <code>title</code> (tarjetas), <code>body</code> (normal), <code>label</code> (botones). Controla desborde con <code>maxLines = 1</code> y <code>TextOverflow.Ellipsis</code>.</p></div>
+                <div class="mini-card"><h4><code>Image</code></h4><p>Carga de <code>res/drawable</code> con <code>painterResource(R.drawable.x)</code>. <code>contentDescription</code> para accesibilidad (<code>null</code> si es decorativa). <code>ContentScale.Crop</code> recorta llenando; <code>Fit</code> muestra entera.</p></div>
+                <div class="mini-card"><h4><code>Icon</code></h4><p>Igual que <code>Image</code>, pero se tiñe con <code>tint = MaterialTheme.colorScheme.primary</code>. Añade iconos vectoriales XML en <code>res &gt; New &gt; Vector Asset</code>.</p></div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m6:b3">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 6.3 · LABORATORIO MODIFIERS Y LAYOUTS</span><h2 class="chunk-title">El Orden de <code>Modifier</code> + <code>Column</code>, <code>Row</code>, <code>Box</code> y <code>Arrangement</code></h2></div>
+                <button class="done-btn" data-done="m6:b3" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <p><strong>Unidades:</strong> <code>dp</code> para tamaños y márgenes; <code>sp</code> para texto. <strong>Convención:</strong> el primer parámetro opcional de tus componibles es <code>modifier: Modifier = Modifier</code> y se aplica <strong>una sola vez al elemento raíz</strong>.</p>
+              <div class="sim-box">
+                <strong style="font-family:'Space Mono',monospace;font-size:0.75rem;">LABORATORIO 1 · EL ORDEN IMPORTA (CONSTRAINTS DE FUERA ADENTRO):</strong>
+                <div class="btn-row">
+                  <button class="btn active" id="mod-pad-first" type="button">Modifier.padding(16.dp).background(Verde)</button>
+                  <button class="btn" id="mod-bg-first" type="button">Modifier.background(Verde).padding(16.dp)</button>
+                </div>
+                <div class="compose-demo" id="compose-demo"></div>
+              </div>
+
+              <div class="sim-box">
+                <strong style="font-family:'Space Mono',monospace;font-size:0.75rem;">LABORATORIO 2 · PRUEBA <code>horizontalArrangement</code> EN UNA <code>Row</code>:</strong>
+                <div class="btn-row" id="arr-btns">
+                  <button class="btn active" data-arr="flex-start" type="button">Start</button>
+                  <button class="btn" data-arr="center" type="button">Center</button>
+                  <button class="btn" data-arr="flex-end" type="button">End</button>
+                  <button class="btn" data-arr="space-between" type="button">SpaceBetween</button>
+                  <button class="btn" data-arr="space-around" type="button">SpaceAround</button>
+                  <button class="btn" data-arr="space-evenly" type="button">SpaceEvenly</button>
+                </div>
+                <div class="arr-stage" id="arr-stage" style="justify-content:flex-start;">
+                  <div class="arr-box">1</div><div class="arr-box">2</div><div class="arr-box">3</div>
+                </div>
+              </div>
+              <div class="tbl-wrap">
+                <table class="cmp-tbl">
+                  <thead><tr><th>Contenedor</th><th>Organiza hijos</th><th>Eje principal (Arrangement)</th><th>Eje cruzado (Alignment)</th><th>Extras de ámbito</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>Column</code></td><td>Uno debajo de otro</td><td><code>verticalArrangement</code></td><td><code>horizontalAlignment</code></td><td><code>Modifier.weight(1f)</code>, <code>spacedBy(8.dp)</code></td></tr>
+                    <tr><td><code>Row</code></td><td>Uno al lado de otro</td><td><code>horizontalArrangement</code></td><td><code>verticalAlignment</code></td><td><code>Modifier.weight(1f)</code>, <code>Spacer</code></td></tr>
+                    <tr><td><code>Box</code></td><td>Unos encima de otros</td><td>—</td><td><code>contentAlignment</code></td><td><code>Modifier.align(Alignment.BottomStart)</code></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m6:b4">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 6.4 · SCROLL Y MATERIAL 3</span><h2 class="chunk-title"><code>verticalScroll</code> vs <code>LazyColumn</code>, Botones, <code>Scaffold</code> y <code>Theme</code></h2></div>
+                <button class="done-btn" data-done="m6:b4" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="grid-2">
+                <div class="mini-card"><h4>Scroll corto vs Listas largas</h4><ul><li><strong>Pantalla corta (fija):</strong> <code>Column(Modifier.verticalScroll(rememberScrollState()))</code>.</li><li><strong>Listas largas (100+ ítems):</strong> <code>LazyColumn(contentPadding = innerPadding) { items(lista) { ... } }</code> solo crea los elementos visibles en pantalla.</li><li><strong>¡CRASH SEGURO!:</strong> nunca metas una <code>LazyColumn</code> dentro de una <code>Column</code> con <code>verticalScroll</code>.</li></ul></div>
+                <div class="mini-card"><h4>Material 3 esencial</h4><ul><li><strong><code>Surface</code>:</strong> superficie con forma y elevación; elige sola el color de texto por pareja (<code>tertiaryContainer</code> → <code>onTertiaryContainer</code>).</li><li><strong><code>Card</code>:</strong> agrupa contenido (<code>ElevatedCard</code>, <code>OutlinedCard</code>).</li><li><strong>5 Botones (de + a - énfasis):</strong> <code>Button</code> &gt; <code>FilledTonalButton</code> / <code>OutlinedButton</code> / <code>ElevatedButton</code> &gt; <code>TextButton</code> (<code>onClick</code> obligatorio).</li><li><strong><code>Theme.kt</code>:</strong> <code>isSystemInDarkTheme()</code> y <code>dynamicColor = false</code> para usar tus propios colores de <code>Color.kt</code> en Android 12+.</li></ul></div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m6:b5">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 6.5 · PRÁCTICA GUIADA OFICIAL</span><h2 class="chunk-title">App Receta (Tortilla de Patatas) Paso a Paso</h2></div>
+                <button class="done-btn" data-done="m6:b5" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <p>Arquitectura oficial de <code>Pantallas.kt</code> dividiendo la pantalla en piezas pequeñas comprobables con <code>@PreviewLightDark</code>:</p>
+              <div class="code-wrap"><div class="code-head"><span>ÁRBOL DE COMPONIBLES + ESQUELETO CLAVE DE Pantallas.kt</span><span>Pantallas.kt</span></div><pre>// Árbol: PantallaReceta -> Scaffold(bottomBar=Botones) -> Contenido(scroll)
+//        -> Foto(Box + Image + Etiqueta) + Cabecera + Datos(Row + weight(1f) x3) + Seccion x2
+
+@Composable
+fun PantallaReceta() {
+    Scaffold(bottomBar = { Botones() }) { innerPadding ->
+        Contenido(Modifier.padding(innerPadding))
+    }
+}
+
+@Composable
+fun Foto(modifier: Modifier = Modifier) {
+    val forma = RoundedCornerShape(16.dp)
+    Box(modifier.fillMaxWidth().height(200.dp)) {
+        Image(
+            painter = painterResource(R.drawable.tortilla),
+            contentDescription = "Tortilla de patatas",
+            modifier = Modifier.fillMaxSize().clip(forma),
+            contentScale = ContentScale.Crop
+        )
+        Etiqueta("Fácil", Modifier.align(Alignment.BottomStart).padding(12.dp))
+    }
+}
+
+@Composable
+fun Datos(modifier: Modifier = Modifier) {
+    Row(modifier.fillMaxWidth()) {
+        val tercio = Modifier.weight(1f)
+        Dato(R.drawable.ic_reloj, "45 min", tercio)
+        Dato(R.drawable.ic_personas, "4 raciones", tercio)
+        Dato(R.drawable.ic_fuego, "350 kcal", tercio)
+    }
+}</pre></div>
+              <div class="callout"><strong>4 AMPLIACIONES QUE SUELE PEDIR EL PROFE:</strong> (1) Mover textos a <code>strings.xml</code> y leerlos con <code>stringResource</code> · (2) Añadir una 3.ª <code>Seccion("Consejos", ...)</code> · (3) Cambiar color primario y poner <code>dynamicColor = false</code> · (4) Pasar título/foto por parámetro a <code>Cabecera</code> y <code>Foto</code>.</div>
+              <div id="quiz-m6"></div>
+              <div class="src-box"><strong>FUENTES PRIMARIAS:</strong> <a href="https://developer.android.com/develop/ui/compose/modifiers" target="_blank" rel="noopener noreferrer">Compose Modifiers</a> · <a href="https://developer.android.com/develop/ui/compose/layouts/basics" target="_blank" rel="noopener noreferrer">Compose Layouts</a> · <a href="https://developer.android.com/develop/ui/compose/designsystems/material3" target="_blank" rel="noopener noreferrer">Material 3 in Compose</a></div>
+            </article>
+
+            <div class="mod-nav"><button class="btn" data-goto="m5" type="button">← MÓDULO 05</button><button class="btn primary" data-goto="m7" type="button">SIGUIENTE: CHULETA + EXAMEN GLOBAL (20 Q) →</button></div>
+          </section>
+
+          <!-- ==================== MÓDULO 7: CHULETA + EXAMEN GLOBAL 20 Q ==================== -->
+          <section class="view" id="view-m7">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 07 · CIERRE</span><span class="chip">CHULETA UNIFICADA + EXAMEN 20 PREGUNTAS</span></div>
+              <h1>Chuleta Java → Kotlin y Examen Global RA-1</h1>
+              <p>Repasa en 60 segundos todas las traducciones Java → Kotlin y los errores típicos que suspenden, y ponte a prueba con 20 preguntas tipo examen real.</p>
+            </div>
+
+            <article class="chunk">
+              <div class="chunk-head"><div><span class="chunk-kicker">CHULETA MAESTRA</span><h2 class="chunk-title">Traducción Directa Java → Kotlin (5 PDFs en 1)</h2></div></div>
+              <div class="tbl-wrap">
+                <table class="cmp-tbl">
+                  <thead><tr><th>Concepto</th><th>Java</th><th>Kotlin</th></tr></thead>
+                  <tbody>
+                    <tr><td>Variable constante / mutable</td><td><code>final int n = 2;</code> / <code>int n = 2;</code></td><td><code>val n = 2</code> / <code>var n = 2</code></td></tr>
+                    <tr><td>Admitir null / Valor por defecto</td><td><code>String s = null;</code> / <code>x != null ? x : 0</code></td><td><code>val s: String? = null</code> / <code>x ?: 0</code></td></tr>
+                    <tr><td>Condicional como valor</td><td><code>c ? a : b</code></td><td><code>if (c) a else b</code></td></tr>
+                    <tr><td>Comparar contenido / referencia</td><td><code>a.equals(b)</code> / <code>a == b</code></td><td><code>a == b</code> / <code>a === b</code></td></tr>
+                    <tr><td>Selección múltiple</td><td><code>switch (x) { case 1: ... break; default: }</code></td><td><code>when (x) { 1 -&gt; ... else -&gt; }</code></td></tr>
+                    <tr><td>Bucle contador / cuenta atrás</td><td><code>for (int i=0; i&lt;n; i++)</code></td><td><code>for (i in 0..&lt;n)</code> / <code>for (i in n downTo 0)</code></td></tr>
+                    <tr><td>Imprimir / comparar array</td><td><code>Arrays.toString(a)</code></td><td><code>a.contentToString()</code> / <code>a.contentEquals(b)</code></td></tr>
+                    <tr><td>Lista inmutable / mutable</td><td><code>List.of(1,2)</code> / <code>new ArrayList&lt;&gt;()</code></td><td><code>listOf(1,2)</code> / <code>mutableListOf&lt;Int&gt;()</code></td></tr>
+                    <tr><td>Filtrar y transformar</td><td><code>stream().filter().map().toList()</code></td><td><code>lista.filter { ... }.map { ... }</code></td></tr>
+                    <tr><td>Clase de datos / Singleton / Static</td><td>POJO / Singleton / <code>static</code></td><td><code>data class</code> / <code>object</code> / <code>companion object</code></td></tr>
+                    <tr><td>Herencia / Jerarquía cerrada</td><td>Abierta salvo <code>final</code> / <code>enum</code></td><td>Cerrada salvo <code>open</code> / <code>sealed interface</code></td></tr>
+                    <tr><td>Utilidades / Composición</td><td><code>XxxUtils</code> / métodos puente</td><td>Funciones de extensión / <code>by</code></td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="callout warn"><strong>TOP 8 ERRORES QUE TE QUITAN PUNTOS EN EXAMEN:</strong> (1) Usar <code>println(array)</code> sin <code>contentToString()</code> · (2) Llamar <code>add()</code> en una <code>List</code> inmutable · (3) Creer que <code>sorted()</code> modifica la lista original · (4) Usar <code>!!</code> en vez de <code>?.</code>/<code>?:</code> · (5) Olvidar <code>open</code> en clase y método al heredar · (6) No pulsar <em>Sync Now</em> tras tocar Gradle · (7) Olvidar <code>innerPadding</code> en <code>Scaffold</code> · (8) Meter <code>LazyColumn</code> dentro de <code>Column</code> con <code>verticalScroll</code>.</div>
+            </article>
+
+            <article class="chunk">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker" style="background:var(--nb-accent-2);color:#ffffff;">SIMULACRO INTERACTIVO</span><h2 class="chunk-title">Examen Global RA-1 (20 Preguntas)</h2></div>
+                <div style="display:flex;gap:0.5rem;align-items:center;">
+                  <span class="chip" id="exam-score" style="background:#111111;color:var(--nb-accent);border:2px solid var(--nb-border);">0 / 20</span>
+                  <button class="btn" id="exam-reset" type="button">REINICIAR</button>
+                </div>
+              </div>
+              <div id="exam-container"></div>
+              <div class="callout" style="margin-top:1rem;"><strong>¿ALGO NO TE QUEDA CLARO?</strong> Pregúntamelo directamente en el chat (ej. <em>"ponme 3 ejemplos de sealed interface con when"</em>) y lo repasamos al instante.</div>
+            </article>
+
+            <div class="mod-nav"><button class="btn" data-goto="m6" type="button">← MÓDULO 06</button><a class="btn primary" href="./ra1-ejercicios.html">PRACTICAR 20 EJERCICIOS Y LABS RA-1 →</a></div>
+          </section>
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const STORE = 'dam2_kotlin_ra1_guia_v1';
+      const load = () => { try { return JSON.parse(localStorage.getItem(STORE)) || { done: {}, lastView: 'home' }; } catch { return { done: {}, lastView: 'home' }; } };
+      const save = (s) => { try { localStorage.setItem(STORE, JSON.stringify(s)); } catch {} };
+      const state = load();
+
+      // 1. Navegación entre vistas + soporte ?view=m1..m7
+      const views = Array.from(document.querySelectorAll('.view'));
+      const navItems = Array.from(document.querySelectorAll('.nav-item[data-view]'));
+      const rail = document.getElementById('rail');
+
+      function showView(id, scrollElId) {
+        views.forEach(v => v.classList.toggle('active', v.id === 'view-' + id));
+        navItems.forEach(n => n.classList.toggle('active', n.dataset.view === id));
+        rail.classList.remove('open');
+        state.lastView = id; save(state);
+        if (scrollElId) {
+          const el = document.getElementById(scrollElId);
+          if (el) setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 40);
+        } else {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }
+
+      navItems.forEach(n => n.addEventListener('click', () => showView(n.dataset.view)));
+      document.querySelectorAll('[data-goto]').forEach(b => b.addEventListener('click', () => showView(b.dataset.goto)));
+      document.getElementById('btn-resume').addEventListener('click', () => {
+        showView(state.lastView && state.lastView !== 'home' ? state.lastView : 'm1');
+      });
+      document.getElementById('btn-menu').addEventListener('click', () => rail.classList.toggle('open'));
+      document.getElementById('btn-focus').addEventListener('click', () => document.body.classList.toggle('focus-mode'));
+
+      const urlView = new URLSearchParams(window.location.search).get('view');
+      if (urlView && document.getElementById('view-' + urlView)) showView(urlView);
+
+      // 2. Progreso XP por bloques
+      const doneBtns = Array.from(document.querySelectorAll('.done-btn[data-done]'));
+      const modTotals = { m1: 3, m2: 4, m3: 4, m4: 4, m5: 4, m6: 5 };
+      function syncProgress() {
+        const total = doneBtns.length;
+        let count = 0;
+        const perMod = { m1: 0, m2: 0, m3: 0, m4: 0, m5: 0, m6: 0 };
+        doneBtns.forEach(b => {
+          const id = b.dataset.done;
+          const ok = Boolean(state.done[id]);
+          b.classList.toggle('is-done', ok);
+          b.textContent = ok ? '[✓] DOMINADO' : '[ ] MARCAR DOMINADO';
+          if (ok) { count++; const m = id.split(':')[0]; if (perMod[m] !== undefined) perMod[m]++; }
+        });
+        Object.keys(modTotals).forEach(m => {
+          const st = document.querySelector(`[data-stat="${m}"]`);
+          if (st) st.textContent = `${perMod[m]}/${modTotals[m]}`;
+        });
+        const pct = total ? Math.round((count / total) * 100) : 0;
+        document.getElementById('xp-val').textContent = `${count * 50} XP`;
+        document.getElementById('xp-fill').style.width = pct + '%';
+        document.getElementById('xp-sub').textContent = `${count} de ${total} bloques dominados (${pct}%)`;
+      }
+      doneBtns.forEach(b => b.addEventListener('click', () => {
+        state.done[b.dataset.done] = !state.done[b.dataset.done];
+        save(state); syncProgress();
+      }));
+      syncProgress();
+
+      // 3. Pomodoro Sprint TDAH (10 min)
+      let secs = 600, pTimer = null;
+      const pomoBtn = document.getElementById('btn-pomo'), pomoTxt = document.getElementById('pomo-txt');
+      const drawPomo = () => { pomoTxt.textContent = `${String(Math.floor(secs / 60)).padStart(2, '0')}:${String(secs % 60).padStart(2, '0')}`; };
+      pomoBtn.addEventListener('click', () => {
+        if (pTimer) { clearInterval(pTimer); pTimer = null; pomoBtn.classList.remove('running'); }
+        else {
+          if (secs <= 0) secs = 600;
+          pomoBtn.classList.add('running');
+          pTimer = setInterval(() => { secs--; drawPomo(); if (secs <= 0) { clearInterval(pTimer); pTimer = null; pomoBtn.classList.remove('running'); pomoTxt.textContent = '¡LISTO!'; } }, 1000);
+        }
+      });
+      pomoBtn.addEventListener('dblclick', () => { clearInterval(pTimer); pTimer = null; secs = 600; pomoBtn.classList.remove('running'); drawPomo(); });
+
+      // 4. Búsqueda instantánea (atajo /) y atajos 0-7
+      const searchIn = document.getElementById('search-input');
+      const searchRes = document.getElementById('search-results');
+      const blocks = Array.from(document.querySelectorAll('.chunk[data-block]')).map((el, i) => {
+        if (!el.id) el.id = 'blk-' + i;
+        return {
+          id: el.id,
+          mod: el.dataset.block.split(':')[0],
+          title: (el.querySelector('.chunk-title') || {}).textContent || '',
+          text: el.textContent.toLowerCase()
+        };
+      });
+      searchIn.addEventListener('input', () => {
+        const q = searchIn.value.trim().toLowerCase();
+        if (q.length < 2) { searchRes.classList.remove('open'); return; }
+        const hits = blocks.filter(b => b.text.includes(q)).slice(0, 7);
+        searchRes.innerHTML = hits.length
+          ? hits.map(h => `<button class="sr-item" data-mod="${h.mod}" data-el="${h.id}" type="button"><span>${h.title}</span><span class="kbd">${h.mod.toUpperCase()}</span></button>`).join('')
+          : `<div style="padding:0.65rem;font-family:'Space Mono',monospace;font-size:0.74rem;">Sin coincidencias para "${q}"</div>`;
+        searchRes.classList.add('open');
+        searchRes.querySelectorAll('.sr-item').forEach(btn => btn.addEventListener('click', () => {
+          showView(btn.dataset.mod, btn.dataset.el);
+          searchRes.classList.remove('open'); searchIn.value = '';
+        }));
+      });
+      const keyMap = ['home', 'm1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7'];
+      document.addEventListener('keydown', e => {
+        if (document.activeElement === searchIn) { if (e.key === 'Escape') { searchIn.blur(); searchRes.classList.remove('open'); } return; }
+        if (e.key === '/') { e.preventDefault(); searchIn.focus(); }
+        if (/^[0-7]$/.test(e.key) && !e.ctrlKey && !e.altKey && !e.metaKey) showView(keyMap[Number(e.key)]);
+      });
+
+      // 5. Flashcards 3D
+      document.querySelectorAll('.flip-card').forEach(c => c.addEventListener('click', () => c.classList.toggle('flipped')));
+
+      // 6. Simulador 6 capas de Android (M1)
+      const layerInfo = {
+        apps: 'CAPA 6 · SYSTEM APPS: Apps centrales (teléfono, correo, SMS, calendario, cámara, navegador). Tu app puede invocarlas con Intents o sustituirlas.',
+        framework: 'CAPA 5 · JAVA API FRAMEWORK: Cimientos para crear apps mediante APIs Java/Kotlin: Activity Manager, Location, Notification, Resource, Window, Content Providers y View System.',
+        art: 'CAPA 4A · ANDROID RUNTIME (ART): Cada app corre en su propio proceso aislado. Compilación AOT + JIT y Garbage Collector optimizado. Reemplazó a Dalvik en Android 5.0 (API 21).',
+        native: 'CAPA 4B · NATIVE C/C++ LIBRARIES: Bibliotecas de alto rendimiento en C/C++ (OpenGL ES, Media Framework, Libc, WebKit) expuestas al framework de apps.',
+        hal: 'CAPA 3 · HARDWARE ABSTRACTION LAYER (HAL): Módulos de interfaz estándar (Cámara, Audio, Bluetooth, Sensores) que separan el SO del hardware de cada fabricante.',
+        kernel: 'CAPA 1–2 · LINUX KERNEL: La base de Android. Gestiona seguridad por procesos, memoria compartida, energía (Power Management), Binder (IPC) y drivers de hardware.'
+      };
+      document.querySelectorAll('#android-stack .layer-btn').forEach(b => b.addEventListener('click', () => {
+        document.querySelectorAll('#android-stack .layer-btn').forEach(x => x.classList.toggle('active', x === b));
+        document.getElementById('stack-out').textContent = layerInfo[b.dataset.layer];
+      }));
+
+      // 7. Simulador Rangos y Bucles (M2)
+      const rngData = {
+        closed: 'for (i in 1..5) print("$i ")\n// Salida: 1 2 3 4 5   (rango cerrado: incluye 1 y 5)',
+        open:   'for (i in 1..<5) print("$i ")   // o "1 until 5"\n// Salida: 1 2 3 4     (excluye el último: ideal para índices 0..<lista.size)',
+        down:   'for (i in 5 downTo 1) print("$i ")\n// Salida: 5 4 3 2 1   (cuenta atrás obligatoria con downTo)',
+        step:   'for (i in 1..10 step 3) print("$i ")\n// Salida: 1 4 7 10    (salto personalizado de 3 en 3)',
+        char:   "for (c in 'a'..'e') print(\"$c \")\n// Salida: a b c d e   (los rangos también funcionan con Char)",
+        idx:    'for ((i, f) in listOf("Pera","Uva","Kiwi").withIndex()) println("$i: $f")\n// Salida:\n0: Pera\n1: Uva\n2: Kiwi',
+        rep:    'repeat(3) { println("Vuelta $it") }\n// Salida:\nVuelta 0\nVuelta 1\nVuelta 2'
+      };
+      document.querySelectorAll('#range-btns .btn').forEach(b => b.addEventListener('click', () => {
+        document.querySelectorAll('#range-btns .btn').forEach(x => x.classList.toggle('active', x === b));
+        document.getElementById('range-out').textContent = rngData[b.dataset.rng];
+      }));
+
+      // 8. Simulador Pipeline Funcional (M3)
+      const pipeData = [
+        'ENTRADA: ["sol", "estrella", "luna", "planeta", "cometa"]   (List<String>, 5 elementos)',
+        'TRAS .filter { it.length > 4 }:\n-> ["estrella", "planeta", "cometa"]   ("sol" y "luna" descartadas)',
+        'TRAS .map { it.uppercase() }:\n-> ["ESTRELLA", "PLANETA", "COMETA"]   (transforma cada elemento en nueva lista)',
+        'TRAS .sorted():\n-> ["COMETA", "ESTRELLA", "PLANETA"]   (orden alfabético sin mutar la original)',
+        'TRAS .joinToString(", "):\n-> "COMETA, ESTRELLA, PLANETA"         (String final listo para imprimir)'
+      ];
+      document.querySelectorAll('#pipe-btns .btn').forEach(b => b.addEventListener('click', () => {
+        document.querySelectorAll('#pipe-btns .btn').forEach(x => x.classList.toggle('active', x === b));
+        document.getElementById('pipe-out').textContent = pipeData[Number(b.dataset.step)];
+      }));
+
+      // 9. Laboratorio Null Safety (M3)
+      function renderNullLab(mode) {
+        const out = document.getElementById('null-out');
+        if (mode === 'null') {
+          out.textContent =
+`val apodo: String? = null
+apodo?.length             -> null          (llamada segura: NO falla)
+apodo?.length ?: 0        -> 0             (operador Elvis: valor por defecto)
+apodo?.let { "OK: $it" }  -> null          (el bloque let NO se ejecuta)
+apodo!!.length            -> CRASH! NullPointerException (¡EVITAR!)`;
+        } else {
+          out.textContent =
+`val apodo: String? = "Ada"
+apodo?.length             -> 3             (evalúa la propiedad normalmente)
+apodo?.length ?: 0        -> 3             (como no es null, ignora el 0)
+apodo?.let { "OK: $it" }  -> "OK: Ada"     (dentro de let, 'it' es String no nulo)
+apodo!!.length            -> 3             (funciona solo porque aquí no era null)`;
+        }
+      }
+      renderNullLab('null');
+      document.querySelectorAll('#null-val-btns .btn').forEach(b => b.addEventListener('click', () => {
+        document.querySelectorAll('#null-val-btns .btn').forEach(x => x.classList.toggle('active', x === b));
+        renderNullLab(b.dataset.nv);
+      }));
+
+      // 10. Pipeline APK (M5)
+      const apkData = {
+        1: 'FASE 1 · COMPILADOR KOTLIN + COMPOSE: Traduce tus ficheros .kt y anotaciones @Composable a bytecode JVM (.class).',
+        2: 'FASE 2 · COMPILADOR D8: Convierte el bytecode .class de tu app y de tus dependencias al formato Dalvik Executable (.dex) optimizado para móviles.',
+        3: 'FASE 3 · AAPT2 (Android Asset Packaging Tool): Compila tus recursos (res/drawable, strings.xml, AndroidManifest.xml) y genera la clase R.',
+        4: 'FASE 4 · EMPAQUETADO Y FIRMA: Une los archivos .dex + recursos compilados y firma digitalmente el paquete .apk (o .aab para Google Play).',
+        5: 'FASE 5 · INSTALACIÓN EN ART: Android Studio instala el APK en el emulador o móvil y Android Runtime (ART) lo ejecuta en su proceso seguro.'
+      };
+      document.querySelectorAll('#apk-btns .btn').forEach(b => b.addEventListener('click', () => {
+        document.querySelectorAll('#apk-btns .btn').forEach(x => x.classList.toggle('active', x === b));
+        document.getElementById('apk-out').textContent = apkData[b.dataset.apk];
+      }));
+
+      // 11. Laboratorio Compose Modifiers & Arrangement (M6)
+      const cDemo = document.getElementById('compose-demo');
+      const bPad = document.getElementById('mod-pad-first'), bBg = document.getElementById('mod-bg-first');
+      function renderModDemo(padFirst) {
+        bPad.classList.toggle('active', padFirst);
+        bBg.classList.toggle('active', !padFirst);
+        cDemo.innerHTML = padFirst
+          ? `<div style="border:2px dashed #a1a1aa;padding:18px;text-align:center;"><div style="font-family:'Space Mono',monospace;font-size:0.65rem;color:#a1a1aa;margin-bottom:4px;">margen exterior 16.dp (SIN fondo)</div><div style="background:#c6ff00;color:#111111;font-family:'Archivo Black',sans-serif;padding:6px 14px;border:2px solid #ffffff;">PRIMERO EL MARGEN</div></div>`
+          : `<div style="background:#c6ff00;padding:18px;border:2px solid #ffffff;text-align:center;"><div style="font-family:'Space Mono',monospace;font-size:0.65rem;color:#111111;margin-bottom:4px;font-weight:800;">fondo PINTA también el padding 16.dp</div><div style="border:2px dashed #111111;color:#111111;font-family:'Archivo Black',sans-serif;padding:6px 14px;">PRIMERO EL FONDO</div></div>`;
+      }
+      renderModDemo(true);
+      bPad.addEventListener('click', () => renderModDemo(true));
+      bBg.addEventListener('click', () => renderModDemo(false));
+
+      document.querySelectorAll('#arr-btns .btn').forEach(b => b.addEventListener('click', () => {
+        document.querySelectorAll('#arr-btns .btn').forEach(x => x.classList.toggle('active', x === b));
+        document.getElementById('arr-stage').style.justifyContent = b.dataset.arr;
+      }));
+
+      // 12. Mini-Quizzes por módulo + Examen Global de 20 preguntas (opciones equilibradas)
+      function renderQuiz(containerId, items, onAnswer) {
+        const host = document.getElementById(containerId);
+        if (!host) return;
+        host.innerHTML = items.map((q, qi) => `
+          <div class="q-card" data-qi="${qi}">
+            <div class="q-title">${qi + 1}. ${q.q}</div>
+            <div class="q-opts">${q.opts.map((o, oi) => `<button class="q-opt" data-oi="${oi}" type="button">${o}</button>`).join('')}</div>
+            <div class="q-fb"></div>
+          </div>`).join('');
+        host.querySelectorAll('.q-card').forEach(card => {
+          const qi = Number(card.dataset.qi), q = items[qi], fb = card.querySelector('.q-fb');
+          card.querySelectorAll('.q-opt').forEach(btn => btn.addEventListener('click', () => {
+            if (card.dataset.answered) return;
+            card.dataset.answered = '1';
+            const oi = Number(btn.dataset.oi), ok = oi === q.ans;
+            card.querySelectorAll('.q-opt').forEach((b, idx) => {
+              b.disabled = true;
+              if (idx === q.ans) b.classList.add('ok');
+              else if (idx === oi) b.classList.add('bad');
+            });
+            fb.textContent = (ok ? '✓ CORRECTO: ' : '✗ FALLO: ') + q.exp;
+            fb.classList.add('show');
+            if (onAnswer) onAnswer(ok);
+          }));
+        });
+      }
+
+      renderQuiz('quiz-m1', [
+        { q: '¿Qué capa de Android sustituyó a Dalvik a partir de Android 5.0 (API 21)?', opts: ['Hardware Abstraction Layer', 'Android Runtime (ART)', 'Java API Framework', 'Linux Kernel Binder'], ans: 1, exp: 'ART sustituyó a Dalvik en API 21 añadiendo compilación AOT/JIT y un GC más eficiente.' },
+        { q: '¿Qué tecnología permite a una PWA funcionar offline y recibir notificaciones push?', opts: ['Android Manifest XML', 'Compilador Kotlin K2', 'Service Worker en fondo', 'Gradle Kotlin Wrapper'], ans: 2, exp: 'Los Service Workers corren en segundo plano en el navegador habilitando caché offline y push.' }
+      ]);
+
+      renderQuiz('quiz-m2', [
+        { q: '¿Qué ocurre al compilar `val i: Int = 10; val b: Long = i` en Kotlin?', opts: ['Convierte a Long automáticamente', 'Error: exige llamada i.toLong()', 'Devuelve null en ejecución', 'Trunca el número a Byte'], ans: 1, exp: 'Kotlin no realiza conversiones numéricas implícitas; debes usar i.toLong().' },
+        { q: '¿Qué imprime `for (i in 1..<5) print(i)` en Kotlin?', opts: ['12345 completo', '1234 sin el 5', '54321 inverso', 'Error de sintaxis'], ans: 1, exp: 'El operador ..< (equivalente a until) excluye el límite superior.' }
+      ]);
+
+      renderQuiz('quiz-m3', [
+        { q: 'Tienes `val lista = mutableListOf("Pan")`. ¿Cuál operación compila sin error?', opts: ['lista = mutableListOf()', 'lista.add("Leche")', 'lista = null directo', 'lista.add(null) entero'], ans: 1, exp: 'val impide reasignar la referencia, pero sí permite mutar el contenido de la MutableList.' },
+        { q: '¿Qué hace la expresión `val n = texto.toIntOrNull() ?: 0` si texto es "abc"?', opts: ['Lanza NumberFormatException', 'Devuelve null sin error', 'Devuelve 0 de forma segura', 'Detiene la app en Logcat'], ans: 2, exp: 'toIntOrNull() devuelve null y el operador Elvis ?: sustituye null por 0.' }
+      ]);
+
+      renderQuiz('quiz-m4', [
+        { q: 'Para heredar de `Vehiculo` y redefinir `arrancar()` en Kotlin debes marcar:', opts: ['final en clase y método', 'open en clase y en método', 'static en ambos miembros', 'public en toda la subclase'], ans: 1, exp: 'En Kotlin clases y métodos son final por defecto; ambos requieren open para heredarse/sobrescribirse.' },
+        { q: '¿Por qué es mejor `data object Cargando : Estado` frente a `object Cargando`?', opts: ['Permite múltiples instancias', 'Genera toString() legible limpio', 'Evita usar sealed interface', 'Añade setter mutable público'], ans: 1, exp: 'data object imprime "Cargando" en vez de Cargando@hash y genera equals/hashCode coherentes.' }
+      ]);
+
+      renderQuiz('quiz-m5', [
+        { q: '¿Qué diferencia existe entre `minSdk` y `targetSdk` en `app/build.gradle.kts`?', opts: ['minSdk limita instalación; targetSdk prueba comportamiento', 'minSdk compila código; targetSdk firma el APK', 'minSdk fija Kotlin; targetSdk fija Compose BOM', 'Son sinónimos usados solo en proyectos antiguos'], ans: 0, exp: 'minSdk es la versión mínima para instalar la app y targetSdk indica la versión contra la que se probó.' },
+        { q: '¿Qué herramienta de la cadena Gradle compila los recursos de `res/` y el Manifest?', opts: ['Compilador D8 .dex', 'Herramienta AAPT2', 'Android Runtime ART', 'Device Manager AVD'], ans: 1, exp: 'AAPT2 compila recursos y Manifest, mientras D8 genera los ficheros .dex.' }
+      ]);
+
+      renderQuiz('quiz-m6', [
+        { q: '¿Qué pasa si colocas una `LazyColumn` dentro de una `Column` con `verticalScroll`?', opts: ['Funciona más rápido en móvil', 'Cierra la app por altura infinita', 'Ignora el padding de Scaffold', 'Convierte los items en Row'], ans: 1, exp: 'Anidar dos contenedores con scroll vertical infinito lanza una excepción en tiempo de ejecución.' },
+        { q: '¿Para qué sirve `innerPadding` en el contenido de un `Scaffold`?', opts: ['Aumentar tamaño de letra sp', 'Evitar solapar barras del sistema', 'Cambiar el tema a modo oscuro', 'Activar color dinámico Material'], ans: 1, exp: 'innerPadding reserva el espacio ocupado por TopAppBar, BottomAppBar y barras del sistema.' }
+      ]);
+
+      const globalExam = [
+        { q: '¿En qué capa de Android se ejecutan las apps compiladas en procesos aislados desde API 21?', opts: ['Linux Kernel', 'Android Runtime (ART)', 'Hardware Abstraction Layer', 'System Apps'], ans: 1, exp: 'ART ejecuta cada app en su propio proceso con AOT/JIT y GC.' },
+        { q: '¿Qué compara el operador `a == b` en Kotlin entre dos `String`?', opts: ['Direcciones de memoria', 'Contenido mediante equals()', 'Solo la longitud del texto', 'Códigos hash sin igualdad'], ans: 1, exp: 'En Kotlin == llama a equals(); para referencias existe ===.' },
+        { q: '¿Qué ocurre si intentas compilar `println(2 + 3 + " manzanas")` en Kotlin?', opts: ['Imprime 5 manzanas', 'Imprime 23 manzanas', 'Error de compilación', 'Imprime null manzanas'], ans: 2, exp: 'Int + String no compila en Kotlin; usa "${2 + 3} manzanas".' },
+        { q: '¿Qué palabra clave sustituye al tipo `void` de Java en Kotlin?', opts: ['Nothing', 'Unit', 'Null', 'Empty'], ans: 1, exp: 'Unit equivale a void y normalmente se omite.' },
+        { q: 'Cuando usas `if` como expresión asignada a un `val`, ¿qué rama es obligatoria?', opts: ['La rama else final', 'Una rama catch segura', 'Un break tras cada bloque', 'Una anotación @JvmStatic'], ans: 0, exp: 'if como expresión siempre debe producir un valor, por lo que else es obligatorio.' },
+        { q: '¿Cómo recorres una lista obteniendo a la vez índice y valor en Kotlin?', opts: ['lista.withIndex()', 'lista.contentEquals()', 'lista.trimIndent()', 'lista.filterNotNull()'], ans: 0, exp: 'for ((i, item) in lista.withIndex()) desestructura posición y elemento.' },
+        { q: '¿Qué devuelve `arrayOf(1,2) == arrayOf(1,2)` en Kotlin?', opts: ['true por contenido', 'false por referencia', 'Error de compilación', 'null por seguridad'], ans: 1, exp: 'En arrays == compara referencias; usa a.contentEquals(b).' },
+        { q: '¿Qué devuelve `val x = listOf(7, 4, 9).sorted()` respecto a la lista original?', opts: ['Ordena y muta la original', 'Crea nueva lista ordenada', 'Lanza excepción inmutable', 'Devuelve un Set sin orden'], ans: 1, exp: 'sorted() devuelve una lista nueva sin alterar la lista original.' },
+        { q: '¿Qué hace la función `groupBy { it.length }` sobre una lista de palabras?', opts: ['Devuelve un entero total', 'Devuelve un Map agrupado', 'Elimina palabras duplicadas', 'Ordena en sentido inverso'], ans: 1, exp: 'groupBy devuelve un Map cuya clave es el criterio y el valor la lista de elementos.' },
+        { q: '¿Qué excepción lanza `require(edad > 0)` cuando falla la condición?', opts: ['IllegalStateException', 'IllegalArgumentException', 'NullPointerException', 'NumberFormatException'], ans: 1, exp: 'require valida argumentos (IllegalArgumentException); check valida estado (IllegalStateException).' },
+        { q: 'En `List<String?>`, ¿qué puede ser `null`?', opts: ['Solo la propia lista', 'Solo los elementos internos', 'Tanto lista como elementos', 'Ninguno de los dos'], ans: 1, exp: 'El ? está dentro de los <>: la lista no es nula, sus elementos sí pueden serlo.' },
+        { q: '¿Qué devuelve `val x = "hola" as? Int` en Kotlin?', opts: ['Lanza ClassCastException', 'Devuelve null sin fallar', 'Devuelve 0 automáticamente', 'No compila por tipos'], ans: 1, exp: 'as? es el cast seguro que devuelve null si la conversión no es posible.' },
+        { q: 'Dentro de un setter personalizado en Kotlin, ¿qué identificador representa el valor guardado?', opts: ['this', 'super', 'field', 'value'], ans: 2, exp: 'field es el campo de respaldo (backing field) del setter/getter.' },
+        { q: '¿Qué visibilidad en Kotlin permite acceso dentro de todo el módulo compilado?', opts: ['protected', 'package', 'internal', 'private'], ans: 2, exp: 'internal da visibilidad a todo el módulo Gradle; en Kotlin no existe visibilidad de paquete.' },
+        { q: '¿Qué ventaja clave aporta una `sealed interface` al usarla con `when`?', opts: ['when exhaustivo sin else', 'Permite herencia múltiple libre', 'Evita crear data classes', 'Desactiva el comprobador null'], ans: 0, exp: 'El compilador conoce todos los subtipos y avisa si falta cubrir alguno en when.' },
+        { q: '¿Qué anotación genera constructores sobrecargados para llamar desde Java omitiendo defaults?', opts: ['@JvmStatic', '@JvmField', '@JvmOverloads', '@Throws'], ans: 2, exp: '@JvmOverloads crea una sobrecarga en bytecode por cada parámetro con valor por defecto.' },
+        { q: '¿Qué archivo centraliza los alias y versiones de librerías usados con `libs.` en Gradle?', opts: ['settings.gradle.kts', 'gradle/libs.versions.toml', 'AndroidManifest.xml', 'gradle.properties'], ans: 1, exp: 'libs.versions.toml es el catálogo de versiones de Gradle.' },
+        { q: '¿Qué propiedad de `app/build.gradle.kts` identifica de forma única la app en Google Play?', opts: ['namespace', 'applicationId', 'versionName', 'compileSdk'], ans: 1, exp: 'applicationId es el ID único en dispositivos y Play Store; namespace es el paquete de la clase R.' },
+        { q: 'En Compose, ¿qué diferencia hay entre `.padding(16.dp).background(c)` y `.background(c).padding(16.dp)`?', opts: ['Ninguna, el orden da igual', 'La segunda pinta el margen', 'La primera lanza excepción', 'Solo funciona en LazyColumn'], ans: 1, exp: 'Los modificadores se aplican de fuera adentro: background antes de padding pinta también el margen.' },
+        { q: '¿Cuál es el énfasis correcto en Material 3 para una acción secundaria como "Cancelar"?', opts: ['Button relleno principal', 'OutlinedButton o TextButton', 'FloatingActionButton fijo', 'Surface con ElevatedCard'], ans: 1, exp: 'Button se reserva a la acción principal; OutlinedButton/TextButton sirven para alternativas como Cancelar.' }
+      ];
+
+      let examOk = 0;
+      function mountExam() {
+        examOk = 0;
+        document.getElementById('exam-score').textContent = `0 / ${globalExam.length}`;
+        renderQuiz('exam-container', globalExam, (ok) => {
+          if (ok) examOk++;
+          document.getElementById('exam-score').textContent = `${examOk} / ${globalExam.length}`;
+        });
+      }
+      mountExam();
+      document.getElementById('exam-reset').addEventListener('click', mountExam);
+    })();
+  </script>
+</body>
+</html>

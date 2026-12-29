@@ -67,6 +67,77 @@ window.DAM2_ASIGNATURAS = {
     description: 'Desarrollo de aplicaciones móviles Android con Kotlin e interoperabilidad con Java: interfaces declarativas con Jetpack Compose, arquitectura MVVM con StateFlow, hilos y persistencia local con Room.',
     ras: [
       {
+        id: 'RA-1',
+        title: 'Fundamentos Móviles, Kotlin Moderno, POO e Interfaz Inicial con Compose',
+        summary: 'Unificación completa de los 5 bloques del RA-1 ampliados con docs oficiales (Kotlin 2.0 K2 y Android API 33–37): ecosistema móvil, salto desde Java a Kotlin, colecciones y Null Safety, POO idiomática, estructura de proyecto Gradle/Manifest y primeras UI en Jetpack Compose.',
+        topics: [
+          {
+            id: 'kt-ra1-t1',
+            tag: 'TEMA 01 · ECOSISTEMA',
+            title: 'Ecosistema Móvil y Arquitectura Android',
+            summary: 'Restricciones reales del móvil, plataformas (Android, iOS, HarmonyOS), arquitectura de 6 capas (Linux → ART → Framework), evolución Android 13–17 y Nativo vs Híbrido vs KMP/Flutter.',
+            keywords: ['Android ART', '6 Capas', 'API 33-37', 'Nativo vs KMP'],
+            href: './temas/kotlin/ra1-guia.html?view=m1'
+          },
+          {
+            id: 'kt-ra1-t2',
+            tag: 'TEMA 02 · KOTLIN BÁSICO',
+            title: 'Kotlin desde Java: Variables, Funciones y Flujo',
+            summary: 'val vs var, tipos primitivos sin primitivas visibles, interpolación de Strings, when/if como expresiones, funciones con valores por defecto y simulador interactivo de rangos (.., ..<, downTo, step).',
+            keywords: ['val vs var', 'when', 'Rangos ..<', 'Funciones'],
+            href: './temas/kotlin/ra1-guia.html?view=m2'
+          },
+          {
+            id: 'kt-ra1-t3',
+            tag: 'TEMA 03 · FUNCIONAL + NULOS',
+            title: 'Colecciones, Lambdas, Excepciones y Null Safety',
+            summary: 'List/MutableList, pipelines funcionales (.filter/.map/.sorted) en vivo, excepciones unchecked, operadores ?., ?:, !!, let, as? y el laboratorio interactivo contra NullPointerException.',
+            keywords: ['Null Safety', '?. / ?:', 'Lambdas', 'Colecciones'],
+            href: './temas/kotlin/ra1-guia.html?view=m3'
+          },
+          {
+            id: 'kt-ra1-t4',
+            tag: 'TEMA 04 · POO MODERNA',
+            title: 'POO Idiomática en Kotlin e Interop Java',
+            summary: 'Constructores primarios/secundarios, clases final por defecto, data class, object, companion object, sealed interface + data object, propiedades con getter/setter y anotaciones @JvmStatic/@JvmOverloads.',
+            keywords: ['data class', 'sealed', 'object', 'Interop Java'],
+            href: './temas/kotlin/ra1-guia.html?view=m4'
+          },
+          {
+            id: 'kt-ra1-t5',
+            tag: 'TEMA 05 · PROYECTO + GRADLE',
+            title: 'Android Studio, Gradle KTS, Manifest y Recursos',
+            summary: 'Estructura real del proyecto Android, AndroidManifest.xml, carpetas res/ (drawable, mipmap, values, densidades dp/sp), minSdk/targetSdk/compileSdk y simulador de compilación Gradle → DEX → APK.',
+            keywords: ['Gradle KTS', 'Manifest', 'res/ & dp/sp', 'minSdk'],
+            href: './temas/kotlin/ra1-guia.html?view=m5'
+          },
+          {
+            id: 'kt-ra1-t6',
+            tag: 'TEMA 06 · INTERFACES',
+            title: 'Jetpack Compose, Modifiers, Material 3 y App Receta',
+            summary: 'Paradigma declarativo, @Composable + @Preview, Column/Row/Box, laboratorio de orden de Modifiers (padding vs background), Arrangement/Alignment, Scaffold con innerPadding y proyecto App Receta.',
+            keywords: ['Compose', 'Modifiers', 'Material 3', 'Scaffold'],
+            href: './temas/kotlin/ra1-guia.html?view=m6'
+          },
+          {
+            id: 'kt-ra1-t7',
+            tag: 'TEMA 07 · REPASO GLOBAL',
+            title: 'Chuleta Maestra Java → Kotlin + Examen RA-1 (20 Q)',
+            summary: 'Tabla definitiva de equivalencias Java → Kotlin, Top 8 errores de examen que hay que evitar y simulacro interactivo de 20 preguntas con explicación inmediata.',
+            keywords: ['Java → Kotlin', 'Top Errores', 'Examen 20 Q'],
+            href: './temas/kotlin/ra1-guia.html?view=m7'
+          },
+          {
+            id: 'kt-ra1-t8',
+            tag: 'TEMA 08 · PRÁCTICA + IDE',
+            title: '20 Ejercicios Progresivos: Playground + Android Studio',
+            summary: '5 niveles con los Retos oficiales 1–8 y la App Receta con sus 4 ampliaciones: caza el bug en la línea culpable, completa huecos, trampas de examen y retos reales en Playground y Android Studio.',
+            keywords: ['20 Ejercicios', 'Retos 1–8', 'App Receta'],
+            href: './temas/kotlin/ra1-ejercicios.html'
+          }
+        ]
+      },
+      {
         id: 'RA-2',
         title: 'Arquitectura Android, Jetpack Compose, Hilos, StateFlow y Room',
         summary: 'Todo el bloque práctico de desarrollo Android en Kotlin + Java: separación MVVM, ciclo de vida de Actividades, UI declarativa con Compose, concurrencia sin ANR, estado reactivo con StateFlow y persistencia local con Room 2.8.',

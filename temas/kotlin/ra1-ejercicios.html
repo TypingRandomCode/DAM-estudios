@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kotlin · RA-1 — 20 Ejercicios Progresivos (Kotlin Playground + Android Studio)</title>
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg?v=2" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../dam2-neobrutal.css" />
+  <script src="../dam2-neobrutal.js" data-back="../../asignatura.html?id=kotlin" data-back-label="← VOLVER A KOTLIN (RA-1)" data-tag="KOTLIN · RA-1 · 20 EJERCICIOS"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; line-height: 1.58; min-height: 100vh; }
+    button, input { font-family: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 3px solid var(--nb-accent-2); outline-offset: 2px; }
+
+    .topbar {
+      position: sticky; top: 46px; z-index: 30;
+      padding: 0.65rem 1.25rem; display: flex; justify-content: space-between; align-items: center; gap: 0.7rem; flex-wrap: wrap;
+    }
+    .tb-brand { font-family: 'Archivo Black', sans-serif; font-size: 0.96rem; }
+    .tb-stats { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; font-family: 'Space Mono', monospace; font-size: 0.74rem; font-weight: 800; }
+    .stat-pill { padding: 0.3rem 0.65rem; background: var(--nb-surface-alt); border: 2.5px solid var(--nb-border); }
+    .prog-track { height: 5px; background: #27272a; }
+    .prog-fill { height: 100%; width: 0%; transition: width 260ms ease; }
+
+    .wrap { max-width: 1060px; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
+    .hero { padding: 1.65rem 1.8rem; margin-bottom: 1.35rem; }
+    .hero h1 { margin: 0.45rem 0 0.5rem; font-size: clamp(1.5rem, 3vw, 2.2rem); line-height: 1.06; }
+    .hero p { margin: 0; max-width: 68ch; font-size: 0.95rem; }
+    .chips { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+    .chip { padding: 0.18rem 0.55rem; font-family: 'Space Mono', monospace; font-size: 0.67rem; font-weight: 800; }
+
+    .filters { display: flex; gap: 0.45rem; flex-wrap: wrap; margin-bottom: 1.3rem; }
+    .filter-btn { padding: 0.38rem 0.72rem; background: var(--nb-surface); color: var(--nb-ink); font-size: 0.72rem; }
+
+    .level-banner {
+      padding: 0.85rem 1.15rem; margin: 1.6rem 0 0.9rem;
+      background: #111111; color: #ffffff;
+      display: flex; justify-content: space-between; align-items: center; gap: 0.7rem; flex-wrap: wrap;
+    }
+    .level-banner h2 { margin: 0; font-size: 1.12rem; color: var(--nb-accent); text-transform: uppercase; }
+    .level-banner span { font-family: 'Space Mono', monospace; font-size: 0.7rem; color: #d4d4d8; }
+
+    .ex-card { padding: 1.25rem 1.35rem; margin-bottom: 1rem; transition: transform 110ms ease; }
+    .ex-card.hidden { display: none; }
+    .ex-card.solved { border-color: var(--nb-border) !important; }
+    .ex-top { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 0.55rem; }
+    .ex-badge {
+      padding: 0.16rem 0.55rem; background: var(--nb-accent); color: #111111;
+      border: 2px solid var(--nb-border); font-family: 'Space Mono', monospace; font-size: 0.67rem; font-weight: 800;
+    }
+    .ex-status { font-family: 'Space Mono', monospace; font-size: 0.7rem; font-weight: 800; padding: 0.16rem 0.5rem; border: 2px solid var(--nb-border); background: var(--nb-surface-alt); }
+    .ex-status.ok { background: var(--nb-accent); color: #111111; }
+    .ex-card h3 { margin: 0.2rem 0 0.45rem; font-family: 'Archivo Black', sans-serif; font-size: 1.08rem; }
+    .ex-prompt { margin: 0 0 0.75rem; font-size: 0.89rem; color: var(--text-soft); }
+
+    /* Click-the-bug code lines */
+    .code-lines { background: #111114; border: 3px solid var(--nb-border); box-shadow: 5px 5px 0 var(--nb-accent-2); overflow: hidden; margin: 0.65rem 0; }
+    .c-line {
+      width: 100%; display: flex; gap: 0.75rem; align-items: baseline; padding: 0.44rem 0.85rem;
+      background: transparent; border: none; border-bottom: 1px solid #27272a;
+      color: #f4f4f5; font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; text-align: left;
+    }
+    .c-line:hover:not(:disabled) { background: #23232c; }
+    .c-line.hit-ok { background: #c6ff00 !important; color: #111111 !important; font-weight: 800; }
+    .c-line.hit-bad { background: #ff4d1c !important; color: #ffffff !important; font-weight: 800; }
+    .ln { color: #71717a; min-width: 22px; user-select: none; }
+    .c-line.hit-ok .ln, .c-line.hit-bad .ln { color: inherit; }
+
+    /* Fill in the blank */
+    .blank-box { background: #111114; color: #f4f4f5; border: 3px solid var(--nb-border); padding: 0.9rem 1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; line-height: 1.75; margin: 0.65rem 0; overflow-x: auto; }
+    .blank-in {
+      background: #23232c; color: #c6ff00; border: 2px solid #c6ff00; padding: 0.14rem 0.45rem;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; font-weight: 700; min-width: 120px;
+    }
+
+    /* Options MCQ */
+    .opts-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; margin: 0.65rem 0; }
+    @media (max-width: 640px) { .opts-grid { grid-template-columns: 1fr; } }
+    .opt-btn {
+      padding: 0.56rem 0.75rem; background: var(--nb-surface-alt); color: var(--nb-ink);
+      border: 2.5px solid var(--nb-border); text-align: left; font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; font-weight: 700;
+    }
+    .opt-btn:hover:not(:disabled) { background: var(--nb-accent); color: #111111; }
+    .opt-btn.ok { background: #c6ff00 !important; color: #111111 !important; }
+    .opt-btn.bad { background: #ff4d1c !important; color: #ffffff !important; }
+
+    /* Studio & Playground guided labs */
+    .lab-steps { margin: 0.6rem 0; padding-left: 1.2rem; font-size: 0.87rem; }
+    .lab-steps li { margin: 0.3rem 0; }
+    .lab-actions { display: flex; gap: 0.55rem; flex-wrap: wrap; margin-top: 0.75rem; }
+    .sol-box { display: none; margin-top: 0.75rem; }
+    .sol-box.open { display: block; }
+    .sol-box pre { margin: 0; padding: 0.9rem 1rem; font-size: 0.79rem; line-height: 1.54; overflow-x: auto; }
+
+    .fb { margin-top: 0.6rem; padding: 0.55rem 0.75rem; border: 2px solid var(--nb-border); font-family: 'Space Mono', monospace; font-size: 0.74rem; font-weight: 700; display: none; background: var(--nb-surface-alt); }
+    .fb.show { display: block; }
+    .fb.ok { background: var(--accent-soft); }
+    .fb.bad { background: var(--danger-soft); }
+
+    @media (max-width: 640px) {
+      .wrap { padding: 1rem 0.9rem 3.5rem; }
+      .blank-in { font-size: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="tb-brand">KOTLIN RA-1 DOJO // 20 EJERCICIOS PROGRESIVOS</div>
+    <div class="tb-stats">
+      <span class="stat-pill">RESUELTOS: <span id="st-done">0 / 20</span></span>
+      <span class="stat-pill">XP: <span id="st-xp">0</span></span>
+      <a class="btn" href="./ra1-guia.html">← GUÍA RA-1</a>
+    </div>
+  </header>
+  <div class="prog-track"><div class="prog-fill" id="prog-fill"></div></div>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="chips">
+        <span class="chip">5 NIVELES INCREMENTALES</span>
+        <span class="chip">RETOS OFICIALES DE CLASE</span>
+        <span class="chip">KOTLIN PLAYGROUND + ANDROID STUDIO</span>
+      </div>
+      <h1>20 Ejercicios Progresivos de Kotlin RA-1</h1>
+      <p>Todos los retos oficiales de los 5 PDFs del profesor convertidos en práctica interactiva por niveles: desde detectar errores de compilación al instante hasta programar la <strong>App Receta</strong> en Android Studio.</p>
+    </section>
+
+    <div class="filters" id="lvl-filters">
+      <button class="filter-btn active" data-lvl="all" type="button">TODOS (20)</button>
+      <button class="filter-btn" data-lvl="n1" type="button">NIVEL 1 · TOCA EL BUG (4)</button>
+      <button class="filter-btn" data-lvl="n2" type="button">NIVEL 2 · RELLENA HUECOS (4)</button>
+      <button class="filter-btn" data-lvl="n3" type="button">NIVEL 3 · CAZA LA EXCEPCIÓN Y TRAMPAS (4)</button>
+      <button class="filter-btn" data-lvl="n4" type="button">NIVEL 4 · KOTLIN PLAYGROUND (5)</button>
+      <button class="filter-btn" data-lvl="n5" type="button">NIVEL 5 · ANDROID STUDIO + COMPOSE (3)</button>
+    </div>
+
+    <div id="dojo-root"></div>
+  </main>
+
+  <script>
+    (() => {
+      const STORE = 'dam2_kotlin_ra1_dojo_v1';
+      let solved = {};
+      try { solved = JSON.parse(localStorage.getItem(STORE) || '{}'); } catch { solved = {}; }
+      const save = () => { try { localStorage.setItem(STORE, JSON.stringify(solved)); } catch {} };
+
+      const LEVELS = [
+        { id: 'n1', title: 'Nivel 1 · Calentamiento: Toca la Línea Culpable', sub: 'Reto 1 del profesor + trampas clásicas de Kotlin' },
+        { id: 'n2', title: 'Nivel 2 · Construye: Rellena el Hueco Exacto', sub: 'Sintaxis Kotlin, rangos, lambdas y POO' },
+        { id: 'n3', title: 'Nivel 3 · Caza el Bug y la Excepción (Retos 7 y 8)', sub: 'Excepciones, nulos, colecciones y Compose' },
+        { id: 'n4', title: 'Nivel 4 · Retos Reales en Kotlin Playground', sub: 'Programas completos de los PDFs con solución desplegable' },
+        { id: 'n5', title: 'Nivel 5 · Laboratorio Android Studio (Compose + Material 3)', sub: 'Proyecto real + App Receta y ampliaciones oficiales' }
+      ];
+
+      const EXERCISES = [
+        // ===== NIVEL 1: TOCA LA LÍNEA CULPABLE =====
+        {
+          id: 'e1', lvl: 'n1', tag: 'RETO 1A · CONSOLA', title: 'El saludo que no compila',
+          prompt: 'Toca la línea que provoca un error de compilación en Kotlin Playground:',
+          type: 'bugline',
+          lines: ['fun main() {', '    val ciudad = "Madrid"', '    printLine("¡Hoy hace sol en $ciudad!")', '}'],
+          ans: 2,
+          exp: 'En Kotlin la función se escribe `println(...)` todo en minúsculas, no `printLine`.'
+        },
+        {
+          id: 'e2', lvl: 'n1', tag: 'VARIABLES · TIPOS', title: 'Conversión numérica trampa (Java vs Kotlin)',
+          prompt: 'Este código compilaría en Java, pero falla en Kotlin. Toca la línea culpable:',
+          type: 'bugline',
+          lines: ['fun main() {', '    val puntos: Int = 10', '    val total: Long = puntos', '    println("Total: $total")', '}'],
+          ans: 2,
+          exp: 'Kotlin prohíbe conversiones numéricas implícitas: debes escribir `val total: Long = puntos.toLong()`.'
+        },
+        {
+          id: 'e3', lvl: 'n1', tag: 'COLECCIONES', title: 'Lista de la compra bloqueada',
+          prompt: 'Queremos añadir "huevos" a la lista. Toca la línea que falla al compilar:',
+          type: 'bugline',
+          lines: ['fun main() {', '    val compra = listOf("pan", "leche")', '    compra.add("huevos")', '    println(compra)', '}'],
+          ans: 2,
+          exp: '`listOf()` crea una lista de solo lectura (sin método `add`). Usa `mutableListOf("pan", "leche")`.'
+        },
+        {
+          id: 'e4', lvl: 'n1', tag: 'POO · HERENCIA', title: 'La clase que no deja heredarse',
+          prompt: 'Queremos crear `Coche` heredando de `Vehiculo`. Toca la línea a corregir primero:',
+          type: 'bugline',
+          lines: ['class Vehiculo {', '    open fun arrancar() = println("On")', '}', 'class Coche : Vehiculo() {', '    override fun arrancar() = println("Brum")', '}'],
+          ans: 0,
+          exp: 'En Kotlin todas las clases son `final` por defecto: hay que escribir `open class Vehiculo`.'
+        },
+
+        // ===== NIVEL 2: RELLENA EL HUECO =====
+        {
+          id: 'e5', lvl: 'n2', tag: 'STRINGS · PLANTILLAS', title: 'Expresión dentro de plantilla de cadena',
+          prompt: 'Completa el hueco para que imprima `"90 fotos restantes"` (Reto 2A · Galería de fotos):',
+          type: 'blank',
+          before: 'val fotos = 100\nval borradas = 10\nprintln("',
+          after: ' fotos restantes")',
+          accept: ['${fotos - borradas}', '${fotos-borradas}'],
+          placeholder: '${...}',
+          exp: 'Para evaluar una operación dentro de un String usa llaves: `${fotos - borradas}`.'
+        },
+        {
+          id: 'e6', lvl: 'n2', tag: 'RANGOS · BUCLES', title: 'Cuenta atrás del 5 al 1',
+          prompt: 'Completa la palabra clave que recorre un rango hacia atrás en Kotlin:',
+          type: 'blank',
+          before: 'for (i in 5 ',
+          after: ' 1) {\n    print("$i ")\n}',
+          accept: ['downTo'],
+          placeholder: 'palabra clave',
+          exp: '`5 downTo 1` genera `5 4 3 2 1` (en Kotlin `5..1` produce un rango vacío).'
+        },
+        {
+          id: 'e7', lvl: 'n2', tag: 'NULL SAFETY', title: 'Operador Elvis con valor por defecto',
+          prompt: 'Completa con el operador adecuado para que `n` valga `0` cuando `apodo` sea `null`:',
+          type: 'blank',
+          before: 'val apodo: String? = null\nval n: Int = apodo?.length ',
+          after: ' 0',
+          accept: ['?:'],
+          placeholder: 'operador',
+          exp: 'El operador Elvis `?:` devuelve el valor de la derecha cuando la expresión izquierda es `null`.'
+        },
+        {
+          id: 'e8', lvl: 'n2', tag: 'INTEROP JAVA', title: 'Llamar desde Java sin `.Companion`',
+          prompt: 'Escribe la anotación de Kotlin que convierte `saludar` en método `static` real para Java:',
+          type: 'blank',
+          before: 'class Utilidades {\n    companion object {\n        ',
+          after: '\n        fun saludar(n: String) = "Hola $n"\n    }\n}',
+          accept: ['@JvmStatic'],
+          placeholder: '@...',
+          exp: '`@JvmStatic` permite escribir `Utilidades.saludar("Ada")` en Java en vez de `Utilidades.Companion.saludar("Ada")`.'
+        },
+
+        // ===== NIVEL 3: CAZA LA EXCEPCIÓN Y TRAMPAS =====
+        {
+          id: 'e9', lvl: 'n3', tag: 'RETO 7 · EXCEPCIONES', title: '¿Qué excepción lanza `"3,5".toDouble()`?',
+          prompt: 'El usuario escribió coma decimal en lugar de punto. ¿Qué excepción salta al ejecutar?',
+          type: 'mcq',
+          opts: ['IllegalStateException', 'NumberFormatException', 'IndexOutOfBoundsException', 'ArithmeticException'],
+          ans: 1,
+          exp: '`toDouble()` espera punto decimal (`"3.5"`). Con coma lanza `NumberFormatException` (o usa `toDoubleOrNull()`).'
+        },
+        {
+          id: 'e10', lvl: 'n3', tag: 'RETO 7 · COLECCIONES', title: '¿Qué ocurre con `listOf<Int>().first()` y `mapa.getValue("b")`?',
+          prompt: 'Ambos intentan leer un elemento que no existe. ¿Qué excepción comparten?',
+          type: 'mcq',
+          opts: ['NoSuchElementException', 'NullPointerException', 'ClassCastException', 'IllegalArgumentException'],
+          ans: 0,
+          exp: 'Tanto `.first()` sobre lista vacía como `.getValue()` con clave ausente lanzan `NoSuchElementException`. Sus versiones seguras son `firstOrNull()` y `mapa["b"]`.'
+        },
+        {
+          id: 'e11', lvl: 'n3', tag: 'RETO 8 · NULOS', title: 'Reescritura segura sin excepciones',
+          prompt: '¿Qué expresión devuelve la primera letra en mayúscula de `nombre: String?` o `"?"` si es `null` o vacío (`""`)?',
+          type: 'mcq',
+          opts: [
+            'nombre!!.first().uppercase()',
+            'nombre?.firstOrNull()?.uppercase() ?: "?"',
+            'nombre.first().toString() ?: "?"',
+            'nombre?.length ?: "?"'
+          ],
+          ans: 1,
+          exp: '`firstOrNull()` evita `NoSuchElementException` con `""`, `?.` protege contra `null`, y `?: "?"` da el valor por defecto.'
+        },
+        {
+          id: 'e12', lvl: 'n3', tag: 'COMPOSE · ERRORES', title: 'El crash clásico de listas en Compose',
+          prompt: '¿Cuál de estas combinaciones cierra la app en ejecución por restricción de altura infinita?',
+          type: 'mcq',
+          opts: [
+            'Scaffold con LazyColumn y contentPadding',
+            'Column con verticalScroll y una LazyColumn dentro',
+            'Box con Image y una Etiqueta con Modifier.align',
+            'Row con tres bloques usando Modifier.weight(1f)'
+          ],
+          ans: 1,
+          exp: 'Nunca anides una `LazyColumn` dentro de una `Column` con `verticalScroll`: usa directamente `LazyColumn` con `item { }` + `items(lista) { }`.'
+        },
+
+        // ===== NIVEL 4: RETOS REALES EN KOTLIN PLAYGROUND =====
+        {
+          id: 'e13', lvl: 'n4', tag: 'RETO 3 · FUNCIONES', title: 'Conversor °C → °F y Precio con IVA (expresión única)',
+          prompt: 'Ábrelo en play.kotlinlang.org y escribe ambas funciones en expresión única, llamando a `precioFinal` con argumentos con nombre.',
+          type: 'lab',
+          steps: [
+            'Declara `aFahrenheit(c: Double) = c * 9 / 5 + 32` y prueba con `25.0` (debe dar `77.0`).',
+            'Declara `precioFinal(precio: Double, iva: Double = 0.21) = precio * (1 + iva)`.',
+            'Llámala como `precioFinal(precio = 20.0)` y `precioFinal(20.0, iva = 0.1)`.'
+          ],
+          sol: `fun aFahrenheit(c: Double) = c * 9 / 5 + 32
+fun precioFinal(precio: Double, iva: Double = 0.21) = precio * (1 + iva)
+
+fun main() {
+    println("25.0 °C = \${aFahrenheit(25.0)} °F")        // 77.0 °F
+    println("%.2f €".format(precioFinal(precio = 20.0))) // 24.20 €
+    println("%.2f €".format(precioFinal(20.0, iva = 0.1))) // 22.00 €
+}`
+        },
+        {
+          id: 'e14', lvl: 'n4', tag: 'RETO 4 · WHEN Y BUCLES', title: 'Semáforo + FizzBuzz (1..15) + Tabla del 7 alineada',
+          prompt: 'Tres clásicos de examen usando `when` con y sin sujeto y formateo de salida:',
+          type: 'lab',
+          steps: [
+            'Crea `accion(c: String) = when (c)` para `"Rojo"`, `"Ámbar"`, `"Verde"` y `else`.',
+            'Haz FizzBuzz del `1..15` con `when { i % 15 == 0 -> "FizzBuzz" ... }` (¡múltiplo de ambos va primero!).',
+            'Imprime la tabla del 7 usando `"7 x %2d = %2d".format(i, 7 * i)` o `padStart(2)`.'
+          ],
+          sol: `fun accion(c: String) = when (c) {
+    "Rojo"  -> "Para"
+    "Ámbar" -> "Precaución"
+    "Verde" -> "Adelante"
+    else    -> "Color no válido"
+}
+
+fun main() {
+    println(accion("Ámbar"))
+    for (i in 1..15) {
+        val txt = when {
+            i % 15 == 0 -> "FizzBuzz"
+            i % 3 == 0  -> "Fizz"
+            i % 5 == 0  -> "Buzz"
+            else        -> "$i"
+        }
+        print("$txt ")
+    }
+    println("\\n")
+    for (i in 1..10) {
+        println("7 x %2d = %2d".format(i, 7 * i))
+    }
+}`
+        },
+        {
+          id: 'e15', lvl: 'n4', tag: 'RETO 5 · MAPAS', title: 'Contador de palabras con `mutableMapOf` y Elvis',
+          prompt: 'Cuenta cuántas veces aparece cada palabra en `"el perro y el gato y el loro"` (salida `{el=3, perro=1, y=2, gato=1, loro=1}`).',
+          type: 'lab',
+          steps: [
+            'Divide el texto con `texto.split(" ")`.',
+            'Declara `val conteo = mutableMapOf<String, Int>()`.',
+            'En un `for`, suma con `conteo[p] = (conteo[p] ?: 0) + 1`.'
+          ],
+          sol: `fun main() {
+    val texto = "el perro y el gato y el loro"
+    val conteo = mutableMapOf<String, Int>()
+    for (p in texto.split(" ")) {
+        conteo[p] = (conteo[p] ?: 0) + 1
+    }
+    println(conteo) // {el=3, perro=1, y=2, gato=1, loro=1}
+}`
+        },
+        {
+          id: 'e16', lvl: 'n4', tag: 'RETO 6 · LAMBDAS', title: 'Pipeline de palabras + tu propia función `transformar`',
+          prompt: 'Practicarás encadenamiento funcional (`filter`/`map`/`sorted`/`joinToString`) y funciones de orden superior sin usar `map`:',
+          type: 'lab',
+          steps: [
+            'De `listOf("sol", "estrella", "luna", "planeta", "cometa")`, saca las de >4 letras en mayúsculas, ordenadas y separadas por `", "`.',
+            'Implementa `fun transformar(lista: List<Int>, f: (Int) -> Int): List<Int>` usando una `mutableListOf<Int>()`.',
+            'Pruébala con trailing lambda: `transformar(listOf(1, 2, 3)) { it * 10 }`.'
+          ],
+          sol: `fun transformar(lista: List<Int>, f: (Int) -> Int): List<Int> {
+    val res = mutableListOf<Int>()
+    for (x in lista) res.add(f(x))
+    return res
+}
+
+fun main() {
+    val palabras = listOf("sol", "estrella", "luna", "planeta", "cometa")
+    val salida = palabras
+        .filter { it.length > 4 }
+        .map { it.uppercase() }
+        .sorted()
+        .joinToString(", ")
+    println(salida) // COMETA, ESTRELLA, PLANETA
+    println(transformar(listOf(1, 2, 3)) { it * 10 }) // [10, 20, 30]
+}`
+        },
+        {
+          id: 'e17', lvl: 'n4', tag: 'RETOS 7–8 · EXCEPCIONES Y NULOS', title: '`leerEdad` con `require` + suma segura con `mapNotNull`',
+          prompt: 'Valida edades entre 0 y 120 lanzando `IllegalArgumentException`, y suma solo los números válidos de una lista sucia con nulos:',
+          type: 'lab',
+          steps: [
+            'En `leerEdad(texto: String): Int`, convierte con `toIntOrNull() ?: throw IllegalArgumentException("$texto no es un número")`.',
+            'Comprueba el rango con `require(edad in 0..120) { "Edad fuera de rango: $edad" }`.',
+            'Para `listOf("12", null, "x", "7", "", "30")`, usa `mapNotNull { it?.toIntOrNull() }` para obtener `Suma: 49` y `No válidas: 3`.'
+          ],
+          sol: `fun leerEdad(texto: String): Int {
+    val edad = texto.toIntOrNull()
+        ?: throw IllegalArgumentException("$texto no es un número")
+    require(edad in 0..120) { "Edad fuera de rango: $edad" }
+    return edad
+}
+
+fun main() {
+    for (t in listOf("25", "abc", "200")) {
+        try { println(leerEdad(t)) }
+        catch (e: IllegalArgumentException) { println("Error: \${e.message}") }
+    }
+    val entradas = listOf("12", null, "x", "7", "", "30")
+    val validas = entradas.mapNotNull { it?.toIntOrNull() }
+    println("Suma: \${validas.sum()}")
+    println("No válidas: \${entradas.size - validas.size}")
+}`
+        },
+
+        // ===== NIVEL 5: LABORATORIO ANDROID STUDIO (COMPOSE + MATERIAL 3) =====
+        {
+          id: 'e18', lvl: 'n5', tag: 'LAB STUDIO 1 · POO + SEALED', title: 'Modelar estados de pantalla con `sealed interface` y `data object`',
+          prompt: 'Crea un archivo `EstadoUi.kt` en tu proyecto Android que modele `Cargando`, `Exito(recetas)` y `Error(causa)` y píntalo con un `when` exhaustivo sin `else`.',
+          type: 'lab',
+          steps: [
+            'Declara `sealed interface EstadoUi` con `data object Cargando`, `data class Exito(val items: List<String>)` y `data class Error(val msg: String)`.',
+            'Crea un `@Composable fun VistaEstado(e: EstadoUi)` con `when (e)` y comprueba que al añadir un 4.º subtipo el compilador te marca error en el `when`.',
+            'Añade un `@PreviewLightDark` para ver los 3 estados sin lanzar el emulador.'
+          ],
+          sol: `sealed interface EstadoUi {
+    data object Cargando : EstadoUi
+    data class Exito(val items: List<String>) : EstadoUi
+    data class Error(val msg: String) : EstadoUi
+}
+
+@Composable
+fun VistaEstado(e: EstadoUi, modifier: Modifier = Modifier) {
+    when (e) {
+        EstadoUi.Cargando -> Text("Cargando...", modifier)
+        is EstadoUi.Exito -> Column(modifier) { e.items.forEach { Text(it) } }
+        is EstadoUi.Error -> Text("Error: \${e.msg}", modifier, color = MaterialTheme.colorScheme.error)
+    }
+}`
+        },
+        {
+          id: 'e19', lvl: 'n5', tag: 'LAB STUDIO 2 · PRÁCTICA RECETA', title: 'Construir `PantallaReceta` completa en `Pantallas.kt`',
+          prompt: 'Implementa la práctica guiada oficial del PDF 6 en Android Studio (plantilla Empty Activity + Material 3):',
+          type: 'lab',
+          steps: [
+            'Crea proyecto `Receta` (Empty Activity, Kotlin DSL) y añade imagen `tortilla` + 3 Vector Assets (`ic_reloj`, `ic_personas`, `ic_fuego`) en `res/drawable`.',
+            'Construye `Foto` (con `Box` + `Image` recortada con `RoundedCornerShape(16.dp)` + `Etiqueta` abajo a la izquierda).',
+            'Construye `Datos` (`Row` con 3 `Dato` repartiendo el ancho con `Modifier.weight(1f)`), `Seccion` (`Card`) y `Botones` (`BottomAppBar` con `OutlinedButton` + `Button`).',
+            'Comprueba en `@PreviewLightDark` y en el emulador que el contenido hace scroll sin tapar la barra inferior (`innerPadding`).'
+          ],
+          sol: `@Composable
+fun PantallaReceta() {
+    Scaffold(bottomBar = { Botones() }) { innerPadding ->
+        val scroll = rememberScrollState()
+        Column(
+            Modifier.padding(innerPadding).verticalScroll(scroll).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Foto()
+            Cabecera("Tortilla de patatas", "Receta tradicional para 4 personas")
+            Datos()
+            Seccion("Ingredientes", ingredientes)
+            Seccion("Preparación", pasos)
+        }
+    }
+}`
+        },
+        {
+          id: 'e20', lvl: 'n5', tag: 'LAB STUDIO 3 · AMPLIACIONES', title: 'Las 4 Ampliaciones de Nota (strings.xml + Theme + Parámetros)',
+          prompt: 'Completa las 4 ampliaciones de la diapositiva 6.12 que diferencian un 7 de un 10:',
+          type: 'lab',
+          steps: [
+            'Extrae los textos visibles a `res/values/strings.xml` y léelos con `stringResource(R.string.*)`.',
+            'Añade una 3.ª `Seccion("Consejos", consejos)` reutilizando tu mismo componible.',
+            'Define un color propio en `ui/theme/Color.kt`, úsalo en `LightColorScheme` y cambia `dynamicColor = false` en `Theme.kt`.',
+            'Refactoriza `Cabecera` y `Foto` para recibir título, subtítulo, recurso drawable y etiqueta por parámetro.'
+          ],
+          sol: `// 1. res/values/strings.xml:
+// <string name="receta_titulo">Tortilla de patatas</string>
+// <string name="receta_sub">Receta tradicional para %1$d personas</string>
+
+// 2. ui/theme/Color.kt + Theme.kt:
+val VerdeReceta = Color(0xFF386A20)
+// En RecetaTheme(..., dynamicColor: Boolean = false)
+
+// 3. Componible parametrizado y reutilizable:
+@Composable
+fun Cabecera(titulo: String, subtitulo: String, modifier: Modifier = Modifier) {
+    Column(modifier) {
+        Text(titulo, style = MaterialTheme.typography.headlineSmall)
+        Text(subtitulo, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}`
+        }
+      ];
+
+      function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+      function updateStats() {
+        const total = EXERCISES.length;
+        const done = EXERCISES.filter(e => solved[e.id]).length;
+        document.getElementById('st-done').textContent = `${done} / ${total}`;
+        document.getElementById('st-xp').textContent = `${done * 40} XP`;
+        document.getElementById('prog-fill').style.width = `${Math.round((done / total) * 100)}%`;
+        EXERCISES.forEach(e => {
+          const st = document.getElementById('st-' + e.id);
+          const card = document.getElementById('card-' + e.id);
+          if (st) { st.textContent = solved[e.id] ? '✓ RESUELTO' : 'PENDIENTE'; st.classList.toggle('ok', Boolean(solved[e.id])); }
+          if (card) card.classList.toggle('solved', Boolean(solved[e.id]));
+        });
+      }
+
+      function markSolved(id) {
+        solved[id] = true; save(); updateStats();
+      }
+
+      const root = document.getElementById('dojo-root');
+      let html = '';
+      LEVELS.forEach(lvl => {
+        const items = EXERCISES.filter(e => e.lvl === lvl.id);
+        html += `<div class="level-banner" data-lvl="${lvl.id}"><h2>${lvl.title}</h2><span>${lvl.sub}</span></div>`;
+        items.forEach((ex, i) => {
+          let body = '';
+          if (ex.type === 'bugline') {
+            body = `<div class="code-lines">${ex.lines.map((ln, idx) => `<button class="c-line" data-ex="${ex.id}" data-idx="${idx}" type="button"><span class="ln">${idx + 1}</span><span>${esc(ln)}</span></button>`).join('')}</div>`;
+          } else if (ex.type === 'blank') {
+            body = `<div class="blank-box">${esc(ex.before)}<input class="blank-in" id="in-${ex.id}" type="text" placeholder="${esc(ex.placeholder)}" autocomplete="off" />${esc(ex.after)}</div>
+              <div class="lab-actions"><button class="btn primary" data-check="${ex.id}" type="button">COMPROBAR</button><button class="btn" data-hint="${ex.id}" type="button">VER SOLUCIÓN</button></div>`;
+          } else if (ex.type === 'mcq') {
+            body = `<div class="opts-grid">${ex.opts.map((o, idx) => `<button class="opt-btn" data-ex="${ex.id}" data-idx="${idx}" type="button">${esc(o)}</button>`).join('')}</div>`;
+          } else if (ex.type === 'lab') {
+            body = `<ol class="lab-steps">${ex.steps.map(s => `<li>${s}</li>`).join('')}</ol>
+              <div class="lab-actions">
+                <button class="btn" data-sol="${ex.id}" type="button">VER SOLUCIÓN COMENTADA</button>
+                <button class="btn primary" data-done-lab="${ex.id}" type="button">MARCAR HECHO EN IDE ✓</button>
+              </div>
+              <div class="sol-box" id="sol-${ex.id}"><pre>${esc(ex.sol)}</pre></div>`;
+          }
+          html += `
+            <article class="ex-card" id="card-${ex.id}" data-lvl="${ex.lvl}">
+              <div class="ex-top">
+                <span class="ex-badge">${ex.tag}</span>
+                <span class="ex-status" id="st-${ex.id}">PENDIENTE</span>
+              </div>
+              <h3>${ex.title}</h3>
+              <p class="ex-prompt">${ex.prompt}</p>
+              ${body}
+              <div class="fb" id="fb-${ex.id}"></div>
+            </article>`;
+        });
+      });
+      root.innerHTML = html;
+
+      // Eventos Nivel 1 (bugline)
+      root.querySelectorAll('.c-line').forEach(btn => btn.addEventListener('click', () => {
+        const ex = EXERCISES.find(x => x.id === btn.dataset.ex);
+        const idx = Number(btn.dataset.idx);
+        const fb = document.getElementById('fb-' + ex.id);
+        const siblings = root.querySelectorAll(`.c-line[data-ex="${ex.id}"]`);
+        if (idx === ex.ans) {
+          siblings.forEach((b, i) => { b.disabled = true; if (i === ex.ans) b.classList.add('hit-ok'); });
+          fb.textContent = '✓ ¡CLAVADO! ' + ex.exp;
+          fb.className = 'fb show ok';
+          markSolved(ex.id);
+        } else {
+          btn.classList.add('hit-bad');
+          fb.textContent = '✗ Esa línea es válida. Prueba otra línea sospechosa.';
+          fb.className = 'fb show bad';
+        }
+      }));
+
+      // Eventos Nivel 2 (blank)
+      root.querySelectorAll('[data-check]').forEach(btn => btn.addEventListener('click', () => {
+        const ex = EXERCISES.find(x => x.id === btn.dataset.check);
+        const val = document.getElementById('in-' + ex.id).value.trim();
+        const fb = document.getElementById('fb-' + ex.id);
+        if (ex.accept.some(a => a === val)) {
+          fb.textContent = '✓ ¡EXACTO! ' + ex.exp;
+          fb.className = 'fb show ok';
+          markSolved(ex.id);
+        } else {
+          fb.textContent = '✗ No coincide exactamente (revisa mayúsculas/símbolos) o pulsa VER SOLUCIÓN.';
+          fb.className = 'fb show bad';
+        }
+      }));
+      root.querySelectorAll('[data-hint]').forEach(btn => btn.addEventListener('click', () => {
+        const ex = EXERCISES.find(x => x.id === btn.dataset.hint);
+        const inp = document.getElementById('in-' + ex.id);
+        const fb = document.getElementById('fb-' + ex.id);
+        inp.value = ex.accept[0];
+        fb.textContent = 'SOLUCIÓN: ' + ex.accept[0] + ' — ' + ex.exp;
+        fb.className = 'fb show ok';
+      }));
+
+      // Eventos Nivel 3 (mcq)
+      root.querySelectorAll('.opt-btn').forEach(btn => btn.addEventListener('click', () => {
+        const ex = EXERCISES.find(x => x.id === btn.dataset.ex);
+        const idx = Number(btn.dataset.idx);
+        const fb = document.getElementById('fb-' + ex.id);
+        const siblings = root.querySelectorAll(`.opt-btn[data-ex="${ex.id}"]`);
+        siblings.forEach((b, i) => { b.disabled = true; if (i === ex.ans) b.classList.add('ok'); else if (i === idx) b.classList.add('bad'); });
+        if (idx === ex.ans) {
+          fb.textContent = '✓ CORRECTO: ' + ex.exp;
+          fb.className = 'fb show ok';
+          markSolved(ex.id);
+        } else {
+          fb.textContent = '✗ NO EXACTAMENTE: ' + ex.exp;
+          fb.className = 'fb show bad';
+        }
+      }));
+
+      // Eventos Niveles 4 y 5 (labs)
+      root.querySelectorAll('[data-sol]').forEach(btn => btn.addEventListener('click', () => {
+        const box = document.getElementById('sol-' + btn.dataset.sol);
+        const open = box.classList.toggle('open');
+        btn.textContent = open ? 'OCULTAR SOLUCIÓN' : 'VER SOLUCIÓN COMENTADA';
+      }));
+      root.querySelectorAll('[data-done-lab]').forEach(btn => btn.addEventListener('click', () => {
+        const id = btn.dataset.doneLab;
+        solved[id] = !solved[id]; save(); updateStats();
+      }));
+
+      // Filtro por nivel
+      const fBtns = Array.from(document.querySelectorAll('#lvl-filters .filter-btn'));
+      fBtns.forEach(b => b.addEventListener('click', () => {
+        const lvl = b.dataset.lvl;
+        fBtns.forEach(x => x.classList.toggle('active', x === b));
+        root.querySelectorAll('.ex-card, .level-banner').forEach(el => {
+          el.classList.toggle('hidden', lvl !== 'all' && el.dataset.lvl !== lvl);
+        });
+      }));
+
+      updateStats();
+    })();
+  </script>
+</body>
+</html>
