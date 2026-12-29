@@ -2058,7 +2058,7 @@ public class Maraton {
         flick:     { dur: 25, count: 1, size: 42, label: 'FLICK', col: 'aim_flick', ranks: [1800, 3600, 5600] }
       };
       let aimMode = 'gridshot', aimRunning = false, aimScore = 0, aimRawScore = 0, aimHits = 0, aimClicks = 0;
-      let aimRts = [], aimStreak = 0, aimMaxStreak = 0, aimLastHitAt = 0, aimEnd = 0, aimRaf = null;
+      let aimRts = [], aimFirstRt = 0, aimStreak = 0, aimMaxStreak = 0, aimLastHitAt = 0, aimEnd = 0, aimRaf = null;
       let lastRound = null;
       const arena = document.getElementById('aim-arena');
       const overlay = document.getElementById('aim-overlay');
@@ -2361,12 +2361,14 @@ public class Maraton {
 
           // FLICK (1 objetivo): reacción real desde que el objetivo se pinta en pantalla.
           // GRIDSHOT / PRECISIÓN (múltiples objetivos): TTK real entre aciertos consecutivos.
+          // El 1.er acierto tras pulsar "Empezar" se excluye de la media para no inflarla con el recorrido inicial.
           const rawRt = cfg.count === 1
             ? (hitNow - Number(btn.dataset.born))
             : (hitNow - aimLastHitAt);
           const rt = Math.max(40, Math.min(4000, Math.round(rawRt)));
           aimLastHitAt = hitNow;
-          aimRts.push(rt);
+          if (aimHits === 1) aimFirstRt = rt;
+          else aimRts.push(rt);
 
           // Fórmula de puntaje: base + bonus por velocidad (hasta +35) × racha (hasta ×1.36)
           const base = isBonus ? 90 : 60;
@@ -2424,7 +2426,7 @@ public class Maraton {
         const cfg = aimCfg[aimMode];
         const startNow = performance.now();
         aimRunning = true; aimScore = 0; aimRawScore = 0; aimHits = 0; aimClicks = 0;
-        aimRts = []; aimStreak = 0; aimMaxStreak = 0; aimLastHitAt = startNow; lastRound = null;
+        aimRts = []; aimFirstRt = 0; aimStreak = 0; aimMaxStreak = 0; aimLastHitAt = startNow; lastRound = null;
         aimEnd = startNow + cfg.dur * 1000;
         saveForm.classList.remove('show');
         saveMsg.textContent = '';
@@ -2442,8 +2444,10 @@ public class Maraton {
             aimRunning = false; clearTargets();
             aimScore = calcLiveAimScore();
             const acc = aimClicks ? Math.round((aimHits / aimClicks) * 100) : 0;
-            const avg = aimRts.length ? Math.round(aimRts.reduce((a, b) => a + b, 0) / aimRts.length) : 0;
-            const bestShot = aimRts.length ? Math.min(...aimRts) : 0;
+            const avg = aimRts.length
+              ? Math.round(aimRts.reduce((a, b) => a + b, 0) / aimRts.length)
+              : aimFirstRt;
+            const bestShot = aimRts.length ? Math.min(...aimRts) : aimFirstRt;
             const [rPlat, rDiam, rRad] = cfg.ranks;
             const rank = aimScore >= rRad ? 'RADIANT DEV' : aimScore >= rDiam ? 'DIAMANTE' : aimScore >= rPlat ? 'PLATINO' : 'BRONCE';
             if (aimScore > aimBest) {
