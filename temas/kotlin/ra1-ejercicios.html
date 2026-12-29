@@ -503,6 +503,8 @@ fun Cabecera(titulo: String, subtitulo: String, modifier: Modifier = Modifier) {
         solved[id] = true; save(); updateStats();
       }
 
+      const fmt = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>');
+
       const root = document.getElementById('dojo-root');
       let html = '';
       LEVELS.forEach(lvl => {
@@ -518,7 +520,7 @@ fun Cabecera(titulo: String, subtitulo: String, modifier: Modifier = Modifier) {
           } else if (ex.type === 'mcq') {
             body = `<div class="opts-grid">${ex.opts.map((o, idx) => `<button class="opt-btn" data-ex="${ex.id}" data-idx="${idx}" type="button">${esc(o)}</button>`).join('')}</div>`;
           } else if (ex.type === 'lab') {
-            body = `<ol class="lab-steps">${ex.steps.map(s => `<li>${s}</li>`).join('')}</ol>
+            body = `<ol class="lab-steps">${ex.steps.map(s => `<li>${fmt(s)}</li>`).join('')}</ol>
               <div class="lab-actions">
                 <button class="btn" data-sol="${ex.id}" type="button">VER SOLUCIÓN COMENTADA</button>
                 <button class="btn primary" data-done-lab="${ex.id}" type="button">MARCAR HECHO EN IDE ✓</button>
@@ -532,7 +534,7 @@ fun Cabecera(titulo: String, subtitulo: String, modifier: Modifier = Modifier) {
                 <span class="ex-status" id="st-${ex.id}">PENDIENTE</span>
               </div>
               <h3>${ex.title}</h3>
-              <p class="ex-prompt">${ex.prompt}</p>
+              <p class="ex-prompt">${fmt(ex.prompt)}</p>
               ${body}
               <div class="fb" id="fb-${ex.id}"></div>
             </article>`;

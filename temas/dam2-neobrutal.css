@@ -351,6 +351,20 @@ table th {
   font-family: 'Space Mono', monospace !important;
   font-weight: 700 !important;
 }
+a.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.32rem 0.68rem;
+  background: var(--nb-surface);
+  color: var(--nb-ink) !important;
+  text-decoration: none !important;
+  font-size: 0.74rem;
+}
+a.btn.primary {
+  background: var(--nb-accent) !important;
+  color: #111111 !important;
+}
 .btn:hover, .pill-btn:hover, .filter-btn:hover, .tab-btn:hover {
   background: var(--nb-accent) !important;
   color: #111111 !important;
