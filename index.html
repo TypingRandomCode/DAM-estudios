@@ -734,7 +734,7 @@
     .lb-demo-btn:hover { background: var(--accent-2); border-color: #ffffff; }
 
     /* 7B. DEV TOOLBOX + RADAR GEEK (2-COLUMN GRID) */
-    .geek-grid { display: grid; grid-template-columns: 1.04fr 0.96fr; gap: 1.4rem; align-items: stretch; }
+    .geek-grid { display: grid; grid-template-columns: 1.04fr 0.96fr; gap: 1.4rem; align-items: start; }
     @media (max-width: 960px) { .geek-grid { grid-template-columns: 1fr; } }
 
     .tool-box, .radar-box {
@@ -758,7 +758,7 @@
     }
     .dev-status { font-family: 'Space Mono', monospace; font-size: 0.73rem; font-weight: 700; min-height: 1.25rem; }
 
-    .shortcut-list { display: flex; flex-direction: column; gap: 0.5rem; max-height: 280px; overflow-y: auto; }
+    .shortcut-list { display: flex; flex-direction: column; gap: 0.5rem; }
     .sc-row {
       background: var(--bg); border: 2px solid var(--border); padding: 0.55rem 0.75rem;
       display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; font-size: 0.84rem;
@@ -788,7 +788,11 @@
     .otd-card h4 { font-family: 'Archivo Black', sans-serif; font-size: 1.05rem; margin: 0.2rem 0 0.35rem; line-height: 1.2; }
     .otd-card p { margin: 0; font-size: 0.85rem; }
 
-    .news-feed { display: flex; flex-direction: column; gap: 0.65rem; max-height: 295px; overflow-y: auto; padding-right: 0.15rem; }
+    .news-feed { display: flex; flex-direction: column; gap: 0.65rem; }
+    .nf-pager {
+      display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;
+      margin-top: 0.75rem; font-family: 'Space Mono', monospace; font-size: 0.7rem; font-weight: 700;
+    }
     .nf-item {
       background: var(--surface-alt); color: var(--ink); border: 2.5px solid var(--border); box-shadow: 4px 4px 0 var(--border);
       padding: 0.75rem 0.9rem; text-decoration: none; display: block;
@@ -1519,6 +1523,11 @@ public class Maraton {
                 <button class="ev-fbtn" id="feed-refresh" type="button">ACTUALIZAR</button>
               </div>
               <div class="news-feed" id="news-feed"></div>
+              <div class="nf-pager" id="nf-pager">
+                <button class="ev-fbtn" id="nf-prev" type="button">← ANTERIORES</button>
+                <span id="nf-page-lbl">1 / 1</span>
+                <button class="ev-fbtn" id="nf-next" type="button">SIGUIENTES →</button>
+              </div>
             </div>
           </div>
         </div>
@@ -2424,6 +2433,8 @@ public class Maraton {
       ];
       let liveArticles = [];
       let curNewsCat = 'all';
+      let newsPage = 0;
+      const NEWS_PER_PAGE = 4;
 
       const TR_KEY = 'dam2_radar_tr_es_v1';
       let trCache = {};
@@ -2460,12 +2471,24 @@ public class Maraton {
       function renderFeed() {
         const feedEl = document.getElementById('news-feed');
         const source = liveArticles.length ? liveArticles : fallbackNews;
-        const list = curNewsCat === 'all' ? source : source.filter(a => a.cat === curNewsCat);
-        feedEl.innerHTML = (list.length ? list : source).slice(0, 8).map(a => `
+        const filtered = curNewsCat === 'all' ? source : source.filter(a => a.cat === curNewsCat);
+        const list = filtered.length ? filtered : source;
+        const totalPages = Math.max(1, Math.ceil(list.length / NEWS_PER_PAGE));
+        if (newsPage >= totalPages) newsPage = 0;
+        const slice = list.slice(newsPage * NEWS_PER_PAGE, newsPage * NEWS_PER_PAGE + NEWS_PER_PAGE);
+
+        feedEl.innerHTML = slice.map(a => `
           <a class="nf-item" href="${escHtml(a.url)}" target="_blank" rel="noopener noreferrer">
             <div class="nf-meta"><span>${escHtml(a.src)}</span><span>${escHtml(a.date)}</span></div>
             <div class="nf-title">${escHtml(a.title)}</div>
           </a>`).join('');
+
+        const lbl = document.getElementById('nf-page-lbl');
+        const prevB = document.getElementById('nf-prev');
+        const nextB = document.getElementById('nf-next');
+        if (lbl) lbl.textContent = `PÁG ${newsPage + 1} / ${totalPages}`;
+        if (prevB) prevB.disabled = newsPage === 0;
+        if (nextB) nextB.disabled = newsPage >= totalPages - 1;
       }
 
       async function fetchLiveRadar(forceFresh) {
@@ -2546,9 +2569,11 @@ public class Maraton {
 
       document.querySelectorAll('#news-cats .ev-fbtn[data-nc]').forEach(b => b.addEventListener('click', () => {
         document.querySelectorAll('#news-cats .ev-fbtn[data-nc]').forEach(x => x.classList.toggle('active', x === b));
-        curNewsCat = b.dataset.nc; renderFeed();
+        curNewsCat = b.dataset.nc; newsPage = 0; renderFeed();
       }));
-      document.getElementById('feed-refresh').addEventListener('click', () => fetchLiveRadar(true));
+      document.getElementById('nf-prev').addEventListener('click', () => { if (newsPage > 0) { newsPage--; renderFeed(); } });
+      document.getElementById('nf-next').addEventListener('click', () => { newsPage++; renderFeed(); });
+      document.getElementById('feed-refresh').addEventListener('click', () => { newsPage = 0; fetchLiveRadar(true); });
       renderFeed();
       fetchLiveRadar(false);
 
