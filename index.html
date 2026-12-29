@@ -2706,26 +2706,70 @@ public class Maraton {
           const ScrollTrigger = window.ScrollTrigger;
           gsap.registerPlugin(ScrollTrigger);
 
-          // Top Scroll Progress Bar & Right Scroll Rail (GPU scaleX / scaleY)
+          // Top Scroll Progress Bar, Right Scroll Rail & Chapter HUD (siempre exacto con altura real en vivo)
           const srFill = document.getElementById('sr-bar-fill');
           const srPct = document.getElementById('sr-pct');
-          let lastPctText = -1;
-          ScrollTrigger.create({
-            trigger: document.body, start: 'top top', end: 'bottom bottom',
-            onUpdate: self => {
-              const p = self.progress;
-              progEl.style.transform = `scaleX(${p.toFixed(4)})`;
-              if (srFill) srFill.style.transform = `scaleY(${p.toFixed(4)})`;
-              const pctInt = Math.round(p * 100);
-              if (srPct && pctInt !== lastPctText) { lastPctText = pctInt; srPct.textContent = pctInt + '%'; }
-            }
-          });
+          const railNodes = Array.from(document.querySelectorAll('#scroll-rail .sr-node'));
+          const chHud = document.getElementById('chapter-hud');
+          const chTxt = document.getElementById('ch-hud-txt');
+          const chLabels = {
+            top: '01 // HERO DAM2',
+            arquitectura: '02 // STACK HORIZONTAL',
+            calendario: '03 // CALENDARIO OFICIAL',
+            asignaturas: '04 // ASIGNATURAS',
+            'countdown-band': '05 // CUENTA ATRÁS',
+            aimlab: '06 // AIM LAB & TOP 10',
+            geek: '07 // DEV TOOLS & GEEK',
+            terminal: '08 // DAM2 SHELL'
+          };
+          const trackTargets = [
+            { id: 'top', el: document.querySelector('.hero') },
+            { id: 'arquitectura', el: document.getElementById('arquitectura') },
+            { id: 'calendario', el: document.getElementById('calendario') },
+            { id: 'asignaturas', el: document.getElementById('asignaturas') },
+            { id: 'countdown-band', el: document.getElementById('countdown-band') },
+            { id: 'aimlab', el: document.getElementById('aimlab') },
+            { id: 'geek', el: document.getElementById('geek') },
+            { id: 'terminal', el: document.getElementById('terminal') }
+          ].filter(x => x.el);
 
-          ScrollTrigger.create({
-            start: 420,
-            onEnter: () => floatTop && floatTop.classList.add('show'),
-            onLeaveBack: () => floatTop && floatTop.classList.remove('show')
-          });
+          let lastPctText = -1, lastActiveSec = 'top';
+          function updateLiveRail() {
+            const y = window.scrollY || document.documentElement.scrollTop || 0;
+            const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+            const p = Math.max(0, Math.min(1, y / max));
+            progEl.style.transform = `scaleX(${p.toFixed(4)})`;
+            if (srFill) srFill.style.transform = `scaleY(${p.toFixed(4)})`;
+            const pctInt = Math.round(p * 100);
+            if (srPct && pctInt !== lastPctText) { lastPctText = pctInt; srPct.textContent = pctInt + '%'; }
+            if (floatTop) floatTop.classList.toggle('show', y > 420);
+
+            // Detect active section accurately (including bottom-of-page terminal!)
+            let activeId = 'top';
+            if (y >= max - 36) {
+              activeId = 'terminal';
+            } else {
+              const probe = window.innerHeight * 0.38;
+              for (let i = 0; i < trackTargets.length; i++) {
+                const topPos = trackTargets[i].el.getBoundingClientRect().top;
+                if (topPos <= probe) activeId = trackTargets[i].id;
+              }
+            }
+            if (activeId !== lastActiveSec) {
+              lastActiveSec = activeId;
+              navLinks.forEach(a => a.classList.toggle('in-view', a.getAttribute('href') === '#' + activeId));
+              railNodes.forEach(n => n.classList.toggle('active', n.dataset.sec === activeId));
+              if (chHud && chTxt) {
+                chHud.classList.toggle('show', activeId !== 'top');
+                chTxt.textContent = chLabels[activeId] || '';
+                chHud.classList.remove('bump'); void chHud.offsetWidth; chHud.classList.add('bump');
+              }
+            }
+          }
+          if (lenisInst) lenisInst.on('scroll', updateLiveRail);
+          window.addEventListener('scroll', updateLiveRail, { passive: true });
+          window.addEventListener('resize', () => { updateLiveRail(); ScrollTrigger.refresh(); }, { passive: true });
+          updateLiveRail();
 
           // #1 HORIZONTAL SCROLL PIN IN "QUÉ ES DAM" (scrub: true -> 1:1 directo con Lenis, seda pura)
           const mm = gsap.matchMedia();
@@ -2809,42 +2853,10 @@ public class Maraton {
             scrollTrigger: { trigger: '.geek-grid', start: 'top 92%', once: true }
           });
 
-          // Active Nav + Right Scroll Rail + Chapter HUD Stamp
-          const railNodes = Array.from(document.querySelectorAll('#scroll-rail .sr-node'));
-          const chHud = document.getElementById('chapter-hud');
-          const chTxt = document.getElementById('ch-hud-txt');
-          const chLabels = {
-            top: '01 // HERO DAM2',
-            arquitectura: '02 // STACK HORIZONTAL',
-            calendario: '03 // CALENDARIO OFICIAL',
-            asignaturas: '04 // ASIGNATURAS',
-            'countdown-band': '05 // CUENTA ATRÁS',
-            aimlab: '06 // AIM LAB & TOP 10',
-            geek: '07 // DEV TOOLS & GEEK',
-            terminal: '08 // DAM2 SHELL'
-          };
-          Object.keys(chLabels).forEach(id => {
-            const el = document.getElementById(id);
-            if (!el) return;
-            ScrollTrigger.create({
-              trigger: el, start: 'top 50%', end: 'bottom 50%',
-              onToggle: self => {
-                if (self.isActive) {
-                  navLinks.forEach(a => a.classList.toggle('in-view', a.getAttribute('href') === '#' + id));
-                  railNodes.forEach(n => n.classList.toggle('active', n.dataset.sec === id));
-                  if (chHud && chTxt) {
-                    chHud.classList.toggle('show', id !== 'top');
-                    chTxt.textContent = chLabels[id];
-                    chHud.classList.remove('bump'); void chHud.offsetWidth; chHud.classList.add('bump');
-                  }
-                }
-              }
-            });
-          });
-
           if (document.fonts && document.fonts.ready) {
-            document.fonts.ready.then(() => ScrollTrigger.refresh());
+            document.fonts.ready.then(() => { ScrollTrigger.refresh(); updateLiveRail(); });
           }
+          setTimeout(() => { ScrollTrigger.refresh(); updateLiveRail(); }, 900);
           return;
         }
 
