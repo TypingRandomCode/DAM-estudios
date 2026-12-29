@@ -36,6 +36,13 @@
       </div>
     `;
     document.body.prepend(bar);
+    const syncBarHeight = () => {
+      const h = Math.ceil(bar.getBoundingClientRect().height);
+      if (h > 0) root.style.setProperty('--nb-bar-h', h + 'px');
+    };
+    syncBarHeight();
+    window.addEventListener('resize', syncBarHeight);
+    if (typeof ResizeObserver === 'function') new ResizeObserver(syncBarHeight).observe(bar);
     bar.querySelectorAll('.dam2-nb-th').forEach(btn => {
       btn.addEventListener('click', () => applyTheme(btn.dataset.th));
     });

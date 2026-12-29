@@ -375,6 +375,128 @@
   <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../dam2-neobrutal.css" />
   <script src="../dam2-neobrutal.js" data-back="../../asignatura.html?id=kotlin" data-back-label="← VOLVER A KOTLIN (RA-2)" data-tag="KOTLIN · RA-2 · 26 EJERCICIOS + LABS"></script>
+  <style>
+    /* ===== POLISH NEO-BRUTALISTA NATIVO PARA EJERCICIOS KOTLIN RA-2 ===== */
+    .level-sep, .ex-card { scroll-margin-top: 124px; }
+
+    .topbar { z-index: 40 !important; }
+    .brand { font-family: 'Archivo Black', sans-serif !important; }
+    .brand-mark {
+      border-radius: 0 !important; background: var(--nb-accent) !important; color: #111111 !important;
+      border: 2.5px solid var(--nb-border) !important; box-shadow: 3px 3px 0 var(--nb-accent-2) !important;
+    }
+    .stat-pill {
+      border-radius: 0 !important; border: 2.5px solid var(--nb-border) !important;
+      background: var(--nb-surface-alt) !important; color: var(--nb-ink) !important; font-weight: 800 !important;
+    }
+    .pill-btn.running { background: var(--nb-accent-2) !important; color: #ffffff !important; border-color: var(--nb-border) !important; }
+    html[data-dam2-theme="dark"] .pill-btn.running { color: #111111 !important; }
+
+    /* Filter panel & buttons */
+    .filter-panel {
+      border-radius: 0 !important; border: 3px solid var(--nb-border) !important;
+      box-shadow: 5px 5px 0 var(--nb-border) !important; background: var(--nb-surface) !important;
+    }
+    .f-btn {
+      border-radius: 0 !important; border: 2.5px solid var(--nb-border) !important;
+      background: var(--nb-surface-alt) !important; color: var(--nb-ink) !important;
+      font-family: 'Space Mono', monospace !important; font-size: 0.72rem !important; font-weight: 700 !important;
+      box-shadow: 2px 2px 0 var(--nb-border) !important;
+    }
+    .f-btn:hover { background: var(--nb-accent) !important; color: #111111 !important; transform: translate(-1px, -1px); }
+    .f-btn.active {
+      background: var(--nb-accent) !important; color: #111111 !important;
+      border-color: var(--nb-border) !important; box-shadow: 3px 3px 0 var(--nb-accent-2) !important; font-weight: 800 !important;
+    }
+
+    /* Level banners */
+    .level-sep {
+      background: #111111 !important; color: #ffffff !important;
+      border: 3px solid var(--nb-border) !important; box-shadow: 6px 6px 0 var(--nb-accent) !important;
+      padding: 0.85rem 1.15rem !important; margin: 1.8rem 0 1rem !important;
+    }
+    .level-sep h2 { color: #ffffff !important; text-transform: uppercase; font-size: 1.08rem !important; }
+    .level-sep .chip { background: var(--nb-accent) !important; color: #111111 !important; border: 2px solid #ffffff !important; }
+    .level-sep span.desc { color: #d4d4d8 !important; font-family: 'Space Mono', monospace; font-size: 0.72rem !important; }
+
+    /* Cards, Chips, Status */
+    .chip { border-radius: 0 !important; border: 2px solid var(--nb-border) !important; font-weight: 800 !important; }
+    .ex-status {
+      border-radius: 0 !important; border: 2.5px solid var(--nb-border) !important;
+      background: var(--nb-surface-alt) !important; color: var(--nb-ink) !important; font-weight: 800 !important;
+    }
+    .ex-card.solved { box-shadow: 6px 6px 0 var(--nb-accent) !important; }
+    .ex-card.solved .ex-status { background: var(--nb-accent) !important; color: #111111 !important; border-color: var(--nb-border) !important; }
+
+    /* Click-a-line IDE & Fill-in-blanks */
+    .ide-box { border-radius: 0 !important; overflow: hidden; }
+    .code-line { border-bottom: 1px solid #27272a; }
+    .code-line:last-child { border-bottom: none; }
+    .code-line:hover:not(:disabled) { background: #23232c !important; }
+    .code-line.hit-ok { background: #c6ff00 !important; color: #111111 !important; border-left: 4px solid #111111 !important; font-weight: 800 !important; }
+    .code-line.hit-bad { background: #ff4d1c !important; color: #ffffff !important; border-left: 4px solid #ffffff !important; font-weight: 800 !important; }
+    .code-line.hit-ok .ln, .code-line.hit-bad .ln { color: inherit !important; }
+
+    .blank-sel {
+      border-radius: 0 !important; background: #23232c !important; color: #c6ff00 !important;
+      border: 2px solid #c6ff00 !important; font-weight: 700 !important;
+    }
+    .blank-sel option { background: #111114; color: #f4f4f5; }
+    .blank-sel.ok { background: #c6ff00 !important; color: #111111 !important; border-color: #ffffff !important; }
+    .blank-sel.bad { background: #ff4d1c !important; color: #ffffff !important; border-color: #ffffff !important; }
+
+    /* Sequence Builder (Contraste corregido en los 3 temas) */
+    .seq-pool, .seq-target {
+      border-radius: 0 !important; border: 2.5px solid var(--nb-border) !important;
+    }
+    .seq-pool { border-style: dashed !important; background: var(--nb-surface-alt) !important; }
+    .seq-target { background: #111114 !important; border-color: var(--nb-border) !important; box-shadow: 4px 4px 0 var(--nb-accent) !important; }
+    .seq-chip {
+      border-radius: 0 !important; border: 2.5px solid var(--nb-border) !important;
+      background: var(--nb-surface) !important; color: var(--nb-ink) !important;
+      box-shadow: 2px 2px 0 var(--nb-border) !important; font-weight: 800 !important;
+    }
+    .seq-chip:hover { background: var(--nb-accent) !important; color: #111111 !important; transform: translate(-1px, -1px); }
+    .seq-chip.used { opacity: 0.45 !important; text-decoration: line-through; box-shadow: none !important; }
+    .seq-chip.placed {
+      background: var(--nb-accent) !important; color: #111111 !important;
+      border-color: #ffffff !important; box-shadow: 3px 3px 0 var(--nb-accent-2) !important;
+    }
+    .seq-chip.ok {
+      background: #22c55e !important; color: #050814 !important;
+      border-color: #ffffff !important; box-shadow: 3px 3px 0 #111111 !important;
+    }
+    .seq-chip.bad {
+      background: #ff4d1c !important; color: #ffffff !important;
+      border-color: #ffffff !important; box-shadow: 3px 3px 0 #111111 !important;
+    }
+
+    /* Options, Hints, Feedback, Solutions, Studio Labs */
+    .opt-btn {
+      border-radius: 0 !important; border: 2px solid var(--nb-border) !important;
+      background: var(--nb-surface-alt) !important; color: var(--nb-ink) !important; font-weight: 600 !important;
+    }
+    .opt-btn:hover:not(:disabled) { background: var(--nb-accent) !important; color: #111111 !important; }
+    .opt-btn.ok { background: var(--nb-accent) !important; color: #111111 !important; font-weight: 800 !important; }
+    .opt-btn.bad { background: #ff4d1c !important; color: #ffffff !important; font-weight: 800 !important; }
+
+    .studio-pill, .verify-box, .hint-box, .fb-box, .sol-box, .task-item {
+      border-radius: 0 !important; border: 2.5px solid var(--nb-border) !important;
+    }
+    .verify-box, .hint-box, .fb-box { border-left-width: 7px !important; box-shadow: 4px 4px 0 var(--nb-border) !important; }
+    .sol-box { background: #111114 !important; color: #f4f4f5 !important; box-shadow: 5px 5px 0 var(--nb-accent) !important; }
+    .copy-mini {
+      border-radius: 0 !important; border: 2px solid var(--nb-accent) !important;
+      background: #111114 !important; color: var(--nb-accent) !important; font-weight: 700 !important;
+    }
+    .copy-mini:hover { background: var(--nb-accent) !important; color: #111111 !important; }
+    .task-item { background: var(--nb-surface-alt) !important; color: var(--nb-ink) !important; font-weight: 500; }
+    .task-item.checked { background: var(--accent-soft) !important; color: var(--nb-ink) !important; font-weight: 700; }
+    .toast {
+      border-radius: 0 !important; border: 3px solid var(--nb-border) !important;
+      box-shadow: 5px 5px 0 var(--nb-accent) !important; background: #111111 !important; color: var(--nb-accent) !important;
+    }
+  </style>
 </head>
 <body>
   <header class="topbar">

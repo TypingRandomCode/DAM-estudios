@@ -949,6 +949,218 @@
   <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../dam2-neobrutal.css" />
   <script src="../dam2-neobrutal.js" data-back="../../asignatura.html?id=kotlin" data-back-label="← VOLVER A KOTLIN (RA-2)" data-tag="KOTLIN · RA-2 · GUÍA INTERACTIVA"></script>
+  <style>
+    /* ===== POLISH NEO-BRUTALISTA NATIVO PARA KOTLIN RA-2 ===== */
+    .chunk { scroll-margin-top: 124px; }
+    .g2 > *, .g3 > *, .phone-pair > *, .bridge-grid > * { min-width: 0; }
+
+    /* Left Rail compacto y 100% brutalista */
+    .rail { padding: 0.85rem 0.8rem 1rem !important; gap: 0.72rem !important; z-index: 60 !important; }
+    .brand-logo {
+      border-radius: 0 !important; background: var(--nb-accent) !important; color: #111111 !important;
+      border: 2.5px solid var(--nb-border) !important; box-shadow: 3px 3px 0 var(--nb-accent-2) !important;
+    }
+    .brand-title { font-family: 'Archivo Black', sans-serif !important; font-size: 0.92rem !important; }
+    .xp-card {
+      border-radius: 0 !important; background: var(--nb-surface-alt) !important;
+      border: 2.5px solid var(--nb-border) !important; box-shadow: 4px 4px 0 var(--nb-border) !important;
+      padding: 0.65rem 0.75rem !important; gap: 0.7rem !important;
+    }
+    .ring-bg { stroke: rgba(148, 163, 184, 0.3) !important; }
+    .ring-fg { stroke: var(--nb-accent-2) !important; }
+    html[data-dam2-theme="dark"] .ring-fg { stroke: var(--nb-accent) !important; }
+    .nav-list { gap: 0.22rem !important; }
+    .nav-item { padding: 0.44rem 0.55rem !important; gap: 0.52rem !important; font-size: 0.82rem !important; font-weight: 700 !important; }
+    .nav-text { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; line-height: 1.2 !important; }
+    .nav-badge {
+      border-radius: 0 !important; border: 2px solid var(--nb-border) !important;
+      background: #111111 !important; color: var(--nb-accent) !important;
+    }
+    .nav-item.active .nav-badge {
+      background: #111111 !important; color: var(--nb-accent) !important; border-color: #111111 !important;
+    }
+    .nav-item.done:not(.active) .nav-badge {
+      background: var(--nb-accent) !important; color: #111111 !important; border-color: var(--nb-border) !important;
+    }
+    .rail-foot { padding-top: 0.6rem !important; border-top: 2px dashed var(--nb-border) !important; gap: 0.3rem !important; font-size: 0.7rem !important; }
+
+    /* Topbar y Buscador */
+    .topbar { z-index: 40 !important; padding: 0.52rem 1.2rem !important; }
+    .mobile-menu-btn {
+      border-radius: 0 !important; border: 2.5px solid var(--nb-border) !important;
+      background: var(--nb-accent) !important; color: #111111 !important; box-shadow: 3px 3px 0 var(--nb-border) !important;
+    }
+    .search-input {
+      border-radius: 0 !important; border: 2.5px solid var(--nb-border) !important;
+      background: var(--nb-bg) !important; color: var(--nb-ink) !important;
+      padding: 0.42rem 2.4rem 0.42rem 2.1rem !important; font-family: 'Space Mono', monospace !important; font-size: 0.75rem !important;
+    }
+    .search-input:focus { border-color: var(--nb-accent-2) !important; box-shadow: 3px 3px 0 var(--nb-accent-2) !important; }
+    .search-kbd { border: 2px solid var(--nb-border) !important; background: var(--nb-surface) !important; color: var(--nb-ink) !important; font-weight: 800 !important; }
+    .search-results {
+      border-radius: 0 !important; border: 3px solid var(--nb-border) !important;
+      box-shadow: 6px 6px 0 var(--nb-border) !important; background: var(--nb-surface) !important; padding: 0 !important;
+    }
+    .search-hit { border-radius: 0 !important; border-bottom: 2px solid var(--nb-border) !important; }
+    .search-hit:last-child { border-bottom: none !important; }
+    .search-hit:hover { background: var(--nb-accent) !important; color: #111111 !important; }
+    .search-hit:hover .search-hit-mod { color: #111111 !important; }
+    .pill-btn.active { background: var(--nb-accent) !important; color: #111111 !important; border-color: var(--nb-border) !important; }
+    .pill-btn.running { background: var(--nb-accent-2) !important; color: #ffffff !important; border-color: var(--nb-border) !important; }
+    html[data-dam2-theme="dark"] .pill-btn.running { color: #111111 !important; }
+
+    /* Hero & Bento */
+    .hero-panel::after { display: none !important; }
+    .bento-tile.t-java { border-top: 6px solid var(--java) !important; }
+    .bento-tile.t-kotlin { border-top: 6px solid var(--kotlin) !important; }
+    .bento-tile.t-bridge { border-top: 6px solid var(--bridge) !important; }
+    .bento-tile.t-accent { border-top: 6px solid var(--accent) !important; }
+    .bento-tile.t-danger { border-top: 6px solid var(--danger) !important; }
+    .tile-bar {
+      height: 10px !important; border-radius: 0 !important;
+      background: var(--nb-bg) !important; border: 2px solid var(--nb-border) !important;
+    }
+    .tile-bar > span { background: linear-gradient(90deg, var(--nb-accent-2), var(--nb-accent)) !important; }
+    .tile-foot { border-top: 2px dashed var(--nb-border) !important; }
+    .arch-svg-wrap {
+      background: #111114; border: 3px solid var(--nb-border); box-shadow: 5px 5px 0 var(--nb-accent);
+      padding: 0.75rem; margin-top: 0.45rem;
+    }
+
+    /* Chunks, Chips, Check Pill, Bullets */
+    .chip { border-radius: 0 !important; border: 2px solid var(--nb-border) !important; font-weight: 800 !important; }
+    .check-pill {
+      border-radius: 0 !important; border: 2.5px solid var(--nb-border) !important;
+      background: var(--nb-surface-alt) !important; color: var(--nb-ink) !important;
+      box-shadow: 3px 3px 0 var(--nb-border) !important; font-family: 'Space Mono', monospace !important; font-weight: 700 !important;
+    }
+    .check-pill:hover { background: var(--nb-accent) !important; color: #111111 !important; transform: translate(-1px, -1px); }
+    .check-pill.is-done {
+      background: var(--nb-accent) !important; color: #111111 !important;
+      border-color: var(--nb-border) !important; box-shadow: 3px 3px 0 var(--nb-accent-2) !important; font-weight: 800 !important;
+    }
+    .chunk.is-done { box-shadow: 6px 6px 0 var(--nb-accent) !important; }
+    .bullets li::before {
+      border-radius: 0 !important; background: var(--nb-accent-2) !important;
+      border: 1.5px solid var(--nb-border) !important; width: 8px !important; height: 8px !important;
+    }
+
+    /* Cards, Callouts, Tables */
+    .card-sm {
+      border-radius: 0 !important; border: 2.5px solid var(--nb-border) !important;
+      box-shadow: 4px 4px 0 var(--nb-border) !important; background: var(--nb-surface-alt) !important;
+    }
+    .card-sm.c-java { border-top: 5px solid var(--java) !important; }
+    .card-sm.c-kotlin { border-top: 5px solid var(--kotlin) !important; }
+    .card-sm.c-bridge { border-top: 5px solid var(--bridge) !important; }
+    .card-sm.c-accent { border-top: 5px solid var(--accent) !important; }
+    .card-sm.c-danger { border-top: 5px solid var(--danger) !important; }
+    .alert {
+      border-radius: 0 !important; border: 2.5px solid var(--nb-border) !important;
+      border-left-width: 7px !important; box-shadow: 4px 4px 0 var(--nb-border) !important;
+    }
+    .tbl-wrap {
+      border-radius: 0 !important; border: 3px solid var(--nb-border) !important;
+      box-shadow: 5px 5px 0 var(--nb-border) !important;
+    }
+    th, td { border-bottom: 2px solid var(--nb-border) !important; }
+
+    /* Code Windows sin macOS dots ni doble borde */
+    .code-win { border-radius: 0 !important; overflow: hidden; }
+    .code-dots { display: none !important; }
+    .code-win pre { font-size: 0.79rem !important; line-height: 1.55 !important; padding: 0.85rem 1rem !important; }
+    .copy-btn {
+      border-radius: 0 !important; border: 2px solid var(--nb-accent) !important;
+      background: #111114 !important; color: var(--nb-accent) !important; font-weight: 700 !important;
+    }
+    .copy-btn:hover { background: var(--nb-accent) !important; color: #111111 !important; }
+
+    /* Labs & Simulators */
+    .lab {
+      border-radius: 0 !important; border: 3px solid var(--nb-border) !important;
+      box-shadow: 5px 5px 0 var(--nb-border) !important; background: var(--nb-surface-alt) !important;
+    }
+    .lab .sim-box {
+      border: 2px solid var(--nb-border) !important; box-shadow: none !important;
+      background: var(--nb-surface) !important; border-radius: 0 !important;
+    }
+    .btn.ok {
+      background: var(--nb-accent) !important; color: #111111 !important;
+      border-color: var(--nb-border) !important; box-shadow: 4px 4px 0 var(--nb-accent-2) !important; font-weight: 800 !important;
+    }
+    .btn.ok:hover { background: var(--nb-accent-2) !important; color: #ffffff !important; }
+    .phone-mock { border-radius: 0 !important; }
+    .phone-screen { border-radius: 0 !important; border: 2px solid #3f3f46 !important; background: #18181f !important; }
+    .phone-log { color: #d4d4d8 !important; }
+
+    /* Lifecycle Nodes */
+    .lc-node {
+      border-radius: 0 !important; border: 2.5px solid var(--nb-border) !important;
+      background: var(--nb-surface) !important; color: var(--text-soft) !important; box-shadow: none !important;
+    }
+    .lc-node.lit {
+      background: var(--nb-accent) !important; color: #111111 !important;
+      border-color: var(--nb-border) !important; box-shadow: 3px 3px 0 var(--nb-border) !important;
+    }
+    .lc-node.lit-red {
+      background: #ff4d1c !important; color: #ffffff !important;
+      border-color: var(--nb-border) !important; box-shadow: 3px 3px 0 var(--nb-border) !important;
+    }
+
+    /* Compose Lab */
+    .compose-stage, .arr-stage { border-radius: 0 !important; border-style: solid !important; }
+    .arr-box {
+      border-radius: 0 !important; background: var(--nb-accent) !important; color: #111111 !important;
+      border: 2.5px solid #ffffff !important; box-shadow: 3px 3px 0 var(--nb-accent-2) !important; font-weight: 800 !important;
+    }
+
+    /* Bridge Flow */
+    .bridge-col {
+      border-radius: 0 !important; border: 2.5px solid var(--nb-border) !important;
+      background: var(--nb-surface) !important;
+    }
+    .b-step {
+      border-radius: 0 !important; border: 2px solid var(--nb-border) !important;
+      background: var(--nb-surface-alt) !important; color: var(--text-soft) !important;
+    }
+    .b-step code { white-space: nowrap; }
+    .b-step.lit {
+      background: var(--nb-accent) !important; color: #111111 !important;
+      border-color: var(--nb-border) !important; box-shadow: 3px 3px 0 var(--nb-accent-2) !important;
+      transform: none !important; font-weight: 700 !important;
+    }
+    .b-step.lit code { background: #111111 !important; color: var(--nb-accent) !important; border-color: #111111 !important; }
+
+    /* 3D Flip Flashcards */
+    .flip-card, .flip-inner { min-height: 178px !important; }
+    .flip-front, .flip-back {
+      border-radius: 0 !important; border: 3px solid var(--nb-border) !important;
+      box-shadow: 5px 5px 0 var(--nb-border) !important;
+    }
+    .flip-front { background: var(--nb-surface-alt) !important; }
+    .flip-back { background: var(--accent-soft) !important; box-shadow: 5px 5px 0 var(--nb-accent-2) !important; }
+    .fc-tip { color: var(--text-soft) !important; font-weight: 700 !important; }
+
+    /* Quizzes & Toast */
+    .q-card, .q-bar {
+      border-radius: 0 !important; border: 2.5px solid var(--nb-border) !important;
+      background: var(--nb-surface-alt) !important; box-shadow: 4px 4px 0 var(--nb-border) !important;
+    }
+    .q-opt {
+      border-radius: 0 !important; border: 2px solid var(--nb-border) !important;
+      background: var(--nb-surface) !important; color: var(--nb-ink) !important; font-weight: 600 !important;
+    }
+    .q-opt:hover:not(:disabled) { background: var(--nb-accent) !important; color: #111111 !important; }
+    .q-opt.correct { background: var(--nb-accent) !important; color: #111111 !important; border-color: var(--nb-border) !important; font-weight: 800 !important; }
+    .q-opt.wrong { background: #ff4d1c !important; color: #ffffff !important; border-color: var(--nb-border) !important; font-weight: 800 !important; }
+    .toast {
+      border-radius: 0 !important; border: 3px solid var(--nb-border) !important;
+      box-shadow: 5px 5px 0 var(--nb-accent) !important; background: #111111 !important; color: var(--nb-accent) !important;
+    }
+    @media (max-width: 960px) {
+      .rail { box-shadow: 8px 0 0 var(--nb-border) !important; z-index: 95 !important; }
+    }
+  </style>
 </head>
 <body>
   <div class="app-frame">
@@ -1039,7 +1251,7 @@
           </button>
           <div class="search-box">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <input id="search-input" class="search-input" type="search" placeholder="Buscar concepto (ej. LiveData, Room, F8, padding)..." autocomplete="off" />
+            <input id="search-input" class="search-input" type="search" placeholder="Buscar (LiveData, Room, F8, padding)..." autocomplete="off" />
             <span class="kbd search-kbd">/</span>
             <div class="search-results" id="search-results"></div>
           </div>
@@ -1087,40 +1299,42 @@
                   <h3>Cómo encajan las piezas de tu app en DAM2</h3>
                   <p>Si entiendes este diagrama de 4 cajas, ya entiendes el 70% de UT2 y UT3:</p>
                 </div>
-                <svg viewBox="0 0 700 135" style="width:100%;height:auto;display:block;margin-top:0.35rem;" role="img" aria-label="Flujo Pantallas Kotlin a ViewModel Java a Repositorio a SQLite">
-                  <defs>
-                    <marker id="arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1L10 5L0 9z" fill="#22c55e"/></marker>
-                    <marker id="arrC" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1L10 5L0 9z" fill="#38bdf8"/></marker>
-                  </defs>
-                  <rect x="6" y="18" width="150" height="96" rx="14" fill="rgba(167,139,250,0.16)" stroke="#a78bfa" stroke-width="1.8"/>
-                  <text x="81" y="47" text-anchor="middle" fill="#a78bfa" font-family="JetBrains Mono,monospace" font-size="11" font-weight="700">KOTLIN</text>
-                  <text x="81" y="69" text-anchor="middle" fill="currentColor" font-size="13" font-weight="700">Pantallas.kt</text>
-                  <text x="81" y="89" text-anchor="middle" fill="#94a3b8" font-size="11">@Composable UI</text>
+                <div class="arch-svg-wrap">
+                  <svg viewBox="0 0 700 144" style="width:100%;height:auto;display:block;" role="img" aria-label="Flujo Pantallas Kotlin a ViewModel Java a Repositorio a SQLite">
+                    <defs>
+                      <marker id="arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1L10 5L0 9z" fill="#c6ff00"/></marker>
+                      <marker id="arrC" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1L10 5L0 9z" fill="#38bdf8"/></marker>
+                    </defs>
+                    <rect x="6" y="24" width="150" height="94" fill="#1e1b2e" stroke="#c084fc" stroke-width="2.5"/>
+                    <text x="81" y="50" text-anchor="middle" fill="#c084fc" font-family="JetBrains Mono,monospace" font-size="11" font-weight="800">KOTLIN</text>
+                    <text x="81" y="73" text-anchor="middle" fill="#ffffff" font-family="Space Grotesk,sans-serif" font-size="14" font-weight="700">Pantallas.kt</text>
+                    <text x="81" y="95" text-anchor="middle" fill="#d4d4d8" font-family="JetBrains Mono,monospace" font-size="11">@Composable UI</text>
 
-                  <rect x="186" y="18" width="150" height="96" rx="14" fill="rgba(245,158,11,0.14)" stroke="#f59e0b" stroke-width="1.8"/>
-                  <text x="261" y="47" text-anchor="middle" fill="#f59e0b" font-family="JetBrains Mono,monospace" font-size="11" font-weight="700">JAVA</text>
-                  <text x="261" y="69" text-anchor="middle" fill="currentColor" font-size="13" font-weight="700">Activity + VM</text>
-                  <text x="261" y="89" text-anchor="middle" fill="#94a3b8" font-size="11">Estado y lógica</text>
+                    <rect x="186" y="24" width="150" height="94" fill="#261f12" stroke="#ffd60a" stroke-width="2.5"/>
+                    <text x="261" y="50" text-anchor="middle" fill="#ffd60a" font-family="JetBrains Mono,monospace" font-size="11" font-weight="800">JAVA</text>
+                    <text x="261" y="73" text-anchor="middle" fill="#ffffff" font-family="Space Grotesk,sans-serif" font-size="14" font-weight="700">Activity + VM</text>
+                    <text x="261" y="95" text-anchor="middle" fill="#d4d4d8" font-family="JetBrains Mono,monospace" font-size="11">Estado y lógica</text>
 
-                  <rect x="366" y="18" width="150" height="96" rx="14" fill="rgba(245,158,11,0.14)" stroke="#f59e0b" stroke-width="1.8"/>
-                  <text x="441" y="47" text-anchor="middle" fill="#f59e0b" font-family="JetBrains Mono,monospace" font-size="11" font-weight="700">JAVA</text>
-                  <text x="441" y="69" text-anchor="middle" fill="currentColor" font-size="13" font-weight="700">Repositorio</text>
-                  <text x="441" y="89" text-anchor="middle" fill="#94a3b8" font-size="11">Hilos.FONDO + DAO</text>
+                    <rect x="366" y="24" width="150" height="94" fill="#261f12" stroke="#ffd60a" stroke-width="2.5"/>
+                    <text x="441" y="50" text-anchor="middle" fill="#ffd60a" font-family="JetBrains Mono,monospace" font-size="11" font-weight="800">JAVA</text>
+                    <text x="441" y="73" text-anchor="middle" fill="#ffffff" font-family="Space Grotesk,sans-serif" font-size="14" font-weight="700">Repositorio</text>
+                    <text x="441" y="95" text-anchor="middle" fill="#d4d4d8" font-family="JetBrains Mono,monospace" font-size="11">Hilos.FONDO + DAO</text>
 
-                  <rect x="546" y="18" width="148" height="96" rx="14" fill="rgba(34,197,94,0.14)" stroke="#22c55e" stroke-width="1.8"/>
-                  <text x="620" y="47" text-anchor="middle" fill="#22c55e" font-family="JetBrains Mono,monospace" font-size="11" font-weight="700">DISCO</text>
-                  <text x="620" y="69" text-anchor="middle" fill="currentColor" font-size="13" font-weight="700">Room / Prefs</text>
-                  <text x="620" y="89" text-anchor="middle" fill="#94a3b8" font-size="11">rutas.db · votos.xml</text>
+                    <rect x="546" y="24" width="148" height="94" fill="#162417" stroke="#c6ff00" stroke-width="2.5"/>
+                    <text x="620" y="50" text-anchor="middle" fill="#c6ff00" font-family="JetBrains Mono,monospace" font-size="11" font-weight="800">DISCO</text>
+                    <text x="620" y="73" text-anchor="middle" fill="#ffffff" font-family="Space Grotesk,sans-serif" font-size="14" font-weight="700">Room / Prefs</text>
+                    <text x="620" y="95" text-anchor="middle" fill="#d4d4d8" font-family="JetBrains Mono,monospace" font-size="11">rutas.db · votos.xml</text>
 
-                  <line x1="158" y1="52" x2="183" y2="52" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrC)"/>
-                  <line x1="338" y1="52" x2="363" y2="52" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrC)"/>
-                  <line x1="518" y1="52" x2="543" y2="52" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrC)"/>
-                  <line x1="544" y1="84" x2="519" y2="84" stroke="#22c55e" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arrG)"/>
-                  <line x1="364" y1="84" x2="339" y2="84" stroke="#22c55e" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arrG)"/>
-                  <line x1="184" y1="84" x2="159" y2="84" stroke="#22c55e" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arrG)"/>
-                  <text x="350" y="12" text-anchor="middle" fill="#38bdf8" font-family="JetBrains Mono,monospace" font-size="10">Acciones / Eventos (métodos y lambdas) →</text>
-                  <text x="350" y="130" text-anchor="middle" fill="#22c55e" font-family="JetBrains Mono,monospace" font-size="10">← Datos observables (LiveData → observeAsState)</text>
-                </svg>
+                    <line x1="158" y1="56" x2="183" y2="56" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#arrC)"/>
+                    <line x1="338" y1="56" x2="363" y2="56" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#arrC)"/>
+                    <line x1="518" y1="56" x2="543" y2="56" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#arrC)"/>
+                    <line x1="544" y1="88" x2="519" y2="88" stroke="#c6ff00" stroke-width="2.5" stroke-dasharray="5 3" marker-end="url(#arrG)"/>
+                    <line x1="364" y1="88" x2="339" y2="88" stroke="#c6ff00" stroke-width="2.5" stroke-dasharray="5 3" marker-end="url(#arrG)"/>
+                    <line x1="184" y1="88" x2="159" y2="88" stroke="#c6ff00" stroke-width="2.5" stroke-dasharray="5 3" marker-end="url(#arrG)"/>
+                    <text x="350" y="14" text-anchor="middle" fill="#38bdf8" font-family="JetBrains Mono,monospace" font-size="11" font-weight="700">Acciones / Eventos (métodos y lambdas) →</text>
+                    <text x="350" y="137" text-anchor="middle" fill="#c6ff00" font-family="JetBrains Mono,monospace" font-size="11" font-weight="700">← Datos observables (LiveData → observeAsState)</text>
+                  </svg>
+                </div>
               </div>
 
               <div class="bento-tile b-span-4 t-accent">
@@ -2514,13 +2728,13 @@ public abstract class BaseDatos extends RoomDatabase {
       function setMod(i) {
         mBtns.forEach((b, idx) => b.classList.toggle('active', idx === i));
         if (i === 0) {
-          modStage.innerHTML = '<div style="background:#facc15;color:#050814;padding:20px 28px;font-weight:700;border-radius:6px;">Fondo amarillo + relleno interior (16.dp)</div>';
+          modStage.innerHTML = '<div style="background:#ffd60a;color:#111111;padding:18px 24px;font-weight:800;border:2.5px solid #ffffff;box-shadow:4px 4px 0 #ff4d1c;">Fondo amarillo + relleno interior (16.dp)</div>';
           modCode.textContent = 'Text(\n  text = "Fondo y después margen",\n  modifier = Modifier\n    .background(Color.Yellow)\n    .padding(16.dp)\n)';
         } else if (i === 1) {
-          modStage.innerHTML = '<div style="border:2px dashed #94a3b8;padding:20px;border-radius:8px;"><div style="background:#facc15;color:#050814;padding:6px 14px;font-weight:700;border-radius:4px;">Margen transparente fuera + fondo dentro</div></div>';
+          modStage.innerHTML = '<div style="border:2px dashed #d4d4d8;padding:18px;"><div style="background:#ffd60a;color:#111111;padding:6px 14px;font-weight:800;border:2px solid #ffffff;">Margen transparente fuera + fondo dentro</div></div>';
           modCode.textContent = 'Text(\n  text = "Margen y después fondo",\n  modifier = Modifier\n    .padding(16.dp)\n    .background(Color.Yellow)\n)';
         } else {
-          modStage.innerHTML = '<div style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center;"><div style="border:2px solid #22c55e;background:rgba(34,197,94,0.18);padding:16px 20px;border-radius:8px;color:#f8fafc;font-size:0.82rem;font-weight:600;">clickable().padding() → TODO tocable</div><div style="border:2px dashed #64748b;padding:16px;border-radius:8px;"><div style="border:2px solid #38bdf8;background:rgba(56,189,248,0.2);padding:6px 12px;border-radius:6px;color:#f8fafc;font-size:0.82rem;font-weight:600;">padding().clickable() → solo centro</div></div></div>';
+          modStage.innerHTML = '<div style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center;"><div style="border:2.5px solid #c6ff00;background:#1a2b14;padding:14px 18px;color:#ffffff;font-size:0.82rem;font-weight:700;">clickable().padding() → TODO tocable</div><div style="border:2px dashed #d4d4d8;padding:14px;"><div style="border:2.5px solid #38bdf8;background:#102535;padding:6px 12px;color:#ffffff;font-size:0.82rem;font-weight:700;">padding().clickable() → solo centro</div></div></div>';
           modCode.textContent = '// clickable antes de padding: responde también el margen\nModifier.clickable { vm.sumar() }.padding(16.dp)\n// padding antes de clickable: solo responde la caja interna\nModifier.padding(16.dp).clickable { vm.sumar() }';
         }
         highlightCode(modCode);

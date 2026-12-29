@@ -212,14 +212,14 @@ h1, h2, .hero h1, .hero-panel h1, .chunk-title {
 }
 
 .topbar {
-  top: 46px !important;
+  top: var(--nb-bar-h, 48px) !important;
   background: var(--nb-surface) !important;
   backdrop-filter: none !important;
   border-bottom: 3px solid var(--nb-border) !important;
 }
 .rail {
-  top: 46px !important;
-  height: calc(100vh - 46px) !important;
+  top: var(--nb-bar-h, 48px) !important;
+  height: calc(100vh - var(--nb-bar-h, 48px)) !important;
   background: var(--bg-rail) !important;
   backdrop-filter: none !important;
   border-right: 3px solid var(--nb-border) !important;
@@ -240,6 +240,22 @@ h1, h2, .hero h1, .hero-panel h1, .chunk-title {
   border: 2px solid #ffffff !important;
   background: #1d1d24 !important;
   color: var(--nb-accent) !important;
+}
+.hero code:not(pre code), .hero-panel code:not(pre code) {
+  background: #23232c !important;
+  color: var(--nb-accent) !important;
+  border: 1.5px solid var(--nb-accent) !important;
+}
+.hero .btn:not(.primary), .hero-panel .btn:not(.primary) {
+  background: #23232a !important;
+  color: #ffffff !important;
+  border-color: #ffffff !important;
+  box-shadow: 4px 4px 0 var(--nb-accent) !important;
+}
+.hero .btn:not(.primary):hover, .hero-panel .btn:not(.primary):hover {
+  background: var(--nb-accent) !important;
+  color: #111111 !important;
+  border-color: #111111 !important;
 }
 
 /* Bloques, tarjetas y tiles */
@@ -289,13 +305,19 @@ h1, h2, .hero h1, .hero-panel h1, .chunk-title {
 }
 
 /* Bloques de código siempre oscuros y legibles */
-.code-block, pre, .phone-mock, .compose-stage, .arr-stage {
+.code-block, .code-win, .ide-box, pre, .phone-mock, .compose-stage, .arr-stage {
   background: #111114 !important;
   color: #f4f4f5 !important;
   border: 3px solid var(--nb-border) !important;
   box-shadow: 5px 5px 0 var(--nb-accent-2) !important;
+  border-radius: 0 !important;
 }
-.code-bar, .code-head {
+.code-block pre, .code-win pre, .ide-box pre, .sol-box pre {
+  border: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+.code-bar, .code-head, .ide-bar {
   background: #1c1c22 !important;
   color: var(--nb-accent) !important;
   border-bottom: 2px solid #3f3f46 !important;
@@ -307,6 +329,11 @@ code:not(pre code) {
   border-radius: 0 !important;
   padding: 0.05rem 0.32rem !important;
 }
+.phone-mock code:not(pre code), .sol-box code:not(pre code), .visual-box code:not(pre code) {
+  background: #23232c !important;
+  color: var(--nb-accent) !important;
+  border-color: var(--nb-accent) !important;
+}
 
 /* Barra de progreso superior */
 .prog-line, .prog-track { height: 5px !important; background: #27272a !important; }
@@ -317,5 +344,4 @@ code:not(pre code) {
 @media (max-width: 640px) {
   .dam2-nb-bar { padding: 0.45rem 0.8rem; }
   .dam2-nb-tag { display: none; }
-  .topbar { top: 44px !important; }
 }

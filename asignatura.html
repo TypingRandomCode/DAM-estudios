@@ -127,6 +127,7 @@
     }
     .sw-pill:hover { background: var(--accent); color: var(--accent-ink); transform: translate(-1px, -1px); }
     .sw-pill.active { background: var(--ink); color: var(--accent); }
+    body[data-theme="dark"] .sw-pill.active { background: var(--accent); color: var(--accent-ink); border-color: var(--border); }
 
     .theme-switch { display: flex; align-items: center; gap: 0.25rem; background: var(--bg); border: 2.5px solid var(--border); padding: 0.16rem; }
     .th-btn {
@@ -196,6 +197,7 @@
     }
     .ra-fbtn:hover { background: var(--accent); color: var(--accent-ink); transform: translate(-1px, -1px); }
     .ra-fbtn.active { background: var(--ink); color: var(--accent); }
+    body[data-theme="dark"] .ra-fbtn.active { background: var(--accent); color: var(--accent-ink); border-color: var(--border); }
 
     .ra-search {
       flex: 0 1 290px; min-width: 210px;
@@ -251,6 +253,9 @@
       font-family: 'Space Mono', monospace; font-size: 0.67rem; font-weight: 800;
       background: var(--ink); color: var(--accent); padding: 0.16rem 0.5rem;
     }
+    body[data-theme="dark"] .tc-tag {
+      background: #0d0d11; color: var(--accent); border: 1.5px solid var(--accent);
+    }
     .tc-check {
       background: var(--surface); color: var(--ink); border: 2px solid var(--border);
       padding: 0.2rem 0.55rem; font-family: 'Space Mono', monospace; font-size: 0.66rem; font-weight: 700;
@@ -275,12 +280,14 @@
     }
     .tc-open {
       display: inline-flex; align-items: center; gap: 0.4rem;
-      background: var(--accent-2); color: var(--accent-2-ink);
-      border: 2.5px solid var(--border); box-shadow: 3px 3px 0 var(--border);
+      background: #111111; color: var(--accent);
+      border: 2.5px solid var(--border); box-shadow: 3px 3px 0 var(--accent-2);
       padding: 0.44rem 0.85rem; font-family: 'Space Mono', monospace; font-size: 0.73rem; font-weight: 800;
       text-decoration: none; transition: transform 90ms ease, background 110ms ease;
     }
-    .tc-open:hover { background: var(--accent); color: var(--accent-ink); transform: translate(-1px, -1px); }
+    .tc-open:hover { background: var(--accent); color: var(--accent-ink); box-shadow: 3px 3px 0 var(--border); transform: translate(-1px, -1px); }
+    body[data-theme="dark"] .tc-open { background: var(--accent); color: var(--accent-ink); box-shadow: 3px 3px 0 var(--accent-2); }
+    body[data-theme="dark"] .tc-open:hover { background: #ffffff; color: #111111; }
     .tc-open.pending {
       background: var(--bg); color: var(--ink-muted); box-shadow: none; border-style: dashed;
       pointer-events: none;

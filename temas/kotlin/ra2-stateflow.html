@@ -291,6 +291,115 @@
   <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../dam2-neobrutal.css" />
   <script src="../dam2-neobrutal.js" data-back="../../asignatura.html?id=kotlin" data-back-label="← VOLVER A KOTLIN (RA-2)" data-tag="KOTLIN · RA-2 · STATEFLOW VISUAL"></script>
+  <style>
+    /* ===== POLISH NEO-BRUTALISTA NATIVO PARA STATEFLOW RA-2 ===== */
+    .chunk { scroll-margin-top: 124px; }
+    .g2 > *, .g3 > *, .pipe > * { min-width: 0; }
+
+    .topbar { z-index: 40 !important; }
+    .brand { font-family: 'Archivo Black', sans-serif !important; }
+    .brand-dot {
+      border-radius: 0 !important; width: 14px !important; height: 14px !important;
+      background: var(--nb-accent) !important; border: 2.5px solid var(--nb-border) !important;
+      box-shadow: 2px 2px 0 var(--nb-accent-2) !important;
+    }
+    #prog-txt {
+      border-radius: 0 !important; background: #111111 !important; color: var(--nb-accent) !important;
+      border: 2px solid var(--nb-border) !important; font-weight: 800 !important;
+    }
+    .chip { border-radius: 0 !important; border: 2px solid var(--nb-border) !important; font-weight: 800 !important; }
+
+    .check-pill {
+      border-radius: 0 !important; border: 2.5px solid var(--nb-border) !important;
+      background: var(--nb-surface-alt) !important; color: var(--nb-ink) !important;
+      box-shadow: 3px 3px 0 var(--nb-border) !important; font-family: 'Space Mono', monospace !important; font-weight: 700 !important;
+    }
+    .check-pill:hover { background: var(--nb-accent) !important; color: #111111 !important; transform: translate(-1px, -1px); }
+    .check-pill.is-done {
+      background: var(--nb-accent) !important; color: #111111 !important;
+      border-color: var(--nb-border) !important; box-shadow: 3px 3px 0 var(--nb-accent-2) !important; font-weight: 800 !important;
+    }
+    .chunk.is-done { box-shadow: 6px 6px 0 var(--nb-accent) !important; }
+
+    .visual-box {
+      border-radius: 0 !important; background: #111114 !important;
+      border: 3px solid var(--nb-border) !important; box-shadow: 5px 5px 0 var(--nb-accent) !important;
+    }
+    .card-sm {
+      border-radius: 0 !important; border: 2.5px solid var(--nb-border) !important;
+      box-shadow: 4px 4px 0 var(--nb-border) !important; background: var(--nb-surface-alt) !important;
+    }
+    .card-sm.c-kotlin { border-top: 5px solid var(--kotlin) !important; }
+    .card-sm.c-java { border-top: 5px solid var(--java) !important; }
+    .card-sm.c-bridge { border-top: 5px solid var(--bridge) !important; }
+    .card-sm.c-accent { border-top: 5px solid var(--accent) !important; }
+    .card-sm.c-danger { border-top: 5px solid var(--danger) !important; }
+
+    .lab {
+      border-radius: 0 !important; border: 3px solid var(--nb-border) !important;
+      box-shadow: 5px 5px 0 var(--nb-border) !important; background: var(--nb-surface-alt) !important;
+    }
+    .btn.warn {
+      background: #ffd60a !important; color: #111111 !important; border-color: var(--nb-border) !important;
+    }
+    .btn.danger {
+      background: #ff4d1c !important; color: #ffffff !important; border-color: var(--nb-border) !important;
+    }
+    .btn.warn:hover, .btn.danger:hover {
+      background: var(--nb-accent) !important; color: #111111 !important;
+    }
+
+    .p-node {
+      border-radius: 0 !important; border: 2.5px solid var(--nb-border) !important;
+      background: var(--nb-surface) !important; box-shadow: 3px 3px 0 var(--nb-border) !important;
+    }
+    .p-node.lit {
+      background: var(--nb-accent) !important; color: #111111 !important;
+      border-color: var(--nb-border) !important; box-shadow: 4px 4px 0 var(--nb-accent-2) !important;
+    }
+    .p-node.lit .p-lbl, .p-node.lit .p-val, .p-node.lit .p-sub { color: #111111 !important; }
+    .p-node.lit code { background: #111111 !important; color: var(--nb-accent) !important; border-color: #111111 !important; }
+    .p-node.blocked {
+      background: #ff4d1c !important; color: #ffffff !important;
+      border-color: var(--nb-border) !important; box-shadow: 4px 4px 0 var(--nb-border) !important;
+    }
+    .p-node.blocked .p-lbl, .p-node.blocked .p-val, .p-node.blocked .p-sub { color: #ffffff !important; }
+    .p-node.paused {
+      background: #ffd60a !important; color: #111111 !important; opacity: 1 !important;
+      border-color: var(--nb-border) !important; box-shadow: 4px 4px 0 var(--nb-border) !important;
+    }
+    .p-node.paused .p-lbl, .p-node.paused .p-val, .p-node.paused .p-sub { color: #111111 !important; }
+    .sim-log {
+      border-radius: 0 !important; background: #111114 !important; color: #f4f4f5 !important;
+      border: 2.5px solid var(--nb-border) !important;
+    }
+
+    .code-win { border-radius: 0 !important; overflow: hidden; }
+    .code-bar .chip { background: #111114 !important; color: var(--nb-accent) !important; border-color: var(--nb-accent) !important; }
+    .code-win pre { font-size: 0.76rem !important; line-height: 1.54 !important; padding: 0.85rem 0.95rem !important; overflow-x: auto; }
+
+    .tbl-wrap {
+      border-radius: 0 !important; border: 3px solid var(--nb-border) !important;
+      box-shadow: 5px 5px 0 var(--nb-border) !important;
+    }
+    th, td { border-bottom: 2px solid var(--nb-border) !important; }
+    .alert {
+      border-radius: 0 !important; border: 2.5px solid var(--nb-border) !important;
+      border-left-width: 7px !important; box-shadow: 4px 4px 0 var(--nb-border) !important;
+    }
+
+    .q-card, .q-bar {
+      border-radius: 0 !important; border: 2.5px solid var(--nb-border) !important;
+      background: var(--nb-surface-alt) !important; box-shadow: 4px 4px 0 var(--nb-border) !important;
+    }
+    .q-opt {
+      border-radius: 0 !important; border: 2px solid var(--nb-border) !important;
+      background: var(--nb-surface) !important; color: var(--nb-ink) !important; font-weight: 600 !important;
+    }
+    .q-opt:hover:not(:disabled) { background: var(--nb-accent) !important; color: #111111 !important; }
+    .q-opt.correct { background: var(--nb-accent) !important; color: #111111 !important; border-color: var(--nb-border) !important; font-weight: 800 !important; }
+    .q-opt.wrong { background: #ff4d1c !important; color: #ffffff !important; border-color: var(--nb-border) !important; font-weight: 800 !important; }
+  </style>
 </head>
 <body>
   <header class="topbar">
@@ -331,37 +440,37 @@
       <div class="visual-box">
         <svg viewBox="0 0 820 190" style="width:100%;height:auto;display:block;" role="img" aria-label="Comparativa visual Flow, StateFlow y SharedFlow">
           <!-- Box 1: Cold Flow -->
-          <rect x="8" y="14" width="250" height="162" rx="14" fill="rgba(56,189,248,0.10)" stroke="#38bdf8" stroke-width="1.6"/>
-          <text x="133" y="42" text-anchor="middle" fill="#38bdf8" font-family="JetBrains Mono,monospace" font-size="13" font-weight="700">Flow (Frío)</text>
-          <text x="133" y="64" text-anchor="middle" fill="#cbd5e1" font-size="12">Como un grifo / tubería</text>
-          <rect x="34" y="84" width="44" height="28" rx="6" fill="#0f172a" stroke="#38bdf8"/>
-          <text x="56" y="102" text-anchor="middle" fill="#f8fafc" font-family="JetBrains Mono,monospace" font-size="12">1</text>
-          <text x="91" y="102" text-anchor="middle" fill="#38bdf8" font-size="14">→</text>
-          <rect x="104" y="84" width="44" height="28" rx="6" fill="#0f172a" stroke="#38bdf8"/>
-          <text x="126" y="102" text-anchor="middle" fill="#f8fafc" font-family="JetBrains Mono,monospace" font-size="12">2</text>
-          <text x="161" y="102" text-anchor="middle" fill="#38bdf8" font-size="14">→</text>
-          <rect x="174" y="84" width="58" height="28" rx="6" fill="#0f172a" stroke="#38bdf8"/>
-          <text x="203" y="102" text-anchor="middle" fill="#f8fafc" font-family="JetBrains Mono,monospace" font-size="12">fin</text>
-          <text x="133" y="142" text-anchor="middle" fill="#94a3b8" font-size="11">Solo empieza si alguien</text>
-          <text x="133" y="158" text-anchor="middle" fill="#94a3b8" font-size="11">llama a collect()</text>
+          <rect x="8" y="14" width="250" height="162" fill="#10212b" stroke="#38bdf8" stroke-width="2.5"/>
+          <text x="133" y="42" text-anchor="middle" fill="#38bdf8" font-family="JetBrains Mono,monospace" font-size="13" font-weight="800">FLOW (FRÍO)</text>
+          <text x="133" y="64" text-anchor="middle" fill="#ffffff" font-family="Space Grotesk,sans-serif" font-size="12.5" font-weight="600">Como un grifo / tubería</text>
+          <rect x="34" y="84" width="44" height="28" fill="#111114" stroke="#38bdf8" stroke-width="2"/>
+          <text x="56" y="103" text-anchor="middle" fill="#ffffff" font-family="JetBrains Mono,monospace" font-size="12" font-weight="700">1</text>
+          <text x="91" y="103" text-anchor="middle" fill="#38bdf8" font-size="14" font-weight="800">→</text>
+          <rect x="104" y="84" width="44" height="28" fill="#111114" stroke="#38bdf8" stroke-width="2"/>
+          <text x="126" y="103" text-anchor="middle" fill="#ffffff" font-family="JetBrains Mono,monospace" font-size="12" font-weight="700">2</text>
+          <text x="161" y="103" text-anchor="middle" fill="#38bdf8" font-size="14" font-weight="800">→</text>
+          <rect x="174" y="84" width="58" height="28" fill="#111114" stroke="#38bdf8" stroke-width="2"/>
+          <text x="203" y="103" text-anchor="middle" fill="#ffffff" font-family="JetBrains Mono,monospace" font-size="12" font-weight="700">fin</text>
+          <text x="133" y="142" text-anchor="middle" fill="#d4d4d8" font-family="JetBrains Mono,monospace" font-size="11">Solo empieza si alguien</text>
+          <text x="133" y="159" text-anchor="middle" fill="#d4d4d8" font-family="JetBrains Mono,monospace" font-size="11">llama a collect()</text>
 
           <!-- Box 2: StateFlow -->
-          <rect x="284" y="14" width="252" height="162" rx="14" fill="rgba(167,139,250,0.16)" stroke="#a78bfa" stroke-width="2.2"/>
-          <text x="410" y="42" text-anchor="middle" fill="#a78bfa" font-family="JetBrains Mono,monospace" font-size="13" font-weight="700">StateFlow (Caliente)</text>
-          <text x="410" y="64" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="600">Marcador electrónico</text>
-          <rect x="335" y="78" width="150" height="42" rx="10" fill="#070b16" stroke="#22c55e" stroke-width="2"/>
-          <text x="410" y="105" text-anchor="middle" fill="#22c55e" font-family="JetBrains Mono,monospace" font-size="20" font-weight="700">value = 42</text>
-          <text x="410" y="142" text-anchor="middle" fill="#cbd5e1" font-size="11">SIEMPRE tiene 1 valor inicial.</text>
-          <text x="410" y="158" text-anchor="middle" fill="#cbd5e1" font-size="11">Ignora repetidos (==)</text>
+          <rect x="284" y="14" width="252" height="162" fill="#1d1830" stroke="#c084fc" stroke-width="3"/>
+          <text x="410" y="42" text-anchor="middle" fill="#c084fc" font-family="JetBrains Mono,monospace" font-size="13" font-weight="800">STATEFLOW (CALIENTE)</text>
+          <text x="410" y="64" text-anchor="middle" fill="#ffffff" font-family="Space Grotesk,sans-serif" font-size="12.5" font-weight="700">Marcador electrónico</text>
+          <rect x="335" y="78" width="150" height="42" fill="#111114" stroke="#c6ff00" stroke-width="2.5"/>
+          <text x="410" y="105" text-anchor="middle" fill="#c6ff00" font-family="JetBrains Mono,monospace" font-size="19" font-weight="800">value = 42</text>
+          <text x="410" y="142" text-anchor="middle" fill="#e4e4e7" font-family="JetBrains Mono,monospace" font-size="11">SIEMPRE tiene 1 valor inicial</text>
+          <text x="410" y="159" text-anchor="middle" fill="#e4e4e7" font-family="JetBrains Mono,monospace" font-size="11">Ignora repetidos (==)</text>
 
           <!-- Box 3: SharedFlow -->
-          <rect x="562" y="14" width="250" height="162" rx="14" fill="rgba(245,158,11,0.10)" stroke="#f59e0b" stroke-width="1.6"/>
-          <text x="687" y="42" text-anchor="middle" fill="#f59e0b" font-family="JetBrains Mono,monospace" font-size="13" font-weight="700">SharedFlow (Caliente)</text>
-          <text x="687" y="64" text-anchor="middle" fill="#cbd5e1" font-size="12">Altavoz / Radio</text>
-          <rect x="595" y="84" width="184" height="30" rx="15" fill="#0f172a" stroke="#f59e0b"/>
-          <text x="687" y="103" text-anchor="middle" fill="#fbbf24" font-family="JetBrains Mono,monospace" font-size="11">"Emitido en vivo"</text>
-          <text x="687" y="142" text-anchor="middle" fill="#94a3b8" font-size="11">Difusión a múltiples lectores</text>
-          <text x="687" y="158" text-anchor="middle" fill="#94a3b8" font-size="11">(para UI events usa UiState)</text>
+          <rect x="562" y="14" width="250" height="162" fill="#261f12" stroke="#ffd60a" stroke-width="2.5"/>
+          <text x="687" y="42" text-anchor="middle" fill="#ffd60a" font-family="JetBrains Mono,monospace" font-size="13" font-weight="800">SHAREDFLOW (CALIENTE)</text>
+          <text x="687" y="64" text-anchor="middle" fill="#ffffff" font-family="Space Grotesk,sans-serif" font-size="12.5" font-weight="600">Altavoz / Radio</text>
+          <rect x="595" y="84" width="184" height="30" fill="#111114" stroke="#ffd60a" stroke-width="2"/>
+          <text x="687" y="103" text-anchor="middle" fill="#ffd60a" font-family="JetBrains Mono,monospace" font-size="11.5" font-weight="700">"Emitido en vivo"</text>
+          <text x="687" y="142" text-anchor="middle" fill="#d4d4d8" font-family="JetBrains Mono,monospace" font-size="11">Difusión a varios lectores</text>
+          <text x="687" y="159" text-anchor="middle" fill="#d4d4d8" font-family="JetBrains Mono,monospace" font-size="11">(para UI events usa UiState)</text>
         </svg>
       </div>
 
