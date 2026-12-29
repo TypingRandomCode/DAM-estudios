@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PSP · RA-2 — Guía Interactiva Multihilo (Thread, JMM, synchronized, Semaphore, Executors y jstack)</title>
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg?v=2" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../dam2-neobrutal.css" />
+  <script src="../dam2-neobrutal.js" data-back="../../asignatura.html?id=psp" data-back-label="← VOLVER A PSP (RA-2)" data-tag="PSP · RA-2 · MULTIHILO JAVA 21"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html { font-size: 16px; scroll-behavior: smooth; }
+    body { margin: 0; line-height: 1.6; min-height: 100vh; }
+    button, input, select { font-family: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 3px solid var(--nb-accent-2); outline-offset: 2px; }
+
+    .app-frame { display: grid; grid-template-columns: 276px minmax(0, 1fr); min-height: calc(100vh - 46px); }
+    body.focus-mode .app-frame { grid-template-columns: minmax(0, 1fr); }
+    body.focus-mode .rail { display: none; }
+    body.focus-mode .stage-inner { max-width: 900px; }
+
+    .rail {
+      position: sticky; top: 46px; height: calc(100vh - 46px); overflow-y: auto;
+      padding: 1.1rem 0.95rem 1.5rem; display: flex; flex-direction: column; gap: 1rem; z-index: 30;
+    }
+    .rail-brand { display: flex; align-items: center; gap: 0.65rem; padding: 0.3rem; }
+    .rail-logo {
+      width: 38px; height: 38px; display: grid; place-items: center;
+      background: var(--nb-accent); color: #111111; border: 2.5px solid var(--nb-border);
+      box-shadow: 3px 3px 0 var(--nb-accent-2); font-family: 'Archivo Black', sans-serif; font-size: 0.88rem;
+    }
+    .rail-title { font-family: 'Archivo Black', sans-serif; font-size: 0.92rem; line-height: 1.1; }
+    .rail-sub { font-family: 'Space Mono', monospace; font-size: 0.67rem; color: var(--text-muted); }
+
+    .xp-card {
+      background: var(--nb-surface-alt); border: 2.5px solid var(--nb-border); box-shadow: 4px 4px 0 var(--nb-border);
+      padding: 0.75rem; display: flex; flex-direction: column; gap: 0.45rem;
+    }
+    .xp-top { display: flex; justify-content: space-between; align-items: baseline; font-family: 'Space Mono', monospace; font-weight: 800; font-size: 0.78rem; }
+    .xp-bar { height: 12px; border: 2px solid var(--nb-border); background: var(--nb-bg); overflow: hidden; }
+    .xp-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--nb-accent-2), var(--nb-accent)); transition: width 260ms ease; }
+    .xp-sub { font-family: 'Space Mono', monospace; font-size: 0.66rem; color: var(--text-muted); }
+
+    .rail-label { font-family: 'Space Mono', monospace; font-size: 0.66rem; font-weight: 800; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.35rem; }
+    .nav-list { display: flex; flex-direction: column; gap: 0.34rem; }
+    .nav-item {
+      width: 100%; display: flex; align-items: center; gap: 0.55rem; padding: 0.48rem 0.6rem;
+      background: transparent; color: var(--text); text-align: left; font-size: 0.82rem; font-weight: 700;
+      transition: transform 90ms ease;
+    }
+    .nav-badge {
+      width: 24px; height: 24px; flex-shrink: 0; display: grid; place-items: center;
+      background: var(--nb-ink); color: var(--nb-accent); font-family: 'Space Mono', monospace; font-size: 0.7rem; font-weight: 800;
+    }
+    .nav-text { flex: 1; min-width: 0; line-height: 1.2; }
+    .nav-stat { font-family: 'Space Mono', monospace; font-size: 0.66rem; opacity: 0.8; }
+
+    .main-col { min-width: 0; display: flex; flex-direction: column; }
+    .topbar {
+      position: sticky; top: 46px; z-index: 25;
+      padding: 0.62rem 1.2rem; display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap;
+    }
+    .search-box { position: relative; flex: 1; min-width: 210px; max-width: 440px; }
+    .search-box input { width: 100%; padding: 0.46rem 0.75rem; font-size: 0.84rem; font-weight: 600; }
+    .search-results {
+      position: absolute; top: calc(100% + 6px); left: 0; right: 0; max-height: 300px; overflow-y: auto;
+      background: var(--nb-surface); border: 2.5px solid var(--nb-border); box-shadow: 6px 6px 0 var(--nb-border);
+      display: none; z-index: 60;
+    }
+    .search-results.open { display: block; }
+    .search-hit {
+      width: 100%; text-align: left; padding: 0.55rem 0.75rem; background: transparent; color: var(--text);
+      border: 0; border-bottom: 1.5px solid var(--nb-border); display: flex; justify-content: space-between; gap: 0.5rem; font-size: 0.8rem;
+    }
+    .search-hit:hover { background: var(--nb-accent); color: #111111; }
+
+    .tb-actions { display: flex; align-items: center; gap: 0.45rem; margin-left: auto; flex-wrap: wrap; }
+    .pill-btn {
+      padding: 0.36rem 0.68rem; font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 800;
+      text-transform: uppercase; background: var(--nb-surface); color: var(--nb-ink);
+    }
+    .pill-btn.running { background: var(--nb-accent-2) !important; color: #ffffff !important; }
+
+    .stage { padding: 1.5rem 1.35rem 4rem; }
+    .stage-inner { max-width: 1020px; margin: 0 auto; }
+    .view { display: none; animation: fadeIn 180ms ease; }
+    .view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .hero-panel { padding: 1.7rem 1.85rem; margin-bottom: 1.4rem; }
+    .hero-panel h1 { margin: 0.45rem 0 0.55rem; font-size: clamp(1.55rem, 3.1vw, 2.3rem); line-height: 1.05; }
+    .hero-panel p { margin: 0; font-size: 0.96rem; max-width: 68ch; }
+    .chips { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+    .chip { padding: 0.18rem 0.55rem; font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 800; }
+
+    .bento { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 1rem; margin-top: 1.2rem; }
+    .bento-card { padding: 1.15rem; display: flex; flex-direction: column; gap: 0.5rem; text-align: left; color: var(--text); }
+    .bento-card h3 { margin: 0; font-family: 'Archivo Black', sans-serif; font-size: 1.02rem; }
+    .bento-card p { margin: 0; font-size: 0.85rem; color: var(--text-soft); flex: 1; }
+    .bento-foot { display: flex; justify-content: space-between; align-items: center; font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 800; margin-top: 0.4rem; }
+
+    .chunk { padding: 1.35rem 1.45rem; margin-bottom: 1.2rem; }
+    .chunk-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.8rem; flex-wrap: wrap; margin-bottom: 0.8rem; }
+    .chunk-kicker { font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 800; text-transform: uppercase; color: var(--text-muted); display: block; }
+    .chunk-title { margin: 0.15rem 0 0; font-size: 1.22rem; line-height: 1.15; }
+    .done-btn {
+      padding: 0.34rem 0.68rem; font-family: 'Space Mono', monospace; font-size: 0.7rem; font-weight: 800;
+      background: var(--nb-surface-alt); color: var(--nb-ink); border: 2px solid var(--nb-border); box-shadow: 2px 2px 0 var(--nb-border);
+    }
+    .done-btn.is-done { background: var(--nb-accent); color: #111111; }
+
+    .g2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 0.9rem; margin: 0.75rem 0; }
+    .g3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.8rem; margin: 0.75rem 0; }
+    .card-sm { padding: 0.95rem 1rem; }
+    .card-sm h4 { margin: 0 0 0.35rem; font-family: 'Archivo Black', sans-serif; font-size: 0.94rem; }
+    .card-sm p, .card-sm li { margin: 0; font-size: 0.86rem; color: var(--text-soft); }
+    .card-sm ul { margin: 0.35rem 0 0; padding-left: 1.1rem; }
+
+    .alert { padding: 0.85rem 1rem; margin: 0.85rem 0; font-size: 0.88rem; }
+    .alert strong { font-weight: 800; }
+
+    .code-win { margin: 0.85rem 0; overflow: hidden; }
+    .code-bar {
+      padding: 0.45rem 0.85rem; display: flex; justify-content: space-between; align-items: center;
+      font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 700; color: #f4f4f0;
+    }
+    .copy-btn {
+      padding: 0.2rem 0.55rem; background: var(--nb-accent); color: #111111;
+      border: 2px solid #000000; font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 800;
+    }
+    .code-win pre {
+      margin: 0; padding: 0.95rem 1rem; overflow-x: auto; font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem; line-height: 1.55; color: #f4f4f0;
+    }
+
+    .tbl-wrap { overflow-x: auto; margin: 0.85rem 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { padding: 0.58rem 0.72rem; text-align: left; border: 2px solid var(--nb-border); vertical-align: top; }
+
+    .lab { padding: 1.05rem; margin: 0.9rem 0; }
+    .lab-head { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.7rem; }
+    .lab-title { font-family: 'Space Mono', monospace; font-size: 0.74rem; font-weight: 800; text-transform: uppercase; background: #111111; color: var(--nb-accent); padding: 0.2rem 0.55rem; }
+    .lab-btns { display: flex; gap: 0.45rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+    .btn { padding: 0.42rem 0.78rem; font-size: 0.76rem; background: var(--nb-surface); color: var(--nb-ink); }
+    .lab-out {
+      padding: 0.9rem 1rem; background: #111111; color: #f4f4f0; border: 2.5px solid var(--nb-border);
+      font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; line-height: 1.55; white-space: pre-wrap;
+    }
+    .lab-out .hi { color: #c6ff00; font-weight: 700; }
+    .lab-out .err { color: #ff6b4a; font-weight: 700; }
+    .lab-out .ok { color: #4ade80; font-weight: 700; }
+    .lab-out .mut { color: #a1a1aa; }
+
+    .state-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 0.55rem; margin-bottom: 0.75rem; }
+    .st-node {
+      padding: 0.65rem 0.55rem; border: 2.5px solid var(--nb-border); background: var(--nb-surface);
+      text-align: center; font-family: 'Space Mono', monospace; font-size: 0.73rem; font-weight: 800;
+      transition: transform 140ms ease, background 140ms ease;
+    }
+    .st-node small { display: block; font-weight: 500; font-size: 0.63rem; color: var(--text-muted); margin-top: 0.18rem; }
+    .st-node.lit { background: var(--nb-accent); color: #111111; transform: translate(-2px, -2px); box-shadow: 4px 4px 0 var(--nb-border); }
+    .st-node.lit small { color: #111111; }
+    .st-node.lit-err { background: var(--nb-accent-2); color: #ffffff; transform: translate(-2px, -2px); box-shadow: 4px 4px 0 var(--nb-border); }
+    .st-node.lit-err small { color: #ffffff; }
+
+    .perm-row { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; margin-bottom: 0.7rem; }
+    .perm-slot {
+      padding: 0.45rem 0.75rem; border: 2.5px solid var(--nb-border); font-family: 'Space Mono', monospace;
+      font-size: 0.74rem; font-weight: 800; background: var(--nb-accent); color: #111111;
+    }
+    .perm-slot.used { background: #ffd60a; color: #111111; }
+    .perm-slot.leaked { background: #ff4500; color: #ffffff; }
+
+    .fc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.85rem; margin: 0.85rem 0; }
+    .fc { perspective: 900px; height: 158px; cursor: pointer; background: transparent; border: 0; padding: 0; text-align: left; }
+    .fc-inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 380ms cubic-bezier(.2,.8,.2,1); }
+    .fc.flipped .fc-inner { transform: rotateY(180deg); }
+    .fc-face {
+      position: absolute; inset: 0; backface-visibility: hidden; padding: 0.9rem;
+      display: flex; flex-direction: column; justify-content: space-between;
+      border: 2.5px solid var(--nb-border); box-shadow: 4px 4px 0 var(--nb-border);
+    }
+    .fc-front { background: var(--nb-surface); color: var(--nb-ink); }
+    .fc-back { background: #111111; color: #f4f4f0; transform: rotateY(180deg); }
+    .fc-tag { font-family: 'Space Mono', monospace; font-size: 0.64rem; font-weight: 800; text-transform: uppercase; opacity: 0.75; }
+    .fc-q { font-weight: 800; font-size: 0.88rem; line-height: 1.3; }
+    .fc-a { font-size: 0.82rem; line-height: 1.38; color: var(--nb-accent); font-weight: 700; }
+
+    .quiz-box { display: flex; flex-direction: column; gap: 0.85rem; margin-top: 0.7rem; }
+    .q-card { padding: 1rem; border: 2.5px solid var(--nb-border); background: var(--nb-surface); box-shadow: 4px 4px 0 var(--nb-border); }
+    .q-stem { font-weight: 800; font-size: 0.92rem; margin: 0 0 0.65rem; }
+    .q-opts { display: grid; gap: 0.45rem; }
+    .q-opt {
+      width: 100%; text-align: left; padding: 0.55rem 0.75rem; font-size: 0.84rem; font-weight: 600;
+      background: var(--nb-surface-alt); color: var(--nb-ink); border: 2px solid var(--nb-border);
+    }
+    .q-opt:hover:not(:disabled) { background: var(--nb-accent); color: #111111; }
+    .q-opt.ok { background: #c6ff00 !important; color: #111111 !important; font-weight: 800; }
+    .q-opt.bad { background: #ff4500 !important; color: #ffffff !important; }
+    .q-fb { margin-top: 0.55rem; font-size: 0.82rem; font-weight: 700; display: none; padding: 0.48rem 0.65rem; border-left: 4px solid var(--nb-border); background: var(--nb-surface-alt); }
+    .q-fb.show { display: block; }
+
+    .mod-footer { display: flex; justify-content: space-between; align-items: center; gap: 0.7rem; flex-wrap: wrap; margin-top: 1.4rem; padding-top: 1rem; border-top: 2.5px solid var(--nb-border); }
+    .mob-menu-btn { display: none; }
+    .sr-ref { font-size: 0.76rem; color: var(--text-muted); margin-top: 0.75rem; border-top: 1.5px dashed var(--nb-border); padding-top: 0.55rem; }
+    .sr-ref a { color: inherit; font-weight: 700; }
+
+    @media (max-width: 900px) {
+      .app-frame { grid-template-columns: 1fr; }
+      .rail { position: fixed; left: 0; top: 46px; bottom: 0; width: 280px; transform: translateX(-105%); transition: transform 180ms ease; z-index: 60; }
+      .rail.open { transform: translateX(0); }
+      .mob-menu-btn { display: inline-flex; }
+      .stage { padding: 1rem 0.85rem 3.5rem; }
+      .hero-panel { padding: 1.2rem; }
+      .chunk { padding: 1.05rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-frame">
+    <aside class="rail" id="rail" aria-label="Navegación de módulos PSP RA-2">
+      <div class="rail-brand">
+        <div class="rail-logo">UT2</div>
+        <div>
+          <div class="rail-title">PSP · RA-2</div>
+          <div class="rail-sub">MULTIHILO · JAVA 21</div>
+        </div>
+      </div>
+
+      <div class="xp-card">
+        <div class="xp-top"><span>PROGRESO RA-2</span><span id="xp-val">0 XP</span></div>
+        <div class="xp-bar"><div class="xp-fill" id="xp-fill"></div></div>
+        <div class="xp-sub" id="xp-sub">0 de 24 bloques dominados</div>
+      </div>
+
+      <div>
+        <div class="rail-label">Mapa de Módulos (0–7)</div>
+        <div class="nav-list">
+          <button class="nav-item active" data-view="home" type="button"><span class="nav-badge">0</span><span class="nav-text">Panel Bento RA-2</span></button>
+          <button class="nav-item" data-view="m1" type="button"><span class="nav-badge">1</span><span class="nav-text">Hilos, Ciclo y 6 Estados</span><span class="nav-stat" data-stat="m1">0/4</span></button>
+          <button class="nav-item" data-view="m2" type="button"><span class="nav-badge">2</span><span class="nav-text">Problemas, JMM y volatile</span><span class="nav-stat" data-stat="m2">0/4</span></button>
+          <button class="nav-item" data-view="m3" type="button"><span class="nav-badge">3</span><span class="nav-text">Monitores, wait y Deadlock</span><span class="nav-stat" data-stat="m3">0/4</span></button>
+          <button class="nav-item" data-view="m4" type="button"><span class="nav-badge">4</span><span class="nav-text">Semaphore y Colecciones</span><span class="nav-stat" data-stat="m4">0/4</span></button>
+          <button class="nav-item" data-view="m5" type="button"><span class="nav-badge">5</span><span class="nav-text">Executors, Future y Timer</span><span class="nav-stat" data-stat="m5">0/4</span></button>
+          <button class="nav-item" data-view="m6" type="button"><span class="nav-badge">6</span><span class="nav-text">jstack y Auditoría Real</span><span class="nav-stat" data-stat="m6">0/4</span></button>
+          <button class="nav-item" data-view="m7" type="button"><span class="nav-badge">7</span><span class="nav-text">Guía Decisión + Examen 20 Q</span></button>
+        </div>
+      </div>
+
+      <div style="margin-top:auto;">
+        <a class="btn primary" href="./ra2-ejercicios.html" style="display:block;text-align:center;text-decoration:none;width:100%;">IR A 20 EJERCICIOS →</a>
+      </div>
+    </aside>
+
+    <div class="main-col">
+      <header class="topbar">
+        <button class="pill-btn mob-menu-btn" id="btn-menu" type="button">☰ TEMAS</button>
+        <div class="search-box">
+          <input id="search-input" type="search" placeholder="Buscar en RA-2 (atajo /): volatile, Semaphore, jstack, deadlock, Future, Exchanger..." autocomplete="off" />
+          <div class="search-results" id="search-results"></div>
+        </div>
+        <div class="tb-actions">
+          <button class="pill-btn" id="btn-pomo" type="button" title="Sprint TDAH 10 min (doble clic reinicia)">⏱ <span id="pomo-txt">10:00</span></button>
+          <button class="pill-btn" id="btn-focus" type="button">MODO FOCO</button>
+          <button class="pill-btn" id="btn-resume" type="button">REANUDAR</button>
+        </div>
+      </header>
+
+      <main class="stage">
+        <div class="stage-inner">
+
+          <!-- ==================== HOME ==================== -->
+          <section class="view active" id="view-home">
+            <div class="hero-panel">
+              <div class="chips">
+                <span class="chip">PSP · RA-2 · UT2 MULTIHILO</span>
+                <span class="chip">20 PROGRAMAS + TURNO ALMACÉN + ENTRADASYA</span>
+                <span class="chip">VERIFICADO JAVA 21 + JLS §17</span>
+              </div>
+              <h1>Programación Multihilo en Java sin muros de texto</h1>
+              <p>Todos los 20 programas de la unidad, las diapositivas y las dos prácticas reales de clase (<strong>Turno de Almacén</strong> y <strong>EntradasYa / MotorColega</strong>) condensados en <strong>7 módulos con 6 simuladores en vivo</strong> y verificación oficial contra Oracle Java 21 Javadoc.</p>
+              <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:1rem;">
+                <button class="btn primary" data-goto="m1" type="button">EMPEZAR POR MÓDULO 01 →</button>
+                <a class="btn" href="./ra2-ejercicios.html" style="text-decoration:none;">20 EJERCICIOS PROGRESIVOS</a>
+                <button class="btn" data-goto="m7" type="button">CHULETA + EXAMEN 20 Q</button>
+              </div>
+            </div>
+
+            <div class="bento">
+              <button class="bento-card" data-goto="m1" type="button">
+                <span class="chip">MÓDULO 01 · HILOS Y ESTADOS</span>
+                <h3>Thread, Runnable, start vs run y 6 Estados</h3>
+                <p>Analogía de los 4 ratones (18 s → 6 s), <code>join()</code>, interrupción cooperativa (<code>Thread.stop()</code> falla en JDK 20+), prioridades en Linux y simulador de <code>Thread.State</code>.</p>
+                <div class="bento-foot"><span>4 bloques · 1 sim</span><span data-stat="m1">0/4</span></div>
+              </button>
+              <button class="bento-card" data-goto="m2" type="button">
+                <span class="chip">MÓDULO 02 · PROBLEMAS Y JMM</span>
+                <h3>5 Fallos Concurrentes, volatile y Atomicidad</h3>
+                <p>Por qué <code>contador++</code> pierde incrementos (T2), visibilidad vs atomicidad (<code>volatile</code> vs <code>AtomicInteger</code>), <em>check-then-act</em> (T3) y simulador de carrera en vivo.</p>
+                <div class="bento-foot"><span>4 bloques · 1 sim</span><span data-stat="m2">0/4</span></div>
+              </button>
+              <button class="bento-card" data-goto="m3" type="button">
+                <span class="chip">MÓDULO 03 · MONITORES</span>
+                <h3>synchronized, wait()/notifyAll() y Deadlocks</h3>
+                <p>Cerrojos privados vs <code>this</code>, no meter cobros lentos dentro del candado, bucle <code>while</code> en <code>wait()</code> y simulador de Deadlock AB/BA de <code>MotorColega</code> (Caso C).</p>
+                <div class="bento-foot"><span>4 bloques · 1 sim</span><span data-stat="m3">0/4</span></div>
+              </button>
+              <button class="bento-card" data-goto="m4" type="button">
+                <span class="chip">MÓDULO 04 · JAVA.UTIL.CONCURRENT</span>
+                <h3>Semaphore, Exchanger y Colecciones Seguras</h3>
+                <p>Aforo N con <code>release()</code> en <code>finally</code> (T4 y EntradasYa), <code>Exchanger</code>, <code>CountDownLatch</code>, <code>ConcurrentLinkedQueue</code> vs <code>LinkedList</code> y simulador de fuga de permisos.</p>
+                <div class="bento-foot"><span>4 bloques · 1 sim</span><span data-stat="m4">0/4</span></div>
+              </button>
+              <button class="bento-card" data-goto="m5" type="button">
+                <span class="chip">MÓDULO 05 · EXECUTORS &amp; TIMER</span>
+                <h3>ExecutorService, Callable, Future y Virtual Threads</h3>
+                <p><code>Callable</code> + <code>Future.get(timeout)</code> + <code>cancel(true)</code>, <code>AutoCloseable</code> (Java 19+), <code>ScheduledExecutorService</code> vs <code>Timer</code> (sim Hito 3.4) y Virtual Threads (JEP 444).</p>
+                <div class="bento-foot"><span>4 bloques · 1 sim</span><span data-stat="m5">0/4</span></div>
+              </button>
+              <button class="bento-card" data-goto="m6" type="button">
+                <span class="chip">MÓDULO 06 · AUDITORÍA REAL</span>
+                <h3>jstack, ps -o nlwp, TurnoAlmacen y MotorColega</h3>
+                <p>Lectura de volcados de hilos (<code>BLOCKED</code> vs <code>WAITING (parking)</code>), diagnóstico completo de T1–T4 y los casos A/C + defectos ocultos de <code>MotorColega.java</code>.</p>
+                <div class="bento-foot"><span>4 bloques · 1 sim</span><span data-stat="m6">0/4</span></div>
+              </button>
+              <button class="bento-card" data-goto="m7" type="button">
+                <span class="chip">MÓDULO 07 · REPASO GLOBAL</span>
+                <h3>Guía de Decisión + Top 12 Trampas + Examen 20 Q</h3>
+                <p>Tabla rápida "¿qué herramienta uso?", los 12 errores que caen siempre en examen y simulacro mezclable de 20 preguntas con explicación inmediata.</p>
+                <div class="bento-foot"><span>Chuleta + Test 20 Q</span><span>ABRIR →</span></div>
+              </button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 1: HILOS, CICLO Y 6 ESTADOS ==================== -->
+          <section class="view" id="view-m1">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 01 · HILOS EN JAVA</span><span class="chip">Programas 1–6, 14–15, 19</span><span class="chip">~7 MIN</span></div>
+              <h1>Hilos, <code>Thread</code> vs <code>Runnable</code>, <code>join()</code> y los 6 Estados</h1>
+              <p>Un <strong>hilo</strong> vive dentro de un proceso y <strong>comparte su memoria</strong> (esa es su gran ventaja y la fuente de todos los errores). Como en el ejemplo de los 4 ratones (4 s + 5 s + 3 s + 6 s), pasar a multihilo reduce el tiempo total de <strong>18 s a 6 s</strong> (manda el más lento).</p>
+            </div>
+
+            <article class="chunk" data-block="m1:1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 1.1 · Creación y arranque</span><h2 class="chunk-title"><code>extends Thread</code> vs <code>implements Runnable</code> y la trampa <code>run()</code> vs <code>start()</code></h2></div>
+                <button class="done-btn" data-done="m1:1" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4><code>implements Runnable</code> (preferido)</h4>
+                  <ul>
+                    <li>Deja libre la única herencia de clase en Java.</li>
+                    <li>Permite lanzar <strong>varios <code>Thread</code> sobre el mismo objeto</strong> (compartiendo sus atributos, como <code>RatonSimple</code>).</li>
+                    <li>Con lambda (Java 8+): <code>new Thread(() -&gt; { ... }, "taquilla-1").start();</code> (¡con paréntesis <code>() -&gt;</code>!).</li>
+                  </ul>
+                </div>
+                <div class="card-sm">
+                  <h4><code>start()</code> vs <code>run()</code> (Error nº 1 en clase)</h4>
+                  <ul>
+                    <li><strong><code>h.start()</code>:</strong> crea un hilo nuevo del SO y hace que ESE hilo ejecute <code>run()</code>.</li>
+                    <li><strong><code>h.run()</code>:</strong> llamada normal en el hilo <code>main</code>. <strong>Compila y funciona</strong>, pero es secuencial (18 s en vez de 6 s — justo el fallo T1 de <code>TurnoAlmacen</code> y v0 de <code>MotorVentas</code>!).</li>
+                    <li>Llamar a <code>start()</code> dos veces sobre el mismo <code>Thread</code> lanza <strong><code>IllegalThreadStateException</code></strong>.</li>
+                  </ul>
+                </div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m1:2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 1.2 · Esperar, interrumpir y prioridades</span><h2 class="chunk-title"><code>join()</code>, <code>interrupt()</code>, <code>Thread.stop()</code> (JDK 20+) y <code>setPriority()</code></h2></div>
+                <button class="done-btn" data-done="m1:2" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="g3">
+                <div class="card-sm">
+                  <h4><code>hilo.join()</code></h4>
+                  <p>El hilo que llama espera a que <code>hilo</code> pase a <code>TERMINATED</code>. <strong>Ojo:</strong> nunca lo llames sobre el propio hilo actual (se espera a sí mismo para siempre). En T1 hay que lanzar TODOS los <code>start()</code> en un bucle y hacer <code>join()</code> en un <strong>segundo bucle</strong>.</p>
+                </div>
+                <div class="card-sm">
+                  <h4>Interrupción cooperativa</h4>
+                  <p><code>h.interrupt()</code> <strong>no mata el hilo</strong>: activa su bandera. Si está en <code>sleep()</code>/<code>wait()</code>/<code>join()</code>/<code>acquire()</code>, limpia la bandera y lanza <code>InterruptedException</code>. <strong>Buena práctica:</strong> si no terminas el hilo en el <code>catch</code>, restaura con <code>Thread.currentThread().interrupt()</code>. <strong>Desde JDK 20+, <code>Thread.stop()</code> lanza <code>UnsupportedOperationException</code>.</strong></p>
+                </div>
+                <div class="card-sm">
+                  <h4><code>Thread.setPriority()</code></h4>
+                  <p>Rango <code>1..10</code> (<code>MIN</code>/<code>NORM=5</code>/<code>MAX</code>). Es solo una <strong>sugerencia</strong> al planificador del SO. En Linux con HotSpot por defecto (<code>-XX:ThreadPriorityPolicy=0</code>), el SO la ignora sin <code>CAP_SYS_NICE</code>/root (por eso en <code>ExperimentoPrioridad</code> los dos grupos cuentan parecido).</p>
+                </div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m1:3">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 1.3 · Simulador interactivo (Programa 6)</span><h2 class="chunk-title">Los 6 Estados de <code>Thread.State</code> (<code>BLOCKED</code> vs <code>WAITING</code>)</h2></div>
+                <button class="done-btn" data-done="m1:3" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="lab">
+                <div class="lab-head"><span class="lab-title">SIMULADOR 1 · CICLO DE VIDA REAL DE UN HILO JAVA</span></div>
+                <div class="state-grid">
+                  <div class="st-node lit" id="ts-NEW">NEW<small>new Thread()</small></div>
+                  <div class="st-node" id="ts-RUNNABLE">RUNNABLE<small>CPU o cola</small></div>
+                  <div class="st-node" id="ts-BLOCKED">BLOCKED<small>Espera monitor</small></div>
+                  <div class="st-node" id="ts-WAITING">WAITING<small>wait / join / park</small></div>
+                  <div class="st-node" id="ts-TIMED_WAITING">TIMED_WAITING<small>sleep / get(t)</small></div>
+                  <div class="st-node" id="ts-TERMINATED">TERMINATED<small>Fin de run()</small></div>
+                </div>
+                <div class="lab-btns" id="ts-btns">
+                  <button class="btn primary" data-ts="new" type="button">new Thread(r)</button>
+                  <button class="btn" data-ts="start" type="button">h.start()</button>
+                  <button class="btn" data-ts="sleep" type="button">Thread.sleep(500)</button>
+                  <button class="btn" data-ts="sync" type="button">Entrar a synchronized ocupado</button>
+                  <button class="btn" data-ts="sem" type="button">Semaphore.acquire() sin permisos</button>
+                  <button class="btn" data-ts="end" type="button">Terminar run()</button>
+                </div>
+                <div class="lab-out" id="ts-out"></div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m1:4">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 1.4 · Recuerdo activo</span><h2 class="chunk-title">Flashcards 3D + Mini-Quiz Módulo 01</h2></div>
+                <button class="done-btn" data-done="m1:4" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="fc-grid">
+                <button class="fc" type="button"><div class="fc-inner"><div class="fc-face fc-front"><span class="fc-tag">Flashcard 1</span><div class="fc-q">¿Qué diferencia exacta hay entre BLOCKED y WAITING en Java?</div><span class="fc-tag">Toca para girar →</span></div><div class="fc-face fc-back"><span class="fc-tag">Respuesta</span><div class="fc-a">BLOCKED es EXCLUSIVO de esperar un monitor synchronized. WAITING es para wait(), join() o Semaphore.acquire() (LockSupport.park).</div></div></div></button>
+                <button class="fc" type="button"><div class="fc-inner"><div class="fc-face fc-front"><span class="fc-tag">Flashcard 2</span><div class="fc-q">¿Qué pasa en Java 21 si llamas a hilo.stop()?</div><span class="fc-tag">Toca para girar →</span></div><div class="fc-face fc-back"><span class="fc-tag">Respuesta</span><div class="fc-a">Desde JDK 20 (JDK-8289610) lanza siempre UnsupportedOperationException. Usa interrupt() cooperativo.</div></div></div></button>
+                <button class="fc" type="button"><div class="fc-inner"><div class="fc-face fc-front"><span class="fc-tag">Flashcard 3</span><div class="fc-q">¿Por qué no puedes hacer start() y join() dentro del mismo bucle for?</div><span class="fc-tag">Toca para girar →</span></div><div class="fc-face fc-back"><span class="fc-tag">Respuesta</span><div class="fc-a">Porque el hilo 1 terminaría antes de arrancar el hilo 2: perderías todo el paralelismo. Primero todos los start(), luego todos los join().</div></div></div></button>
+              </div>
+              <div class="quiz-box" id="quiz-m1"></div>
+              <div class="sr-ref">Fuentes verificadas: <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Thread.State.html" target="_blank" rel="noopener">Javadoc Thread.State (Java 21)</a> · <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Thread.html" target="_blank" rel="noopener">Javadoc Thread (Java 21)</a>.</div>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-goto="home" type="button">← Panel Bento</button>
+              <button class="btn primary" data-goto="m2" type="button">Siguiente: Problemas, JMM y volatile →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 2: PROBLEMAS, JMM Y VOLATILE ==================== -->
+          <section class="view" id="view-m2">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 02 · PROBLEMAS Y JMM</span><span class="chip">TurnoAlmacen T2 &amp; T3 · Programa 17</span><span class="chip">~7 MIN</span></div>
+              <h1>Los 5 Fallos Concurrentes, <code>volatile</code> y Atomicidad</h1>
+              <p><strong>Regla de oro de la UT2:</strong> <em>una ejecución correcta NO demuestra que el código concurrente sea correcto</em>. Un fallo de concurrencia depende del planificador y puede ocultarse 9 veces y explotar a la 10.ª.</p>
+            </div>
+
+            <article class="chunk" data-block="m2:1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 2.1 · Catálogo oficial</span><h2 class="chunk-title">Las 5 formas de que falle un programa concurrente</h2></div>
+                <button class="done-btn" data-done="m2:1" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Problema</th><th>Qué ocurre</th><th>Ejemplo real de clase</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>Condición de carrera</strong></td><td>El resultado depende de qué hilo llegue antes.</td><td>T2 (<code>paquetes++</code> en 8 escáneres) y <code>VariableCompartida</code> (da ~994.385 en vez de 1.000.000).</td></tr>
+                    <tr><td><strong>Condición deslizada</strong><br />(<em>check-then-act</em>)</td><td>La condición cambia entre comprobarla y actuar sobre ella.</td><td>T3 (<code>if (libres &gt; 0) { sleep(20); synchronized { libres--; } }</code> → quedan huecos en negativo!).</td></tr>
+                    <tr><td><strong>Inconsistencia de memoria</strong></td><td>Dos hilos ven valores distintos de la misma variable por cachés de CPU.</td><td><code>MotorColega</code>: <code>private boolean abierta = true;</code> sin <code>volatile</code> en el bucle del auditor.</td></tr>
+                    <tr><td><strong>Interbloqueo (Deadlock)</strong></td><td>Dos o más hilos se esperan mutuamente en ciclo y ninguno avanza.</td><td><code>MotorColega</code> Caso C: <code>stock→caja</code> vs <code>caja→stock</code>.</td></tr>
+                    <tr><td><strong>Inanición (Starvation)</strong></td><td>Un hilo nunca consigue acceso a la CPU o a un recurso.</td><td>Hilos con prioridad o semáforo injusto reteniendo siempre los permisos.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m2:2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 2.2 · Java Memory Model (JLS §17)</span><h2 class="chunk-title">Visibilidad (<code>volatile</code>) vs Atomicidad (<code>synchronized</code> / <code>AtomicInteger</code>)</h2></div>
+                <button class="done-btn" data-done="m2:2" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="g3">
+                <div class="card-sm">
+                  <h4><code>volatile</code> = SOLO visibilidad</h4>
+                  <p>Garantiza una relación <em>happens-before</em>: cualquier escritura es visible de inmediato para los demás hilos (sin caché desfasada). <strong>Ideal para banderas con 1 escritor</strong> (<code>volatile boolean abierta</code>). <strong>NO hace atómico <code>c++</code>!</strong></p>
+                </div>
+                <div class="card-sm">
+                  <h4><code>synchronized</code> = Visibilidad + Atomicidad</h4>
+                  <p>Solo un hilo entra en la sección crítica a la vez, y al salir publica todos los cambios a memoria principal. Sirve para operaciones compuestas como <em>comprobar + restar</em> en T3.</p>
+                </div>
+                <div class="card-sm">
+                  <h4><code>AtomicInteger</code> (CAS lock-free)</h4>
+                  <p>Usa instrucciones atómicas de CPU (<em>Compare-And-Swap</em>): <code>paquetes.incrementAndGet()</code> resuelve T2 sin cerrojos y mucho más rápido que sincronizar cada vuelta del bucle.</p>
+                </div>
+              </div>
+              <div class="code-win">
+                <div class="code-bar"><span>TurnoAlmacen · T3 Roto vs T3 Corregido (Check-then-Act atómico)</span><button class="copy-btn" type="button">Copiar</button></div>
+                <pre><code>// ✘ ROTO (T3 original): 8 hilos pasan el if(libres > 0) a la vez antes del sleep!
+if (libres > 0) { Thread.sleep(20); synchronized (this) { libres--; } return true; }
+
+// ✔ CORREGIDO: comprobación + reserva atómicas dentro del cerrojo; pago/sleep FUERA!
+boolean reservado;
+synchronized (this) {
+    if (libres > 0) { libres--; reservado = true; } else { reservado = false; }
+}
+if (reservado) Thread.sleep(20); // Trabajo lento fuera del monitor para no matar paralelismo
+return reservado;</code></pre>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m2:3">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 2.3 · Simulador interactivo</span><h2 class="chunk-title">Carrera en <code>paquetes++</code> y Condición Deslizada (T2 y T3)</h2></div>
+                <button class="done-btn" data-done="m2:3" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="lab">
+                <div class="lab-head"><span class="lab-title">SIMULADOR 2 · INTERCALADO DE 2 HILOS EN MEMORIA COMPARTIDA</span></div>
+                <div class="lab-btns" id="rc-btns">
+                  <button class="btn primary" data-rc="unsync" type="button">T2: paquetes++ sin protección</button>
+                  <button class="btn" data-rc="volatile" type="button">T2: volatile int paquetes; paquetes++</button>
+                  <button class="btn" data-rc="atomic" type="button">T2: AtomicInteger / synchronized</button>
+                  <button class="btn" data-rc="t3bad" type="button">T3: synchronized solo en libres--</button>
+                  <button class="btn" data-rc="t3ok" type="button">T3: if + libres-- juntos en synchronized</button>
+                </div>
+                <div class="lab-out" id="rc-out"></div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m2:4">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 2.4 · Comprueba lo aprendido</span><h2 class="chunk-title">Mini-Quiz Módulo 02</h2></div>
+                <button class="done-btn" data-done="m2:4" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="quiz-box" id="quiz-m2"></div>
+              <div class="sr-ref">Fuentes verificadas: <a href="https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html" target="_blank" rel="noopener">JLS SE 21 §17 Threads and Locks</a> · <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/atomic/AtomicInteger.html" target="_blank" rel="noopener">Javadoc AtomicInteger</a>.</div>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-goto="m1" type="button">← Módulo 01: Hilos y Estados</button>
+              <button class="btn primary" data-goto="m3" type="button">Siguiente: Monitores, wait() y Deadlock →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 3: SYNCHRONIZED, WAIT/NOTIFY Y DEADLOCKS ==================== -->
+          <section class="view" id="view-m3">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 03 · MONITORES Y DEADLOCK</span><span class="chip">Programa 18 · EntradasYa Hitos 1 &amp; 4</span><span class="chip">~8 MIN</span></div>
+              <h1><code>synchronized</code>, <code>wait()</code>/<code>notifyAll()</code> y Deadlocks</h1>
+              <p>Protege <strong>solo la sección crítica</strong>: si metes una operación lenta (como el cobro de la pasarela en <code>EntradasYa</code>) dentro de <code>synchronized</code>, destruyes el paralelismo y vuelves tu app secuencial.</p>
+            </div>
+
+            <article class="chunk" data-block="m3:1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 3.1 · Cerrojos intrínsecos</span><h2 class="chunk-title">Un monitor vs monitores privados y el peligro del cerrojo grande</h2></div>
+                <button class="done-btn" data-done="m3:1" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="g3">
+                <div class="card-sm">
+                  <h4>Método <code>synchronized</code></h4>
+                  <p>El monitor es <code>this</code> (o <code>MiClase.class</code> si es <code>static</code>). Dos métodos <code>synchronized</code> de la misma instancia se excluyen mutuamente.</p>
+                </div>
+                <div class="card-sm">
+                  <h4>Bloque <code>synchronized (lock)</code></h4>
+                  <p>Usa un cerrojo privado <code>private final Object lock = new Object();</code>. Permite delimitar las 3 líneas exactas y tener <strong>dos monitores independientes</strong> (Act. 2.8) para recursos sin relación.</p>
+                </div>
+                <div class="card-sm">
+                  <h4>Reentrancia y cerrojo grande</h4>
+                  <p><code>synchronized</code> es <strong>reentrante</strong> (un hilo puede entrar en otro bloque del mismo monitor sin autobloquearse). <strong>Nunca</strong> metas <code>pasarela.cobrar()</code> dentro de <code>synchronized</code> (Hito 1.5 EntradasYa).</p>
+                </div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m3:2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 3.2 · Coordinación (Programa 18 + Reto A)</span><h2 class="chunk-title"><code>wait()</code>, <code>notify()</code> y <code>notifyAll()</code>: siempre en <code>while</code></h2></div>
+                <button class="done-btn" data-done="m3:2" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="code-win">
+                <div class="code-bar"><span>Patrón oficial (JLS §17.2 + Reto A EntradasYa · Lista de espera)</span><button class="copy-btn" type="button">Copiar</button></div>
+                <pre><code>synchronized (stock) {
+    // OBLIGATORIO while (NUNCA if): protege contra despertares espurios
+    // y contra otra taquilla que robe la entrada liberada antes de despertar.
+    while (disponibles == 0 &amp;&amp; reservasPendientes &gt; 0) {
+        stock.wait(); // Libera temporalmente el monitor 'stock' y pasa a WAITING
+    }
+    if (disponibles &gt; 0) { disponibles--; reservasPendientes++; return true; }
+    return false;
+}
+// Al liberar una reserva o confirmar la última venta:
+synchronized (stock) {
+    disponibles++; reservasPendientes--;
+    stock.notifyAll(); // Despierta a TODOS (notify() puede dejar hilos colgados)
+}</code></pre>
+              </div>
+              <div class="alert">
+                <strong>3 reglas de examen sobre <code>wait()</code>:</strong> (1) Invocar <code>wait/notify/notifyAll</code> fuera de <code>synchronized(mismoObjeto)</code> lanza <strong><code>IllegalMonitorStateException</code></strong>. (2) <code>wait()</code> <strong>libera el monitor</strong>; <code>Thread.sleep()</code> <strong>NO lo libera</strong>. (3) Usa <strong><code>notifyAll()</code></strong> cuando hay varios hilos esperando condiciones distintas o múltiples consumidores.
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m3:3">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 3.3 · Simulador interactivo (MotorColega Caso C)</span><h2 class="chunk-title">Deadlock AB/BA en <code>MotorColega</code> vs Orden Global de Cerrojos</h2></div>
+                <button class="done-btn" data-done="m3:3" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="lab">
+                <div class="lab-head"><span class="lab-title">SIMULADOR 3 · INTERBLOQUEO DE MONITORES (CASO C)</span></div>
+                <div class="lab-btns" id="dl-btns">
+                  <button class="btn primary" data-dl="deadlock" type="button">✘ MotorColega (AB vs BA → DEADLOCK)</button>
+                  <button class="btn" data-dl="fixed" type="button">✔ Orden global (siempre stock → caja)</button>
+                </div>
+                <div class="lab-out" id="dl-out"></div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m3:4">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 3.4 · Comprueba lo aprendido</span><h2 class="chunk-title">Mini-Quiz Módulo 03</h2></div>
+                <button class="done-btn" data-done="m3:4" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="quiz-box" id="quiz-m3"></div>
+              <div class="sr-ref">Fuentes verificadas: <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#wait()" target="_blank" rel="noopener">Javadoc Object.wait() (Java 21)</a> · <a href="https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html#jls-17.2" target="_blank" rel="noopener">JLS SE 21 §17.2 Wait Sets</a>.</div>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-goto="m2" type="button">← Módulo 02: Problemas y JMM</button>
+              <button class="btn primary" data-goto="m4" type="button">Siguiente: Semáforos y Colecciones →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 4: SEMAPHORE, SINCRONIZADORES Y COLECCIONES ==================== -->
+          <section class="view" id="view-m4">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 04 · JAVA.UTIL.CONCURRENT</span><span class="chip">Programas 9–11, 20 · TurnoAlmacen T4 · EntradasYa H2</span><span class="chip">~7 MIN</span></div>
+              <h1><code>Semaphore</code>, <code>Exchanger</code> y Colecciones Concurrentes</h1>
+              <p>Mientras <code>synchronized</code> solo admite <strong>1 hilo</strong>, <strong><code>Semaphore(N)</code></strong> controla un aforo de <strong>N hilos simultáneos</strong> (muelles de carga, pasarela de pago, conexiones BD).</p>
+            </div>
+
+            <article class="chunk" data-block="m4:1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 4.1 · Semáforos y otros sincronizadores</span><h2 class="chunk-title"><code>Semaphore</code> (siempre <code>release()</code> en <code>finally</code>) y tabla de sincronizadores</h2></div>
+                <button class="done-btn" data-done="m4:1" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="code-win">
+                <div class="code-bar"><span>Patrón seguro de Semaphore (T4 TurnoAlmacen &amp; Hito 2.3 EntradasYa)</span><button class="copy-btn" type="button">Copiar</button></div>
+                <pre><code>// acquire() FUERA del try (si falla por InterruptedException, NO debemos hacer release()!)
+muelles.acquire();
+try {
+    // Sección con aforo limitado (ej. descargar camión o cobrar en pasarela)
+    descargarCamion();
+} finally {
+    muelles.release(); // SIEMPRE se ejecuta, incluso ante IllegalStateException o PagoRechazadoException
+}</code></pre>
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Sincronizador</th><th>Misión</th><th>Detalle clave oficial</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong><code>Semaphore(N[, fair])</code></strong></td><td>Aforo máximo de <code>N</code> hilos.</td><td>Los permisos <strong>no tienen propietario</strong>. <code>tryAcquire()</code> sin timeout hace <em>barging</em> (ignora <code>fair=true</code>; usa <code>tryAcquire(0, SECONDS)</code>).</td></tr>
+                    <tr><td><strong><code>Exchanger&lt;V&gt;</code></strong></td><td>Intercambio 1-a-1 entre 2 hilos.</td><td><code>exchange(dato)</code> bloquea hasta que llega la pareja (<code>TareaA/B</code> y Reto B facturación por lotes).</td></tr>
+                    <tr><td><strong><code>CountDownLatch(N)</code></strong></td><td>Espera a que terminen <code>N</code> eventos.</td><td>De <strong>un solo uso</strong> (no se reinicia): <code>countDown()</code> y <code>await()</code>.</td></tr>
+                    <tr><td><strong><code>CyclicBarrier(N)</code></strong></td><td>Todos los hilos se esperan en una barrera.</td><td><strong>Reutilizable</strong> en rondas sucesivas (ej. pasos de simulación).</td></tr>
+                    <tr><td><strong><code>Phaser</code></strong></td><td>Barrera dinámica por fases.</td><td>Permite registrar y dar de baja participantes sobre la marcha.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m4:2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 4.2 · Colecciones thread-safe (Programas 9–10)</span><h2 class="chunk-title">Adiós <code>ConcurrentModificationException</code>: qué colección elegir</h2></div>
+                <button class="done-btn" data-done="m4:2" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Clásica (NO segura)</th><th>Sustituto <code>java.util.concurrent</code></th><th>Matiz oficial Java 21</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>LinkedList</code> / <code>Queue</code></td><td><strong><code>ConcurrentLinkedQueue</code> / <code>Deque</code></strong></td><td><em>Lock-free</em>. <strong>Ojo:</strong> <code>size()</code> cuesta <code>O(n)</code>; usa <code>isEmpty()</code> y evita <code>null</code>.</td></tr>
+                    <tr><td><code>HashMap</code></td><td><strong><code>ConcurrentHashMap</code></strong></td><td>Operaciones atómicas (<code>compute</code>, <code>putIfAbsent</code>); <strong>prohíbe claves y valores <code>null</code></strong>.</td></tr>
+                    <tr><td><code>ArrayList</code> / <code>Set</code></td><td><strong><code>CopyOnWriteArrayList</code> / <code>Set</code></strong></td><td>Copia el array al escribir; iterador <em>snapshot</em> sin excepciones. Ideal solo con muchas lecturas y pocas escrituras.</td></tr>
+                    <tr><td>Productor–Consumidor</td><td><strong><code>LinkedBlockingQueue</code> / <code>ArrayBlockingQueue</code></strong></td><td><code>put()</code> bloquea si llena; <code>take()</code> bloquea si vacía (sin <code>wait/notify</code> manual). No admite <code>null</code>.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m4:3">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 4.3 · Simulador interactivo (T4 TurnoAlmacen + Caso A)</span><h2 class="chunk-title">Fuga de Permisos en <code>Semaphore(2)</code></h2></div>
+                <button class="done-btn" data-done="m4:3" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="lab">
+                <div class="lab-head"><span class="lab-title">SIMULADOR 4 · MUELLES DE CARGA (SEMAPHORE DE AFORO 2)</span></div>
+                <div class="perm-row" id="sem-slots">
+                  <div class="perm-slot">PERMISO 1: LIBRE</div>
+                  <div class="perm-slot">PERMISO 2: LIBRE</div>
+                </div>
+                <div class="lab-btns">
+                  <button class="btn" id="sem-ok" type="button">+ Camión sano (entra y sale)</button>
+                  <button class="btn primary" id="sem-leak" type="button">✘ Camión con palé dañado (SIN finally)</button>
+                  <button class="btn" id="sem-safe" type="button">✔ Camión con palé dañado (CON finally)</button>
+                  <button class="btn" id="sem-rst" type="button">Reiniciar semáforo</button>
+                </div>
+                <div class="lab-out" id="sem-out"></div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m4:4">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 4.4 · Comprueba lo aprendido</span><h2 class="chunk-title">Mini-Quiz Módulo 04</h2></div>
+                <button class="done-btn" data-done="m4:4" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="quiz-box" id="quiz-m4"></div>
+              <div class="sr-ref">Fuentes verificadas: <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/Semaphore.html" target="_blank" rel="noopener">Javadoc Semaphore</a> · <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ConcurrentLinkedQueue.html" target="_blank" rel="noopener">ConcurrentLinkedQueue</a> · <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/Exchanger.html" target="_blank" rel="noopener">Exchanger</a>.</div>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-goto="m3" type="button">← Módulo 03: Monitores</button>
+              <button class="btn primary" data-goto="m5" type="button">Siguiente: Executors, Future y Timer →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 5: EXECUTORS, CALLABLE, FUTURE Y TIMER ==================== -->
+          <section class="view" id="view-m5">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 05 · EXECUTORS Y PLANIFICACIÓN</span><span class="chip">Programas 7–8, 12–13 · EntradasYa H2 &amp; H3</span><span class="chip">~8 MIN</span></div>
+              <h1><code>ExecutorService</code>, <code>Callable</code>, <code>Future</code> y <code>ScheduledExecutorService</code></h1>
+              <p>Crear hilos a mano escala mal y <code>Runnable</code> no devuelve valores ni lanza excepciones comprobadas. La solución profesional es <strong><code>ExecutorService</code> + <code>Callable&lt;T&gt;</code> + <code>Future&lt;T&gt;</code></strong>.</p>
+            </div>
+
+            <article class="chunk" data-block="m5:1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 5.1 · Cobros asíncronos con caducidad (EntradasYa H2 &amp; H3)</span><h2 class="chunk-title"><code>Callable</code>, <code>Future.get(timeout)</code>, <code>ExecutionException</code> y cierre ordenado</h2></div>
+                <button class="done-btn" data-done="m5:1" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="code-win">
+                <div class="code-bar"><span>CobroConTimeout.java · Java 19–21 (AutoCloseable + cancel + cause)</span><button class="copy-btn" type="button">Copiar</button></div>
+                <pre><code>// Java 19+: ExecutorService implementa AutoCloseable (try-with-resources cierra al salir!)
+// Para cierre explícito con timeout usa la receta oficial: shutdown() -> awaitTermination() -> shutdownNow()
+Future&lt;Void&gt; f = poolCobros.submit(() -&gt; { pasarela.cobrar(cliente); return null; });
+try {
+    f.get(esc.caducidadMs, TimeUnit.MILLISECONDS); // Bloquea hasta resultado o timeout
+    confirmarVenta(cliente);
+} catch (TimeoutException te) {
+    f.cancel(true);     // Interrumpe de verdad el hilo que está dentro del sleep() del cobro!
+    devolverReserva();  // La entrada vuelve a estar disponible
+    caducados++;
+} catch (ExecutionException ee) {
+    // La excepción original de call() viene ENVUELTA dentro de ExecutionException!
+    if (ee.getCause() instanceof PagoRechazadoException) {
+        devolverReserva(); rechazados++;
+    } else throw new RuntimeException(ee.getCause());
+}</code></pre>
+              </div>
+              <div class="g2">
+                <div class="alert"><strong>Trampa de olvidar <code>shutdown()</code> (Hito 2.5):</strong> los hilos de un <code>ExecutorService</code> no son <em>daemon</em>: si no llamas a <code>shutdown()</code> (o <code>try-with-resources</code> en Java 19+), <strong>la JVM nunca termina</strong> al acabar <code>main()</code>.</div>
+                <div class="alert"><strong>Java 21 Virtual Threads (JEP 444):</strong> <code>Executors.newVirtualThreadPerTaskExecutor()</code> crea hilos ultraligeros (planificación <strong>M:N</strong> sobre <em>carrier threads</em>, no 1:1 LWPs del SO). Ideales para miles de tareas bloqueantes de E/S; <strong>no</strong> los metas en pools fijos ni uses <code>synchronized</code> largo bloqueando E/S (en Java 21 pinea el carrier).</div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m5:2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 5.2 · Programas 7–8 + EntradasYa Hito 3.4</span><h2 class="chunk-title"><code>Timer</code> vs <code>ScheduledExecutorService</code></h2></div>
+                <button class="done-btn" data-done="m5:2" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Característica</th><th><code>java.util.Timer</code> (legado)</th><th><code>ScheduledExecutorService</code> (recomendado)</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>Número de hilos</strong></td><td><strong>1 solo hilo</strong>: si una tarea tarda 800 ms, retrasa al panel de 500 ms.</td><td>Pool configurable (ej. <code>newScheduledThreadPool(2)</code>): las tareas no se estorban.</td></tr>
+                    <tr><td><strong>Excepción no capturada</strong></td><td>Mata el hilo del <code>Timer</code> y <strong>cancela todas las demás tareas</strong>.</td><td>Solo detiene esa tarea periódica; el resto del pool sigue vivo.</td></tr>
+                    <tr><td><strong>Reloj interno</strong></td><td><code>System.currentTimeMillis()</code> (sensible a cambios de hora NTP).</td><td><code>System.nanoTime()</code> (reloj monotónico inmune a saltos de reloj).</td></tr>
+                    <tr><td><strong>Cadencia fija</strong></td><td><code>schedule</code> / <code>scheduleAtFixedRate</code></td><td><strong><code>scheduleAtFixedRate</code></strong> (entre inicios) vs <strong><code>scheduleWithFixedDelay</code></strong> (pausa fija entre fin e inicio).</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m5:3">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 5.3 · Simulador interactivo (Hito 3.4 EntradasYa)</span><h2 class="chunk-title">Panel cada 500 ms + Tarea pesada de 800 ms: <code>Timer</code> vs Pool de 2 hilos</h2></div>
+                <button class="done-btn" data-done="m5:3" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="lab">
+                <div class="lab-head"><span class="lab-title">SIMULADOR 5 · EXPERIENCIA HITO 3.4 (ENTRADASYA)</span></div>
+                <div class="lab-btns" id="tm-btns">
+                  <button class="btn primary" data-tm="timer" type="button">Timer (1 único hilo)</button>
+                  <button class="btn" data-tm="sched" type="button">ScheduledExecutorService (2 hilos)</button>
+                  <button class="btn" data-tm="retoc" type="button">Reto C: trampa pool(aforo) + Future.get(t)</button>
+                </div>
+                <div class="lab-out" id="tm-out"></div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m5:4">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 5.4 · Comprueba lo aprendido</span><h2 class="chunk-title">Mini-Quiz Módulo 05</h2></div>
+                <button class="done-btn" data-done="m5:4" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="quiz-box" id="quiz-m5"></div>
+              <div class="sr-ref">Fuentes verificadas: <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ExecutorService.html" target="_blank" rel="noopener">Javadoc ExecutorService (Java 21)</a> · <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ScheduledExecutorService.html" target="_blank" rel="noopener">ScheduledExecutorService</a> · <a href="https://openjdk.org/jeps/444" target="_blank" rel="noopener">JEP 444 Virtual Threads</a>.</div>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-goto="m4" type="button">← Módulo 04: Semáforos y Colecciones</button>
+              <button class="btn primary" data-goto="m6" type="button">Siguiente: jstack y Auditoría Real →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 6: DIAGNÓSTICO JSTACK Y AUDITORÍA ==================== -->
+          <section class="view" id="view-m6">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 06 · AUDITORÍA Y JSTACK</span><span class="chip">TurnoAlmacen T1–T4 + MotorColega A &amp; C</span><span class="chip">~8 MIN</span></div>
+              <h1>Diagnóstico Real: <code>jstack</code>, <code>ps -o nlwp</code> y Autopsia de <code>MotorColega</code></h1>
+              <p>Cuando un programa multihilo se cuelga en producción, no adivines: <strong>saca un volcado de hilos</strong> con <code>jstack &lt;PID&gt;</code> (o <code>jcmd &lt;PID&gt; Thread.print</code>) y mira el estado exacto y qué cerrojo espera cada hilo.</p>
+            </div>
+
+            <article class="chunk" data-block="m6:1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 6.1 · Comandos obligatorios de campo</span><h2 class="chunk-title"><code>ps -o nlwp</code>, <code>top -H</code> y <code>jstack</code> en Linux</h2></div>
+                <button class="done-btn" data-done="m6:1" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Comando</th><th>Qué revela</th><th>Conexión práctica</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>ps -o pid,nlwp,stat,cmd -p &lt;PID&gt;</code></td><td>PID y <strong>NLWP</strong> (n.º de hilos nativos / <em>Light-Weight Processes</em> del SO).</td><td>En T1 antes de corregir ves 1 hilo de trabajo; tras usar <code>start()</code> ves subir NLWP en +4 durante la descarga.</td></tr>
+                    <tr><td><code>top -H -p &lt;PID&gt;</code></td><td>Una fila por hilo con su <strong>TID</strong> decimal y %CPU individual.</td><td>Convierte el TID a hexadecimal (<code>printf '%x\n' TID</code>) y búscalo como <code>nid=0x...</code> en <code>jstack</code>.</td></tr>
+                    <tr><td><code>jstack &lt;PID&gt;</code> / <code>jcmd &lt;PID&gt; Thread.print</code></td><td>Estado, monitor retenido (<code>locked</code>), monitor esperado (<code>waiting to lock</code>) y línea exacta del código.</td><td>Detecta ciclos <strong><code>Found one Java-level deadlock</code></strong> en monitores; en fuga de <code>Semaphore</code> solo muestra <code>WAITING (parking)</code>.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m6:2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 6.2 · Autopsia completa</span><h2 class="chunk-title">Resumen de los 4 fallos de <code>TurnoAlmacen</code> y los 6 de <code>MotorColega</code></h2></div>
+                <button class="done-btn" data-done="m6:2" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4>Práctica <code>TurnoAlmacen.java</code> (4/4)</h4>
+                  <ul>
+                    <li><strong>T1 Recepción:</strong> llamaba a <code>hilos[i].run()</code> (secuencial en <code>main</code>). Fix: bucle <code>start()</code> + segundo bucle <code>join()</code>.</li>
+                    <li><strong>T2 Recuento:</strong> <code>paquetes++</code> compartido sin sincronizar. Fix: <code>synchronized</code> o <code>AtomicInteger</code>.</li>
+                    <li><strong>T3 Reservas:</strong> <em>check-then-act</em> con <code>sleep(20)</code> entre <code>if(libres&gt;0)</code> y <code>synchronized{libres--}</code>. Fix: <code>if</code> y <code>libres--</code> juntos dentro de <code>synchronized</code>, <code>sleep</code> fuera.</li>
+                    <li><strong>T4 Muelles:</strong> <code>muelles.release()</code> fuera de <code>finally</code> → 2 excepciones roban los 2 permisos y el programa se cuelga. Fix: <code>acquire()</code> antes del <code>try</code> y <code>release()</code> en <code>finally</code>.</li>
+                  </ul>
+                </div>
+                <div class="card-sm">
+                  <h4>Auditoría <code>MotorColega.java</code> (Hito 4)</h4>
+                  <ul>
+                    <li><strong>Caso A (Cuelgue sin aviso JVM):</strong> <code>cupoPasarela.release()</code> fuera de <code>finally</code> → clientes con <code>PagoRechazadoException</code> agotan los permisos (taquillas en <code>WAITING (parking)</code>).</li>
+                    <li><strong>Caso C (Deadlock detectado por JVM):</strong> <code>registrarVenta()</code> toma <code>stock → caja</code> y <code>cuadrarCaja()</code> toma <code>caja → stock</code>.</li>
+                    <li><strong>4 defectos ocultos:</strong> (1) <code>if</code> en vez de <code>while</code> en <code>esperarEntrada()</code>; (2) <code>notify()</code> en vez de <code>notifyAll()</code>; (3) <code>boolean abierta</code> sin <code>volatile</code>; (4) <code>catch (InterruptedException)</code> vacío sin restaurar flag.</li>
+                  </ul>
+                </div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m6:3">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 6.3 · Simulador interactivo</span><h2 class="chunk-title">Inspector de Volcados <code>jstack</code> (Caso A vs Caso C vs Motor Sano)</h2></div>
+                <button class="done-btn" data-done="m6:3" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="lab">
+                <div class="lab-head"><span class="lab-title">SIMULADOR 6 · LECTURA REAL DE VOLCADOS JSTACK</span></div>
+                <div class="lab-btns" id="js-btns">
+                  <button class="btn primary" data-js="casoA" type="button">Caso A · Fuga Semaphore (WAITING)</button>
+                  <button class="btn" data-js="casoC" type="button">Caso C · Deadlock AB/BA (BLOCKED)</button>
+                  <button class="btn" data-js="sano" type="button">Motor sano · Cobro en curso (TIMED_WAITING)</button>
+                </div>
+                <div class="lab-out" id="js-out"></div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m6:4">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 6.4 · Comprueba lo aprendido</span><h2 class="chunk-title">Mini-Quiz Módulo 06</h2></div>
+                <button class="done-btn" data-done="m6:4" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="quiz-box" id="quiz-m6"></div>
+              <div class="sr-ref">Fuentes verificadas: <a href="https://docs.oracle.com/en/java/javase/21/docs/specs/man/jstack.html" target="_blank" rel="noopener">Manual jstack (JDK 21)</a> · <a href="https://docs.oracle.com/en/java/javase/21/docs/specs/man/jcmd.html" target="_blank" rel="noopener">Manual jcmd (JDK 21)</a>.</div>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-goto="m5" type="button">← Módulo 05: Executors y Timer</button>
+              <button class="btn primary" data-goto="m7" type="button">Ir a Guía de Decisión + Examen (20 Q) →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 7: CHULETA + EXAMEN GLOBAL 20 Q ==================== -->
+          <section class="view" id="view-m7">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 07 · REPASO GLOBAL RA-2</span><span class="chip">GUÍA DECISIÓN + TOP 12 TRAMPAS + 20 Q</span></div>
+              <h1>Guía de Decisión Multihilo + Examen Global (20 Preguntas)</h1>
+              <p>Antes del examen repasa qué herramienta elegir en cada situación, las 12 trampas clásicas y haz el simulacro mezclable de 20 preguntas.</p>
+            </div>
+
+            <article class="chunk">
+              <div class="chunk-head"><div><span class="chunk-kicker">Chuleta de bolsillo</span><h2 class="chunk-title">¿Qué herramienta uso? + Top 12 Trampas de Examen</h2></div></div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Necesito...</th><th>Herramienta en Java 21</th></tr></thead>
+                  <tbody>
+                    <tr><td>Esperar a que termine otro hilo</td><td><code>otroHilo.join()</code></td></tr>
+                    <tr><td>Solo 1 hilo a la vez en sección crítica (o <em>check-then-act</em>)</td><td><code>synchronized (cerrojoPrivado) { ... }</code></td></tr>
+                    <tr><td>Contador simple compartido sin cerrojos</td><td><code>AtomicInteger</code> (<code>incrementAndGet()</code>)</td></tr>
+                    <tr><td>Visibilidad de bandera con 1 solo escritor</td><td><code>volatile boolean</code></td></tr>
+                    <tr><td>Aforo limitado a <code>N</code> hilos simultáneos</td><td><code>Semaphore(N)</code> + <code>release()</code> en <code>finally</code></td></tr>
+                    <tr><td>Compartir colas, listas o mapas entre hilos</td><td><code>ConcurrentLinkedQueue</code>, <code>ConcurrentHashMap</code>, <code>BlockingQueue</code>, <code>CopyOnWriteArrayList</code></td></tr>
+                    <tr><td>Lanzar tareas con retorno, excepción o timeout</td><td><code>ExecutorService</code> + <code>Callable&lt;T&gt;</code> + <code>Future&lt;T&gt;</code> (+ <code>shutdown()</code> / <code>try-with-resources</code>)</td></tr>
+                    <tr><td>Tareas periódicas robustas</td><td><code>ScheduledExecutorService</code> (<code>scheduleAtFixedRate</code> / <code>scheduleWithFixedDelay</code>)</td></tr>
+                    <tr><td>Dormir esperando condición hasta que otro avise</td><td><code>while (!cond) lock.wait();</code> + <code>lock.notifyAll();</code> dentro de <code>synchronized(lock)</code></td></tr>
+                    <tr><td>Intercambio 1-a-1 entre 2 hilos</td><td><code>Exchanger&lt;T&gt;</code></td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="g2">
+                <div class="alert"><strong>1. <code>run()</code> vs <code>start()</code>:</strong> <code>run()</code> no crea hilo (corre en <code>main</code>); 2 <code>start()</code> en el mismo <code>Thread</code> → <code>IllegalThreadStateException</code>.</div>
+                <div class="alert"><strong>2. <code>Thread.stop()</code> en JDK 20+:</strong> lanza <code>UnsupportedOperationException</code> → usa <code>interrupt()</code> cooperativo.</div>
+                <div class="alert"><strong>3. <code>volatile</code> + <code>++</code>:</strong> <code>volatile</code> da visibilidad, NO atomicidad → sigue perdiendo incrementos.</div>
+                <div class="alert"><strong>4. Check-then-act:</strong> <code>synchronized</code> solo en <code>libres--</code> falla; engloba <code>if</code> + <code>libres--</code> juntos y saca <code>sleep/cobro</code> fuera.</div>
+                <div class="alert"><strong>5. Cerrojo gigante:</strong> meter <code>pasarela.cobrar()</code> en <code>synchronized</code> serializa todas las taquillas.</div>
+                <div class="alert"><strong>6. <code>wait()</code> fuera de <code>synchronized</code>:</strong> lanza <code>IllegalMonitorStateException</code>; úsalo siempre en <strong><code>while</code></strong>, nunca <code>if</code>.</div>
+                <div class="alert"><strong>7. <code>wait()</code> vs <code>sleep()</code>:</strong> <code>wait()</code> libera el monitor; <code>sleep()</code> NO libera el monitor.</div>
+                <div class="alert"><strong>8. <code>Semaphore.release()</code>:</strong> SIEMPRE en <code>finally</code> (con <code>acquire()</code> antes del <code>try</code>) para evitar fugas de permisos.</div>
+                <div class="alert"><strong>9. <code>jstack</code> Caso A vs Caso C:</strong> fuga de <code>Semaphore</code> = <code>WAITING (parking)</code> sin aviso de deadlock; monitores AB/BA = <code>BLOCKED</code> + <code>Found one Java-level deadlock</code>.</div>
+                <div class="alert"><strong>10. Olvidar <code>pool.shutdown()</code>:</strong> los hilos no-daemon mantienen la JVM viva eternamente.</div>
+                <div class="alert"><strong>11. <code>ExecutionException</code>:</strong> envuelve la excepción de <code>Callable.call()</code> → inspecciona <code>e.getCause()</code>.</div>
+                <div class="alert"><strong>12. <code>Timer</code> de 1 hilo:</strong> una tarea lenta retrasa a las demás y una <code>RuntimeException</code> mata el <code>Timer</code> entero → usa <code>ScheduledExecutorService</code>.</div>
+              </div>
+            </article>
+
+            <article class="chunk">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Simulacro completo · 20 Preguntas</span><h2 class="chunk-title">Examen Global PSP RA-2</h2></div>
+                <div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;">
+                  <span class="chip" id="exam-score">0 / 20</span>
+                  <button class="btn" id="exam-shuffle" type="button">Mezclar</button>
+                  <button class="btn primary" id="exam-reset" type="button">Reiniciar</button>
+                </div>
+              </div>
+              <div class="quiz-box" id="exam-container"></div>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-goto="m6" type="button">← Módulo 06: Auditoría y jstack</button>
+              <a class="btn primary" href="./ra2-ejercicios.html" style="text-decoration:none;">PRACTICAR 20 EJERCICIOS →</a>
+            </div>
+          </section>
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const STORE_KEY = 'dam2_psp_ra2_v1';
+      const load = () => { try { return JSON.parse(localStorage.getItem(STORE_KEY)) || { done: {}, lastView: 'home' }; } catch { return { done: {}, lastView: 'home' }; } };
+      const save = (s) => { try { localStorage.setItem(STORE_KEY, JSON.stringify(s)); } catch {} };
+      const state = load();
+
+      const views = Array.from(document.querySelectorAll('.view'));
+      const navItems = Array.from(document.querySelectorAll('.nav-item[data-view]'));
+      const rail = document.getElementById('rail');
+
+      function showView(id, scrollElId) {
+        const target = document.getElementById('view-' + id);
+        if (!target) return;
+        views.forEach(v => v.classList.toggle('active', v === target));
+        navItems.forEach(n => n.classList.toggle('active', n.dataset.view === id));
+        rail.classList.remove('open');
+        state.lastView = id;
+        save(state);
+        if (scrollElId) {
+          const el = document.getElementById(scrollElId);
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }
+
+      navItems.forEach(n => n.addEventListener('click', () => showView(n.dataset.view)));
+      document.querySelectorAll('[data-goto]').forEach(b => b.addEventListener('click', () => showView(b.dataset.goto)));
+      document.getElementById('btn-resume').addEventListener('click', () => showView(state.lastView && state.lastView !== 'home' ? state.lastView : 'm1'));
+      document.getElementById('btn-menu').addEventListener('click', () => rail.classList.toggle('open'));
+      document.getElementById('btn-focus').addEventListener('click', () => document.body.classList.toggle('focus-mode'));
+
+      const urlView = new URLSearchParams(window.location.search).get('view');
+      if (urlView && document.getElementById('view-' + urlView)) showView(urlView);
+
+      const doneBtns = Array.from(document.querySelectorAll('.done-btn[data-done]'));
+      function syncProgress() {
+        const total = doneBtns.length;
+        let count = 0;
+        const perMod = { m1: [0, 0], m2: [0, 0], m3: [0, 0], m4: [0, 0], m5: [0, 0], m6: [0, 0] };
+        doneBtns.forEach(b => {
+          const id = b.dataset.done, m = id.split(':')[0];
+          if (perMod[m]) perMod[m][1]++;
+          const ok = Boolean(state.done[id]);
+          b.classList.toggle('is-done', ok);
+          b.textContent = ok ? '[✓] DOMINADO' : '[ ] MARCAR DOMINADO';
+          if (ok) { count++; if (perMod[m]) perMod[m][0]++; }
+        });
+        Object.keys(perMod).forEach(m => {
+          document.querySelectorAll(`[data-stat="${m}"]`).forEach(st => { st.textContent = `${perMod[m][0]}/${perMod[m][1]}`; });
+        });
+        const pct = total ? Math.round((count / total) * 100) : 0;
+        document.getElementById('xp-val').textContent = `${count * 50} XP`;
+        document.getElementById('xp-fill').style.width = pct + '%';
+        document.getElementById('xp-sub').textContent = `${count} de ${total} bloques dominados (${pct}%)`;
+      }
+      doneBtns.forEach(b => b.addEventListener('click', () => { state.done[b.dataset.done] = !state.done[b.dataset.done]; save(state); syncProgress(); }));
+      syncProgress();
+
+      let secs = 600, pTimer = null;
+      const pomoBtn = document.getElementById('btn-pomo'), pomoTxt = document.getElementById('pomo-txt');
+      const drawPomo = () => { pomoTxt.textContent = `${String(Math.floor(secs / 60)).padStart(2, '0')}:${String(secs % 60).padStart(2, '0')}`; };
+      pomoBtn.addEventListener('click', () => {
+        if (pTimer) { clearInterval(pTimer); pTimer = null; pomoBtn.classList.remove('running'); }
+        else {
+          if (secs <= 0) secs = 600;
+          pomoBtn.classList.add('running');
+          pTimer = setInterval(() => { secs--; drawPomo(); if (secs <= 0) { clearInterval(pTimer); pTimer = null; pomoBtn.classList.remove('running'); pomoTxt.textContent = '¡LISTO!'; } }, 1000);
+        }
+      });
+      pomoBtn.addEventListener('dblclick', () => { clearInterval(pTimer); pTimer = null; secs = 600; pomoBtn.classList.remove('running'); drawPomo(); });
+
+      const searchIn = document.getElementById('search-input'), searchRes = document.getElementById('search-results');
+      const blocks = Array.from(document.querySelectorAll('.chunk[data-block]')).map((el, i) => {
+        if (!el.id) el.id = 'blk-' + i;
+        return { id: el.id, mod: el.dataset.block.split(':')[0], title: (el.querySelector('.chunk-title') || {}).textContent || '', text: el.textContent.toLowerCase() };
+      });
+      searchIn.addEventListener('input', () => {
+        const q = searchIn.value.trim().toLowerCase();
+        if (q.length < 2) { searchRes.classList.remove('open'); return; }
+        const hits = blocks.filter(b => b.text.includes(q)).slice(0, 8);
+        searchRes.innerHTML = hits.length
+          ? hits.map(h => `<button class="search-hit" data-m="${h.mod}" data-el="${h.id}" type="button"><span>${h.title}</span><strong>${h.mod.toUpperCase()}</strong></button>`).join('')
+          : '<div style="padding:0.6rem;font-size:0.78rem;">Sin resultados en RA-2</div>';
+        searchRes.classList.add('open');
+        searchRes.querySelectorAll('.search-hit').forEach(btn => btn.addEventListener('click', () => {
+          showView(btn.dataset.m, btn.dataset.el); searchRes.classList.remove('open'); searchIn.value = '';
+        }));
+      });
+      document.addEventListener('click', (e) => { if (!e.target.closest('.search-box')) searchRes.classList.remove('open'); });
+      const keyMap = ['home', 'm1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7'];
+      document.addEventListener('keydown', (e) => {
+        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) {
+          if (e.key === 'Escape') { document.activeElement.blur(); searchRes.classList.remove('open'); }
+          return;
+        }
+        if (e.key === '/') { e.preventDefault(); searchIn.focus(); }
+        if (/^[0-7]$/.test(e.key) && !e.ctrlKey && !e.altKey && !e.metaKey) showView(keyMap[Number(e.key)]);
+      });
+
+      document.querySelectorAll('.copy-btn').forEach(btn => btn.addEventListener('click', () => {
+        const pre = btn.closest('.code-win').querySelector('pre');
+        if (pre && navigator.clipboard) navigator.clipboard.writeText(pre.textContent).catch(() => {});
+        const old = btn.textContent; btn.textContent = '¡COPIADO!';
+        setTimeout(() => { btn.textContent = old; }, 1200);
+      }));
+      document.querySelectorAll('.fc').forEach(fc => fc.addEventListener('click', () => fc.classList.toggle('flipped')));
+
+      // ===== SIM 1: 6 ESTADOS THREAD.STATE =====
+      const tsNodes = ['NEW', 'RUNNABLE', 'BLOCKED', 'WAITING', 'TIMED_WAITING', 'TERMINATED'];
+      const tsMap = {
+        new: { st: 'NEW', err: false, txt: '<span class="hi">Estado: NEW</span> — El objeto Thread existe en el heap, pero aún NO existe hilo del SO hasta llamar a start().' },
+        start: { st: 'RUNNABLE', err: false, txt: '<span class="ok">Estado: RUNNABLE</span> — Hilo arrancado: está ejecutando código en un núcleo o esperando su turno en la cola del SO.' },
+        sleep: { st: 'TIMED_WAITING', err: false, txt: '<span class="hi">Estado: TIMED_WAITING</span> — Dormido con plazo (Thread.sleep, wait(t), join(t), Future.get(t)). Nota: sleep() NO libera monitores.' },
+        sync: { st: 'BLOCKED', err: true, txt: '<span class="err">Estado: BLOCKED</span> — EXCLUSIVO de esperar a adquirir un monitor intrínseco synchronized que posee otro hilo (en jstack: "waiting to lock").' },
+        sem: { st: 'WAITING', err: true, txt: '<span class="err">Estado: WAITING (parking)</span> — ¡Ojo! Semaphore.acquire(), wait() sin plazo, join() sin plazo y BlockingQueue.take() dejan el hilo en WAITING, NO en BLOCKED.' },
+        end: { st: 'TERMINATED', err: false, txt: '<span class="ok">Estado: TERMINATED</span> — run() ha finalizado (normal o por excepción). Volver a llamar start() lanza IllegalThreadStateException.' }
+      };
+      const tsOut = document.getElementById('ts-out');
+      const tsBtns = Array.from(document.querySelectorAll('#ts-btns .btn'));
+      function showTs(k) {
+        const d = tsMap[k];
+        tsNodes.forEach(s => {
+          const el = document.getElementById('ts-' + s);
+          el.classList.remove('lit', 'lit-err');
+          if (s === d.st) el.classList.add(d.err ? 'lit-err' : 'lit');
+        });
+        tsOut.innerHTML = d.txt;
+        tsBtns.forEach(b => b.classList.toggle('primary', b.dataset.ts === k));
+      }
+      tsBtns.forEach(b => b.addEventListener('click', () => showTs(b.dataset.ts)));
+      showTs('new');
+
+      // ===== SIM 2: CARRERA Y CHECK-THEN-ACT =====
+      const rcData = {
+        unsync: '<span class="err">T2 SIN PROTECCIÓN (paquetes = 100):</span>\n' +
+                '  Hilo-1 lee paquetes (100)  |  Hilo-2 lee paquetes (100)\n' +
+                '  Hilo-1 suma 100+1 = 101    |  Hilo-2 suma 100+1 = 101\n' +
+                '  Hilo-1 escribe 101         |  Hilo-2 sobrescribe 101\n' +
+                '  <span class="err">Resultado: 101 en vez de 102 → ¡SE PERDIÓ 1 PAQUETE!</span>',
+        volatile: '<span class="err">TRAMPA: volatile int paquetes; paquetes++;</span>\n' +
+                  '  volatile garantiza que ambos hilos leen el valor más reciente de RAM (visibilidad),\n' +
+                  '  PERO NO impide que Hilo-1 y Hilo-2 lean 100 a la vez antes de que ninguno escriba 101.\n' +
+                  '  <span class="err">Conclusión: volatile NUNCA hace atómico un ++.</span>',
+        atomic: '<span class="ok">SOLUCIÓN T2 (AtomicInteger.incrementAndGet() o synchronized):</span>\n' +
+                '  Con AtomicInteger: la CPU ejecuta CAS (Compare-And-Swap) de forma indivisible.\n' +
+                '  Hilo-1 pasa 100 → 101; Hilo-2 detecta cambio, reintenta y pasa 101 → 102.\n' +
+                '  <span class="ok">Resultado: 100 % exacto siempre (8 × lecturas) y sin cerrojos pesados.</span>',
+        t3bad: '<span class="err">T3 ROTO (3 huecos libres, 8 clientes):</span>\n' +
+               '  Los 8 hilos evalúan if (libres > 0) → TODOS ven 3 > 0 (true) antes de dormir 20 ms.\n' +
+               '  Luego entran de uno en uno al synchronized { libres--; } → 3→2→1→0→-1→-2→-3→-4→-5.\n' +
+               '  <span class="err">¡8 reservas concedidas para 3 huecos (libres = -5)! Condición deslizada clásica.</span>',
+        t3ok: '<span class="ok">T3 CORREGIDO (sección crítica completa, sleep FUERA):</span>\n' +
+              '  synchronized (this) { if (libres > 0) { libres--; ok = true; } }\n' +
+              '  Solo los 3 primeros ven libres > 0 y reservan (libres baja a 0).\n' +
+              '  Los otros 5 reciben false y no duermen. Los 3 ganadores hacen el pago/sleep EN PARALELO.\n' +
+              '  <span class="ok">Concedidas = 3 · Libres al final = 0 · Sin serializar el pago.</span>'
+      };
+      const rcOut = document.getElementById('rc-out');
+      const rcBtns = Array.from(document.querySelectorAll('#rc-btns .btn'));
+      function showRc(k) { rcOut.innerHTML = rcData[k]; rcBtns.forEach(b => b.classList.toggle('primary', b.dataset.rc === k)); }
+      rcBtns.forEach(b => b.addEventListener('click', () => showRc(b.dataset.rc)));
+      showRc('unsync');
+
+      // ===== SIM 3: DEADLOCK AB/BA =====
+      const dlData = {
+        deadlock: '<span class="err">MOTORCOLEGA CASO C (DEADLOCK DETECTADO POR LA JVM):</span>\n' +
+                  '  t=0 ms  Taquilla-1 entra en synchronized(stock)   [posee STOCK]\n' +
+                  '  t=0 ms  Auditor    entra en synchronized(caja)    [posee CAJA]\n' +
+                  '  t=20 ms Taquilla-1 pide synchronized(caja)        → <span class="err">BLOCKED (espera CAJA que tiene Auditor)</span>\n' +
+                  '  t=20 ms Auditor    pide synchronized(stock)       → <span class="err">BLOCKED (espera STOCK que tiene Taquilla-1)</span>\n' +
+                  '  <span class="err">CICLO AB / BA: ninguno soltará nunca su monitor. jstack imprime "Found one Java-level deadlock".</span>',
+        fixed: '<span class="ok">SOLUCIÓN POR ORDEN GLOBAL DE CERROJOS (SIEMPRE stock → caja):</span>\n' +
+               '  Cambiamos cuadrarCaja() para adquirir primero synchronized(stock) y después synchronized(caja).\n' +
+               '  t=0 ms  Taquilla-1 adquiere STOCK, luego CAJA → registra venta y libera ambos.\n' +
+               '  t=20 ms Auditor    adquiere STOCK, luego CAJA → cuadra caja y libera ambos.\n' +
+               '  <span class="ok">Al existir un orden total estricto (stock &lt; caja), un ciclo es matemáticamente IMPOSIBLE.</span>'
+      };
+      const dlOut = document.getElementById('dl-out');
+      const dlBtns = Array.from(document.querySelectorAll('#dl-btns .btn'));
+      function showDl(k) { dlOut.innerHTML = dlData[k]; dlBtns.forEach(b => b.classList.toggle('primary', b.dataset.dl === k)); }
+      dlBtns.forEach(b => b.addEventListener('click', () => showDl(b.dataset.dl)));
+      showDl('deadlock');
+
+      // ===== SIM 4: SEMAPHORE FUGA DE PERMISOS =====
+      let freeP = 2, leakedP = 0, waitingT = 0;
+      const semSlots = document.getElementById('sem-slots'), semOut = document.getElementById('sem-out');
+      function renderSem(msg) {
+        let html = '';
+        for (let i = 1; i <= 2; i++) {
+          if (i <= leakedP) html += `<div class="perm-slot leaked">PERMISO ${i}: FUGADO ✘</div>`;
+          else html += `<div class="perm-slot">PERMISO ${i}: LIBRE (${freeP}/2)</div>`;
+        }
+        semSlots.innerHTML = html;
+        semOut.innerHTML = msg;
+      }
+      document.getElementById('sem-ok').addEventListener('click', () => {
+        if (freeP === 0) {
+          waitingT++;
+          renderSem(`<span class="err">CUELGUE TOTAL:</span> 0 permisos libres (${leakedP} fugados). Camión bloqueado en <span class="err">WAITING (parking)</span> en muelles.acquire(). Total colgados: ${waitingT}. La JVM NO avisará de deadlock.`);
+        } else {
+          renderSem(`<span class="ok">Camión sano:</span> acquire() toma 1 permiso (${freeP - 1} libres), descarga 500 ms y release() lo devuelve (${freeP}/2 libres).`);
+        }
+      });
+      document.getElementById('sem-leak').addEventListener('click', () => {
+        if (freeP > 0) {
+          freeP--; leakedP++;
+          renderSem(`<span class="err">FUGA DE PERMISO (sin finally):</span> El camión hizo acquire(), lanzó IllegalStateException("palé dañado") y saltó al catch SIN ejecutar release(). Permisos restantes: <span class="hi">${freeP}/2</span>.` + (freeP === 0 ? '\n<span class="err">¡0 PERMISOS! El próximo camión quedará colgado para siempre.</span>' : ''));
+        } else {
+          waitingT++;
+          renderSem(`<span class="err">Ya no quedan permisos (0/2):</span> este camión también se queda aparcado en WAITING (parking). Colgados: ${waitingT}.`);
+        }
+      });
+      document.getElementById('sem-safe').addEventListener('click', () => {
+        if (freeP === 0) {
+          renderSem('<span class="err">Aún hay 0/2 permisos por fugas previas.</span> Pulsa Reiniciar semáforo para probar la versión segura con finally.');
+        } else {
+          renderSem(`<span class="ok">CON finally (CORREGIDO):</span> El camión lanzó IllegalStateException("palé dañado"), PERO el bloque finally ejecutó muelles.release() igualmente. Permisos intactos: <span class="ok">${freeP}/2</span>.`);
+        }
+      });
+      document.getElementById('sem-rst').addEventListener('click', () => {
+        freeP = 2; leakedP = 0; waitingT = 0;
+        renderSem('Semáforo reiniciado a <span class="ok">2 permisos disponibles</span>. Prueba a provocar 2 camiones dañados SIN finally y luego mete un camión sano.');
+      });
+      renderSem('Semáforo de muelles listo con <span class="ok">2 permisos</span>. Prueba el fallo T4 de TurnoAlmacen y Caso A de MotorColega.');
+
+      // ===== SIM 5: TIMER vs SCHEDULEDEXECUTORSERVICE =====
+      const tmData = {
+        timer: '<span class="err">java.util.Timer (1 ÚNICO HILO · Hito 3.4 EntradasYa):</span>\n' +
+               '  t =   500 ms  [Panel]       imprime estado (OK, 500 ms)\n' +
+               '  t =   600 ms  [TareaPesada] ocupa el ÚNICO hilo del Timer durante 800 ms...\n' +
+               '  t =  1000 ms  [Panel]       debería imprimirse aquí, PERO el hilo está ocupado!\n' +
+               '  t =  1400 ms  [Panel]       imprime con <span class="err">+400 ms de retraso</span> (periodo real = 900 ms!)\n' +
+               '  <span class="err">Además, si TareaPesada lanza una RuntimeException, el Timer muere y el Panel deja de existir.</span>',
+        sched: '<span class="ok">ScheduledExecutorService (Executors.newScheduledThreadPool(2)):</span>\n' +
+               '  t =   500 ms  [pool-thread-1 · Panel]       imprime estado (500 ms)\n' +
+               '  t =   600 ms  [pool-thread-2 · TareaPesada] corre en OTRO hilo (600 → 1400 ms)\n' +
+               '  t =  1000 ms  [pool-thread-1 · Panel]       imprime puntual a los <span class="ok">1000 ms</span> (periodo = 500 ms)\n' +
+               '  t =  1500 ms  [pool-thread-1 · Panel]       imprime puntual a los <span class="ok">1500 ms</span>\n' +
+               '  <span class="ok">Aislamiento total + reloj monotónico nanoTime() + shutdown() limpio.</span>',
+        retoc: '<span class="hi">RETO C (EntradasYa): ¿Basta newFixedThreadPool(aforo) + Future.get(timeout)?</span>\n' +
+               '  <span class="err">TRAMPA:</span> Cuando envías una tarea al pool de tamaño = aforo, el cronómetro de Future.get(timeout)\n' +
+               '  empieza a correr MIENTRAS la tarea aún espera en la cola del pool (antes de llamar a la pasarela).\n' +
+               '  → Un cliente puede "caducar" sin haber empezado a cobrar jamás!\n' +
+               '  <span class="ok">Con Semaphore(aforo) + acquire() ANTES de lanzar el cobro y medir la caducidad, el timeout mide solo el cobro real.</span>'
+      };
+      const tmOut = document.getElementById('tm-out');
+      const tmBtns = Array.from(document.querySelectorAll('#tm-btns .btn'));
+      function showTm(k) { tmOut.innerHTML = tmData[k]; tmBtns.forEach(b => b.classList.toggle('primary', b.dataset.tm === k)); }
+      tmBtns.forEach(b => b.addEventListener('click', () => showTm(b.dataset.tm)));
+      showTm('timer');
+
+      // ===== SIM 6: JSTACK INSPECTOR =====
+      const jsData = {
+        casoA: '<span class="hi">"Taquilla-1" #24 prio=5 nid=0x1a04 waiting on condition</span>\n' +
+               '   java.lang.Thread.State: <span class="err">WAITING (parking)</span>\n' +
+               '   at jdk.internal.misc.Unsafe.park(Native Method)\n' +
+               '   - parking to wait for &lt;0x0000000712a8b100&gt; (a java.util.concurrent.Semaphore$NonfairSync)\n' +
+               '   at java.util.concurrent.Semaphore.acquire(Semaphore.java:329)\n' +
+               '   at es.palomeras.entradasya.colega.MotorColega.atender(<span class="hi">MotorColega.java:84</span>)\n' +
+               '────────────────────────────────────────────────────────\n' +
+               '<span class="err">DIAGNÓSTICO:</span> NO hay aviso de deadlock de la JVM porque un Semaphore no tiene propietario.\n' +
+               'La línea 86 (release()) está fuera de finally: los rechazos agotaron los permisos.',
+        casoC: '<span class="err">Found one Java-level deadlock:</span>\n' +
+               '=============================\n' +
+               '"Taquilla-2": <span class="err">BLOCKED</span> waiting to lock monitor &lt;0x00a2&gt; (caja), held by "Auditor-caja"\n' +
+               '   - locked &lt;0x00a1&gt; (stock) at MotorColega.registrarVenta(<span class="hi">MotorColega.java:126</span>)\n' +
+               '"Auditor-caja": <span class="err">BLOCKED</span> waiting to lock monitor &lt;0x00a1&gt; (stock), held by "Taquilla-2"\n' +
+               '   - locked &lt;0x00a2&gt; (caja) at MotorColega.cuadrarCaja(<span class="hi">MotorColega.java:138</span>)\n' +
+               '────────────────────────────────────────────────────────\n' +
+               '<span class="ok">DIAGNÓSTICO:</span> Ciclo AB/BA clásico. Solución: adquirir siempre stock antes que caja.',
+        sano: '<span class="ok">"Taquilla-3" #26 prio=5 nid=0x1a08 waiting on condition</span>\n' +
+              '   java.lang.Thread.State: <span class="ok">TIMED_WAITING (sleeping)</span>\n' +
+              '   at java.lang.Thread.sleep(Native Method)\n' +
+              '   at es.palomeras.entradasya.Pasarela.cobrar(Pasarela.java:42)\n' +
+              '────────────────────────────────────────────────────────\n' +
+              '<span class="ok">DIAGNÓSTICO:</span> Comportamiento sano! La taquilla cobra fuera de synchronized (por eso casi no aparece BLOCKED en el histograma MonitorEstados del Hito 1.6).'
+      };
+      const jsOut = document.getElementById('js-out');
+      const jsBtns = Array.from(document.querySelectorAll('#js-btns .btn'));
+      function showJs(k) { jsOut.innerHTML = jsData[k]; jsBtns.forEach(b => b.classList.toggle('primary', b.dataset.js === k)); }
+      jsBtns.forEach(b => b.addEventListener('click', () => showJs(b.dataset.js)));
+      showJs('casoA');
+
+      // ===== QUIZZES BALANCEADOS + EXAMEN 20 Q =====
+      function renderQuiz(containerId, list, onAnswer) {
+        const el = document.getElementById(containerId);
+        el.innerHTML = list.map((q, qi) => `
+          <div class="q-card" data-qi="${qi}">
+            <p class="q-stem">${qi + 1}. ${q.q}</p>
+            <div class="q-opts">${q.opts.map((o, oi) => `<button class="q-opt" type="button" data-oi="${oi}">${o}</button>`).join('')}</div>
+            <div class="q-fb"></div>
+          </div>`).join('');
+        el.querySelectorAll('.q-card').forEach(card => {
+          const qi = Number(card.dataset.qi), q = list[qi];
+          const btns = Array.from(card.querySelectorAll('.q-opt'));
+          const fb = card.querySelector('.q-fb');
+          btns.forEach(btn => btn.addEventListener('click', () => {
+            if (card.dataset.done) return;
+            card.dataset.done = '1';
+            const oi = Number(btn.dataset.oi), ok = oi === q.ans;
+            btns.forEach((b, idx) => { b.disabled = true; if (idx === q.ans) b.classList.add('ok'); else if (idx === oi) b.classList.add('bad'); });
+            fb.textContent = (ok ? '✓ CORRECTO: ' : '✗ FALLO: ') + q.exp;
+            fb.classList.add('show');
+            if (onAnswer) onAnswer(ok);
+          }));
+        });
+      }
+
+      renderQuiz('quiz-m1', [
+        { q: '¿Qué ocurre si llamas a h.run() en lugar de h.start() sobre cuatro hilos de descarga?', opts: ['Lanza IllegalThreadStateException', 'Corre secuencial en hilo main', 'Crea ocho hilos en paralelo', 'No compila en Java 21'], ans: 1, exp: 'run() es una llamada normal al método en el hilo actual (main); solo start() crea el hilo.' },
+        { q: '¿En qué estado de Thread.State queda un hilo parado en Semaphore.acquire() sin permisos?', opts: ['Estado BLOCKED por monitor', 'Estado WAITING (parking)', 'Estado NEW sin arrancar', 'Estado TERMINATED final'], ans: 1, exp: 'Semaphore usa LockSupport.park(), poniendo el hilo en WAITING; BLOCKED es exclusivo de synchronized.' }
+      ]);
+
+      renderQuiz('quiz-m2', [
+        { q: 'Tienes `volatile int paquetes = 0;` y 8 hilos haciendo `paquetes++`. ¿El resultado es exacto?', opts: ['Sí, volatile hace atómico ++', 'No, volatile solo da visibilidad', 'Sí, pero solo en Linux 64-bit', 'Lanza ConcurrentModification'], ans: 1, exp: 'volatile asegura visibilidad entre hilos, pero paquetes++ sigue siendo leer-sumar-escribir (no atómico).' },
+        { q: 'En T3 (Reservas), ¿por qué no bastaba `synchronized(this) { libres--; }` después del `if (libres > 0)`?', opts: ['Porque sleep libera el monitor', 'Varios hilos pasan el if antes', 'Porque libres debe ser volatile', 'Porque faltaba un Semaphore'], ans: 1, exp: 'Es una condición deslizada (check-then-act): todos ven libres > 0 antes de entrar y dejan libres negativo.' }
+      ]);
+
+      renderQuiz('quiz-m3', [
+        { q: '¿Por qué la especificación de Java obliga a comprobar la condición de wait() en un bucle while?', opts: ['Evita IllegalMonitorStateException', 'Protege ante despertares espurios', 'Hace que sleep() libere el lock', 'Sustituye a notifyAll() siempre'], ans: 1, exp: 'Un hilo puede despertar sin notify (spurious wakeup) o ver que otro hilo consumió el recurso antes.' },
+        { q: '¿Cómo eliminas el deadlock AB/BA entre `registrarVenta()` (stock→caja) y `cuadrarCaja()` (caja→stock)?', opts: ['Marcando ambos con volatile', 'Imponiendo orden stock → caja', 'Cambiando notify() por sleep()', 'Usando Thread.setPriority(10)'], ans: 1, exp: 'Si todos los hilos adquieren los monitores en el mismo orden global (stock antes que caja), no puede haber ciclo.' }
+      ]);
+
+      renderQuiz('quiz-m4', [
+        { q: '¿Dónde debes colocar `semaforo.release()` para evitar fugas de permisos ante excepciones?', opts: ['Justo antes de semaforo.acquire()', 'Dentro de un bloque finally seguro', 'Dentro del bloque catch únicamente', 'Al final del método main() solo'], ans: 1, exp: 'Colocar acquire() antes del try y release() en finally garantiza devolver siempre el permiso.' },
+        { q: '¿Qué colección sustituye a `LinkedList` evitando `ConcurrentModificationException` en lecturas y polls?', opts: ['ArrayList sin sincronizar', 'ConcurrentLinkedQueue segura', 'HashMap estándar de util', 'TreeMap sin comparador'], ans: 1, exp: 'ConcurrentLinkedQueue / ConcurrentLinkedDeque permiten acceso concurrente seguro sin lanzar CME.' }
+      ]);
+
+      renderQuiz('quiz-m5', [
+        { q: '¿Qué sucede si en un `ExecutorService` llamas a `submit()` pero olvidas llamar a `shutdown()`?', opts: ['Lanza ExecutionException al salir', 'La JVM queda viva sin terminar', 'Cancela todas las tareas activas', 'Convierte los hilos en daemon'], ans: 1, exp: 'Los hilos del pool son no-daemon: sin shutdown() (o try-with-resources en Java 19+), la JVM no acaba.' },
+        { q: 'En `Future.get()`, ¿dónde viene envuelta una `PagoRechazadoException` lanzada dentro de `Callable.call()`?', opts: ['Dentro de TimeoutException', 'Dentro de ExecutionException', 'Dentro de InterruptedException', 'Directamente sin envolverla'], ans: 1, exp: 'Future.get() envuelve cualquier excepción lanzada por call() en ExecutionException (recupérala con getCause()).' }
+      ]);
+
+      renderQuiz('quiz-m6', [
+        { q: 'En `MotorColega` Caso A (fuga de permisos de Semaphore), ¿por qué la JVM NO avisa de deadlock?', opts: ['Porque Semaphore no tiene dueño', 'Porque jstack ignora WAITING', 'Porque las taquillas son daemon', 'Porque el timeout dura 8 s'], ans: 0, exp: 'Un permiso de Semaphore no pertenece a ningún hilo concreto; la JVM solo detecta ciclos de locks con propietario.' },
+        { q: '¿Qué muestra la columna `NLWP` de `ps -o pid,nlwp,stat,cmd -p <PID>` en Linux?', opts: ['Memoria RAM libre de la JVM', 'Número de hilos nativos activos', 'Permisos libres de un Semaphore', 'Prioridad del hilo principal'], ans: 1, exp: 'NLWP (Number of Light-Weight Processes) indica cuántos hilos del kernel tiene el proceso en ese momento.' }
+      ]);
+
+      const globalExam = [
+        { q: '¿Qué ventaja clave tiene `implements Runnable` frente a `extends Thread`?', opts: ['Evita tener que llamar a start()', 'Deja libre la herencia y comparte objeto', 'Elimina las condiciones de carrera', 'Permite devolver un valor int'], ans: 1, exp: 'Runnable deja libre extends y permite lanzar varios Thread sobre una misma instancia compartida.' },
+        { q: '¿Qué excepción lanza invocar `hilo.start()` dos veces sobre la misma instancia de `Thread`?', opts: ['IllegalMonitorStateException', 'IllegalThreadStateException', 'ConcurrentModificationException', 'UnsupportedOperationException'], ans: 1, exp: 'Un objeto Thread solo puede arrancarse una vez; la segunda llamada lanza IllegalThreadStateException.' },
+        { q: 'En Java 21, ¿qué ocurre al invocar el antiguo método `hilo.stop()`?', opts: ['Detiene el hilo de forma segura', 'Lanza UnsupportedOperationException', 'Activa la bandera de interrupción', 'Envía SIGKILL al proceso entero'], ans: 1, exp: 'Desde JDK 20 (JDK-8289610), Thread.stop() lanza UnsupportedOperationException incondicionalmente.' },
+        { q: 'Cuando `Thread.sleep()` lanza `InterruptedException`, ¿cómo queda la bandera de interrupción del hilo?', opts: ['Queda limpia (false) al lanzarse', 'Se mantiene en true para siempre', 'Cambia el hilo a estado NEW', 'Libera todos los cerrojos activos'], ans: 0, exp: 'Al lanzar InterruptedException la bandera se borra; si no terminas el hilo, restaura con Thread.currentThread().interrupt().' },
+        { q: '¿Por qué `Thread.setPriority(Thread.MAX_PRIORITY)` suele no cambiar el conteo en Linux?', opts: ['Solo funciona con Callable y Future', 'HotSpot lo ignora sin CAP_SYS_NICE', 'Lanza excepción si supera 5', 'Requiere synchronized en run()'], ans: 1, exp: 'setPriority es una sugerencia al SO; en Linux HotSpot usa -XX:ThreadPriorityPolicy=0 por defecto.' },
+        { q: '¿Cuál es el único estado de `Thread.State` exclusivo de esperar un monitor `synchronized`?', opts: ['WAITING', 'TIMED_WAITING', 'BLOCKED', 'RUNNABLE'], ans: 2, exp: 'BLOCKED ocurre únicamente al esperar la entrada a un monitor intrínseco synchronized.' },
+        { q: 'En `MotorVentas` v0 (con `taquillas[i].run()`), ¿por qué salta `ConcurrentModificationException`?', opts: ['Por llamar a run() en main', 'El Timer recorre LinkedList mientras poll()', 'Porque disponibles baja de cero', 'Por olvidar shutdown() en Timer'], ans: 1, exp: 'PanelVentas corre en el hilo del Timer iterando la LinkedList mientras main hace cola.poll().' },
+        { q: '¿Qué garantiza exactamente la palabra clave `volatile` sobre un campo booleano compartido?', opts: ['Exclusión mutua en todo el método', 'Visibilidad inmediata (happens-before)', 'Atomicidad en operaciones compuestas', 'Detección automática de deadlocks'], ans: 1, exp: 'volatile garantiza visibilidad entre hilos (sin caché obsoleta), ideal para banderas con un escritor.' },
+        { q: 'Si pones `synchronized` envolviendo todo `atender()` incluyendo `pasarela.cobrar()`, ¿qué sucede?', opts: ['Aumenta la aceleración linealmente', 'El sistema se vuelve casi secuencial', 'Lanza IllegalMonitorStateException', 'Se liberan dos entradas por cliente'], ans: 1, exp: 'Retener el cerrojo durante un cobro lento impide que el resto de taquillas avancen en paralelo.' },
+        { q: '¿Cuál es la diferencia fundamental entre `obj.wait()` y `Thread.sleep()` dentro de `synchronized(obj)`?', opts: ['wait() libera el monitor; sleep() no', 'sleep() libera el monitor; wait() no', 'Ambos liberan el monitor siempre', 'Ninguno puede ser interrumpido'], ans: 0, exp: 'wait() libera temporalmente el monitor para que otro hilo entre y avise; sleep() mantiene el cerrojo.' },
+        { q: '¿Qué excepción se lanza si invocas `stock.notifyAll()` fuera de un bloque `synchronized(stock)`?', opts: ['IllegalThreadStateException', 'IllegalMonitorStateException', 'InterruptedException', 'ExecutionException'], ans: 1, exp: 'wait/notify/notifyAll exigen poseer el monitor del objeto sobre el que se invocan.' },
+        { q: '¿Qué orden correcto de operaciones evita vender de más cuando existen pagos rechazados?', opts: ['Comprobar → Cobrar → Descontar', 'Reservar (sync) → Cobrar → Confirmar/Devolver', 'Cobrar → Reservar → Confirmar', 'Dormir → Cobrar → Verificar'], ans: 1, exp: 'Reservar atómicamente antes de cobrar bloquea el aforo; si falla el pago, se devuelve la reserva.' },
+        { q: 'En `Semaphore`, ¿por qué `acquire()` debe ir ANTES del bloque `try { ... } finally { release(); }`?', opts: ['Para tomar dos permisos a la vez', 'Si acquire() falla, no sueltes un permiso extra', 'Porque acquire() no lanza excepciones', 'Para que release() cambie el estado a BLOCKED'], ans: 1, exp: 'Si acquire() se interrumpe antes de obtener permiso, ejecutar release() en finally inflaría el aforo del semáforo.' },
+        { q: '¿Qué operación de `ConcurrentLinkedQueue` tiene coste lineal `O(n)` y conviene evitar en bucles?', opts: ['poll()', 'offer()', 'isEmpty()', 'size()'], ans: 3, exp: 'En ConcurrentLinkedQueue/Deque, size() recorre toda la cola en O(n); para comprobar vacío usa isEmpty().' },
+        { q: '¿Qué sincronizador permite a dos hilos intercambiar un lote de datos en un punto de encuentro?', opts: ['CountDownLatch', 'Exchanger<V>', 'Semaphore', 'AtomicInteger'], ans: 1, exp: 'Exchanger<V>.exchange(dato) bloquea hasta que la pareja llega e intercambian sus objetos.' },
+        { q: '¿Qué hace `future.cancel(true)` cuando un cobro supera su tiempo máximo en `Future.get(t, unit)`?', opts: ['Mata la JVM inmediatamente', 'Envía interrupt() al hilo que ejecuta call()', 'Libera automáticamente un Semaphore', 'Reinicia la tarea desde el principio'], ans: 1, exp: 'cancel(true) marca la tarea como cancelada e invoca interrupt() sobre el hilo trabajador.' },
+        { q: 'Desde Java 19, ¿qué interfaz implementa `ExecutorService` que facilita su cierre seguro?', opts: ['Runnable', 'Comparable', 'AutoCloseable', 'Serializable'], ans: 2, exp: 'Al implementar AutoCloseable, puedes usar try (ExecutorService pool = ...) { ... }.' },
+        { q: '¿Qué diferencia hay entre `scheduleAtFixedRate` y `scheduleWithFixedDelay` en `ScheduledExecutorService`?', opts: ['FixedRate mide entre inicios; FixedDelay entre fin e inicio', 'FixedDelay usa 1 hilo; FixedRate usa Virtual Threads', 'FixedRate ignora excepciones; FixedDelay cierra el pool', 'No existe ninguna diferencia práctica'], ans: 0, exp: 'scheduleAtFixedRate fija periodo entre inicios; scheduleWithFixedDelay espera un retardo fijo tras cada fin.' },
+        { q: 'En `jstack <PID>`, ¿cómo relacionas un hilo con alto %CPU visto en `top -H -p <PID>`?', opts: ['Comparando su nombre de clase', 'Convirtiendo el TID decimal a nid=0x hex', 'Sumando el PID más el número NLWP', 'Mirando solo los hilos en TIMED_WAITING'], ans: 1, exp: 'El TID decimal de top -H coincide con el campo nid=0x... en hexadecimal del volcado de jstack.' },
+        { q: '¿Qué característica distingue a los Virtual Threads de Java 21 (JEP 444) frente a los hilos de plataforma?', opts: ['Son 1:1 con hilos del kernel Linux', 'Planificación M:N ligera sobre carrier threads', 'No comparten la memoria heap del proceso', 'Reemplazan la necesidad de synchronized'], ans: 1, exp: 'Los Virtual Threads se multiplexan M:N sobre carrier threads del pool ForkJoin, escalando a miles de tareas E/S.' }
+      ];
+
+      let examOrder = globalExam.map((_, i) => i);
+      let examOk = 0;
+      function mountExam() {
+        examOk = 0;
+        document.getElementById('exam-score').textContent = `0 / ${globalExam.length}`;
+        const ordered = examOrder.map(i => globalExam[i]);
+        renderQuiz('exam-container', ordered, (ok) => {
+          if (ok) examOk++;
+          document.getElementById('exam-score').textContent = `${examOk} / ${globalExam.length}`;
+        });
+      }
+      mountExam();
+      document.getElementById('exam-reset').addEventListener('click', mountExam);
+      document.getElementById('exam-shuffle').addEventListener('click', () => {
+        for (let i = examOrder.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [examOrder[i], examOrder[j]] = [examOrder[j], examOrder[i]];
+        }
+        mountExam();
+      });
+    })();
+  </script>
+</body>
+</html>

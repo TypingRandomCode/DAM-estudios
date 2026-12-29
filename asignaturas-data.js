@@ -124,6 +124,77 @@ window.DAM2_ASIGNATURAS = {
             href: './temas/psp/ra1-ejercicios.html'
           }
         ]
+      },
+      {
+        id: 'RA-2',
+        title: 'Programación Multihilo en Java: Thread, JMM, Sincronización, Executors y jstack',
+        summary: 'Unificación de los 20 programas de UT2, diapositivas y prácticas reales Turno de Almacén + EntradasYa (MotorVentas y MotorColega), verificada contra Java 21 Javadoc y JLS §17.',
+        topics: [
+          {
+            id: 'psp-ra2-t1',
+            tag: 'TEMA 01 · HILOS Y ESTADOS',
+            title: 'Thread, Runnable, start() vs run(), join() y 6 Estados',
+            summary: '4 ratones (18 s → 6 s), Runnable vs Thread, interrupción cooperativa (Thread.stop() falla en JDK 20+), prioridades en Linux y simulador de los 6 estados de Thread.State (BLOCKED vs WAITING).',
+            keywords: ['Thread.State', 'start vs run', 'join()', 'interrupt()'],
+            href: './temas/psp/ra2-guia.html?view=m1'
+          },
+          {
+            id: 'psp-ra2-t2',
+            tag: 'TEMA 02 · PROBLEMAS Y JMM',
+            title: '5 Fallos Concurrentes, volatile, AtomicInteger y Check-then-Act',
+            summary: 'Condición de carrera (T2 paquetes++), condición deslizada (T3 reservas), inconsistencia de memoria, visibilidad (volatile) vs atomicidad (CAS/synchronized) y simulador de intercalado en vivo.',
+            keywords: ['volatile', 'AtomicInteger', 'Check-then-Act', 'JMM'],
+            href: './temas/psp/ra2-guia.html?view=m2'
+          },
+          {
+            id: 'psp-ra2-t3',
+            tag: 'TEMA 03 · MONITORES',
+            title: 'synchronized, wait()/notifyAll() y Deadlock AB/BA',
+            summary: 'Cerrojos privados vs this, evitar el cerrojo grande en cobros, bucle while obligatorio en wait() (Reto A) y simulador de Deadlock AB/BA de MotorColega (Caso C) vs orden global de cerrojos.',
+            keywords: ['synchronized', 'wait/notifyAll', 'Deadlock', 'Orden global'],
+            href: './temas/psp/ra2-guia.html?view=m3'
+          },
+          {
+            id: 'psp-ra2-t4',
+            tag: 'TEMA 04 · CONCURRENT',
+            title: 'Semaphore, Exchanger y Colecciones Thread-Safe',
+            summary: 'Aforo N con release() en finally (T4 y EntradasYa), Exchanger, CountDownLatch, CyclicBarrier, ConcurrentLinkedQueue/ConcurrentHashMap/BlockingQueue y simulador de fuga de permisos.',
+            keywords: ['Semaphore', 'finally', 'Exchanger', 'ConcurrentQueue'],
+            href: './temas/psp/ra2-guia.html?view=m4'
+          },
+          {
+            id: 'psp-ra2-t5',
+            tag: 'TEMA 05 · EXECUTORS',
+            title: 'ExecutorService, Callable, Future, Timer y Virtual Threads',
+            summary: 'Callable + Future.get(timeout) + cancel(true) + ExecutionException, AutoCloseable (Java 19+), Timer vs ScheduledExecutorService (simulador Hito 3.4) y Java 21 Virtual Threads (JEP 444).',
+            keywords: ['ExecutorService', 'Future', 'Scheduled', 'Virtual Threads'],
+            href: './temas/psp/ra2-guia.html?view=m5'
+          },
+          {
+            id: 'psp-ra2-t6',
+            tag: 'TEMA 06 · AUDITORÍA',
+            title: 'Diagnóstico con jstack, ps -o nlwp y Autopsia MotorColega',
+            summary: 'Comandos ps -o nlwp, top -H (TID ↔ nid=0x) y jstack; autopsia completa de TurnoAlmacen T1–T4 y MotorColega (Caso A, Caso C y 4 defectos ocultos) + inspector interactivo de volcados.',
+            keywords: ['jstack', 'NLWP', 'TurnoAlmacen', 'MotorColega'],
+            href: './temas/psp/ra2-guia.html?view=m6'
+          },
+          {
+            id: 'psp-ra2-t7',
+            tag: 'TEMA 07 · REPASO GLOBAL',
+            title: 'Guía de Decisión + Top 12 Trampas + Examen RA-2 (20 Q)',
+            summary: 'Tabla rápida "¿qué herramienta uso?", los 12 errores clásicos de multihilo y simulacro interactivo de 20 preguntas mezclables con explicación inmediata.',
+            keywords: ['Decisión', 'Top 12 Trampas', 'Examen 20 Q'],
+            href: './temas/psp/ra2-guia.html?view=m7'
+          },
+          {
+            id: 'psp-ra2-t8',
+            tag: 'TEMA 08 · PRÁCTICA + LABS',
+            title: '20 Ejercicios Progresivos: TurnoAlmacen + EntradasYa',
+            summary: '5 niveles progresivos: caza el bug en T1/T3/T4/MotorColega, rellena huecos, diagnóstico de volcados jstack, soluciones comentadas de los Hitos 1–3 + Reto B y labs en Linux/JDK 21.',
+            keywords: ['20 Ejercicios', 'TurnoAlmacen', 'EntradasYa'],
+            href: './temas/psp/ra2-ejercicios.html'
+          }
+        ]
       }
     ]
   },
