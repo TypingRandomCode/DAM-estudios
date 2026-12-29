@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Cuaderno DAM2 // Multiplataforma — Apuntes, Agenda y Zona Geek</title>
   <script defer src="./firebase-config.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -78,7 +77,7 @@
 
     *, *::before, *::after { box-sizing: border-box; scrollbar-width: none; -ms-overflow-style: none; }
     *::-webkit-scrollbar { display: none; width: 0; height: 0; }
-    html { scroll-behavior: smooth; scrollbar-width: none; -ms-overflow-style: none; }
+    html { scrollbar-width: none; -ms-overflow-style: none; }
     html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; height: 0; }
     body {
       margin: 0;
@@ -1721,7 +1720,7 @@ public class Maraton {
       const archWire = document.getElementById('arch-wire-fill');
       const archViewport = document.getElementById('arch-viewport');
       const archTrack = document.getElementById('arch-track');
-      let horizST = null, globalLenis = null;
+      let horizST = null;
 
       function setArchNode(idx) {
         archNodes.forEach((n, i) => n.classList.toggle('active', i === idx));
@@ -1729,28 +1728,30 @@ public class Maraton {
       }
       setArchNode(0);
 
-      function goToArchSlide(idx, smoothDur) {
+      function goToArchSlide(idx) {
         setArchNode(idx);
         const pct = (idx / Math.max(1, archNodes.length - 1));
         if (horizST) {
           const targetY = horizST.start + (horizST.end - horizST.start) * pct;
-          if (globalLenis) globalLenis.scrollTo(targetY, { duration: smoothDur || 1.45 });
-          else window.scrollTo({ top: targetY, behavior: 'smooth' });
+          window.scrollTo({ top: targetY, behavior: 'smooth' });
         } else if (archViewport) {
           const maxLeft = Math.max(0, archViewport.scrollWidth - archViewport.clientWidth);
           archViewport.scrollTo({ left: maxLeft * pct, behavior: 'smooth' });
           if (archWire) archWire.style.width = Math.round(12 + pct * 88) + '%';
         }
       }
-      archNodes.forEach(btn => btn.addEventListener('click', () => goToArchSlide(Number(btn.dataset.idx), 1.35)));
+      archNodes.forEach(btn => btn.addEventListener('click', () => goToArchSlide(Number(btn.dataset.idx))));
       document.getElementById('run-flow').addEventListener('click', () => {
-        if (horizST && globalLenis) {
-          globalLenis.scrollTo(horizST.start, {
-            duration: 0.7,
-            onComplete: () => globalLenis.scrollTo(horizST.end, { duration: 4.8, easing: t => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2 })
+        if (horizST && typeof window.gsap !== 'undefined') {
+          const proxy = { y: window.scrollY };
+          window.gsap.to(proxy, {
+            y: horizST.end,
+            duration: 2.8,
+            ease: 'power1.inOut',
+            onUpdate: () => window.scrollTo(0, proxy.y)
           });
         } else {
-          [0, 1, 2, 3].forEach((i, step) => setTimeout(() => goToArchSlide(i, 1.2), step * 1150));
+          [0, 1, 2, 3].forEach((i, step) => setTimeout(() => goToArchSlide(i), step * 900));
         }
       });
       if (archViewport) {
@@ -2629,7 +2630,7 @@ public class Maraton {
         w.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); triggerWord(); } });
       });
 
-      // ===== 10. MOTOR DE ANIMACIÓN: GSAP SCROLLTRIGGER + LENIS SMOOTH SCROLL (CON FALLBACK OFFLINE) =====
+      // ===== 10. MOTOR DE ANIMACIÓN: SCROLL NATIVO INSTANTÁNEO + GSAP SCROLLTRIGGER =====
       const progEl = document.getElementById('scroll-prog');
       const floatTop = document.getElementById('float-top');
       const secIds = ['arquitectura', 'calendario', 'asignaturas', 'aimlab', 'geek'];
@@ -2637,53 +2638,32 @@ public class Maraton {
 
       function initScrollEngine() {
         const hasGsap = typeof window.gsap !== 'undefined' && typeof window.ScrollTrigger !== 'undefined';
-        const hasLenis = typeof window.Lenis !== 'undefined';
 
-        // 1. Lenis Smooth Inertial Scroll (ágil y suave, sin pesadez)
-        let lenis = null;
-        if (hasLenis) {
-          lenis = new window.Lenis({
-            duration: 0.85,
-            easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-            smoothWheel: true,
-            wheelMultiplier: 1.25,
-            touchMultiplier: 1.5
-          });
-          globalLenis = lenis;
-          if (hasGsap) {
-            lenis.on('scroll', window.ScrollTrigger.update);
-            window.gsap.ticker.add((time) => { lenis.raf(time * 1000); });
-            window.gsap.ticker.lagSmoothing(0);
-          } else {
-            function rafLenis(time) { lenis.raf(time); requestAnimationFrame(rafLenis); }
-            requestAnimationFrame(rafLenis);
-          }
-
-          // Smooth anchor scrolling via Lenis + Neo-Brutalist Shutter Wipe on tab jump
-          const navWipe = document.getElementById('nav-wipe');
-          document.querySelectorAll('a[href^="#"]').forEach(a => {
-            a.addEventListener('click', (e) => {
-              const target = a.getAttribute('href');
-              if (target && target.length > 1) {
-                const el = document.querySelector(target);
-                if (el) {
-                  e.preventDefault();
-                  const isTabJump = a.classList.contains('nav-pill') || a.classList.contains('sr-node');
-                  if (hasGsap && navWipe && isTabJump) {
-                    const tl = window.gsap.timeline();
-                    tl.fromTo(navWipe, { x: '-105%' }, { x: '0%', duration: 0.22, ease: 'power3.in' })
-                      .add(() => lenis.scrollTo(el, { offset: -54, immediate: true }))
-                      .to(navWipe, { x: '105%', duration: 0.34, ease: 'power3.out' });
-                  } else {
-                    lenis.scrollTo(el, { offset: -54, duration: 1.3 });
-                  }
+        // Anchor navigation + fast Neo-Brutalist Shutter Wipe on navbar/scroll-rail jumps
+        const navWipe = document.getElementById('nav-wipe');
+        document.querySelectorAll('a[href^="#"]').forEach(a => {
+          a.addEventListener('click', (e) => {
+            const target = a.getAttribute('href');
+            if (target && target.length > 1) {
+              const el = document.querySelector(target);
+              if (el) {
+                e.preventDefault();
+                const topY = Math.max(0, el.getBoundingClientRect().top + window.scrollY - 54);
+                const isTabJump = a.classList.contains('nav-pill') || a.classList.contains('sr-node');
+                if (hasGsap && navWipe && isTabJump) {
+                  const tl = window.gsap.timeline();
+                  tl.fromTo(navWipe, { x: '-105%' }, { x: '0%', duration: 0.18, ease: 'power3.in' })
+                    .add(() => window.scrollTo(0, topY))
+                    .to(navWipe, { x: '105%', duration: 0.28, ease: 'power3.out' });
+                } else {
+                  window.scrollTo({ top: topY, behavior: 'smooth' });
                 }
               }
-            });
+            }
           });
-        }
+        });
 
-        // 2. GSAP + ScrollTrigger Pro Choreography
+        // GSAP + ScrollTrigger (sobre scroll nativo: 0ms lag, 60fps reales)
         if (hasGsap) {
           const gsap = window.gsap;
           const ScrollTrigger = window.ScrollTrigger;
@@ -2708,7 +2688,7 @@ public class Maraton {
             onLeaveBack: () => floatTop && floatTop.classList.remove('show')
           });
 
-          // #1 HORIZONTAL SCROLL PIN IN "QUÉ ES DAM" (Desktop >= 960px, fluido sin exigir demasiado scroll)
+          // #1 HORIZONTAL SCROLL PIN IN "QUÉ ES DAM" (Desktop >= 960px, respuesta directa sin lag)
           const mm = gsap.matchMedia();
           mm.add('(min-width: 960px)', () => {
             if (!archTrack || !archViewport) return;
@@ -2719,11 +2699,10 @@ public class Maraton {
               scrollTrigger: {
                 trigger: '#arquitectura',
                 pin: true,
-                scrub: 0.7,
+                scrub: 0.35,
                 start: 'top 52px',
-                end: () => '+=' + Math.round(getDist() * 1.05),
+                end: () => '+=' + Math.round(getDist() * 0.85),
                 invalidateOnRefresh: true,
-                anticipatePin: 1,
                 onUpdate: self => {
                   if (archWire) archWire.style.width = (10 + self.progress * 90).toFixed(1) + '%';
                   setArchNode(Math.min(3, Math.round(self.progress * 3)));
@@ -2734,21 +2713,7 @@ public class Maraton {
             return () => { horizST = null; };
           });
 
-          // #3 PHYSICAL VELOCITY SKEW INERTIA ON NEO-BRUTALIST CARDS
-          const skewEls = gsap.utils.toArray('.b-card, .cal-card, .tool-box, .radar-box, .cd-card');
-          const skewTo = gsap.quickTo(skewEls, 'skewY', { duration: 0.22, ease: 'power3.out' });
-          let skewReset = null;
-          ScrollTrigger.create({
-            onUpdate: self => {
-              const vel = self.getVelocity();
-              const clamped = gsap.utils.clamp(-2.8, 2.8, vel / -520);
-              skewTo(clamped);
-              clearTimeout(skewReset);
-              skewReset = setTimeout(() => skewTo(0), 75);
-            }
-          });
-
-          // #4 OUTLINE -> FILL KINETIC SECTION TITLES (rápido y temprano)
+          // #2 OUTLINE -> FILL KINETIC SECTION TITLES (rápido al entrar)
           document.querySelectorAll('.sec-title').forEach(title => {
             title.classList.add('fill-ready');
             gsap.to(title, {
@@ -2756,98 +2721,69 @@ public class Maraton {
               ease: 'none',
               scrollTrigger: {
                 trigger: title,
-                start: 'top 96%',
-                end: 'top 66%',
-                scrub: 0.28
+                start: 'top 95%',
+                end: 'top 65%',
+                scrub: 0.2
               }
             });
           });
 
           // Hero Collage Parallax Scrub
           gsap.to('#collage-bg', {
-            y: 44, rotation: 6,
-            scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 0.5 }
+            y: 36, rotation: 5,
+            scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 0.3 }
           });
           gsap.to('#collage-sticker', {
-            y: -36, rotation: -6,
-            scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 0.45 }
+            y: -28, rotation: -5,
+            scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 0.3 }
           });
           gsap.to('#dev-phone', {
-            y: -26, rotation: -4,
-            scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 0.55 }
+            y: -20, rotation: -3.5,
+            scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 0.35 }
           });
           gsap.to('#dev-wpf', {
-            y: 22, rotation: 4,
-            scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 0.55 }
+            y: 18, rotation: 3.5,
+            scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 0.35 }
           });
 
           // Diagonal Hazard Ribbon Scroll Shift
           gsap.to('#hazard-ribbon', {
             backgroundPosition: '360px 0px',
             ease: 'none',
-            scrollTrigger: { trigger: '#hazard-ribbon', start: 'top bottom', end: 'bottom top', scrub: 0.3 }
+            scrollTrigger: { trigger: '#hazard-ribbon', start: 'top bottom', end: 'bottom top', scrub: 0.25 }
           });
 
-          // Live Next-Deadline Countdown Reveal (temprano y ágil)
+          // Crisp One-Shot Section & Card Reveals (instantáneos al entrar, sin pelear con el scroll)
           gsap.from('#cd-card', {
-            y: 28, scale: 0.97, opacity: 0, duration: 0.45, ease: 'back.out(1.2)',
-            scrollTrigger: { trigger: '#countdown-band', start: 'top 95%', once: true }
+            y: 26, opacity: 0, duration: 0.42, ease: 'power3.out',
+            scrollTrigger: { trigger: '#countdown-band', start: 'top 94%', once: true }
           });
-          gsap.from('#cd-digits .cd-unit', {
-            y: 18, opacity: 0, duration: 0.38, stagger: 0.05, ease: 'back.out(1.4)',
-            scrollTrigger: { trigger: '#countdown-band', start: 'top 95%', once: true }
-          });
-
-          // Staggered Neo-Brutalist Reveals across sections (arrancan nada más asomar)
           gsap.from('.cal-card', {
-            x: -28, opacity: 0, duration: 0.45, ease: 'power3.out',
-            scrollTrigger: { trigger: '.cal-grid', start: 'top 95%', once: true }
+            x: -24, opacity: 0, duration: 0.42, ease: 'power3.out',
+            scrollTrigger: { trigger: '.cal-grid', start: 'top 94%', once: true }
           });
           gsap.from('.cal-side', {
-            x: 28, opacity: 0, duration: 0.45, delay: 0.05, ease: 'power3.out',
-            scrollTrigger: { trigger: '.cal-grid', start: 'top 95%', once: true }
+            x: 24, opacity: 0, duration: 0.42, delay: 0.05, ease: 'power3.out',
+            scrollTrigger: { trigger: '.cal-grid', start: 'top 94%', once: true }
           });
           gsap.from('#sub-bento .b-card', {
-            y: 32, opacity: 0, scale: 0.97, duration: 0.45, stagger: 0.05, ease: 'back.out(1.15)',
-            scrollTrigger: { trigger: '#sub-bento', start: 'top 95%', once: true }
+            y: 28, opacity: 0, duration: 0.4, stagger: 0.04, ease: 'power3.out',
+            scrollTrigger: { trigger: '#sub-bento', start: 'top 94%', once: true }
           });
           gsap.from('.aim-panel', {
-            y: 30, scale: 0.97, opacity: 0, duration: 0.48, ease: 'back.out(1.15)',
-            scrollTrigger: { trigger: '.aim-panel', start: 'top 95%', once: true }
+            y: 28, opacity: 0, duration: 0.42, ease: 'power3.out',
+            scrollTrigger: { trigger: '.aim-panel', start: 'top 94%', once: true }
           });
           gsap.from('.tool-box', {
-            x: -26, opacity: 0, duration: 0.45, ease: 'power3.out',
-            scrollTrigger: { trigger: '.geek-grid', start: 'top 95%', once: true }
+            x: -24, opacity: 0, duration: 0.42, ease: 'power3.out',
+            scrollTrigger: { trigger: '.geek-grid', start: 'top 94%', once: true }
           });
           gsap.from('.radar-box', {
-            x: 26, opacity: 0, duration: 0.45, delay: 0.05, ease: 'power3.out',
-            scrollTrigger: { trigger: '.geek-grid', start: 'top 95%', once: true }
+            x: 24, opacity: 0, duration: 0.42, delay: 0.05, ease: 'power3.out',
+            scrollTrigger: { trigger: '.geek-grid', start: 'top 94%', once: true }
           });
 
-          // SECTION-TO-SECTION CHAPTER TRANSITIONS (rápidas y presentes sin esperar medio scroll)
-          const sceneIds = ['calendario', 'asignaturas', 'countdown-band', 'aimlab', 'terminal'];
-          sceneIds.forEach(id => {
-            const sec = document.getElementById(id);
-            if (!sec) return;
-            const inner = sec.querySelector('.container');
-            if (!inner) return;
-            inner.classList.add('scene-inner');
-
-            gsap.fromTo(inner,
-              { y: 24, scale: 0.975, opacity: 0.65, clipPath: 'inset(0% 1.8% 0% 1.8%)' },
-              {
-                y: 0, scale: 1, opacity: 1, clipPath: 'inset(0% 0% 0% 0%)', ease: 'power2.out',
-                scrollTrigger: { trigger: sec, start: 'top 98%', end: 'top 72%', scrub: 0.35 }
-              }
-            );
-
-            gsap.to(inner, {
-              scale: 0.975, opacity: 0.82, y: -12, ease: 'none', immediateRender: false,
-              scrollTrigger: { trigger: sec, start: 'bottom 24%', end: 'bottom top', scrub: 0.35 }
-            });
-          });
-
-          // Active Nav + #5 Right Scroll Rail + Chapter HUD Stamp via ScrollTrigger
+          // Active Nav + Right Scroll Rail + Chapter HUD Stamp
           const railNodes = Array.from(document.querySelectorAll('#scroll-rail .sr-node'));
           const chHud = document.getElementById('chapter-hud');
           const chTxt = document.getElementById('ch-hud-txt');
@@ -2861,12 +2797,11 @@ public class Maraton {
             geek: '07 // DEV TOOLS & GEEK',
             terminal: '08 // DAM2 SHELL'
           };
-          const allTrackIds = Object.keys(chLabels);
-          allTrackIds.forEach(id => {
+          Object.keys(chLabels).forEach(id => {
             const el = document.getElementById(id);
             if (!el) return;
             ScrollTrigger.create({
-              trigger: el, start: 'top 48%', end: 'bottom 48%',
+              trigger: el, start: 'top 50%', end: 'bottom 50%',
               onToggle: self => {
                 if (self.isActive) {
                   navLinks.forEach(a => a.classList.toggle('in-view', a.getAttribute('href') === '#' + id));
@@ -2880,6 +2815,10 @@ public class Maraton {
               }
             });
           });
+
+          if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(() => ScrollTrigger.refresh());
+          }
           return;
         }
 
