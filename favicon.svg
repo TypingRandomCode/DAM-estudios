@@ -1,22 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-  <!-- Block 1: White tilted top block (MÓVIL.) -->
-  <g transform="rotate(-2.4 26 12)">
-    <rect x="6" y="5" width="42" height="16" fill="#111111" />
-    <rect x="3" y="2" width="42" height="16" fill="#ffffff" stroke="#111111" stroke-width="2.6" />
-    <text x="8" y="14.5" font-family="Arial Black, Impact, sans-serif" font-weight="900" font-size="11.5" fill="#111111" letter-spacing="0.4">MÓV.</text>
+  <!-- Top Neo-Brutalist accent block (White) -->
+  <g transform="rotate(-2.6 26 11)">
+    <rect x="7" y="6" width="42" height="12" fill="#111111" />
+    <rect x="4" y="3" width="42" height="12" fill="#ffffff" stroke="#111111" stroke-width="2.8" />
   </g>
 
-  <!-- Block 2: Wide Acid Lime tilted middle block (DESKTOP.) -->
+  <!-- Bottom Neo-Brutalist accent block (Hot Orange) -->
+  <g transform="rotate(-2.1 34 53)">
+    <rect x="13" y="49" width="46" height="12" fill="#111111" />
+    <rect x="10" y="46" width="46" height="12" fill="#ff4d1c" stroke="#111111" stroke-width="2.8" />
+  </g>
+
+  <!-- Center Hero Neo-Brutalist block (Acid Lime + bold DAM) -->
   <g transform="rotate(1.6 32 32)">
-    <rect x="6" y="25" width="54" height="17" fill="#111111" />
-    <rect x="3" y="22" width="54" height="17" fill="#c6ff00" stroke="#111111" stroke-width="2.6" />
-    <text x="7.5" y="34.8" font-family="Arial Black, Impact, sans-serif" font-weight="900" font-size="11.2" fill="#111111" letter-spacing="0.2">DESK.</text>
-  </g>
-
-  <!-- Block 3: Hot Orange tilted bottom block (DATOS.) -->
-  <g transform="rotate(-1.8 28 52)">
-    <rect x="6" y="45" width="46" height="16" fill="#111111" />
-    <rect x="3" y="42" width="46" height="16" fill="#ff4d1c" stroke="#111111" stroke-width="2.6" />
-    <text x="8" y="54.5" font-family="Arial Black, Impact, sans-serif" font-weight="900" font-size="11.2" fill="#ffffff" letter-spacing="0.3">DAT.</text>
+    <rect x="5" y="19" width="56" height="30" fill="#111111" />
+    <rect x="2" y="16" width="56" height="30" fill="#c6ff00" stroke="#111111" stroke-width="3" />
+    <text x="30" y="38.5" text-anchor="middle" font-family="Arial Black, Impact, sans-serif" font-weight="900" font-size="21.5" fill="#111111" letter-spacing="-0.4">DAM</text>
   </g>
 </svg>
