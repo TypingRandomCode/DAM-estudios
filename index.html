@@ -196,10 +196,10 @@
 
     /* Section Chapter Transition HUD (Bottom-Left) */
     .chapter-hud {
-      position: fixed; left: 1.2rem; bottom: 1.25rem; z-index: 945;
-      background: #111111; color: var(--accent); border: 2.5px solid #ffffff; box-shadow: 4px 4px 0 var(--accent-2);
-      padding: 0.38rem 0.75rem; font-family: 'Space Mono', monospace; font-size: 0.7rem; font-weight: 800;
-      display: inline-flex; align-items: center; gap: 0.48rem; pointer-events: none;
+      position: fixed; left: 0.9rem; bottom: 0.85rem; z-index: 945;
+      background: #111111; color: var(--accent); border: 2px solid #ffffff; box-shadow: 3px 3px 0 var(--accent-2);
+      padding: 0.3rem 0.62rem; font-family: 'Space Mono', monospace; font-size: 0.64rem; font-weight: 800;
+      display: inline-flex; align-items: center; gap: 0.4rem; pointer-events: none;
       opacity: 0; transform: translateY(14px);
       transition: opacity 220ms ease, transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1);
     }
@@ -1128,15 +1128,14 @@ public class Maraton {
       </div>
     </section>
 
-    <!-- 5. CALENDARIO OFICIAL OPCIÓN A (SOLO LECTURA + ADMIN JSON PARA GITHUB) -->
+    <!-- 5. CALENDARIO DE ACTIVIDADES DAM2 -->
     <section class="cal-sec" id="calendario">
       <div class="container">
         <div class="sec-head">
           <div>
-            <span class="sec-tag" style="border-color:var(--border);">AGENDA OFICIAL · SOLO LECTURA PÚBLICA</span>
+            <span class="sec-tag" style="border-color:var(--border);">AGENDA OFICIAL DE CLASE</span>
             <h2 class="sec-title">CALENDARIO DE EXÁMENES, ENTREGAS Y PRESENTACIONES</h2>
           </div>
-          <button class="btn-brutal secondary" id="open-admin-btn" type="button">MODO ADMIN (EDITAR JSON)</button>
         </div>
 
         <div class="cal-grid">
@@ -1164,8 +1163,8 @@ public class Maraton {
           <div class="cal-side" data-reveal="right" style="--d:100ms;">
             <div class="cal-ro-banner">
               <div>
-                <strong style="font-family:'Space Mono',monospace;font-size:0.76rem;color:var(--accent);">FUENTE: actividades.json (GITHUB)</strong>
-                <p>Solo los administradores del repositorio modifican las fechas oficiales. Tú puedes marcar abajo las que ya llevas hechas (se guarda solo en tu dispositivo).</p>
+                <strong style="font-family:'Space Mono',monospace;font-size:0.76rem;color:var(--accent);">¿PARA QUÉ SIRVE ESTA AGENDA?</strong>
+                <p>Aquí verás las fechas oficiales de exámenes, trabajos por entregar y presentaciones de 2.º DAM, conectadas con la barra superior <strong>DAM2 LIVE</strong>. Puedes pulsar <strong>MARCAR MÍO</strong> para llevar tu propio seguimiento (se guarda solo en tu navegador).</p>
               </div>
               <span style="font-family:'Space Mono',monospace;font-size:0.72rem;color:#ffffff;font-weight:700;" id="ev-count">0 pendientes</span>
             </div>
@@ -1326,7 +1325,7 @@ public class Maraton {
               <span class="cd-pill sub" id="cd-sub">PMDM</span>
               <span style="font-family:'Space Mono',monospace;font-size:0.72rem;color:#d4d4d8;font-weight:700;" id="cd-date">---</span>
             </div>
-            <h2 class="cd-title" id="cd-title">Cargando próxima fecha de actividades.json...</h2>
+            <h2 class="cd-title" id="cd-title">Cargando próxima fecha de clase...</h2>
             <p class="cd-sub" id="cd-desc">Haz clic en cualquier parte de esta tarjeta o en los accesos directos para abrir al instante el temario de esta asignatura.</p>
             <div class="cd-quick" id="cd-quick"></div>
           </div>
@@ -1340,7 +1339,7 @@ public class Maraton {
             </div>
             <div class="cd-hint">
               <span id="cd-cta-txt">→ PULSA PARA ESTUDIAR ESTE TEMARIO</span>
-              <span style="color:#ffffff;opacity:0.75;">SYNC: actividades.json</span>
+              <span style="color:#ffffff;opacity:0.75;">AGENDA OFICIAL DAM2</span>
             </div>
           </div>
         </div>
@@ -1539,62 +1538,6 @@ public class Maraton {
     </div>
   </div>
 
-  <!-- MODAL ADMIN CALENDARIO (OPCIÓN A: GENERA actividades.json PARA GITHUB) -->
-  <div class="modal-bg" id="admin-modal" role="dialog" aria-modal="true" aria-labelledby="adm-title">
-    <div class="modal-box">
-      <div class="modal-top">
-        <div>
-          <span class="b-badge" style="background:var(--accent-2);color:var(--accent-2-ink);margin-bottom:0.4rem;">MODO EDITOR · OPCIÓN A (GITHUB)</span>
-          <h3 id="adm-title">GESTIONAR actividades.json</h3>
-        </div>
-        <button class="modal-x" id="admin-close" type="button">X</button>
-      </div>
-      <p style="margin:0 0 1rem;font-size:0.86rem;color:var(--ink-muted);">
-        Añade o borra exámenes, entregas y presentaciones aquí. Cuando termines, copia o descarga el <strong>actividades.json</strong> y súbelo al repo de GitHub para que se actualice a toda la clase en Netlify.
-      </p>
-
-      <form id="adm-form" style="margin-bottom:1rem;padding:0.95rem;border:2.5px solid var(--border);background:var(--bg);">
-        <div class="form-grid">
-          <div class="f-full">
-            <label class="f-label" for="adm-t">TÍTULO</label>
-            <input class="f-input" id="adm-t" type="text" placeholder="Ej. Examen PMDM Compose + Room" required />
-          </div>
-          <div>
-            <label class="f-label" for="adm-type">TIPO</label>
-            <select class="f-input" id="adm-type">
-              <option value="examen">Examen</option>
-              <option value="entrega">Trabajo por entregar</option>
-              <option value="presentacion">Presentación</option>
-            </select>
-          </div>
-          <div>
-            <label class="f-label" for="adm-sub">ASIGNATURA</label>
-            <select class="f-input" id="adm-sub">
-              <option value="PMDM">PMDM</option><option value="AD">AD</option><option value="DI">DI</option>
-              <option value="PSP">PSP</option><option value="SGE">SGE</option><option value="IPE2">IPE2</option>
-            </select>
-          </div>
-          <div>
-            <label class="f-label" for="adm-date">FECHA</label>
-            <input class="f-input" id="adm-date" type="date" required />
-          </div>
-          <div style="display:flex;align-items:flex-end;">
-            <button class="btn-brutal" style="width:100%;justify-content:center;padding:0.56rem;" type="submit">+ AÑADIR A BORRADOR</button>
-          </div>
-        </div>
-      </form>
-
-      <div id="adm-list" style="display:flex;flex-direction:column;gap:0.45rem;max-height:170px;overflow-y:auto;margin-bottom:1rem;"></div>
-
-      <label class="f-label" for="adm-json">JSON LISTO PARA PEGAR EN actividades.json (GITHUB)</label>
-      <textarea class="dev-ta" id="adm-json" style="min-height:120px;margin-bottom:0.75rem;" readonly></textarea>
-      <div style="display:flex;gap:0.55rem;flex-wrap:wrap;">
-        <button class="btn-brutal" id="adm-copy" type="button">COPIAR actividades.json</button>
-        <button class="btn-brutal secondary" id="adm-dl" type="button">DESCARGAR .JSON</button>
-      </div>
-    </div>
-  </div>
-
   <!-- 8. MINI-TERMINAL INTERACTIVA + BARRA DE ESTADO ESTILO VS CODE -->
   <footer class="term-band" id="terminal">
     <div class="container">
@@ -1768,25 +1711,19 @@ public class Maraton {
         }, { passive: true });
       }
 
-      // ===== 4. CALENDARIO OPCIÓN A (SOLO LECTURA + actividades.json + ADMIN JSON) =====
+      // ===== 4. CALENDARIO OFICIAL (SOLO LECTURA, ALIMENTADO POR actividades.json) =====
       const LS_PERSONAL_DONE = 'dam2_personal_ev_done_v1';
       const pad2 = n => String(n).padStart(2, '0');
       const today = new Date(); today.setHours(0, 0, 0, 0);
       function toIso(d) { return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; }
-      function addDaysIso(offset) { const d = new Date(today); d.setDate(d.getDate() + offset); return toIso(d); }
 
-      let officialEvents = [
-        { id: 'ev1', title: 'Examen PMDM: Compose, Hilos y Room 2.8', type: 'examen', sub: 'PMDM', date: addDaysIso(2) },
-        { id: 'ev2', title: 'Entrega Práctica Hibernate ORM + JPA', type: 'entrega', sub: 'AD', date: addDaysIso(5) },
-        { id: 'ev3', title: 'Presentación Defensa Oral Odoo RA4', type: 'presentacion', sub: 'SGE', date: addDaysIso(8) },
-        { id: 'ev4', title: 'Entrega App WPF Data Binding', type: 'entrega', sub: 'DI', date: addDaysIso(12) }
-      ];
+      let officialEvents = [];
       let personalDone = {};
       try { personalDone = JSON.parse(localStorage.getItem(LS_PERSONAL_DONE) || '{}'); } catch { personalDone = {}; }
 
-      // Try loading ./actividades.json when hosted on Netlify/GitHub
-      fetch('./actividades.json').then(r => r.ok ? r.json() : null).then(data => {
-        if (Array.isArray(data) && data.length) {
+      // Carga automática desde ./actividades.json (editado únicamente en GitHub)
+      fetch('./actividades.json').then(r => r.ok ? r.json() : []).then(data => {
+        if (Array.isArray(data)) {
           officialEvents = data;
           renderCalendar(); renderEventList(); renderLiveTicker(); if (typeof syncCountdown === 'function') syncCountdown();
         }
@@ -1806,7 +1743,7 @@ public class Maraton {
         document.getElementById('stat-upcoming').textContent = pad2(upcoming.length);
         const html = upcoming.length
           ? upcoming.map(e => `<span class="news-item"><span class="news-pill ${e.type}">${typeLabel[e.type]} · ${e.sub}</span> ${e.title} <strong>(${dueText(e.date)})</strong> <span class="news-sep">///</span></span>`).join('')
-          : `<span class="news-item"><span class="news-pill entrega">TODO AL DÍA</span> Sin exámenes ni entregas próximas en actividades.json <span class="news-sep">///</span></span>`;
+          : `<span class="news-item"><span class="news-pill entrega">AGENDA AL DÍA</span> Sin exámenes ni entregas próximas · Aquí aparecerán las próximas fechas de clase <span class="news-sep">///</span></span>`;
         track.innerHTML = html + html + (upcoming.length <= 2 ? html + html : '');
       }
 
@@ -1844,7 +1781,7 @@ public class Maraton {
         document.getElementById('ev-count').textContent = `${pend} pendientes`;
 
         if (!items.length) {
-          list.innerHTML = `<div style="padding:1rem;border:2px dashed var(--border);font-family:Space Mono,monospace;font-size:0.78rem;">No hay actividades para este filtro${filterDate ? ' (' + filterDate + ')' : ''}.</div>`;
+          list.innerHTML = `<div style="padding:1rem;border:2px dashed var(--border);font-family:Space Mono,monospace;font-size:0.78rem;">${officialEvents.length ? 'No hay actividades para este filtro' + (filterDate ? ' (' + filterDate + ')' : '') + '.' : 'Todavía no hay exámenes, entregas ni presentaciones publicadas.'}</div>`;
           return;
         }
         list.innerHTML = items.map(e => {
@@ -1878,48 +1815,6 @@ public class Maraton {
         filterType = b.dataset.ef; renderEventList();
       }));
       renderCalendar(); renderEventList(); renderLiveTicker();
-
-      // Admin Modal (Option A JSON Generator)
-      const adminModal = document.getElementById('admin-modal');
-      document.getElementById('adm-date').value = addDaysIso(4);
-      function renderAdmin() {
-        const sorted = [...officialEvents].sort((a, b) => a.date.localeCompare(b.date));
-        document.getElementById('adm-json').value = JSON.stringify(sorted, null, 2);
-        const list = document.getElementById('adm-list');
-        list.innerHTML = sorted.map(e => `
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;padding:0.45rem 0.65rem;border:2px solid var(--border);background:var(--bg);font-size:0.8rem;">
-            <span><strong>[${typeLabel[e.type]} · ${e.sub}]</strong> ${e.title} (${e.date})</span>
-            <button class="ev-act" data-del="${e.id}" type="button">BORRAR</button>
-          </div>`).join('');
-        list.querySelectorAll('[data-del]').forEach(btn => btn.addEventListener('click', () => {
-          officialEvents = officialEvents.filter(x => x.id !== btn.dataset.del);
-          renderAdmin(); renderCalendar(); renderEventList(); renderLiveTicker(); if (typeof syncCountdown === 'function') syncCountdown();
-        }));
-      }
-      document.getElementById('open-admin-btn').addEventListener('click', () => { renderAdmin(); adminModal.classList.add('open'); });
-      document.getElementById('admin-close').addEventListener('click', () => adminModal.classList.remove('open'));
-      adminModal.addEventListener('click', e => { if (e.target === adminModal) adminModal.classList.remove('open'); });
-      document.getElementById('adm-form').addEventListener('submit', e => {
-        e.preventDefault();
-        const t = document.getElementById('adm-t').value.trim();
-        const type = document.getElementById('adm-type').value;
-        const sub = document.getElementById('adm-sub').value;
-        const date = document.getElementById('adm-date').value;
-        if (!t || !date) return;
-        officialEvents.push({ id: 'ev_' + Date.now(), title: t, type, sub, date });
-        document.getElementById('adm-t').value = '';
-        renderAdmin(); renderCalendar(); renderEventList(); renderLiveTicker(); if (typeof syncCountdown === 'function') syncCountdown();
-      });
-      document.getElementById('adm-copy').addEventListener('click', () => {
-        const txt = document.getElementById('adm-json').value;
-        if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
-        const b = document.getElementById('adm-copy'); b.textContent = '¡JSON COPIADO!';
-        setTimeout(() => { b.textContent = 'COPIAR actividades.json'; }, 1600);
-      });
-      document.getElementById('adm-dl').addEventListener('click', () => {
-        const blob = new Blob([document.getElementById('adm-json').value], { type: 'application/json' });
-        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'actividades.json'; a.click();
-      });
 
       // ===== 5. ASIGNATURAS =====
       const subBtns = Array.from(document.querySelectorAll('#sub-filters .sub-fbtn'));
@@ -2932,9 +2827,9 @@ public class Maraton {
         tPrint('cmd', 'dam2@shell:~$ ' + raw);
 
         if (c === 'help') {
-          tPrint('hi', 'Comandos: ls | open <pmdm|ad|di|psp|sge|ipe> | examen | aim | theme | whoami | admin | matrix | clear');
+          tPrint('hi', 'Comandos: ls | open <pmdm|ad|di|psp|sge|ipe> | examen | aim | theme | whoami | matrix | clear');
         } else if (c === 'ls') {
-          tPrint('ok', 'pmdm/   acceso-datos/   interfaces/   psp/   sge/   ipe2/   actividades.json');
+          tPrint('ok', 'pmdm/   acceso-datos/   interfaces/   psp/   sge/   ipe2/');
         } else if (c === 'whoami') {
           tPrint('hi', 'student@2-dam | stack: Kotlin + Java + C# WPF + SQL + TCP | estado: listo para aprobar');
         } else if (c === 'examen' || c === 'next') {
@@ -2948,9 +2843,6 @@ public class Maraton {
         } else if (c === 'aim') {
           tPrint('hi', `Saltando a Aim Lab Gridshot... Tu récord actual: ${aimBest} pts.`);
           document.getElementById('aimlab').scrollIntoView({ behavior: 'smooth' });
-        } else if (c === 'admin') {
-          tPrint('ok', 'Abriendo editor de actividades.json...');
-          document.getElementById('open-admin-btn').click();
         } else if (c === 'theme' || themeOrder.includes(c)) {
           const cur = document.body.dataset.theme || 'acid';
           const nxt = themeOrder.includes(c) ? c : themeOrder[(themeOrder.indexOf(cur) + 1) % themeOrder.length];
