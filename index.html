@@ -1988,10 +1988,15 @@ public class Maraton {
       // ===== 6. AIM LAB // DAM GRIDSHOT =====
       const LS_AIM = 'dam2_aimlab_best_v1';
       let aimBest = Number(localStorage.getItem(LS_AIM) || 0);
-      document.getElementById('aim-best').textContent = aimBest;
-      document.getElementById('stat-aim-best').textContent = aimBest;
-      const vsAimInit = document.getElementById('vs-aim');
-      if (vsAimInit) vsAimInit.textContent = aimBest;
+      let globalTop = null;
+      function syncAimBestUI() {
+        const bestVal = Math.max(aimBest, globalTop ? Number(globalTop.score || 0) : 0);
+        document.getElementById('aim-best').textContent = bestVal;
+        document.getElementById('stat-aim-best').textContent = bestVal;
+        const vsA = document.getElementById('vs-aim');
+        if (vsA) vsA.textContent = bestVal;
+      }
+      syncAimBestUI();
 
       const aimCfg = {
         gridshot:  { dur: 30, count: 3, size: 54, label: 'GRIDSHOT', col: 'aim_gridshot' },
@@ -2129,8 +2134,11 @@ public class Maraton {
           fbUnsub = fbMods.onSnapshot(q, snap => {
             const rows = [];
             snap.forEach(doc => rows.push(doc.data()));
+            globalTop = rows.length ? rows[0] : null;
+            syncAimBestUI();
             renderLeaderboard(rows, false);
           }, () => {
+            globalTop = null;
             showLocalOrDemo();
           });
         } else {
@@ -2310,10 +2318,7 @@ public class Maraton {
             if (aimScore > aimBest) {
               aimBest = aimScore;
               try { localStorage.setItem(LS_AIM, String(aimBest)); } catch {}
-              document.getElementById('aim-best').textContent = aimBest;
-              document.getElementById('stat-aim-best').textContent = aimBest;
-              const vsAimUp = document.getElementById('vs-aim');
-              if (vsAimUp) vsAimUp.textContent = aimBest;
+              syncAimBestUI();
             }
             lastRound = { mode: aimMode, score: aimScore, acc, ms: avg || 350 };
             saveForm.classList.add('show');
@@ -2969,7 +2974,8 @@ public class Maraton {
             tPrint('ok', 'No hay exámenes ni entregas pendientes.');
           }
         } else if (c === 'aim') {
-          tPrint('hi', `Saltando a Aim Lab Gridshot... Tu récord actual: ${aimBest} pts.`);
+          const topStr = globalTop ? ` | Récord global (${aimCfg[aimMode].label}): ${globalTop.name} con ${globalTop.score} pts` : '';
+          tPrint('hi', `Saltando a Aim Lab (${aimCfg[aimMode].label})... Tu mejor marca: ${aimBest} pts${topStr}.`);
           if (lenisInst) lenisInst.scrollTo('#aimlab', { offset: -54 });
           else document.getElementById('aimlab').scrollIntoView({ behavior: 'smooth' });
         } else if (c === 'theme' || themeOrder.includes(c)) {
