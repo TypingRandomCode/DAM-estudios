@@ -293,8 +293,13 @@ h1, h2, .hero h1, .hero-panel h1, .chunk-title {
   border-color: var(--nb-border) !important;
   box-shadow: 4px 4px 0 var(--nb-accent-2) !important;
 }
-.nav-item.active .nav-text, .nav-item.active .nav-stat, .nav-item.active .nav-badge {
+.nav-item.active .nav-text, .nav-item.active .nav-stat {
   color: #111111 !important;
+}
+.nav-item.active .nav-badge {
+  background: #111111 !important;
+  color: var(--nb-accent) !important;
+  border-color: #111111 !important;
 }
 .nav-item {
   border: 2px solid transparent !important;
@@ -304,23 +309,64 @@ h1, h2, .hero h1, .hero-panel h1, .chunk-title {
   background: var(--nb-surface-alt) !important;
 }
 
-/* Bloques de código siempre oscuros y legibles */
-.code-block, .code-win, .ide-box, pre, .phone-mock, .compose-stage, .arr-stage {
+/* Bloques de código unificados en TODOS los RAs */
+.code-block, .code-win, .code-wrap, .ide-box, pre, .phone-mock, .compose-stage, .arr-stage {
   background: #111114 !important;
   color: #f4f4f5 !important;
   border: 3px solid var(--nb-border) !important;
   box-shadow: 5px 5px 0 var(--nb-accent-2) !important;
   border-radius: 0 !important;
 }
-.code-block pre, .code-win pre, .ide-box pre, .sol-box pre {
+.code-block pre, .code-win pre, .code-wrap pre, .ide-box pre, .sol-box pre {
   border: none !important;
   box-shadow: none !important;
   background: transparent !important;
+  margin: 0 !important;
 }
 .code-bar, .code-head, .ide-bar {
   background: #1c1c22 !important;
   color: var(--nb-accent) !important;
   border-bottom: 2px solid #3f3f46 !important;
+  padding: 0.42rem 0.8rem !important;
+  font-family: 'Space Mono', monospace !important;
+  font-size: 0.7rem !important;
+  font-weight: 800 !important;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+.code-file {
+  color: var(--nb-accent) !important;
+  font-family: 'Space Mono', monospace !important;
+  font-size: 0.7rem !important;
+  font-weight: 800 !important;
+  text-transform: uppercase;
+}
+.code-bar .chip, .code-head .chip {
+  background: #111114 !important;
+  color: #e4e4e7 !important;
+  border: 1.5px solid #52525b !important;
+  font-size: 0.62rem !important;
+  padding: 0.06rem 0.4rem !important;
+  border-radius: 0 !important;
+}
+.copy-btn, .copy-mini {
+  border-radius: 0 !important;
+  background: var(--nb-accent) !important;
+  color: #111111 !important;
+  border: 2px solid #000000 !important;
+  font-family: 'Space Mono', monospace !important;
+  font-size: 0.66rem !important;
+  font-weight: 800 !important;
+  text-transform: uppercase;
+  padding: 0.18rem 0.52rem !important;
+  cursor: pointer;
+}
+.copy-btn:hover, .copy-mini:hover {
+  background: #ffffff !important;
+  color: #111111 !important;
 }
 code:not(pre code) {
   background: var(--bg-inline) !important;
