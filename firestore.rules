@@ -24,7 +24,7 @@ rules_version = '2';
 // Document ID: auto-generated ID (`addDoc()`), 1..128 chars
 // Fields (EXACTLY these 5 required fields, no extraneous fields allowed):
 //   - name: string (required, immutable) - Trimmed, non-empty, 1..16 chars, single-line
-//   - score: int (required, immutable) - Integer score, 100..15000
+//   - score: int (required, immutable) - Integer score, 100..25000
 //   - acc: int (required, immutable) - Integer accuracy percentage, 0..100
 //   - ms: int (required, immutable) - Integer average reaction time in ms, 80..5000
 //   - createdAt: timestamp (required, immutable) - Must equal `request.time` (`serverTimestamp()`)
@@ -83,7 +83,7 @@ service cloud.firestore {
       let exactFields = ['name', 'score', 'acc', 'ms', 'createdAt'];
       return hasExactFields(data, exactFields) &&
         isValidTrimmedString(data.name, 1, 16) &&
-        isValidIntRange(data.score, 100, 15000) &&
+        isValidIntRange(data.score, 100, 25000) &&
         isValidIntRange(data.acc, 0, 100) &&
         isValidIntRange(data.ms, 80, 5000) &&
         data.createdAt is timestamp &&

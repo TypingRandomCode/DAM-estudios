@@ -2256,7 +2256,7 @@ public class Maraton {
         saveBtn.disabled = true;
         saveMsg.textContent = 'Guardando puntuación...';
         const safeMs = Math.max(80, Math.min(5000, Math.round(lastRound.ms || 350)));
-        const safeScore = Math.min(15000, Math.round(lastRound.score));
+        const safeScore = Math.min(25000, Math.round(lastRound.score));
         const safeAcc = Math.max(0, Math.min(100, Math.round(lastRound.acc)));
 
         if (fbLive && fbDb && fbMods) {
@@ -2300,7 +2300,7 @@ public class Maraton {
 
       function calcLiveAimScore() {
         const accRatio = aimClicks ? (aimHits / aimClicks) : 1;
-        return Math.min(15000, Math.max(0, Math.round(aimRawScore * (0.55 + 0.45 * accRatio))));
+        return Math.min(25000, Math.max(0, Math.round(aimRawScore * (0.55 + 0.45 * accRatio))));
       }
 
       function showAimPop(x, y, text, cls) {
