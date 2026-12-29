@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kotlin · RA-2 — StateFlow con Referencias Visuales</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" />
+  <style>
+    :root {
+      --bg: #050814;
+      --bg-dots: rgba(148, 163, 184, 0.11);
+      --bg-topbar: rgba(8, 12, 26, 0.9);
+      --bg-card: rgba(16, 23, 42, 0.9);
+      --bg-card-solid: #11182c;
+      --bg-elevated: #0c1222;
+      --bg-code: #070b16;
+      --bg-code-bar: #0e1528;
+      --bg-inline: rgba(56, 189, 248, 0.12);
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.32);
+
+      --text: #f8fafc;
+      --text-soft: #cbd5e1;
+      --text-muted: #94a3b8;
+
+      --accent: #22c55e;
+      --accent-soft: rgba(34, 197, 94, 0.14);
+      --accent-border: rgba(34, 197, 94, 0.45);
+      --java: #f59e0b;
+      --java-soft: rgba(245, 158, 11, 0.14);
+      --java-border: rgba(245, 158, 11, 0.42);
+      --kotlin: #a78bfa;
+      --kotlin-soft: rgba(167, 139, 250, 0.16);
+      --kotlin-border: rgba(167, 139, 250, 0.46);
+      --bridge: #38bdf8;
+      --bridge-soft: rgba(56, 189, 248, 0.14);
+      --bridge-border: rgba(56, 189, 248, 0.42);
+      --danger: #fb7185;
+      --danger-soft: rgba(251, 113, 133, 0.14);
+      --danger-border: rgba(251, 113, 133, 0.44);
+
+      --font-sans: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Cascadia Code', Consolas, monospace;
+      --radius-xl: 20px;
+      --radius-lg: 15px;
+      --radius-md: 12px;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    html[data-theme="light"] {
+      --bg: #f1f5f9;
+      --bg-dots: rgba(15, 23, 42, 0.07);
+      --bg-topbar: rgba(255, 255, 255, 0.92);
+      --bg-card: rgba(255, 255, 255, 0.97);
+      --bg-card-solid: #ffffff;
+      --bg-elevated: #f8fafc;
+      --bg-code: #0f172a;
+      --bg-code-bar: #1e293b;
+      --bg-inline: rgba(2, 132, 199, 0.1);
+      --border: rgba(15, 23, 42, 0.1);
+      --border-strong: rgba(15, 23, 42, 0.22);
+
+      --text: #0f172a;
+      --text-soft: #334155;
+      --text-muted: #64748b;
+
+      --accent: #15803d;
+      --accent-soft: rgba(21, 128, 61, 0.1);
+      --accent-border: rgba(21, 128, 61, 0.38);
+      --java: #b45309;
+      --java-soft: rgba(180, 83, 9, 0.1);
+      --java-border: rgba(180, 83, 9, 0.38);
+      --kotlin: #6d28d9;
+      --kotlin-soft: rgba(109, 40, 217, 0.1);
+      --kotlin-border: rgba(109, 40, 217, 0.38);
+      --bridge: #0284c7;
+      --bridge-soft: rgba(2, 132, 199, 0.1);
+      --bridge-border: rgba(2, 132, 199, 0.38);
+      --danger: #be123c;
+      --danger-soft: rgba(190, 18, 60, 0.1);
+      --danger-border: rgba(190, 18, 60, 0.38);
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { font-size: 16px; scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      color: var(--text);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(ellipse 60% 45% at 15% -10%, rgba(167, 139, 250, 0.18), transparent 60%),
+        radial-gradient(ellipse 55% 40% at 85% 0%, rgba(56, 189, 248, 0.14), transparent 58%),
+        radial-gradient(circle at 1px 1px, var(--bg-dots) 1px, transparent 0);
+      background-size: 100% 100%, 100% 100%, 26px 26px;
+      background-attachment: fixed;
+      line-height: 1.62;
+    }
+
+    :focus-visible { outline: 2px solid var(--bridge); outline-offset: 2px; }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: var(--bg-topbar); backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 960px; margin: 0 auto; padding: 0.7rem 1.25rem;
+      display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; flex-wrap: wrap;
+    }
+    .brand { display: inline-flex; align-items: center; gap: 0.6rem; font-weight: 700; font-size: 0.95rem; color: var(--text); text-decoration: none; }
+    .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--kotlin); box-shadow: 0 0 12px var(--kotlin); }
+
+    .controls { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+    .pill-btn {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      padding: 0.4rem 0.75rem; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--bg-card-solid);
+      color: var(--text-soft); font-family: var(--font-sans); font-size: 0.82rem; font-weight: 600;
+      cursor: pointer; transition: all 180ms var(--ease);
+    }
+    .pill-btn:hover { border-color: var(--border-strong); color: var(--text); }
+
+    .prog-line { height: 3px; background: var(--border); }
+    .prog-line > div { height: 100%; width: 0%; background: linear-gradient(90deg, var(--kotlin), var(--bridge), var(--accent)); transition: width 300ms var(--ease); }
+
+    .wrap { max-width: 960px; margin: 0 auto; padding: 1.6rem 1.25rem 4rem; }
+
+    .hero {
+      position: relative; overflow: hidden;
+      background: linear-gradient(135deg, rgba(22, 32, 58, 0.95), rgba(13, 19, 36, 0.95));
+      border: 1px solid var(--border-strong); border-radius: var(--radius-xl);
+      padding: 1.7rem 1.85rem; margin-bottom: 1.35rem; box-shadow: var(--shadow);
+    }
+    html[data-theme="light"] .hero { background: linear-gradient(135deg, #ffffff, #f3f0ff); }
+    .chips { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 0.8rem; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 0.35rem;
+      padding: 0.22rem 0.65rem; border-radius: 999px;
+      font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700; border: 1px solid transparent;
+    }
+    .chip-kotlin { background: var(--kotlin-soft); color: var(--kotlin); border-color: var(--kotlin-border); }
+    .chip-java { background: var(--java-soft); color: var(--java); border-color: var(--java-border); }
+    .chip-bridge { background: var(--bridge-soft); color: var(--bridge); border-color: var(--bridge-border); }
+    .chip-accent { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-border); }
+    .chip-danger { background: var(--danger-soft); color: var(--danger); border-color: var(--danger-border); }
+
+    .hero h1 { margin: 0 0 0.45rem; font-size: clamp(1.55rem, 2.8vw, 2.1rem); line-height: 1.18; letter-spacing: -0.025em; }
+    .hero p { margin: 0; color: var(--text-muted); max-width: 64ch; }
+
+    .chunk {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius-xl); padding: 1.45rem 1.6rem;
+      margin-bottom: 1.3rem; box-shadow: var(--shadow);
+      transition: border-color 200ms var(--ease);
+    }
+    .chunk.is-done { border-color: var(--accent-border); }
+
+    .chunk-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 0.9rem; flex-wrap: wrap; }
+    .kicker { font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.09em; color: var(--kotlin); display: block; margin-bottom: 0.2rem; }
+    .chunk h2 { margin: 0; font-size: 1.25rem; letter-spacing: -0.015em; }
+    .chunk p { margin: 0 0 0.75rem; color: var(--text-soft); max-width: 68ch; }
+
+    .check-pill {
+      padding: 0.4rem 0.85rem; border-radius: 999px;
+      border: 1px solid var(--border-strong); background: var(--bg-elevated);
+      color: var(--text-muted); font-size: 0.8rem; font-weight: 600; font-family: var(--font-sans);
+      cursor: pointer; transition: all 180ms var(--ease); flex-shrink: 0;
+    }
+    .check-pill:hover { border-color: var(--accent); color: var(--accent); }
+    .check-pill.is-done { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+
+    .g2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.95rem; margin: 0.85rem 0; }
+    .g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.85rem; margin: 0.85rem 0; }
+    @media (max-width: 740px) { .g2, .g3 { grid-template-columns: 1fr; } }
+
+    .card-sm {
+      background: var(--bg-elevated); border: 1px solid var(--border);
+      border-radius: var(--radius-md); padding: 1rem 1.05rem;
+    }
+    .card-sm.c-kotlin { border-top: 3px solid var(--kotlin); }
+    .card-sm.c-java { border-top: 3px solid var(--java); }
+    .card-sm.c-bridge { border-top: 3px solid var(--bridge); }
+    .card-sm.c-accent { border-top: 3px solid var(--accent); }
+    .card-sm.c-danger { border-top: 3px solid var(--danger); }
+    .card-sm h4 { margin: 0.35rem 0 0.3rem; font-size: 0.96rem; }
+    .card-sm p { margin: 0; font-size: 0.87rem; color: var(--text-muted); }
+
+    /* Visual Metaphor SVG Box */
+    .visual-box {
+      background: var(--bg-code); border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg); padding: 1.1rem; margin: 0.85rem 0;
+    }
+
+    /* Interactive StateFlow Lab */
+    .lab {
+      background: linear-gradient(160deg, var(--bg-elevated), rgba(167, 139, 250, 0.06));
+      border: 1px solid var(--kotlin-border); border-radius: var(--radius-lg);
+      padding: 1.2rem 1.3rem; margin: 0.95rem 0;
+    }
+    .lab-badge { font-family: var(--font-mono); font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 0.6rem; display: block; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.65rem 0; }
+    .btn {
+      padding: 0.5rem 0.9rem; border-radius: 10px;
+      border: 1px solid var(--border-strong); background: var(--bg-card-solid);
+      color: var(--text); font-family: var(--font-sans); font-size: 0.84rem; font-weight: 600;
+      cursor: pointer; transition: all 180ms var(--ease);
+    }
+    .btn:hover { border-color: var(--kotlin); transform: translateY(-1px); }
+    .btn.primary { background: linear-gradient(135deg, var(--kotlin), var(--bridge)); border-color: transparent; color: #050814; font-weight: 700; }
+    .btn.warn { border-color: var(--java-border); background: var(--java-soft); color: var(--java); }
+    .btn.danger { border-color: var(--danger-border); background: var(--danger-soft); color: var(--danger); }
+
+    .pipe {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.65rem;
+      margin: 0.9rem 0; align-items: stretch;
+    }
+    @media (max-width: 740px) { .pipe { grid-template-columns: 1fr; } }
+
+    .p-node {
+      background: var(--bg-card-solid); border: 1.5px solid var(--border);
+      border-radius: 12px; padding: 0.85rem; text-align: center;
+      transition: all 240ms var(--ease);
+    }
+    .p-node.lit { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 18px rgba(34, 197, 94, 0.22); }
+    .p-node.blocked { border-color: var(--danger); background: var(--danger-soft); }
+    .p-node.paused { border-color: var(--java); background: var(--java-soft); opacity: 0.78; }
+    .p-lbl { font-family: var(--font-mono); font-size: 0.68rem; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.06em; }
+    .p-val { font-family: var(--font-mono); font-size: 1.65rem; font-weight: 700; margin: 0.25rem 0; color: var(--text); }
+    .p-sub { font-size: 0.76rem; color: var(--text-muted); }
+
+    .sim-log {
+      background: var(--bg-code); border: 1px solid var(--border); border-radius: 10px;
+      padding: 0.75rem 0.95rem; font-family: var(--font-mono); font-size: 0.8rem;
+      color: #cbd5e1; min-height: 3.1em;
+    }
+
+    /* Code Windows */
+    .code-win { border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--border-strong); background: var(--bg-code); margin: 0.8rem 0; }
+    .code-bar { display: flex; align-items: center; justify-content: space-between; padding: 0.5rem 0.85rem; background: var(--bg-code-bar); border-bottom: 1px solid rgba(148,163,184,0.14); font-family: var(--font-mono); font-size: 0.75rem; color: #cbd5e1; }
+    .code-win pre { margin: 0; padding: 0.95rem 1.05rem; overflow-x: auto; font-family: var(--font-mono); font-size: 0.82rem; line-height: 1.56; color: #e2e8f0; }
+    code { font-family: var(--font-mono); font-size: 0.85em; padding: 0.12rem 0.36rem; border-radius: 5px; background: var(--bg-inline); color: var(--text); }
+    .code-win pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+
+    /* Table */
+    .tbl-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-md); margin: 0.85rem 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { text-align: left; padding: 0.65rem 0.85rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { background: var(--bg-elevated); font-family: var(--font-mono); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    tr:last-child td { border-bottom: none; }
+    td { color: var(--text-soft); }
+
+    .alert {
+      border-radius: var(--radius-md); padding: 0.9rem 1.05rem; margin: 0.85rem 0;
+      border: 1px solid var(--danger-border); border-left: 4px solid var(--danger);
+      background: var(--danger-soft); font-size: 0.9rem; color: var(--text-soft);
+    }
+    .alert.tip { border-color: var(--accent-border); border-left-color: var(--accent); background: var(--accent-soft); }
+    .alert strong { color: var(--text); }
+
+    /* Quiz */
+    .quiz { display: flex; flex-direction: column; gap: 0.9rem; margin-top: 0.8rem; }
+    .q-card { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1rem 1.1rem; }
+    .q-title { margin: 0 0 0.68rem; font-weight: 600; font-size: 0.94rem; }
+    .q-opts { display: grid; gap: 0.45rem; }
+    .q-opt {
+      text-align: left; padding: 0.62rem 0.88rem; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--bg-card-solid);
+      color: var(--text-soft); font-family: var(--font-sans); font-size: 0.88rem;
+      cursor: pointer; transition: all 160ms var(--ease);
+    }
+    .q-opt:hover:not(:disabled) { border-color: var(--bridge); color: var(--text); }
+    .q-opt.correct { border-color: var(--accent); background: var(--accent-soft); color: var(--text); font-weight: 600; }
+    .q-opt.wrong { border-color: var(--danger); background: var(--danger-soft); color: var(--danger); }
+    .q-fb { display: none; margin-top: 0.6rem; padding-top: 0.55rem; border-top: 1px solid var(--border); font-size: 0.85rem; color: var(--text-soft); }
+    .q-fb.show { display: block; }
+    .q-bar { display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 1rem; border-radius: var(--radius-md); background: var(--bg-elevated); border: 1px solid var(--border-strong); font-family: var(--font-mono); font-size: 0.84rem; }
+
+    .footer-nav { display: flex; justify-content: space-between; align-items: center; gap: 0.8rem; flex-wrap: wrap; margin-top: 1.4rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+    a.link-btn { text-decoration: none; }
+  </style>
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg?v=2" />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../dam2-neobrutal.css" />
+  <script src="../dam2-neobrutal.js" data-back="../../asignatura.html?id=kotlin" data-back-label="← VOLVER A KOTLIN (RA-2)" data-tag="KOTLIN · RA-2 · STATEFLOW VISUAL"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../../PMDM-Android-Kotlin-Java-Guia-Interactiva.html">
+        <span class="brand-dot" aria-hidden="true"></span>
+        Lección 0001 · StateFlow Visual
+      </a>
+      <div class="controls">
+        <span id="prog-txt" class="chip chip-accent">0 / 4 bloques</span>
+        <button id="btn-theme" class="pill-btn" type="button">Claro</button>
+      </div>
+    </div>
+    <div class="prog-line"><div id="prog-bar"></div></div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="chips">
+        <span class="chip chip-kotlin">Kotlin · Coroutines Flow</span>
+        <span class="chip chip-bridge">Micro-lección · 5 min</span>
+        <span class="chip chip-accent">Referencias visuales</span>
+      </div>
+      <h1>StateFlow explicado en imágenes (y sin muros de texto)</h1>
+      <p>Piensa en <code>StateFlow</code> como un <strong>marcador electrónico de estadio</strong>: siempre muestra 1 valor actual, solo se actualiza si el valor cambia de verdad y cualquier pantalla nueva que mire ve ese valor al instante.</p>
+    </section>
+
+    <!-- BLOQUE 1: METÁFORA VISUAL -->
+    <article class="chunk" data-chunk="1">
+      <div class="chunk-top">
+        <div>
+          <span class="kicker">Referencia visual 1 · La metáfora</span>
+          <h2>¿En qué se diferencia StateFlow de Flow y SharedFlow?</h2>
+        </div>
+        <button class="check-pill" type="button">Marcar visto</button>
+      </div>
+
+      <div class="visual-box">
+        <svg viewBox="0 0 820 190" style="width:100%;height:auto;display:block;" role="img" aria-label="Comparativa visual Flow, StateFlow y SharedFlow">
+          <!-- Box 1: Cold Flow -->
+          <rect x="8" y="14" width="250" height="162" rx="14" fill="rgba(56,189,248,0.10)" stroke="#38bdf8" stroke-width="1.6"/>
+          <text x="133" y="42" text-anchor="middle" fill="#38bdf8" font-family="JetBrains Mono,monospace" font-size="13" font-weight="700">Flow (Frío)</text>
+          <text x="133" y="64" text-anchor="middle" fill="#cbd5e1" font-size="12">Como un grifo / tubería</text>
+          <rect x="34" y="84" width="44" height="28" rx="6" fill="#0f172a" stroke="#38bdf8"/>
+          <text x="56" y="102" text-anchor="middle" fill="#f8fafc" font-family="JetBrains Mono,monospace" font-size="12">1</text>
+          <text x="91" y="102" text-anchor="middle" fill="#38bdf8" font-size="14">→</text>
+          <rect x="104" y="84" width="44" height="28" rx="6" fill="#0f172a" stroke="#38bdf8"/>
+          <text x="126" y="102" text-anchor="middle" fill="#f8fafc" font-family="JetBrains Mono,monospace" font-size="12">2</text>
+          <text x="161" y="102" text-anchor="middle" fill="#38bdf8" font-size="14">→</text>
+          <rect x="174" y="84" width="58" height="28" rx="6" fill="#0f172a" stroke="#38bdf8"/>
+          <text x="203" y="102" text-anchor="middle" fill="#f8fafc" font-family="JetBrains Mono,monospace" font-size="12">fin</text>
+          <text x="133" y="142" text-anchor="middle" fill="#94a3b8" font-size="11">Solo empieza si alguien</text>
+          <text x="133" y="158" text-anchor="middle" fill="#94a3b8" font-size="11">llama a collect()</text>
+
+          <!-- Box 2: StateFlow -->
+          <rect x="284" y="14" width="252" height="162" rx="14" fill="rgba(167,139,250,0.16)" stroke="#a78bfa" stroke-width="2.2"/>
+          <text x="410" y="42" text-anchor="middle" fill="#a78bfa" font-family="JetBrains Mono,monospace" font-size="13" font-weight="700">StateFlow (Caliente)</text>
+          <text x="410" y="64" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="600">Marcador electrónico</text>
+          <rect x="335" y="78" width="150" height="42" rx="10" fill="#070b16" stroke="#22c55e" stroke-width="2"/>
+          <text x="410" y="105" text-anchor="middle" fill="#22c55e" font-family="JetBrains Mono,monospace" font-size="20" font-weight="700">value = 42</text>
+          <text x="410" y="142" text-anchor="middle" fill="#cbd5e1" font-size="11">SIEMPRE tiene 1 valor inicial.</text>
+          <text x="410" y="158" text-anchor="middle" fill="#cbd5e1" font-size="11">Ignora repetidos (==)</text>
+
+          <!-- Box 3: SharedFlow -->
+          <rect x="562" y="14" width="250" height="162" rx="14" fill="rgba(245,158,11,0.10)" stroke="#f59e0b" stroke-width="1.6"/>
+          <text x="687" y="42" text-anchor="middle" fill="#f59e0b" font-family="JetBrains Mono,monospace" font-size="13" font-weight="700">SharedFlow (Caliente)</text>
+          <text x="687" y="64" text-anchor="middle" fill="#cbd5e1" font-size="12">Altavoz / Radio</text>
+          <rect x="595" y="84" width="184" height="30" rx="15" fill="#0f172a" stroke="#f59e0b"/>
+          <text x="687" y="103" text-anchor="middle" fill="#fbbf24" font-family="JetBrains Mono,monospace" font-size="11">"¡Toast: Guardado!"</text>
+          <text x="687" y="142" text-anchor="middle" fill="#94a3b8" font-size="11">Eventos puntuales sin</text>
+          <text x="687" y="158" text-anchor="middle" fill="#94a3b8" font-size="11">valor inicial obligatorio</text>
+        </svg>
+      </div>
+
+      <div class="g3">
+        <div class="card-sm c-kotlin">
+          <h4>1. Nunca está vacío</h4>
+          <p>Exige valor inicial: <code>MutableStateFlow(0)</code>. No hay sorpresa de "todavía no llegó nada".</p>
+        </div>
+        <div class="card-sm c-accent">
+          <h4>2. Filtro <code>==</code> gratis</h4>
+          <p>Si el valor actual es <code>5</code> y vuelves a poner <code>5</code>, <strong>no emite nada</strong> (lleva <code>distinctUntilChanged</code> integrado).</p>
+        </div>
+        <div class="card-sm c-bridge">
+          <h4>3. Siempre da el último</h4>
+          <p>Equivale a <code>SharedFlow(replay = 1)</code>: al girar el móvil, la pantalla nueva recibe el valor actual al instante.</p>
+        </div>
+      </div>
+    </article>
+
+    <!-- BLOQUE 2: SIMULADOR INTERACTIVO -->
+    <article class="chunk" data-chunk="2">
+      <div class="chunk-top">
+        <div>
+          <span class="kicker">Referencia visual 2 · Toca y pruébalo</span>
+          <h2>Simulador en vivo: el filtro de igualdad y el ciclo de vida</h2>
+        </div>
+        <button class="check-pill" type="button">Marcar visto</button>
+      </div>
+
+      <div class="lab">
+        <span class="lab-badge">Laboratorio interactivo · StateFlow + Compose</span>
+        <div class="btn-row">
+          <button class="btn primary" id="sf-inc" type="button">_clics.update { it + 1 }</button>
+          <button class="btn warn" id="sf-same" type="button">Poner el MISMO valor (=)</button>
+          <button class="btn" id="sf-rot" type="button">Girar móvil (nuevo lector)</button>
+          <button class="btn danger" id="sf-bg" type="button">App en segundo plano: NO</button>
+        </div>
+
+        <div class="pipe">
+          <div class="p-node" id="n-mut">
+            <div class="p-lbl">1. Privado (ViewModel)</div>
+            <div class="p-val" id="v-mut">0</div>
+            <div class="p-sub"><code>MutableStateFlow</code></div>
+          </div>
+          <div class="p-node" id="n-eq">
+            <div class="p-lbl">2. Puerta == (equals)</div>
+            <div class="p-val" id="v-eq">OK</div>
+            <div class="p-sub">¿Cambió el valor?</div>
+          </div>
+          <div class="p-node" id="n-lc">
+            <div class="p-lbl">3. Recolector seguro</div>
+            <div class="p-val" id="v-lc">ACTIVO</div>
+            <div class="p-sub"><code>collectAsStateWithLifecycle</code></div>
+          </div>
+          <div class="p-node" id="n-ui">
+            <div class="p-lbl">4. Pantalla Compose</div>
+            <div class="p-val" id="v-ui">0</div>
+            <div class="p-sub">Recomposiciones: <strong id="v-rec">1</strong></div>
+          </div>
+        </div>
+
+        <div class="sim-log" id="sf-log">Pulsa los botones de arriba para ver cómo reacciona cada caja del tubo.</div>
+      </div>
+
+      <div class="alert">
+        <strong>Trampa real con listas:</strong> como <code>StateFlow</code> compara con <code>Any.equals</code>, si modificas una <code>MutableList</code> por dentro (<code>lista.add(x)</code>) y asignas la misma lista, <strong>para StateFlow es igual y la UI NO se redibuja</strong>. Crea siempre una copia inmutable: <code>_lista.update { it + nuevoItem }</code>.
+      </div>
+    </article>
+
+    <!-- BLOQUE 3: COMPARATIVA CON TU CLASE (LIVEDATA vs STATEFLOW) -->
+    <article class="chunk" data-chunk="3">
+      <div class="chunk-top">
+        <div>
+          <span class="kicker">Referencia visual 3 · Conexión con tu clase</span>
+          <h2>LiveData (tu clase en Java) vs StateFlow (Kotlin moderno)</h2>
+        </div>
+        <button class="check-pill" type="button">Marcar visto</button>
+      </div>
+
+      <div class="g2">
+        <div class="code-win">
+          <div class="code-bar"><span>ContadorViewModel.java (lo de clase)</span><span class="chip chip-java" style="padding:0.05rem 0.4rem;">JAVA · LIVEDATA</span></div>
+          <pre><code>// Privado modificable, público solo lectura
+private final MutableLiveData&lt;Integer&gt; clics =
+    new MutableLiveData&lt;&gt;(0);
+
+public LiveData&lt;Integer&gt; getClics() {
+    return clics;
+}
+
+public void sumar() {
+    // setValue() solo hilo principal;
+    // en otro hilo exige postValue()
+    clics.setValue(clics.getValue() + 1);
+}
+
+// En Compose (Kotlin):
+// val clics by vm.clics.observeAsState(0)</code></pre>
+        </div>
+
+        <div class="code-win">
+          <div class="code-bar"><span>ContadorViewModel.kt (equivalente moderno)</span><span class="chip chip-kotlin" style="padding:0.05rem 0.4rem;">KOTLIN · STATEFLOW</span></div>
+          <pre><code>// Privado modificable, público solo lectura
+private val _clics = MutableStateFlow(0)
+val clics: StateFlow&lt;Int&gt; = _clics.asStateFlow()
+
+fun sumar() {
+    // Seguro desde CUALQUIER hilo (atómico)
+    _clics.update { it + 1 }
+}
+
+// En Compose (Kotlin):
+// val clics by vm.clics.collectAsStateWithLifecycle()</code></pre>
+        </div>
+      </div>
+
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Aspecto</th><th>LiveData (Java / Android)</th><th>StateFlow (Kotlin Flow)</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Valor inicial</strong></td><td>Opcional (puede empezar vacío)</td><td><strong>Obligatorio</strong> en el constructor</td></tr>
+            <tr><td><strong>Ciclo de vida</strong></td><td>Automático integrado</td><td>Usa <strong><code>collectAsStateWithLifecycle()</code></strong> en Compose (o <code>repeatOnLifecycle</code> en Views)</td></tr>
+            <tr><td><strong>Hilos</strong></td><td><code>setValue()</code> (UI) vs <code>postValue()</code> (fondo)</td><td><code>_estado.update { ... }</code> vale en <strong>cualquier hilo</strong></td></tr>
+            <tr><td><strong>Valores repetidos</strong></td><td>Vuelve a avisar aunque sea el mismo</td><td><strong>Ignora repetidos</strong> automáticamente (<code>==</code>)</td></tr>
+            <tr><td><strong>Lenguaje / Capa</strong></td><td>Ligado al SDK de Android (Java/Kotlin)</td><td>Kotlin puro (funciona con corrutinas y operadores Flow)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </article>
+
+    <!-- BLOQUE 4: QUIZ DE RECUERDO ACTIVO -->
+    <article class="chunk" data-chunk="4">
+      <div class="chunk-top">
+        <div>
+          <span class="kicker">Bloque 4 · Fija el conocimiento</span>
+          <h2>Mini-Quiz: comprueba que lo dominas</h2>
+        </div>
+        <button class="check-pill" type="button">Marcar visto</button>
+      </div>
+
+      <div class="quiz" id="quiz">
+        <div class="q-card" data-exp="StateFlow aplica conflación por igualdad estructural (Any.equals): si el valor nuevo es igual al actual, ignora la emisión y Compose no recompone.">
+          <p class="q-title">1. Tu MutableStateFlow vale 7 y ejecutas _clics.value = 7. ¿Qué pasa en la pantalla de Compose?</p>
+          <div class="q-opts">
+            <button class="q-opt" type="button" data-ok="0">La pantalla recompone el texto otra vez mostrando el siete.</button>
+            <button class="q-opt" type="button" data-ok="1">No emite ningún cambio y Compose omite la recomposición.</button>
+            <button class="q-opt" type="button" data-ok="0">Lanza una excepción por asignar un valor repetido al flujo.</button>
+          </div>
+          <div class="q-fb"></div>
+        </div>
+
+        <div class="q-card" data-exp="collectAsStateWithLifecycle() detiene la recolección cuando la app pasa a segundo plano (debajo de STARTED), ahorrando batería y evitando trabajo innecesario.">
+          <p class="q-title">2. ¿Cuál es la forma recomendada por Android para leer un StateFlow dentro de Jetpack Compose?</p>
+          <div class="q-opts">
+            <button class="q-opt" type="button" data-ok="1">collectAsStateWithLifecycle() para respetar el ciclo de vida.</button>
+            <button class="q-opt" type="button" data-ok="0">observeAsState() porque convierte cualquier Flow en un Bundle.</button>
+            <button class="q-opt" type="button" data-ok="0">lifecycleScope.launch sin filtros para seguir en segundo plano.</button>
+          </div>
+          <div class="q-fb"></div>
+        </div>
+
+        <div class="q-card" data-exp="A diferencia de LiveData, StateFlow siempre representa un estado actual y por eso exige obligatoriamente un valor inicial al crearse.">
+          <p class="q-title">3. ¿Qué requisito obligatorio tiene MutableStateFlow al crearse que LiveData no exige?</p>
+          <div class="q-opts">
+            <button class="q-opt" type="button" data-ok="0">Recibir el Context de la Activity dentro de su constructor.</button>
+            <button class="q-opt" type="button" data-ok="0">Declarar una anotación @Entity para sobrevivir al giro móvil.</button>
+            <button class="q-opt" type="button" data-ok="1">Recibir siempre un valor inicial al construir el objeto.</button>
+          </div>
+          <div class="q-fb"></div>
+        </div>
+
+        <div class="q-card" data-exp="Para proteger la única fuente de verdad, el ViewModel guarda MutableStateFlow privado (_clics) y expone StateFlow de solo lectura mediante asStateFlow().">
+          <p class="q-title">4. ¿Cómo se expone correctamente un StateFlow desde un ViewModel hacia la interfaz?</p>
+          <div class="q-opts">
+            <button class="q-opt" type="button" data-ok="0">Publicando MutableStateFlow directo para que la vista lo edite.</button>
+            <button class="q-opt" type="button" data-ok="1">Guardando MutableStateFlow privado y exponiendo asStateFlow().</button>
+            <button class="q-opt" type="button" data-ok="0">Copiando su valor a un atributo estático de MainActivity.</button>
+          </div>
+          <div class="q-fb"></div>
+        </div>
+
+        <div class="q-bar">
+          <span id="q-score">Aciertos: 0 / 4</span>
+          <button class="btn" id="q-reset" type="button">Repetir quiz</button>
+        </div>
+      </div>
+    </article>
+
+    <div class="alert tip">
+      <strong>Fuentes primarias verificadas en esta sesión:</strong>
+      <a href="https://developer.android.com/kotlin/flow/stateflow-and-sharedflow" target="_blank" rel="noopener" style="color:inherit;">Android Developers — StateFlow and SharedFlow</a> ·
+      <a href="https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines.flow/-state-flow/" target="_blank" rel="noopener" style="color:inherit;">Kotlin Coroutines API — StateFlow</a>.<br />
+      <strong>¿Te queda alguna duda?</strong> Pregúntame en el chat (por ejemplo: cómo pasar de <code>StateFlow</code> a una pantalla con <code>UiState</code> data class, o cuándo usar <code>SharedFlow</code> para un Snackbar).
+    </div>
+
+    <nav class="footer-nav">
+      <a class="btn link-btn" href="../../PMDM-Android-Kotlin-Java-Guia-Interactiva.html">← Volver a tu Guía Interactiva PMDM</a>
+    </nav>
+  </main>
+
+  <script>
+    (() => {
+      // Theme toggle
+      const themeBtn = document.getElementById('btn-theme');
+      const syncTheme = () => { themeBtn.textContent = document.documentElement.getAttribute('data-theme') === 'light' ? 'Oscuro' : 'Claro'; };
+      themeBtn.addEventListener('click', () => {
+        const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        syncTheme();
+      });
+
+      // Block progress
+      const chunks = Array.from(document.querySelectorAll('.chunk[data-chunk]'));
+      const done = new Set();
+      function syncProg() {
+        const pct = Math.round((done.size / chunks.length) * 100);
+        document.getElementById('prog-txt').textContent = `${done.size} / ${chunks.length} bloques`;
+        document.getElementById('prog-bar').style.width = pct + '%';
+      }
+      chunks.forEach(c => {
+        const btn = c.querySelector('.check-pill');
+        btn.addEventListener('click', () => {
+          const id = c.dataset.chunk;
+          if (done.has(id)) { done.delete(id); c.classList.remove('is-done'); btn.classList.remove('is-done'); btn.textContent = 'Marcar visto'; }
+          else { done.add(id); c.classList.add('is-done'); btn.classList.add('is-done'); btn.textContent = '✓ Completado'; }
+          syncProg();
+        });
+      });
+
+      // Interactive StateFlow Simulator
+      let val = 0, uiVal = 0, recomps = 1, inBg = false;
+      const nMut = document.getElementById('n-mut');
+      const nEq = document.getElementById('n-eq');
+      const nLc = document.getElementById('n-lc');
+      const nUi = document.getElementById('n-ui');
+      const vMut = document.getElementById('v-mut');
+      const vEq = document.getElementById('v-eq');
+      const vLc = document.getElementById('v-lc');
+      const vUi = document.getElementById('v-ui');
+      const vRec = document.getElementById('v-rec');
+      const sfLog = document.getElementById('sf-log');
+      const bgBtn = document.getElementById('sf-bg');
+
+      function clearNodes() {
+        [nMut, nEq, nLc, nUi].forEach(n => n.classList.remove('lit', 'blocked', 'paused'));
+      }
+
+      document.getElementById('sf-inc').addEventListener('click', () => {
+        clearNodes();
+        const prev = val;
+        val++;
+        vMut.textContent = val;
+        nMut.classList.add('lit');
+        vEq.textContent = `${prev} ≠ ${val}`;
+        nEq.classList.add('lit');
+        if (inBg) {
+          vLc.textContent = 'PAUSADO';
+          nLc.classList.add('paused');
+          sfLog.textContent = `ViewModel cambió a ${val}, pero la app está en segundo plano (ON_STOP): collectAsStateWithLifecycle() pausa la recolección y ahorra batería.`;
+        } else {
+          vLc.textContent = 'ACTIVO';
+          nLc.classList.add('lit');
+          uiVal = val; recomps++;
+          vUi.textContent = uiVal; vRec.textContent = recomps;
+          nUi.classList.add('lit');
+          sfLog.textContent = `Cambio real (${prev} -> ${val}): pasó el filtro == y Compose recompuso automáticamente.`;
+        }
+      });
+
+      document.getElementById('sf-same').addEventListener('click', () => {
+        clearNodes();
+        nMut.classList.add('lit');
+        vEq.textContent = `${val} == ${val}`;
+        nEq.classList.add('blocked');
+        sfLog.textContent = `BLOQUEADO por Any.equals: intentaste emitir ${val}, que ya es el valor actual. StateFlow NO emite nada y ahorra 1 recomposición.`;
+      });
+
+      document.getElementById('sf-rot').addEventListener('click', () => {
+        clearNodes();
+        if (inBg) {
+          inBg = false;
+          bgBtn.textContent = 'App en segundo plano: NO';
+        }
+        vLc.textContent = 'ACTIVO';
+        nMut.classList.add('lit'); nLc.classList.add('lit'); nUi.classList.add('lit');
+        uiVal = val; recomps++;
+        vUi.textContent = uiVal; vRec.textContent = recomps;
+        vEq.textContent = 'replay=1';
+        sfLog.textContent = `Pantalla recreada tras girar: el nuevo colector recibe inmediatamente el valor actual (${val}) sin perder nada.`;
+      });
+
+      bgBtn.addEventListener('click', () => {
+        clearNodes();
+        inBg = !inBg;
+        bgBtn.textContent = 'App en segundo plano: ' + (inBg ? 'SÍ' : 'NO');
+        if (inBg) {
+          vLc.textContent = 'PAUSADO';
+          nLc.classList.add('paused');
+          sfLog.textContent = 'App minimizada (ON_STOP): collectAsStateWithLifecycle() detiene la escucha. Prueba ahora a pulsar "+1" y luego vuelve a primer plano.';
+        } else {
+          vLc.textContent = 'ACTIVO';
+          nLc.classList.add('lit');
+          if (uiVal !== val) {
+            uiVal = val; recomps++;
+            vUi.textContent = uiVal; vRec.textContent = recomps;
+            nUi.classList.add('lit');
+            sfLog.textContent = `App de vuelta en primer plano (ON_START): se reanuda la escucha y recibe al instante el último valor (${val}).`;
+          } else {
+            sfLog.textContent = 'App de vuelta en primer plano (ON_START): recolección activa.';
+          }
+        }
+      });
+
+      // Quiz
+      const cards = Array.from(document.querySelectorAll('#quiz .q-card'));
+      let ok = 0;
+      const syncScore = () => { document.getElementById('q-score').textContent = `Aciertos: ${ok} / ${cards.length}`; };
+      cards.forEach(c => {
+        const opts = Array.from(c.querySelectorAll('.q-opt'));
+        const fb = c.querySelector('.q-fb');
+        opts.forEach(o => o.addEventListener('click', () => {
+          if (c.dataset.ans) return;
+          c.dataset.ans = '1';
+          const right = o.dataset.ok === '1';
+          if (right) { o.classList.add('correct'); ok++; }
+          else { o.classList.add('wrong'); const r = opts.find(x => x.dataset.ok === '1'); if (r) r.classList.add('correct'); }
+          opts.forEach(x => x.disabled = true);
+          fb.classList.add('show');
+          fb.innerHTML = (right ? '<strong style="color:var(--accent);">¡Exacto!</strong> ' : '<strong style="color:var(--danger);">Ojo:</strong> ') + c.dataset.exp;
+          syncScore();
+        }));
+      });
+      document.getElementById('q-reset').addEventListener('click', () => {
+        ok = 0;
+        cards.forEach(c => {
+          delete c.dataset.ans;
+          c.querySelectorAll('.q-opt').forEach(o => { o.disabled = false; o.classList.remove('correct', 'wrong'); });
+          const fb = c.querySelector('.q-fb'); fb.classList.remove('show'); fb.innerHTML = '';
+        });
+        syncScore();
+      });
+    })();
+  </script>
+</body>
+</html>

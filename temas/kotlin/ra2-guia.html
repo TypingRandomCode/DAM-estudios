@@ -1,0 +1,2644 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kotlin · RA-2 — Guía Interactiva Android (Java + Kotlin + Compose)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" />
+  <style>
+    :root {
+      /* OLED Midnight + Bento Depth Palette (ui-ux-pro-max) */
+      --bg: #050814;
+      --bg-dots: rgba(148, 163, 184, 0.11);
+      --bg-rail: rgba(10, 15, 30, 0.92);
+      --bg-topbar: rgba(8, 12, 26, 0.86);
+      --bg-card: rgba(16, 23, 42, 0.88);
+      --bg-card-solid: #11182c;
+      --bg-card-hover: #17213a;
+      --bg-elevated: #0c1222;
+      --bg-code: #070b16;
+      --bg-code-bar: #0e1528;
+      --bg-inline: rgba(56, 189, 248, 0.12);
+      --border: rgba(148, 163, 184, 0.15);
+      --border-strong: rgba(148, 163, 184, 0.3);
+
+      /* Text */
+      --text: #f8fafc;
+      --text-soft: #cbd5e1;
+      --text-muted: #94a3b8;
+
+      /* Semantic Accents */
+      --accent: #22c55e;
+      --accent-soft: rgba(34, 197, 94, 0.14);
+      --accent-border: rgba(34, 197, 94, 0.42);
+      --accent-glow: rgba(34, 197, 94, 0.25);
+
+      --java: #f59e0b;
+      --java-soft: rgba(245, 158, 11, 0.14);
+      --java-border: rgba(245, 158, 11, 0.42);
+
+      --kotlin: #a78bfa;
+      --kotlin-soft: rgba(167, 139, 250, 0.16);
+      --kotlin-border: rgba(167, 139, 250, 0.45);
+
+      --bridge: #38bdf8;
+      --bridge-soft: rgba(56, 189, 248, 0.14);
+      --bridge-border: rgba(56, 189, 248, 0.42);
+
+      --danger: #fb7185;
+      --danger-soft: rgba(251, 113, 133, 0.14);
+      --danger-border: rgba(251, 113, 133, 0.42);
+
+      /* Syntax */
+      --syn-kw: #c084fc;
+      --syn-ann: #fbbf24;
+      --syn-type: #38bdf8;
+      --syn-str: #4ade80;
+      --syn-com: #64748b;
+      --syn-num: #fb923c;
+
+      /* Geometry */
+      --font-sans: 'IBM Plex Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, Consolas, monospace;
+      --radius-xl: 20px;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      --shadow-hover: 0 14px 36px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    html[data-theme="light"] {
+      --bg: #f1f5f9;
+      --bg-dots: rgba(15, 23, 42, 0.07);
+      --bg-rail: rgba(255, 255, 255, 0.94);
+      --bg-topbar: rgba(255, 255, 255, 0.9);
+      --bg-card: rgba(255, 255, 255, 0.96);
+      --bg-card-solid: #ffffff;
+      --bg-card-hover: #f8fafc;
+      --bg-elevated: #f8fafc;
+      --bg-code: #0f172a;
+      --bg-code-bar: #1e293b;
+      --bg-inline: rgba(3, 105, 161, 0.1);
+      --border: rgba(15, 23, 42, 0.1);
+      --border-strong: rgba(15, 23, 42, 0.22);
+
+      --text: #0f172a;
+      --text-soft: #334155;
+      --text-muted: #64748b;
+
+      --accent: #15803d;
+      --accent-soft: rgba(21, 128, 61, 0.1);
+      --accent-border: rgba(21, 128, 61, 0.38);
+      --accent-glow: rgba(21, 128, 61, 0.18);
+
+      --java: #b45309;
+      --java-soft: rgba(180, 83, 9, 0.1);
+      --java-border: rgba(180, 83, 9, 0.38);
+
+      --kotlin: #6d28d9;
+      --kotlin-soft: rgba(109, 40, 217, 0.1);
+      --kotlin-border: rgba(109, 40, 217, 0.38);
+
+      --bridge: #0284c7;
+      --bridge-soft: rgba(2, 132, 199, 0.1);
+      --bridge-border: rgba(2, 132, 199, 0.38);
+
+      --danger: #be123c;
+      --danger-soft: rgba(190, 18, 60, 0.1);
+      --danger-border: rgba(190, 18, 60, 0.38);
+
+      --shadow-card: 0 4px 18px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      --shadow-hover: 0 10px 26px rgba(15, 23, 42, 0.1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { font-size: 16px; scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      color: var(--text);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(ellipse 65% 45% at 15% -10%, rgba(167, 139, 250, 0.16), transparent 60%),
+        radial-gradient(ellipse 55% 40% at 85% 0%, rgba(56, 189, 248, 0.13), transparent 58%),
+        radial-gradient(circle at 1px 1px, var(--bg-dots) 1px, transparent 0);
+      background-size: 100% 100%, 100% 100%, 26px 26px;
+      background-attachment: fixed;
+      line-height: 1.62;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    html[data-theme="light"] body {
+      background-image:
+        radial-gradient(ellipse 65% 45% at 15% -10%, rgba(109, 40, 217, 0.08), transparent 60%),
+        radial-gradient(ellipse 55% 40% at 85% 0%, rgba(2, 132, 199, 0.08), transparent 58%),
+        radial-gradient(circle at 1px 1px, var(--bg-dots) 1px, transparent 0);
+    }
+
+    :focus-visible { outline: 2px solid var(--bridge); outline-offset: 2px; }
+
+    /* App Layout */
+    .app-frame {
+      display: grid;
+      grid-template-columns: 276px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    body.focus-mode .app-frame { grid-template-columns: minmax(0, 1fr); }
+    body.focus-mode .rail { display: none; }
+    body.focus-mode .stage-inner { max-width: 880px; }
+
+    /* Left Navigation Rail */
+    .rail {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      background: var(--bg-rail);
+      backdrop-filter: blur(18px);
+      border-right: 1px solid var(--border);
+      padding: 1.15rem 0.95rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+      z-index: 30;
+    }
+
+    .rail-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.72rem;
+      padding: 0.35rem 0.4rem;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--kotlin), var(--bridge));
+      display: grid;
+      place-items: center;
+      color: #050814;
+      box-shadow: 0 6px 18px rgba(167, 139, 250, 0.32);
+      flex-shrink: 0;
+    }
+
+    .brand-title { font-weight: 700; font-size: 0.98rem; letter-spacing: -0.02em; line-height: 1.15; }
+    .brand-sub { font-size: 0.74rem; color: var(--text-muted); font-family: var(--font-mono); }
+
+    /* Progress Ring Card */
+    .xp-card {
+      background: linear-gradient(145deg, rgba(34, 197, 94, 0.1), rgba(56, 189, 248, 0.08));
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 0.85rem 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .ring-wrap { position: relative; width: 54px; height: 54px; flex-shrink: 0; }
+    .ring-wrap svg { transform: rotate(-90deg); width: 54px; height: 54px; }
+    .ring-bg { fill: none; stroke: var(--border-strong); stroke-width: 5; }
+    .ring-fg { fill: none; stroke: var(--accent); stroke-width: 5; stroke-linecap: round; transition: stroke-dashoffset 450ms var(--ease); }
+    .ring-pct {
+      position: absolute; inset: 0; display: grid; place-items: center;
+      font-family: var(--font-mono); font-size: 0.75rem; font-weight: 700; color: var(--text);
+    }
+
+    .xp-meta { min-width: 0; }
+    .xp-val { font-family: var(--font-mono); font-weight: 700; font-size: 0.96rem; color: var(--accent); }
+    .xp-sub { font-size: 0.76rem; color: var(--text-muted); line-height: 1.3; }
+
+    /* Rail Navigation */
+    .rail-label {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      padding: 0 0.55rem;
+      margin: 0.2rem 0 0.35rem;
+    }
+
+    .nav-list { display: flex; flex-direction: column; gap: 0.25rem; }
+
+    .nav-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.58rem 0.68rem;
+      border-radius: var(--radius-md);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-soft);
+      font-family: var(--font-sans);
+      font-size: 0.86rem;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      transition: all 180ms var(--ease);
+    }
+
+    .nav-item:hover { background: var(--bg-card-hover); color: var(--text); }
+
+    .nav-item.active {
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.16), rgba(167, 139, 250, 0.12));
+      border-color: var(--bridge-border);
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .nav-badge {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .nav-item.active .nav-badge { background: var(--bridge); color: #050814; border-color: var(--bridge); }
+    .nav-item.done .nav-badge { background: var(--accent); color: #050814; border-color: var(--accent); }
+
+    .nav-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .nav-stat { font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-muted); }
+
+    .rail-foot {
+      margin-top: auto;
+      padding-top: 0.8rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .kbd {
+      display: inline-block;
+      padding: 0.08rem 0.38rem;
+      border-radius: 5px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-soft);
+    }
+
+    /* Main Column */
+    .main-col { display: flex; flex-direction: column; min-width: 0; }
+
+    /* Top Sticky Command Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 25;
+      background: var(--bg-topbar);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 0.65rem 1.4rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+    }
+
+    .top-left { display: flex; align-items: center; gap: 0.65rem; flex: 1; min-width: 220px; }
+
+    .mobile-menu-btn {
+      display: none;
+      padding: 0.45rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-card-solid);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      max-width: 420px;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 0.75rem;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 15px;
+      height: 15px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 0.48rem 2.8rem 0.48rem 2.2rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      transition: border-color 180ms ease, box-shadow 180ms ease;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--bridge);
+      box-shadow: 0 0 0 3px var(--bridge-soft);
+    }
+
+    .search-kbd {
+      position: absolute;
+      right: 0.55rem;
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+    }
+
+    .search-results {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      background: var(--bg-card-solid);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-hover);
+      max-height: 320px;
+      overflow-y: auto;
+      display: none;
+      z-index: 60;
+      padding: 0.35rem;
+    }
+
+    .search-results.open { display: block; }
+
+    .search-hit {
+      width: 100%;
+      text-align: left;
+      padding: 0.55rem 0.7rem;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.6rem;
+      font-family: var(--font-sans);
+    }
+
+    .search-hit:hover { background: var(--bg-card-hover); }
+    .search-hit-title { font-size: 0.85rem; font-weight: 600; }
+    .search-hit-mod { font-family: var(--font-mono); font-size: 0.7rem; color: var(--bridge); }
+
+    .top-actions { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.42rem;
+      padding: 0.44rem 0.78rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-card-solid);
+      color: var(--text-soft);
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 180ms var(--ease);
+    }
+
+    .pill-btn:hover { border-color: var(--border-strong); color: var(--text); background: var(--bg-card-hover); }
+    .pill-btn.active { border-color: var(--bridge); background: var(--bridge-soft); color: var(--bridge); }
+    .pill-btn.running { border-color: var(--java); background: var(--java-soft); color: var(--java); }
+    .pill-btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+
+    /* Stage */
+    .stage { padding: 1.5rem 1.6rem 4.5rem; }
+    .stage-inner { max-width: 1040px; margin: 0 auto; }
+
+    .view { display: none; animation: fadeUp 260ms var(--ease); }
+    .view.active { display: block; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Hero Panel */
+    .hero-panel {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, rgba(22, 32, 58, 0.95), rgba(13, 19, 36, 0.95));
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-xl);
+      padding: 1.75rem 1.9rem;
+      margin-bottom: 1.4rem;
+      box-shadow: var(--shadow-card);
+    }
+
+    html[data-theme="light"] .hero-panel {
+      background: linear-gradient(135deg, #ffffff, #f3f6ff);
+    }
+
+    .hero-panel::after {
+      content: "";
+      position: absolute;
+      top: -60px; right: -60px;
+      width: 240px; height: 240px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(167, 139, 250, 0.24), transparent 70%);
+      pointer-events: none;
+    }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 0.85rem; }
+
+    .chip {
+      display: inline-flex; align-items: center; gap: 0.35rem;
+      padding: 0.24rem 0.65rem;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+
+    .chip-java { background: var(--java-soft); color: var(--java); border-color: var(--java-border); }
+    .chip-kotlin { background: var(--kotlin-soft); color: var(--kotlin); border-color: var(--kotlin-border); }
+    .chip-bridge { background: var(--bridge-soft); color: var(--bridge); border-color: var(--bridge-border); }
+    .chip-accent { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-border); }
+    .chip-danger { background: var(--danger-soft); color: var(--danger); border-color: var(--danger-border); }
+
+    .hero-panel h1 {
+      margin: 0 0 0.5rem;
+      font-size: clamp(1.55rem, 2.7vw, 2.15rem);
+      line-height: 1.18;
+      letter-spacing: -0.025em;
+      text-wrap: balance;
+    }
+
+    .hero-panel p { margin: 0; color: var(--text-muted); max-width: 66ch; font-size: 0.98rem; }
+
+    /* Bento Grid (Dashboard) */
+    .bento {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.4rem;
+    }
+
+    .b-span-12 { grid-column: span 12; }
+    .b-span-8 { grid-column: span 8; }
+    .b-span-6 { grid-column: span 6; }
+    .b-span-4 { grid-column: span 4; }
+
+    @media (max-width: 920px) {
+      .b-span-8, .b-span-6, .b-span-4 { grid-column: span 12; }
+    }
+
+    .bento-tile {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 1.3rem 1.4rem;
+      box-shadow: var(--shadow-card);
+      transition: transform 200ms var(--ease), border-color 200ms var(--ease), box-shadow 200ms var(--ease);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.8rem;
+    }
+
+    .bento-tile.clickable { cursor: pointer; text-align: left; color: var(--text); font-family: var(--font-sans); }
+    .bento-tile.clickable:hover {
+      transform: translateY(-3px);
+      border-color: var(--bridge-border);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .bento-tile.t-java { border-top: 3px solid var(--java); }
+    .bento-tile.t-kotlin { border-top: 3px solid var(--kotlin); }
+    .bento-tile.t-bridge { border-top: 3px solid var(--bridge); }
+    .bento-tile.t-accent { border-top: 3px solid var(--accent); }
+    .bento-tile.t-danger { border-top: 3px solid var(--danger); }
+
+    .bento-tile h3 { margin: 0.25rem 0 0.25rem; font-size: 1.08rem; letter-spacing: -0.01em; }
+    .bento-tile p { margin: 0; font-size: 0.87rem; color: var(--text-muted); }
+
+    .tile-bar { height: 6px; border-radius: 999px; background: var(--border); overflow: hidden; margin-top: 0.35rem; }
+    .tile-bar > span { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, var(--bridge), var(--accent)); transition: width 350ms var(--ease); }
+
+    .tile-foot {
+      display: flex; justify-content: space-between; align-items: center;
+      font-family: var(--font-mono); font-size: 0.74rem; color: var(--text-muted);
+      padding-top: 0.55rem; border-top: 1px solid var(--border);
+    }
+
+    /* Study Chunk Cards */
+    .chunk {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 1.45rem 1.6rem;
+      margin-bottom: 1.25rem;
+      box-shadow: var(--shadow-card);
+      transition: border-color 220ms var(--ease);
+    }
+
+    .chunk.is-done {
+      border-color: var(--accent-border);
+      box-shadow: 0 8px 28px rgba(34, 197, 94, 0.08), inset 0 1px 0 rgba(34, 197, 94, 0.14);
+    }
+
+    .chunk-top {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem;
+      margin-bottom: 0.95rem; flex-wrap: wrap;
+    }
+
+    .chunk-kicker {
+      font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.09em; color: var(--bridge);
+      display: block; margin-bottom: 0.2rem;
+    }
+
+    .chunk h2 { margin: 0; font-size: 1.26rem; letter-spacing: -0.015em; line-height: 1.28; }
+    .chunk p { margin: 0 0 0.75rem; color: var(--text-soft); max-width: 70ch; }
+
+    .check-pill {
+      display: inline-flex; align-items: center; gap: 0.42rem;
+      padding: 0.42rem 0.85rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      font-family: var(--font-sans); font-size: 0.8rem; font-weight: 600;
+      cursor: pointer; flex-shrink: 0;
+      transition: all 180ms var(--ease);
+    }
+
+    .check-pill:hover { border-color: var(--accent); color: var(--accent); }
+    .check-pill.is-done {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      box-shadow: 0 0 16px var(--accent-glow);
+    }
+
+    /* Grids inside chunks */
+    .g2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.95rem; margin: 0.85rem 0; }
+    .g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.85rem; margin: 0.85rem 0; }
+    @media (max-width: 760px) { .g2, .g3 { grid-template-columns: 1fr; } }
+
+    .card-sm {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.08rem;
+    }
+
+    .card-sm.c-java { border-top: 3px solid var(--java); }
+    .card-sm.c-kotlin { border-top: 3px solid var(--kotlin); }
+    .card-sm.c-bridge { border-top: 3px solid var(--bridge); }
+    .card-sm.c-accent { border-top: 3px solid var(--accent); }
+    .card-sm.c-danger { border-top: 3px solid var(--danger); }
+
+    .card-sm h4 { margin: 0 0 0.4rem; font-size: 0.95rem; color: var(--text); }
+    .card-sm p { margin: 0; font-size: 0.87rem; color: var(--text-muted); line-height: 1.55; }
+
+    /* Lists */
+    .bullets { list-style: none; margin: 0.5rem 0 0.9rem; padding: 0; display: flex; flex-direction: column; gap: 0.55rem; }
+    .bullets li { position: relative; padding-left: 1.25rem; color: var(--text-soft); font-size: 0.93rem; }
+    .bullets li::before {
+      content: ""; position: absolute; left: 0; top: 0.6em;
+      width: 7px; height: 7px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--bridge), var(--kotlin));
+    }
+    .bullets strong { color: var(--text); }
+
+    /* Callouts */
+    .alert {
+      border-radius: var(--radius-md);
+      padding: 0.95rem 1.1rem;
+      margin: 0.9rem 0;
+      border: 1px solid var(--bridge-border);
+      border-left: 4px solid var(--bridge);
+      background: var(--bridge-soft);
+      font-size: 0.9rem;
+      color: var(--text-soft);
+    }
+    .alert strong { color: var(--text); }
+    .alert.trap { border-color: var(--danger-border); border-left-color: var(--danger); background: var(--danger-soft); }
+    .alert.tip { border-color: var(--accent-border); border-left-color: var(--accent); background: var(--accent-soft); }
+    .alert.java { border-color: var(--java-border); border-left-color: var(--java); background: var(--java-soft); }
+    .alert.kotlin { border-color: var(--kotlin-border); border-left-color: var(--kotlin); background: var(--kotlin-soft); }
+
+    /* IDE Code Windows */
+    .code-win {
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-code);
+      margin: 0.85rem 0;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    .code-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.6rem;
+      padding: 0.52rem 0.85rem;
+      background: var(--bg-code-bar);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+    }
+
+    .code-dots { display: inline-flex; gap: 6px; align-items: center; }
+    .code-dots i { display: block; width: 10px; height: 10px; border-radius: 50%; }
+    .code-dots i:nth-child(1) { background: #ef4444; }
+    .code-dots i:nth-child(2) { background: #f59e0b; }
+    .code-dots i:nth-child(3) { background: #22c55e; }
+
+    .code-file {
+      font-family: var(--font-mono); font-size: 0.76rem; color: #cbd5e1;
+      display: inline-flex; align-items: center; gap: 0.5rem;
+    }
+
+    .copy-btn {
+      padding: 0.22rem 0.58rem;
+      border-radius: 6px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(255, 255, 255, 0.05);
+      color: #cbd5e1;
+      font-family: var(--font-mono); font-size: 0.7rem;
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: rgba(255, 255, 255, 0.14); color: #fff; }
+
+    .code-win pre {
+      margin: 0; padding: 0.95rem 1.1rem;
+      overflow-x: auto;
+      font-family: var(--font-mono); font-size: 0.83rem; line-height: 1.58;
+      color: #e2e8f0;
+    }
+
+    code {
+      font-family: var(--font-mono); font-size: 0.85em;
+      padding: 0.12rem 0.38rem; border-radius: 6px;
+      background: var(--bg-inline); color: var(--text);
+    }
+    .code-win pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+
+    .syn-kw { color: var(--syn-kw); font-weight: 600; }
+    .syn-ann { color: var(--syn-ann); }
+    .syn-type { color: var(--syn-type); }
+    .syn-str { color: var(--syn-str); }
+    .syn-com { color: var(--syn-com); font-style: italic; }
+
+    /* Tables */
+    .tbl-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-md); margin: 0.85rem 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { text-align: left; padding: 0.68rem 0.9rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th {
+      background: var(--bg-elevated); font-family: var(--font-mono); font-size: 0.74rem;
+      text-transform: uppercase; letter-spacing: 0.06em; color: var(--text);
+    }
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover td { background: rgba(56, 189, 248, 0.04); }
+    td { color: var(--text-soft); }
+
+    /* Interactive Labs */
+    .lab {
+      background: linear-gradient(160deg, var(--bg-elevated), rgba(56, 189, 248, 0.04));
+      border: 1px solid var(--bridge-border);
+      border-radius: var(--radius-lg);
+      padding: 1.2rem 1.3rem;
+      margin: 1rem 0;
+    }
+
+    .lab-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.6rem;
+      margin-bottom: 0.75rem; flex-wrap: wrap;
+    }
+
+    .lab-badge {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      font-family: var(--font-mono); font-size: 0.74rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent);
+    }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.6rem 0; }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 0.45rem;
+      padding: 0.5rem 0.92rem;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card-solid);
+      color: var(--text);
+      font-family: var(--font-sans); font-size: 0.84rem; font-weight: 600;
+      cursor: pointer;
+      transition: all 180ms var(--ease);
+    }
+    .btn:hover { border-color: var(--bridge); background: var(--bg-card-hover); transform: translateY(-1px); }
+    .btn.active, .btn.primary {
+      background: linear-gradient(135deg, var(--bridge), var(--kotlin));
+      border-color: transparent;
+      color: #050814;
+      font-weight: 700;
+    }
+    .btn.ok { background: var(--accent); border-color: var(--accent); color: #050814; font-weight: 700; }
+
+    .sim-box {
+      margin-top: 0.8rem; padding: 1rem 1.1rem;
+      border-radius: var(--radius-md);
+      background: var(--bg-card-solid);
+      border: 1px solid var(--border);
+    }
+
+    /* Phone Simulator (Module 1) */
+    .phone-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 0.9rem; }
+    @media (max-width: 700px) { .phone-pair { grid-template-columns: 1fr; } }
+
+    .phone-mock {
+      border: 2px solid var(--border-strong);
+      border-radius: 22px;
+      padding: 1rem 1.1rem;
+      background: var(--bg-code);
+      color: #f8fafc;
+      transition: transform 350ms var(--ease), border-color 220ms ease;
+    }
+    .phone-mock.rotated { transform: perspective(600px) rotateZ(2deg) scale(0.99); }
+    .phone-mock.mvc { border-color: var(--danger-border); }
+    .phone-mock.mvvm { border-color: var(--accent-border); }
+    .phone-screen {
+      margin: 0.65rem 0; padding: 0.9rem; border-radius: 14px;
+      background: rgba(255, 255, 255, 0.04); text-align: center;
+    }
+    .phone-num { font-family: var(--font-mono); font-size: 2.1rem; font-weight: 700; line-height: 1; }
+    .phone-log { font-family: var(--font-mono); font-size: 0.76rem; color: #94a3b8; min-height: 2.3em; }
+
+    /* Lifecycle State Diagram (Module 2) */
+    .lc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 0.5rem; margin: 0.7rem 0; }
+    .lc-node {
+      padding: 0.6rem 0.65rem; border-radius: 10px; text-align: center;
+      border: 1px solid var(--border); background: var(--bg-elevated);
+      font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-muted);
+      transition: all 220ms var(--ease);
+    }
+    .lc-node.lit {
+      border-color: var(--accent); background: var(--accent-soft); color: var(--text);
+      font-weight: 700; box-shadow: 0 0 18px var(--accent-glow);
+    }
+    .lc-node.lit-red {
+      border-color: var(--danger); background: var(--danger-soft); color: var(--danger);
+      font-weight: 700;
+    }
+    .lc-order { display: inline-block; margin-right: 4px; font-size: 0.7rem; opacity: 0.85; }
+
+    /* Compose Lab (Module 3) */
+    .compose-stage {
+      display: flex; align-items: center; justify-content: center;
+      min-height: 126px; border-radius: 12px;
+      border: 1px dashed var(--border-strong); background: var(--bg-code); padding: 1rem;
+    }
+    .arr-stage {
+      display: flex; gap: 8px; min-height: 82px; padding: 12px;
+      border-radius: 12px; border: 1px dashed var(--border-strong);
+      background: var(--bg-code); align-items: center;
+    }
+    .arr-box {
+      padding: 0.58rem 1.05rem; border-radius: 9px;
+      background: linear-gradient(135deg, var(--kotlin), var(--bridge));
+      color: #050814; font-family: var(--font-mono); font-weight: 700; font-size: 0.88rem;
+    }
+
+    /* Bridge Flow (Module 4) */
+    .bridge-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; margin: 0.8rem 0; }
+    @media (max-width: 720px) { .bridge-grid { grid-template-columns: 1fr; } }
+    .bridge-col {
+      border-radius: var(--radius-md); padding: 0.9rem;
+      border: 1px solid var(--border); background: var(--bg-elevated);
+    }
+    .bridge-col.java-zone { border-color: var(--java-border); }
+    .bridge-col.kt-zone { border-color: var(--kotlin-border); }
+    .b-step {
+      padding: 0.6rem 0.75rem; border-radius: 9px; margin-top: 0.55rem;
+      border: 1px solid var(--border); background: var(--bg-card-solid);
+      font-size: 0.84rem; color: var(--text-muted); transition: all 220ms var(--ease);
+    }
+    .b-step.lit {
+      border-color: var(--accent); background: var(--accent-soft); color: var(--text);
+      font-weight: 600; transform: scale(1.015);
+    }
+
+    /* 3D Flip Flashcards */
+    .flash-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0.9rem; margin: 0.9rem 0; }
+    .flip-card {
+      background: transparent; border: none; padding: 0; text-align: left;
+      perspective: 1000px; cursor: pointer; min-height: 152px; width: 100%;
+    }
+    .flip-inner {
+      position: relative; width: 100%; min-height: 152px;
+      transition: transform 420ms var(--ease); transform-style: preserve-3d;
+    }
+    .flip-card.flipped .flip-inner { transform: rotateY(180deg); }
+    .flip-front, .flip-back {
+      position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+      border-radius: var(--radius-md); padding: 1rem 1.05rem;
+      display: flex; flex-direction: column; justify-content: space-between;
+      border: 1px solid var(--border-strong);
+    }
+    .flip-front { background: linear-gradient(155deg, var(--bg-elevated), var(--bg-card-solid)); color: var(--text); }
+    .flip-back {
+      background: linear-gradient(155deg, var(--accent-soft), var(--bg-card-solid));
+      border-color: var(--accent-border); color: var(--text);
+      transform: rotateY(180deg);
+    }
+    .fc-tag { font-family: var(--font-mono); font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--kotlin); font-weight: 700; }
+    .flip-back .fc-tag { color: var(--accent); }
+    .fc-q { font-size: 0.92rem; font-weight: 600; line-height: 1.4; }
+    .fc-a { font-size: 0.86rem; color: var(--text-soft); line-height: 1.45; }
+    .fc-tip { font-size: 0.72rem; color: var(--text-muted); font-family: var(--font-mono); }
+
+    /* Quizzes */
+    .quiz { display: flex; flex-direction: column; gap: 0.95rem; margin-top: 0.8rem; }
+    .q-card {
+      background: var(--bg-elevated); border: 1px solid var(--border);
+      border-radius: var(--radius-md); padding: 1.05rem 1.15rem;
+    }
+    .q-title { margin: 0 0 0.72rem; font-weight: 600; font-size: 0.95rem; color: var(--text); }
+    .q-opts { display: grid; gap: 0.48rem; }
+    .q-opt {
+      text-align: left; padding: 0.65rem 0.9rem; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--bg-card-solid);
+      color: var(--text-soft); font-family: var(--font-sans); font-size: 0.88rem;
+      cursor: pointer; transition: all 160ms var(--ease);
+    }
+    .q-opt:hover:not(:disabled) { border-color: var(--bridge); color: var(--text); background: var(--bg-card-hover); }
+    .q-opt.correct { border-color: var(--accent); background: var(--accent-soft); color: var(--text); font-weight: 600; }
+    .q-opt.wrong { border-color: var(--danger); background: var(--danger-soft); color: var(--danger); }
+    .q-fb { margin-top: 0.65rem; font-size: 0.85rem; color: var(--text-soft); display: none; padding-top: 0.55rem; border-top: 1px solid var(--border); }
+    .q-fb.show { display: block; }
+    .q-bar {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.6rem;
+      padding: 0.8rem 1rem; border-radius: var(--radius-md);
+      background: var(--bg-elevated); border: 1px solid var(--border-strong);
+      font-family: var(--font-mono); font-size: 0.84rem;
+    }
+
+    /* View Footer Nav */
+    .view-nav {
+      display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;
+      margin-top: 1.5rem; padding-top: 1.15rem; border-top: 1px solid var(--border);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 1.4rem; right: 1.4rem; z-index: 80;
+      padding: 0.7rem 1.05rem; border-radius: 12px;
+      background: var(--bg-card-solid); border: 1px solid var(--accent);
+      color: var(--text); font-family: var(--font-mono); font-size: 0.82rem; font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      transform: translateY(20px); opacity: 0; pointer-events: none;
+      transition: all 260ms var(--ease);
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    /* Responsive Mobile Rail */
+    @media (max-width: 960px) {
+      .app-frame { grid-template-columns: minmax(0, 1fr); }
+      .mobile-menu-btn { display: inline-flex; }
+      .rail {
+        position: fixed; left: 0; top: 0; bottom: 0; width: 280px;
+        transform: translateX(-105%); transition: transform 260ms var(--ease);
+        box-shadow: 20px 0 50px rgba(0, 0, 0, 0.6);
+      }
+      .rail.open { transform: translateX(0); }
+      .stage { padding: 1.15rem 1rem 4rem; }
+    }
+
+    @media print {
+      .rail, .topbar, .view-nav, .check-pill, .lab, .toast { display: none !important; }
+      .app-frame { display: block; }
+      body { background: #fff !important; color: #000 !important; }
+      .chunk, .hero-panel { box-shadow: none !important; border: 1px solid #cbd5e1 !important; break-inside: avoid; }
+    }
+  </style>
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg?v=2" />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../dam2-neobrutal.css" />
+  <script src="../dam2-neobrutal.js" data-back="../../asignatura.html?id=kotlin" data-back-label="← VOLVER A KOTLIN (RA-2)" data-tag="KOTLIN · RA-2 · GUÍA INTERACTIVA"></script>
+</head>
+<body>
+  <div class="app-frame">
+    <!-- LEFT RAIL -->
+    <aside class="rail" id="rail" aria-label="Navegación de módulos">
+      <div class="rail-brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+        </div>
+        <div>
+          <div class="brand-title">Kotlin RA-2 Studio</div>
+          <div class="brand-sub">Android · Java + Kotlin</div>
+        </div>
+      </div>
+
+      <div class="xp-card">
+        <div class="ring-wrap">
+          <svg viewBox="0 0 56 56">
+            <circle class="ring-bg" cx="28" cy="28" r="23" />
+            <circle class="ring-fg" id="ring-fg" cx="28" cy="28" r="23" stroke-dasharray="144.5" stroke-dashoffset="144.5" />
+          </svg>
+          <div class="ring-pct" id="ring-pct">0%</div>
+        </div>
+        <div class="xp-meta">
+          <div class="xp-val" id="xp-val">0 XP</div>
+          <div class="xp-sub" id="xp-sub">0 de 27 bloques completados</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="rail-label">Ruta de estudio</div>
+        <nav class="nav-list" id="nav-list">
+          <button class="nav-item active" data-view="home" type="button">
+            <span class="nav-badge">0</span>
+            <span class="nav-text">Panel Bento (Inicio)</span>
+            <span class="nav-stat">Hub</span>
+          </button>
+          <button class="nav-item" data-view="m1" type="button">
+            <span class="nav-badge">1</span>
+            <span class="nav-text">MVC vs MVVM</span>
+            <span class="nav-stat" data-stat="m1">0/4</span>
+          </button>
+          <button class="nav-item" data-view="m2" type="button">
+            <span class="nav-badge">2</span>
+            <span class="nav-text">Actividades y Ciclo</span>
+            <span class="nav-stat" data-stat="m2">0/5</span>
+          </button>
+          <button class="nav-item" data-view="m3" type="button">
+            <span class="nav-badge">3</span>
+            <span class="nav-text">Jetpack Compose</span>
+            <span class="nav-stat" data-stat="m3">0/5</span>
+          </button>
+          <button class="nav-item" data-view="m4" type="button">
+            <span class="nav-badge">4</span>
+            <span class="nav-text">Puente Java ↔ Kotlin</span>
+            <span class="nav-stat" data-stat="m4">0/4</span>
+          </button>
+          <button class="nav-item" data-view="m5" type="button">
+            <span class="nav-badge">5</span>
+            <span class="nav-text">Hilos en Java</span>
+            <span class="nav-stat" data-stat="m5">0/4</span>
+          </button>
+          <button class="nav-item" data-view="m6" type="button">
+            <span class="nav-badge">6</span>
+            <span class="nav-text">Persistencia y Room</span>
+            <span class="nav-stat" data-stat="m6">0/5</span>
+          </button>
+          <button class="nav-item" data-view="m7" type="button">
+            <span class="nav-badge">★</span>
+            <span class="nav-text">Chuleta + Examen Global</span>
+            <span class="nav-stat">20 Q</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="rail-foot">
+        <div>Atajos: <span class="kbd">/</span> buscar · <span class="kbd">0</span>–<span class="kbd">7</span> módulos</div>
+        <div><span class="chip chip-java" style="padding:0.1rem 0.45rem;">Java</span> lógica · <span class="chip chip-kotlin" style="padding:0.1rem 0.45rem;">Kotlin</span> UI</div>
+      </div>
+    </aside>
+
+    <!-- MAIN COLUMN -->
+    <div class="main-col">
+      <header class="topbar">
+        <div class="top-left">
+          <button class="mobile-menu-btn" id="btn-menu" type="button" aria-label="Abrir menú">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input id="search-input" class="search-input" type="search" placeholder="Buscar concepto (ej. LiveData, Room, F8, padding)..." autocomplete="off" />
+            <span class="kbd search-kbd">/</span>
+            <div class="search-results" id="search-results"></div>
+          </div>
+        </div>
+        <div class="top-actions">
+          <button id="btn-pomo" class="pill-btn" type="button" title="Sprint TDAH 10 min (doble clic reinicia)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M9 2h6"/></svg>
+            <span id="pomo-txt">10:00</span>
+          </button>
+          <button id="btn-focus" class="pill-btn" type="button" title="Oculta la barra lateral para máxima concentración">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/></svg>
+            <span>Enfoque</span>
+          </button>
+          <button id="btn-theme" class="pill-btn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>
+            <span id="theme-txt">Claro</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="stage">
+        <div class="stage-inner">
+
+          <!-- ==================== VIEW 0: BENTO DASHBOARD ==================== -->
+          <section class="view active" id="view-home">
+            <div class="hero-panel">
+              <div class="chips">
+                <span class="chip chip-accent">App Única · Modo TDAH</span>
+                <span class="chip chip-java">Java · Lógica, Hilos y Room</span>
+                <span class="chip chip-kotlin">Kotlin · Jetpack Compose</span>
+                <span class="chip chip-bridge">UT2 + UT3 · 185 Diapositivas</span>
+              </div>
+              <h1>Domina Android (Java + Kotlin) sin muros de texto</h1>
+              <p>Todo tu temario condensado en <strong>6 módulos interactivos</strong> + simuladores visuales + examen global de 20 preguntas. Activa un sprint de 10 minutos, toca los laboratorios y suma XP.</p>
+              <div class="btn-row" style="margin-top:1rem;">
+                <button class="btn primary" id="btn-resume" type="button">Empezar / Retomar estudio →</button>
+                <button class="btn" data-goto="m7" type="button">Ir a Chuleta + Examen Global (20 Q)</button>
+              </div>
+            </div>
+
+            <div class="bento">
+              <div class="bento-tile b-span-8 t-bridge">
+                <div>
+                  <span class="chip chip-bridge">Mapa mental de la asignatura</span>
+                  <h3>Cómo encajan las piezas de tu app en DAM2</h3>
+                  <p>Si entiendes este diagrama de 4 cajas, ya entiendes el 70% de UT2 y UT3:</p>
+                </div>
+                <svg viewBox="0 0 700 135" style="width:100%;height:auto;display:block;margin-top:0.35rem;" role="img" aria-label="Flujo Pantallas Kotlin a ViewModel Java a Repositorio a SQLite">
+                  <defs>
+                    <marker id="arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1L10 5L0 9z" fill="#22c55e"/></marker>
+                    <marker id="arrC" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1L10 5L0 9z" fill="#38bdf8"/></marker>
+                  </defs>
+                  <rect x="6" y="18" width="150" height="96" rx="14" fill="rgba(167,139,250,0.16)" stroke="#a78bfa" stroke-width="1.8"/>
+                  <text x="81" y="47" text-anchor="middle" fill="#a78bfa" font-family="JetBrains Mono,monospace" font-size="11" font-weight="700">KOTLIN</text>
+                  <text x="81" y="69" text-anchor="middle" fill="currentColor" font-size="13" font-weight="700">Pantallas.kt</text>
+                  <text x="81" y="89" text-anchor="middle" fill="#94a3b8" font-size="11">@Composable UI</text>
+
+                  <rect x="186" y="18" width="150" height="96" rx="14" fill="rgba(245,158,11,0.14)" stroke="#f59e0b" stroke-width="1.8"/>
+                  <text x="261" y="47" text-anchor="middle" fill="#f59e0b" font-family="JetBrains Mono,monospace" font-size="11" font-weight="700">JAVA</text>
+                  <text x="261" y="69" text-anchor="middle" fill="currentColor" font-size="13" font-weight="700">Activity + VM</text>
+                  <text x="261" y="89" text-anchor="middle" fill="#94a3b8" font-size="11">Estado y lógica</text>
+
+                  <rect x="366" y="18" width="150" height="96" rx="14" fill="rgba(245,158,11,0.14)" stroke="#f59e0b" stroke-width="1.8"/>
+                  <text x="441" y="47" text-anchor="middle" fill="#f59e0b" font-family="JetBrains Mono,monospace" font-size="11" font-weight="700">JAVA</text>
+                  <text x="441" y="69" text-anchor="middle" fill="currentColor" font-size="13" font-weight="700">Repositorio</text>
+                  <text x="441" y="89" text-anchor="middle" fill="#94a3b8" font-size="11">Hilos.FONDO + DAO</text>
+
+                  <rect x="546" y="18" width="148" height="96" rx="14" fill="rgba(34,197,94,0.14)" stroke="#22c55e" stroke-width="1.8"/>
+                  <text x="620" y="47" text-anchor="middle" fill="#22c55e" font-family="JetBrains Mono,monospace" font-size="11" font-weight="700">DISCO</text>
+                  <text x="620" y="69" text-anchor="middle" fill="currentColor" font-size="13" font-weight="700">Room / Prefs</text>
+                  <text x="620" y="89" text-anchor="middle" fill="#94a3b8" font-size="11">rutas.db · votos.xml</text>
+
+                  <line x1="158" y1="52" x2="183" y2="52" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrC)"/>
+                  <line x1="338" y1="52" x2="363" y2="52" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrC)"/>
+                  <line x1="518" y1="52" x2="543" y2="52" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrC)"/>
+                  <line x1="544" y1="84" x2="519" y2="84" stroke="#22c55e" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arrG)"/>
+                  <line x1="364" y1="84" x2="339" y2="84" stroke="#22c55e" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arrG)"/>
+                  <line x1="184" y1="84" x2="159" y2="84" stroke="#22c55e" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arrG)"/>
+                  <text x="350" y="12" text-anchor="middle" fill="#38bdf8" font-family="JetBrains Mono,monospace" font-size="10">Acciones / Eventos (métodos y lambdas) →</text>
+                  <text x="350" y="130" text-anchor="middle" fill="#22c55e" font-family="JetBrains Mono,monospace" font-size="10">← Datos observables (LiveData → observeAsState)</text>
+                </svg>
+              </div>
+
+              <div class="bento-tile b-span-4 t-accent">
+                <div>
+                  <span class="chip chip-accent">Método TDAH</span>
+                  <h3>Tu bucle de 10 minutos</h3>
+                  <ul class="bullets" style="margin-top:0.55rem;">
+                    <li><strong>1.</strong> Pulsa el sprint <strong>10:00</strong> arriba.</li>
+                    <li><strong>2.</strong> Juega con el <strong>simulador</strong> del módulo.</li>
+                    <li><strong>3.</strong> Marca cada bloque y haz el <strong>mini-quiz</strong>.</li>
+                  </ul>
+                </div>
+                <div class="tile-foot"><span>Progreso guardado en tu navegador</span><span>Auto-save</span></div>
+              </div>
+
+              <button class="bento-tile clickable b-span-4 t-java" data-goto="m1" type="button">
+                <div>
+                  <span class="chip chip-java">Módulo 01 · UT2.1</span>
+                  <h3>MVC vs MVVM</h3>
+                  <p>Flujo unidireccional, ViewModel, LiveData, CodingWithMitch y simulador de giro de móvil.</p>
+                </div>
+                <div>
+                  <div class="tile-bar"><span data-bar="m1"></span></div>
+                  <div class="tile-foot"><span>Simulador móvil</span><span data-stat="m1">0/4</span></div>
+                </div>
+              </button>
+
+              <button class="bento-tile clickable b-span-4 t-java" data-goto="m2" type="button">
+                <div>
+                  <span class="chip chip-java">Módulo 02 · UT2.1</span>
+                  <h3>Actividades, Ciclo e Intents</h3>
+                  <p>Manifest, permisos, simulador de estados, Activity Result API, Back Stack y Android 17.</p>
+                </div>
+                <div>
+                  <div class="tile-bar"><span data-bar="m2"></span></div>
+                  <div class="tile-foot"><span>Simulador ciclo</span><span data-stat="m2">0/5</span></div>
+                </div>
+              </button>
+
+              <button class="bento-tile clickable b-span-4 t-kotlin" data-goto="m3" type="button">
+                <div>
+                  <span class="chip chip-kotlin">Módulo 03 · UT2.1</span>
+                  <h3>Jetpack Compose</h3>
+                  <p>Kotlin justo, orden de Modifiers, Column/Row/Box, botones Material 3 y Scaffold.</p>
+                </div>
+                <div>
+                  <div class="tile-bar"><span data-bar="m3"></span></div>
+                  <div class="tile-foot"><span>Lab Compose vivo</span><span data-stat="m3">0/5</span></div>
+                </div>
+              </button>
+
+              <button class="bento-tile clickable b-span-4 t-kotlin" data-goto="m4" type="button">
+                <div>
+                  <span class="chip chip-kotlin">Módulo 04 · Java+Kotlin</span>
+                  <h3>El Puente + Depuración</h3>
+                  <p>@file:JvmName, observeAsState, Runnable y debugging con Breakpoints, F7/F8/F9 y Logcat.</p>
+                </div>
+                <div>
+                  <div class="tile-bar"><span data-bar="m4"></span></div>
+                  <div class="tile-foot"><span>Flujo animado</span><span data-stat="m4">0/4</span></div>
+                </div>
+              </button>
+
+              <button class="bento-tile clickable b-span-4 t-java" data-goto="m5" type="button">
+                <div>
+                  <span class="chip chip-java">Módulo 05 · UT2.2</span>
+                  <h3>Hilos en Java</h3>
+                  <p>Fin de AsyncTask, decisor interactivo: ExecutorService + ViewModel, WorkManager y Handler.</p>
+                </div>
+                <div>
+                  <div class="tile-bar"><span data-bar="m5"></span></div>
+                  <div class="tile-foot"><span>Decisor interactivo</span><span data-stat="m5">0/4</span></div>
+                </div>
+              </button>
+
+              <button class="bento-tile clickable b-span-4 t-accent" data-goto="m6" type="button">
+                <div>
+                  <span class="chip chip-accent">Módulo 06 · UT3</span>
+                  <h3>Persistencia, Room y DataStore</h3>
+                  <p>SharedPreferences, ficheros, Room 2.8 completo, migraciones, Inspector y DataStore RxJava3.</p>
+                </div>
+                <div>
+                  <div class="tile-bar"><span data-bar="m6"></span></div>
+                  <div class="tile-foot"><span>Simulador Room</span><span data-stat="m6">0/5</span></div>
+                </div>
+              </button>
+            </div>
+          </section>
+
+          <!-- ==================== MODULE 1: MVC vs MVVM ==================== -->
+          <section class="view" id="view-m1">
+            <div class="hero-panel">
+              <div class="chips">
+                <span class="chip chip-bridge">Módulo 01 · UT2.1 Pts 1–2</span>
+                <span class="chip chip-java">Arquitectura Android</span>
+                <span class="chip chip-accent">~5 min</span>
+              </div>
+              <h1>MVC vs MVVM: separa la pantalla de los datos</h1>
+              <p>Entiende por qué Android Jetpack y la guía de <em>CodingWithMitch</em> recomiendan MVVM frente al MVC clásico con vistas XML.</p>
+            </div>
+
+            <article class="chunk" id="m1-b1" data-block="m1:1" data-keywords="mvc modelo vista controlador android xml contador">
+              <div class="chunk-top">
+                <div><span class="chunk-kicker">Bloque 1 · El clásico</span><h2>MVC (Modelo – Vista – Controlador)</h2></div>
+                <button class="check-pill" type="button">Marcar visto</button>
+              </div>
+              <div class="g3">
+                <div class="card-sm"><h4>Vista</h4><p>Lo que el usuario ve y pulsa (<code>ContadorVista</code> / XML). Solo pinta: <code>mostrarValor(int)</code>.</p></div>
+                <div class="card-sm c-java"><h4>Controlador</h4><p>Está en medio: recibe eventos, cambia el modelo y <strong>llama directo a la vista</strong>.</p></div>
+                <div class="card-sm c-accent"><h4>Modelo</h4><p>Datos y reglas puras (<code>Contador</code>). No sabe nada de pantallas ni botones.</p></div>
+              </div>
+              <div class="code-win">
+                <div class="code-bar">
+                  <div class="code-file"><span class="code-dots"><i></i><i></i><i></i></span>Contador.java + Controlador.java <span class="chip chip-java" style="padding:0.06rem 0.4rem;">JAVA</span></div>
+                  <button class="copy-btn" type="button">Copiar</button>
+                </div>
+                <pre><code class="lang-java">// Modelo: datos y reglas, no sabe nada de la pantalla
+public class Contador {
+    private int valor = 0;
+    public int getValor() { return valor; }
+    public void sumar() { valor++; }
+}
+
+// Controlador: conoce al modelo Y a la vista (acoplado)
+public void alPulsarSumar() {
+    modelo.sumar();
+    vista.mostrarValor(modelo.getValor());
+}</code></pre>
+              </div>
+              <div class="alert trap"><strong>Problema en Android XML:</strong> la <code>Activity</code> hace de controlador, acaba haciéndolo todo y <strong>al girar la pantalla se destruye junto con sus datos</strong>.</div>
+            </article>
+
+            <article class="chunk" id="m1-b2" data-block="m1:2" data-keywords="mvvm viewmodel livedata mutablelivedata flujo unidireccional repository single source of truth">
+              <div class="chunk-top">
+                <div><span class="chunk-kicker">Bloque 2 · El estándar Jetpack</span><h2>MVVM y Flujo Unidireccional</h2></div>
+                <button class="check-pill" type="button">Marcar visto</button>
+              </div>
+              <ul class="bullets">
+                <li><strong>El estado baja:</strong> el <code>ViewModel</code> expone estado observable (<code>LiveData</code> o <code>StateFlow</code>) y la Vista se redibuja sola cuando cambia.</li>
+                <li><strong>Los eventos suben:</strong> la Vista solo avisa de clics al <code>ViewModel</code>. El ViewModel <strong>no conoce la vista</strong>.</li>
+                <li><strong>Única fuente de verdad:</strong> dentro del ViewModel es <code>MutableLiveData</code> (editable); hacia fuera es <code>LiveData</code> (solo lectura).</li>
+                <li><strong>Patrón Repositorio (CodingWithMitch):</strong> aísla al ViewModel de saber si los datos vienen de Room o de Internet.</li>
+              </ul>
+              <div class="alert trap"><strong>Regla de oro:</strong> el <code>ViewModel</code> <strong>NUNCA</strong> guarda una referencia a la <code>Activity</code>, sus vistas ni su <code>Context</code>.</div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Aspecto</th><th>MVC</th><th>MVVM (Jetpack)</th></tr></thead>
+                  <tbody>
+                    <tr><td>Atiende eventos</td><td>El Controlador</td><td>El <code>ViewModel</code></td></tr>
+                    <tr><td>Actualiza la pantalla</td><td>El controlador llama a la vista</td><td>La vista observa el estado (<code>LiveData</code>)</td></tr>
+                    <tr><td>¿Conoce a la vista?</td><td><strong>Sí</strong></td><td><strong>No</strong></td></tr>
+                    <tr><td>Al girar el móvil</td><td>La Activity pierde los datos</td><td>El <code>ViewModel</code> los conserva</td></tr>
+                    <tr><td>Testear lógica sin UI</td><td>Difícil</td><td>Fácil</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="chunk" id="m1-b3" data-block="m1:3" data-keywords="simulador mvc mvvm girar pantalla">
+              <div class="chunk-top">
+                <div><span class="chunk-kicker">Bloque 3 · Laboratorio interactivo</span><h2>Simulador: gira dos móviles a la vez</h2></div>
+                <button class="check-pill" type="button">Marcar visto</button>
+              </div>
+              <div class="lab">
+                <div class="lab-head"><span class="lab-badge">Laboratorio · Giro de pantalla</span></div>
+                <div class="btn-row">
+                  <button class="btn ok" id="m1-add" type="button">+1 Clic en ambos</button>
+                  <button class="btn primary" id="m1-rot" type="button">Girar móviles 90°</button>
+                  <button class="btn" id="m1-rst" type="button">Reiniciar</button>
+                </div>
+                <div class="phone-pair">
+                  <div class="phone-mock mvc" id="phone-mvc">
+                    <span class="chip chip-danger">MVC · Dato en Activity</span>
+                    <div class="phone-screen">
+                      <div class="phone-num" id="mvc-n">0</div>
+                      <div style="font-size:0.75rem;color:#94a3b8;margin-top:0.2rem;">clics guardados</div>
+                    </div>
+                    <div class="phone-log" id="mvc-l">Pulsa +1 y luego gira el móvil.</div>
+                  </div>
+                  <div class="phone-mock mvvm" id="phone-mvvm">
+                    <span class="chip chip-accent">MVVM · Dato en ViewModel</span>
+                    <div class="phone-screen">
+                      <div class="phone-num" id="mvvm-n">0</div>
+                      <div style="font-size:0.75rem;color:#94a3b8;margin-top:0.2rem;">clics en LiveData</div>
+                    </div>
+                    <div class="phone-log" id="mvvm-l">Pulsa +1 y luego gira el móvil.</div>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <article class="chunk" id="m1-b4" data-block="m1:4" data-keywords="quiz flashcards mvc mvvm">
+              <div class="chunk-top">
+                <div><span class="chunk-kicker">Bloque 4 · Recuerdo activo</span><h2>Flashcards 3D + Mini-Quiz</h2></div>
+                <button class="check-pill" type="button">Marcar visto</button>
+              </div>
+              <div class="flash-grid">
+                <button class="flip-card" type="button"><div class="flip-inner">
+                  <div class="flip-front"><span class="fc-tag">Flashcard 1</span><div class="fc-q">¿Por qué se expone LiveData y no MutableLiveData?</div><span class="fc-tip">Pulsa para girar →</span></div>
+                  <div class="flip-back"><span class="fc-tag">Respuesta</span><div class="fc-a">Única fuente de verdad: fuera solo se lee; solo el ViewModel tiene permiso para modificar el dato.</div><span class="fc-tip">Pulsa para volver</span></div>
+                </div></button>
+                <button class="flip-card" type="button"><div class="flip-inner">
+                  <div class="flip-front"><span class="fc-tag">Flashcard 2</span><div class="fc-q">¿Qué ventaja da que LiveData sea consciente del ciclo de vida?</div><span class="fc-tip">Pulsa para girar →</span></div>
+                  <div class="flip-back"><span class="fc-tag">Respuesta</span><div class="fc-a">Solo avisa a observadores activos (STARTED / RESUMED), evitando crashes con pantallas destruidas.</div><span class="fc-tip">Pulsa para volver</span></div>
+                </div></button>
+                <button class="flip-card" type="button"><div class="flip-inner">
+                  <div class="flip-front"><span class="fc-tag">Flashcard 3</span><div class="fc-q">¿Qué hace el Repositorio en MVVM?</div><span class="fc-tip">Pulsa para girar →</span></div>
+                  <div class="flip-back"><span class="fc-tag">Respuesta</span><div class="fc-a">Media entre el ViewModel y las fuentes de datos (Room, red), ocultando de dónde sale cada dato.</div><span class="fc-tip">Pulsa para volver</span></div>
+                </div></button>
+              </div>
+              <div class="quiz" data-quiz="q1">
+                <div class="q-card" data-exp="En MVVM el ViewModel nunca tiene referencia a la vista; publica estado observable y la vista se suscribe.">
+                  <p class="q-title">1. ¿Cuál es la diferencia clave entre Controlador (MVC) y ViewModel (MVVM)?</p>
+                  <div class="q-opts">
+                    <button class="q-opt" type="button" data-ok="0">El ViewModel guarda las vistas directamente para pintarlas.</button>
+                    <button class="q-opt" type="button" data-ok="1">El ViewModel no conoce la vista y publica estado observable.</button>
+                    <button class="q-opt" type="button" data-ok="0">El Controlador sobrevive al giro mientras el ViewModel muere.</button>
+                  </div>
+                  <div class="q-fb"></div>
+                </div>
+                <div class="q-card" data-exp="Flujo unidireccional: el estado baja del ViewModel a la Vista; los eventos suben de la Vista al ViewModel.">
+                  <p class="q-title">2. En el flujo unidireccional de MVVM, ¿cómo se mueven estado y eventos?</p>
+                  <div class="q-opts">
+                    <button class="q-opt" type="button" data-ok="1">El estado baja hacia la vista y los eventos suben al ViewModel.</button>
+                    <button class="q-opt" type="button" data-ok="0">Los eventos bajan hacia la vista y el estado sube al ViewModel.</button>
+                    <button class="q-opt" type="button" data-ok="0">El modelo modifica la pantalla directo sin pasar por ViewModel.</button>
+                  </div>
+                  <div class="q-fb"></div>
+                </div>
+                <div class="q-bar"><span class="q-score">Aciertos: 0 / 2</span><button class="btn q-reset" type="button">Reiniciar quiz</button></div>
+              </div>
+            </article>
+
+            <div class="view-nav">
+              <button class="btn" data-goto="home" type="button">← Panel Bento</button>
+              <button class="btn primary" data-goto="m2" type="button">Siguiente: Actividades y Ciclo →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MODULE 2: ACTIVITIES, LIFECYCLE, INTENTS ==================== -->
+          <section class="view" id="view-m2">
+            <div class="hero-panel">
+              <div class="chips">
+                <span class="chip chip-bridge">Módulo 02 · UT2.1 Pts 3–8</span>
+                <span class="chip chip-java">Java · Android Core</span>
+                <span class="chip chip-accent">~8 min</span>
+              </div>
+              <h1>Actividades, Manifiesto, Ciclo de Vida e Intents</h1>
+              <p>Desde cómo arranca una <code>ComponentActivity</code> hasta los permisos peligrosos, el Back Stack y las novedades de Android 17.</p>
+            </div>
+
+            <article class="chunk" id="m2-b1" data-block="m2:1" data-keywords="activity componentactivity appcompatactivity log toast context manifest permisos">
+              <div class="chunk-top">
+                <div><span class="chunk-kicker">Bloque 1 · Arranque y ficha</span><h2>Activity, Log/Toast, Manifest y Permisos</h2></div>
+                <button class="check-pill" type="button">Marcar visto</button>
+              </div>
+              <div class="g2">
+                <div class="card-sm c-java">
+                  <h4>La Activity (sin main())</h4>
+                  <p>La instancia el sistema (nunca <code>new MainActivity()</code>). Clases base: <code>Activity</code> → <strong><code>ComponentActivity</code></strong> (la de clase: trae ViewModel, Compose y retroceso moderno) → <code>AppCompatActivity</code> (vistas XML). <code>Log.d(TAG, msg)</code> escribe en Logcat (<code>tag:UT2</code>); <code>Toast.makeText(this, "Hola", Toast.LENGTH_SHORT).show()</code> muestra aviso usando <code>this</code> como <code>Context</code>.</p>
+                </div>
+                <div class="card-sm c-bridge">
+                  <h4>AndroidManifest.xml y Permisos</h4>
+                  <p>Declara componentes, permisos, icono y tema (<strong>NO</strong> <code>minSdk</code> ni <code>targetSdk</code>: van en <code>app/build.gradle.kts</code>). <code>MAIN</code> + <code>LAUNCHER</code> marca la pantalla de inicio; <code>android:exported</code> es obligatorio desde Android 12 si tiene filtros. Permisos <strong>Normales</strong> (<code>INTERNET</code>): al instalar. <strong>Peligrosos</strong> (<code>CAMERA</code>): declarar en Manifest + pedir con <code>registerForActivityResult(new RequestPermission(), ...)</code>.</p>
+                </div>
+              </div>
+            </article>
+
+            <article class="chunk" id="m2-b2" data-block="m2:2" data-keywords="ciclo de vida oncreate onstart onresume onpause onstop onrestart ondestroy onsaveinstancestate bundle">
+              <div class="chunk-top">
+                <div><span class="chunk-kicker">Bloque 2 · Simulador visual</span><h2>Ciclo de vida interactivo</h2></div>
+                <button class="check-pill" type="button">Marcar visto</button>
+              </div>
+              <p>Cuanto menos visible es una actividad, mayor riesgo de que Android la elimine (Reanudada: muy bajo → Pausada: bajo → Parada: alto → Destruida: ya no existe).</p>
+              <div class="lab">
+                <div class="lab-head"><span class="lab-badge">Simulador · Secuencias reales</span></div>
+                <div class="btn-row" id="lc-btns">
+                  <button class="btn active" data-lc="open" type="button">Abrir app</button>
+                  <button class="btn" data-lc="home" type="button">Pulsar Inicio</button>
+                  <button class="btn" data-lc="backapp" type="button">Volver a la app</button>
+                  <button class="btn" data-lc="rotate" type="button">Girar móvil</button>
+                  <button class="btn" data-lc="back2" type="button">Atrás (2.ª act.)</button>
+                  <button class="btn" data-lc="back1" type="button">Atrás (1.ª, Android 12+)</button>
+                </div>
+                <div class="lc-grid" id="lc-grid">
+                  <div class="lc-node" data-cb="onCreate()">onCreate()</div>
+                  <div class="lc-node" data-cb="onStart()">onStart()</div>
+                  <div class="lc-node" data-cb="onResume()">onResume()</div>
+                  <div class="lc-node" data-cb="onPause()">onPause()</div>
+                  <div class="lc-node" data-cb="onStop()">onStop()</div>
+                  <div class="lc-node" data-cb="onRestart()">onRestart()</div>
+                  <div class="lc-node" data-cb="onDestroy()">onDestroy()</div>
+                </div>
+                <div class="sim-box" id="lc-out"></div>
+              </div>
+              <div class="g3">
+                <div class="card-sm c-accent"><h4>onCreate / onStart / onResume</h4><p><code>onCreate</code> prepara UI una sola vez; <code>onStart</code> la hace visible; <code>onResume</code> da foco (cámara, sensores).</p></div>
+                <div class="card-sm c-java"><h4>onPause / onStop</h4><p><code>onPause</code> debe ser brevísimo; <code>onStop</code> es el lugar correcto para guardar en BD.</p></div>
+                <div class="card-sm c-bridge"><h4>onSaveInstanceState</h4><p>Guarda datos pequeños en un <code>Bundle</code> antes de recrear; regresa en <code>onCreate(Bundle)</code>.</p></div>
+              </div>
+            </article>
+
+            <article class="chunk" id="m2-b3" data-block="m2:3" data-keywords="intent intenciones explicitas implicitas putextra startactivity registerforactivityresult setresult createchooser">
+              <div class="chunk-top">
+                <div><span class="chunk-kicker">Bloque 3 · Navegación</span><h2>Intents y Activity Result API</h2></div>
+                <button class="check-pill" type="button">Marcar visto</button>
+              </div>
+              <div class="g2">
+                <div class="card-sm c-java">
+                  <h4>Explícitas (tu app)</h4>
+                  <p>Nombran la clase destino: <code>new Intent(this, DetalleActivity.class)</code>. Pasas datos con <code>putExtra(claveConPaquete, valor)</code> y el destino los lee con <code>getIntent().getStringExtra(...)</code>.</p>
+                </div>
+                <div class="card-sm c-bridge">
+                  <h4>Implícitas (otras apps)</h4>
+                  <p>Describen una acción (<code>ACTION_SEND</code>, <code>ACTION_VIEW</code>) + <code>Uri</code>/MIME. Usa <code>Intent.createChooser(...)</code> o captura <code>ActivityNotFoundException</code>.</p>
+                </div>
+              </div>
+              <div class="code-win">
+                <div class="code-bar">
+                  <div class="code-file"><span class="code-dots"><i></i><i></i><i></i></span>Activity Result API (sustituye a startActivityForResult) <span class="chip chip-java" style="padding:0.06rem 0.4rem;">JAVA</span></div>
+                  <button class="copy-btn" type="button">Copiar</button>
+                </div>
+                <pre><code class="lang-java">// Actividad origen: registrar contrato StartActivityForResult (también RequestPermission, TakePicture)
+private final ActivityResultLauncher&lt;Intent&gt; lanzador =
+    registerForActivityResult(new StartActivityForResult(), this::alVolver);
+// Abrir destino: lanzador.launch(intent);
+
+// Actividad destino: devolver respuesta y cerrar
+Intent datos = new Intent();
+datos.putExtra(Extras.RESP, "Hecho");
+setResult(RESULT_OK, datos);
+finish();</code></pre>
+              </div>
+            </article>
+
+            <article class="chunk" id="m2-b4" data-block="m2:4" data-keywords="pila back stack launchmode standard singletop singletask singleinstance onnewintent onbackpresseddispatcher android 17 savedstatehandle">
+              <div class="chunk-top">
+                <div><span class="chunk-kicker">Bloque 4 · Pila y configuración</span><h2>Back Stack, launchMode y Android 17</h2></div>
+                <button class="check-pill" type="button">Marcar visto</button>
+              </div>
+              <ul class="bullets">
+                <li><strong>Back Stack:</strong> <code>startActivity()</code> apila; Atrás o <code>finish()</code> desapilan. <code>onBackPressed()</code> está obsoleto → usa <code>getOnBackPressedDispatcher().addCallback(this, callback)</code> (retroceso predictivo).</li>
+                <li><strong>launchMode:</strong> <code>standard</code> (nueva siempre) · <code>singleTop</code> (reutiliza si está en cima → <code>onNewIntent()</code>) · <code>singleTask</code> (única en la tarea, destruye las de arriba) · <code>singleInstance</code> (sola en su tarea) · <code>singleInstancePerTask</code> (raíz por tarea).</li>
+                <li><strong>Cambios de configuración:</strong> Atributo = muere al girar · <code>ViewModel</code> = sobrevive al giro · <code>onSaveInstanceState</code> / <code>SavedStateHandle</code> = giro + muerte de proceso (pequeños) · BD/DataStore = siempre.</li>
+                <li><strong>Novedad Android 17 (API 37):</strong> teclado, navegación y modo de color ya <strong>no recrean</strong> la actividad (llega <code>onConfigurationChanged()</code>), salvo que declares <code>android:recreateOnConfigChanges</code>. En pantallas grandes (<code>sw ≥ 600dp</code>) se ignora <code>screenOrientation</code>.</li>
+              </ul>
+            </article>
+
+            <article class="chunk" id="m2-b5" data-block="m2:5" data-keywords="quiz actividades ciclo de vida intents launchmode">
+              <div class="chunk-top">
+                <div><span class="chunk-kicker">Bloque 5 · Comprueba lo que sabes</span><h2>Mini-Quiz Módulo 02</h2></div>
+                <button class="check-pill" type="button">Marcar visto</button>
+              </div>
+              <div class="quiz" data-quiz="q2">
+                <div class="q-card" data-exp="Al girar por defecto Android destruye (onPause → onStop → onDestroy) y crea una instancia nueva (onCreate → onStart → onResume).">
+                  <p class="q-title">1. ¿Qué secuencia completa ocurre al girar el dispositivo por defecto?</p>
+                  <div class="q-opts">
+                    <button class="q-opt" type="button" data-ok="0">onPause, onStop, onRestart y después onStart con onResume.</button>
+                    <button class="q-opt" type="button" data-ok="1">onPause, onStop, onDestroy y luego onCreate, onStart y onResume.</button>
+                    <button class="q-opt" type="button" data-ok="0">Solo onPause y onResume porque el objeto sigue en memoria.</button>
+                  </div>
+                  <div class="q-fb"></div>
+                </div>
+                <div class="q-card" data-exp="singleTop reutiliza la instancia únicamente si ya está en la cima de la pila y entrega la intención en onNewIntent().">
+                  <p class="q-title">2. ¿Qué launchMode reutiliza la actividad solo si ya está en la cima y llama a onNewIntent()?</p>
+                  <div class="q-opts">
+                    <button class="q-opt" type="button" data-ok="1">singleTop</button>
+                    <button class="q-opt" type="button" data-ok="0">singleTask</button>
+                    <button class="q-opt" type="button" data-ok="0">standard</button>
+                  </div>
+                  <div class="q-fb"></div>
+                </div>
+                <div class="q-card" data-exp="minSdk y targetSdk se configuran en app/build.gradle.kts, nunca en AndroidManifest.xml.">
+                  <p class="q-title">3. ¿Qué dato NO se declara en AndroidManifest.xml sino en app/build.gradle.kts?</p>
+                  <div class="q-opts">
+                    <button class="q-opt" type="button" data-ok="0">Los permisos peligrosos mediante la etiqueta uses-permission.</button>
+                    <button class="q-opt" type="button" data-ok="0">El filtro MAIN y LAUNCHER que abre la actividad inicial.</button>
+                    <button class="q-opt" type="button" data-ok="1">El paquete de aplicación junto con minSdk y targetSdk.</button>
+                  </div>
+                  <div class="q-fb"></div>
+                </div>
+                <div class="q-bar"><span class="q-score">Aciertos: 0 / 3</span><button class="btn q-reset" type="button">Reiniciar quiz</button></div>
+              </div>
+            </article>
+
+            <div class="view-nav">
+              <button class="btn" data-goto="m1" type="button">← Módulo 01: MVC vs MVVM</button>
+              <button class="btn primary" data-goto="m3" type="button">Siguiente: Jetpack Compose →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MODULE 3: JETPACK COMPOSE ==================== -->
+          <section class="view" id="view-m3">
+            <div class="hero-panel">
+              <div class="chips">
+                <span class="chip chip-bridge">Módulo 03 · UT2.1 Pts 9–18</span>
+                <span class="chip chip-kotlin">Kotlin · Jetpack Compose</span>
+                <span class="chip chip-accent">~8 min</span>
+              </div>
+              <h1>Jetpack Compose y el Kotlin justo</h1>
+              <p><strong>Interfaz = función de los datos.</strong> En lugar de cambiar vistas a mano (<code>setText</code>), describes cómo debe dibujarse la pantalla con funciones <code>@Composable</code>.</p>
+            </div>
+
+            <article class="chunk" id="m3-b1" data-block="m3:1" data-keywords="compose composable preview previewlightdark kotlin java sintaxis val fun dp sp lambda">
+              <div class="chunk-top">
+                <div><span class="chunk-kicker">Bloque 1 · Fundamentos</span><h2>Componibles y el Kotlin justo</h2></div>
+                <button class="check-pill" type="button">Marcar visto</button>
+              </div>
+              <ul class="bullets">
+                <li><strong><code>@Composable</code>:</strong> función Kotlin que dibuja UI. Nombre en <strong>Mayúscula</strong> (<code>Saludo</code>, <code>Text</code>) y no devuelve nada.</li>
+                <li><strong><code>@Preview</code> / <code>@PreviewLightDark</code>:</strong> previsualiza la pantalla (y modo claro/oscuro) en Split/Design sin arrancar el emulador.</li>
+                <li><strong>Unidades y lambdas:</strong> <code>dp</code> para tamaños/márgenes, <code>sp</code> para letra. La última lambda va fuera de los paréntesis: <code>Button(onClick = {}) { Text("OK") }</code>.</li>
+              </ul>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Concepto</th><th>Java</th><th>Kotlin</th></tr></thead>
+                  <tbody>
+                    <tr><td>Función</td><td><code>void f(String n)</code></td><td><code>fun f(n: String)</code></td></tr>
+                    <tr><td>Valor por defecto</td><td>No existe</td><td><code>fun f(tam: Int = 16)</code></td></tr>
+                    <tr><td>Variable fija</td><td><code>final int n = 3;</code></td><td><code>val n = 3</code></td></tr>
+                    <tr><td>Texto con datos</td><td><code>"Hola, " + n</code></td><td><code>"Hola, $n"</code></td></tr>
+                    <tr><td>Crear objeto</td><td><code>new Persona("Ana")</code></td><td><code>Persona("Ana")</code></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="chunk" id="m3-b2" data-block="m3:2" data-keywords="text typography strings.xml stringresource image painterresource contentdescription icon vector asset">
+              <div class="chunk-top">
+                <div><span class="chunk-kicker">Bloque 2 · Texto e Imágenes</span><h2>Text, strings.xml, Image e Icon</h2></div>
+                <button class="check-pill" type="button">Marcar visto</button>
+              </div>
+              <div class="g2">
+                <div class="card-sm c-kotlin">
+                  <h4>Text y MaterialTheme.typography</h4>
+                  <p>Solo <code>text</code> es obligatorio; el resto va por nombre (<code>fontSize</code>, <code>fontWeight</code>, <code>textAlign</code>, <code>maxLines</code>). Familias del tema: <code>display</code>, <code>headline</code>, <code>title</code>, <code>body</code>, <code>label</code> (<code>Large/Medium/Small</code>). Textos traducibles en <code>res/values/strings.xml</code> con <code>stringResource(R.string.app_name)</code>.</p>
+                </div>
+                <div class="card-sm c-bridge">
+                  <h4>Image e Icon</h4>
+                  <p><code>painterResource(R.drawable.xxx)</code> carga imágenes; <code>clip(CircleShape)</code> recorta en círculo. <code>contentDescription</code> lo lee el lector de pantalla (<code>null</code> en iconos decorativos dentro de botones con texto). Importa iconos como <strong>Vector Asset XML</strong>; <code>material-icons</code> ya no se recomienda.</p>
+                </div>
+              </div>
+            </article>
+
+            <article class="chunk" id="m3-b3" data-block="m3:3" data-keywords="modifier modificadores orden padding background clickable fillmaxsize size weight">
+              <div class="chunk-top">
+                <div><span class="chunk-kicker">Bloque 3 · Laboratorio vivo</span><h2>Modificadores: EL ORDEN IMPORTA</h2></div>
+                <button class="check-pill" type="button">Marcar visto</button>
+              </div>
+              <p>Compose no distingue <em>margin</em> y <em>padding</em>: solo existe <code>padding()</code> y su efecto cambia radicalmente según vaya antes o después de <code>background()</code> o <code>clickable()</code>.</p>
+              <div class="lab">
+                <div class="lab-head"><span class="lab-badge">Playground · Orden de Modifiers</span></div>
+                <div class="btn-row">
+                  <button class="btn active" id="mod-a" type="button">1.º background → 2.º padding</button>
+                  <button class="btn" id="mod-b" type="button">1.º padding → 2.º background</button>
+                  <button class="btn" id="mod-c" type="button">clickable antes vs después de padding</button>
+                </div>
+                <div class="compose-stage" id="mod-stage"></div>
+                <div class="code-win" style="margin-top:0.75rem;">
+                  <div class="code-bar">
+                    <div class="code-file"><span class="code-dots"><i></i><i></i><i></i></span>Pantallas.kt <span class="chip chip-kotlin" style="padding:0.06rem 0.4rem;">KOTLIN</span></div>
+                    <button class="copy-btn" type="button">Copiar</button>
+                  </div>
+                  <pre><code id="mod-code" class="lang-kotlin"></code></pre>
+                </div>
+              </div>
+            </article>
+
+            <article class="chunk" id="m3-b4" data-block="m3:4" data-keywords="column row box arrangement alignment spacer weight verticalscroll lazycolumn surface card button scaffold innerpadding theme">
+              <div class="chunk-top">
+                <div><span class="chunk-kicker">Bloque 4 · Layouts y Material 3</span><h2>Column/Row/Box + Surface, Botones y Scaffold</h2></div>
+                <button class="check-pill" type="button">Marcar visto</button>
+              </div>
+              <div class="g3">
+                <div class="card-sm c-kotlin"><h4>Column</h4><p>Debajo.<br />Reparte: <code>verticalArrangement</code><br />Alinea: <code>horizontalAlignment</code></p></div>
+                <div class="card-sm c-bridge"><h4>Row</h4><p>Al lado.<br />Reparte: <code>horizontalArrangement</code><br />Alinea: <code>verticalAlignment</code></p></div>
+                <div class="card-sm c-accent"><h4>Box</h4><p>Encima (último arriba).<br />Alinea: <code>contentAlignment</code> o <code>Modifier.align(...)</code></p></div>
+              </div>
+              <div class="lab">
+                <div class="lab-head"><span class="lab-badge">Playground · horizontalArrangement en Row</span></div>
+                <div class="btn-row" id="arr-btns">
+                  <button class="btn active" data-arr="flex-start" type="button">Start</button>
+                  <button class="btn" data-arr="center" type="button">Center</button>
+                  <button class="btn" data-arr="flex-end" type="button">End</button>
+                  <button class="btn" data-arr="space-between" type="button">SpaceBetween</button>
+                  <button class="btn" data-arr="space-around" type="button">SpaceAround</button>
+                  <button class="btn" data-arr="space-evenly" type="button">SpaceEvenly</button>
+                </div>
+                <div class="arr-stage" id="arr-stage"><div class="arr-box">1</div><div class="arr-box">2</div><div class="arr-box">3</div></div>
+              </div>
+              <ul class="bullets">
+                <li><strong>Centrar y repartir:</strong> primero <code>fillMaxSize()</code>. <code>Spacer</code> + <code>Modifier.weight(1f)</code> solo existen en hijos de <code>Row</code>/<code>Column</code>.</li>
+                <li><strong>Scroll:</strong> <code>Modifier.verticalScroll(rememberScrollState())</code> o <code>LazyColumn</code> para listas largas. <strong>Nunca</strong> un scroll vertical dentro de otro (cierra la app).</li>
+                <li><strong><code>Surface</code> y parejas <code>X / onX</code>:</strong> sobre <code>primary</code> usa <code>onPrimary</code>, sobre <code>surface</code> usa <code>onSurface</code> → se adapta solo a modo oscuro. <code>Card</code> es una Surface en columna (<code>ElevatedCard</code>, <code>OutlinedCard</code>).</li>
+                <li><strong>Los 5 botones M3:</strong> <code>Button</code> (<strong>solo uno lleno por pantalla</strong>) → <code>FilledTonalButton</code> / <code>ElevatedButton</code> → <code>OutlinedButton</code> → <code>TextButton</code>. Sus hijos van en <strong>Row</strong>.</li>
+                <li><strong><code>Scaffold</code>:</strong> huecos <code>topBar</code>, <code>bottomBar</code>, <code>floatingActionButton</code> y <code>content</code> que recibe <strong><code>innerPadding</code></strong>. Tema en <code>ui/theme/</code> (<code>Color.kt</code>, <code>Type.kt</code>, <code>Theme.kt</code>).</li>
+              </ul>
+            </article>
+
+            <article class="chunk" id="m3-b5" data-block="m3:5" data-keywords="quiz compose modifier scaffold weight">
+              <div class="chunk-top">
+                <div><span class="chunk-kicker">Bloque 5 · Comprueba lo que sabes</span><h2>Mini-Quiz Módulo 03</h2></div>
+                <button class="check-pill" type="button">Marcar visto</button>
+              </div>
+              <div class="quiz" data-quiz="q3">
+                <div class="q-card" data-exp="padding primero añade espacio transparente fuera; background después pinta solo la caja interior.">
+                  <p class="q-title">1. ¿Qué efecto visual produce Modifier.padding(16.dp).background(Color.Yellow)?</p>
+                  <div class="q-opts">
+                    <button class="q-opt" type="button" data-ok="1">Margen transparente de 16 dp fuera rodeando un fondo amarillo interior.</button>
+                    <button class="q-opt" type="button" data-ok="0">Fondo amarillo grande que incluye los 16 dp pintados como relleno.</button>
+                    <button class="q-opt" type="button" data-ok="0">Error de compilación porque padding siempre debe ir al final.</button>
+                  </div>
+                  <div class="q-fb"></div>
+                </div>
+                <div class="q-card" data-exp="innerPadding indica el espacio ocupado por topBar, bottomBar y barras del sistema para que el contenido no quede tapado.">
+                  <p class="q-title">2. ¿Para qué sirve el parámetro innerPadding que recibe el contenido de Scaffold?</p>
+                  <div class="q-opts">
+                    <button class="q-opt" type="button" data-ok="0">Para controlar la sombra y elevación de las tarjetas ElevatedCard.</button>
+                    <button class="q-opt" type="button" data-ok="1">Para respetar el espacio de las barras del sistema y del Scaffold.</button>
+                    <button class="q-opt" type="button" data-ok="0">Para activar el desplazamiento vertical automático de una Column.</button>
+                  </div>
+                  <div class="q-fb"></div>
+                </div>
+                <div class="q-card" data-exp="Modifier.weight(1f) solo está disponible dentro del alcance de Row y Column.">
+                  <p class="q-title">3. ¿En qué contenedores puedes aplicar Modifier.weight(1f) a sus hijos?</p>
+                  <div class="q-opts">
+                    <button class="q-opt" type="button" data-ok="0">Exclusivamente en Box y Surface con fillMaxSize activado.</button>
+                    <button class="q-opt" type="button" data-ok="0">En cualquier composable de Material 3 sin importar su padre.</button>
+                    <button class="q-opt" type="button" data-ok="1">Únicamente en los hijos directos de contenedores Row y Column.</button>
+                  </div>
+                  <div class="q-fb"></div>
+                </div>
+                <div class="q-bar"><span class="q-score">Aciertos: 0 / 3</span><button class="btn q-reset" type="button">Reiniciar quiz</button></div>
+              </div>
+            </article>
+
+            <div class="view-nav">
+              <button class="btn" data-goto="m2" type="button">← Módulo 02: Actividades</button>
+              <button class="btn primary" data-goto="m4" type="button">Siguiente: Puente Java ↔ Kotlin →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MODULE 4: JAVA <-> KOTLIN BRIDGE + DEBUG ==================== -->
+          <section class="view" id="view-m4">
+            <div class="hero-panel">
+              <div class="chips">
+                <span class="chip chip-bridge">Módulo 04 · UT2.1 Pts 19–23 + Debug</span>
+                <span class="chip chip-java">Java</span>
+                <span class="chip chip-kotlin">Kotlin</span>
+                <span class="chip chip-accent">~7 min</span>
+              </div>
+              <h1>El Puente Java ↔ Kotlin y Depuración en Android Studio</h1>
+              <p>Las funciones <code>@Composable</code> requieren el compilador de Kotlin (Java no puede declararlas ni llamarlas). Por eso <strong>Kotlin dibuja y Java decide</strong>.</p>
+            </div>
+
+            <article class="chunk" id="m4-b1" data-block="m4:1" data-keywords="puente java kotlin jvmname pantallas runtime-livedata observeasstate runnable safedrawingpadding remembertextfieldstate">
+              <div class="chunk-top">
+                <div><span class="chunk-kicker">Bloque 1 · Código del puente</span><h2>Las 3 piezas + dependencia clave</h2></div>
+                <button class="check-pill" type="button">Marcar visto</button>
+              </div>
+              <div class="alert kotlin">
+                <strong>Dependencia obligatoria en <code>app/build.gradle.kts</code>:</strong>
+                <code>implementation("androidx.compose.runtime:runtime-livedata")</code> (sin versión: la pone el BOM) → habilita <code>observeAsState(...)</code> para leer <code>LiveData</code> de Java desde Compose.
+              </div>
+              <div class="g2">
+                <div class="code-win">
+                  <div class="code-bar">
+                    <div class="code-file"><span class="code-dots"><i></i><i></i><i></i></span>MainActivity.java <span class="chip chip-java" style="padding:0.06rem 0.4rem;">JAVA</span></div>
+                    <button class="copy-btn" type="button">Copiar</button>
+                  </div>
+                  <pre><code class="lang-java">public class MainActivity extends ComponentActivity {
+  @Override
+  protected void onCreate(Bundle savedInstanceState) {
+    super.onCreate(savedInstanceState);
+    EdgeToEdge.enable(this);
+    ContadorViewModel vm = new ViewModelProvider(this)
+        .get(ContadorViewModel.class);
+    // Única llamada de Java a Kotlin (+ Runnable acción)
+    Pantallas.mostrar(this, vm, this::compartir);
+  }
+}</code></pre>
+                </div>
+                <div class="code-win">
+                  <div class="code-bar">
+                    <div class="code-file"><span class="code-dots"><i></i><i></i><i></i></span>Pantallas.kt <span class="chip chip-kotlin" style="padding:0.06rem 0.4rem;">KOTLIN</span></div>
+                    <button class="copy-btn" type="button">Copiar</button>
+                  </div>
+                  <pre><code class="lang-kotlin">@file:JvmName("Pantallas") // si falta -> PantallasKt
+package com.example.contador
+
+fun mostrar(act: ComponentActivity, vm: ContadorViewModel,
+            onCompartir: Runnable) {
+  act.setContent { ContadorTheme { PantallaContador(vm, onCompartir) } }
+}
+
+@Composable
+fun PantallaContador(vm: ContadorViewModel, onCompartir: Runnable) {
+  val clics by vm.clics.observeAsState(0) // llama getClics()
+  Column(Modifier.safeDrawingPadding().padding(24.dp)) {
+    Text("Has pulsado $clics veces")
+    Button(onClick = { vm.sumar() }) { Text("Sumar") }
+    Button(onClick = { onCompartir.run() }) { Text("Compartir") }
+  }
+}</code></pre>
+                </div>
+              </div>
+              <ul class="bullets">
+                <li><strong>Java ↔ Kotlin:</strong> funciones top-level Kotlin = métodos estáticos de <code>PantallasKt</code> (o <code>@file:JvmName</code>); <code>getClics()</code> de Java = <code>vm.clics</code> en Kotlin; <code>void</code> de Java = <code>Unit</code> en Kotlin.</li>
+                <li><strong>Campos de texto:</strong> usa <code>rememberTextFieldState()</code> (sobrevive al giro) y pasa <code>campo.text.toString()</code> a Java.</li>
+                <li><strong>Nulos y <code>safeDrawingPadding()</code>:</strong> nuestros <code>LiveData</code> nunca guardan <code>null</code>; <code>safeDrawingPadding()</code> protege las barras cuando no hay <code>Scaffold</code>.</li>
+              </ul>
+            </article>
+
+            <article class="chunk" id="m4-b2" data-block="m4:2" data-keywords="simulador puente flujo clic recomposicion">
+              <div class="chunk-top">
+                <div><span class="chunk-kicker">Bloque 2 · Simulador paso a paso</span><h2>Sigue un clic de Kotlin a Java y vuelta</h2></div>
+                <button class="check-pill" type="button">Marcar visto</button>
+              </div>
+              <div class="lab">
+                <div class="lab-head"><span class="lab-badge">Simulador · Flujo del puente</span></div>
+                <div class="btn-row">
+                  <button class="btn primary" id="br-next" type="button">Siguiente paso →</button>
+                  <button class="btn" id="br-rst" type="button">Reiniciar</button>
+                </div>
+                <div class="bridge-grid">
+                  <div class="bridge-col kt-zone">
+                    <span class="chip chip-kotlin">Lado Kotlin (Pantallas.kt)</span>
+                    <div class="b-step" id="bs-0">1. Usuario pulsa botón → <code>onClick = { vm.sumar() }</code></div>
+                    <div class="b-step" id="bs-3">4. <code>observeAsState(0)</code> recibe el nuevo valor</div>
+                    <div class="b-step" id="bs-4">5. Compose recompone y pinta el nuevo número</div>
+                  </div>
+                  <div class="bridge-col java-zone">
+                    <span class="chip chip-java">Lado Java (ViewModel + Activity)</span>
+                    <div class="b-step" id="bs-1">2. <code>ContadorViewModel.sumar()</code> suma 1 y llama a <code>setValue()</code></div>
+                    <div class="b-step" id="bs-2">3. <code>LiveData</code> notifica a los observadores activos</div>
+                  </div>
+                </div>
+                <div class="sim-box" id="br-txt"></div>
+              </div>
+            </article>
+
+            <article class="chunk" id="m4-b3" data-block="m4:3" data-keywords="debug depurar android studio breakpoints f7 f8 f9 step over into out evaluate expression logcat">
+              <div class="chunk-top">
+                <div><span class="chunk-kicker">Bloque 3 · Android Developers Debug</span><h2>Depuración en Android Studio (Breakpoints + Logcat)</h2></div>
+                <button class="check-pill" type="button">Marcar visto</button>
+              </div>
+              <div class="g3">
+                <div class="card-sm c-danger">
+                  <h4>1. Breakpoints (Puntos de interrupción)</h4>
+                  <p>Clic en el margen izquierdo (punto rojo) y ejecuta con <strong>Debug</strong> (icono del insecto, no Run).<br />• <strong>Line breakpoint:</strong> pausa antes de ejecutar esa línea.<br />• <strong>Method breakpoint:</strong> pausa al entrar/salir de un método.</p>
+                </div>
+                <div class="card-sm c-bridge">
+                  <h4>2. Controles Stepping y Variables</h4>
+                  <p><strong><span class="kbd">F8</span> Step Over:</strong> siguiente línea sin entrar.<br /><strong><span class="kbd">F7</span> Step Into:</strong> entra dentro del método.<br /><strong><span class="kbd">Shift+F8</span> Step Out:</strong> sale del método.<br /><strong><span class="kbd">F9</span> Resume:</strong> sigue al próximo breakpoint. Usa <em>Evaluate Expression</em> para probar expresiones en vivo.</p>
+                </div>
+                <div class="card-sm c-accent">
+                  <h4>3. Logcat y filtros</h4>
+                  <p>Niveles: <code>Log.v</code>, <code>Log.d</code> (debug), <code>Log.i</code>, <code>Log.w</code>, <code>Log.e</code> (error). Filtra con <code>tag:UT2</code>, <code>package:mine</code> o <code>level:error</code> para aislar excepciones y <em>stack traces</em> al instante.</p>
+                </div>
+              </div>
+            </article>
+
+            <article class="chunk" id="m4-b4" data-block="m4:4" data-keywords="quiz puente jvmname runnable debug f7 f8">
+              <div class="chunk-top">
+                <div><span class="chunk-kicker">Bloque 4 · Comprueba lo que sabes</span><h2>Mini-Quiz Módulo 04</h2></div>
+                <button class="check-pill" type="button">Marcar visto</button>
+              </div>
+              <div class="quiz" data-quiz="q4">
+                <div class="q-card" data-exp="Sin @file:JvmName, Kotlin genera una clase llamada NombreArchivoKt (PantallasKt) para sus funciones de nivel superior.">
+                  <p class="q-title">1. Si borras @file:JvmName("Pantallas") de Pantallas.kt, ¿cómo tendría que llamar Java a mostrar()?</p>
+                  <div class="q-opts">
+                    <button class="q-opt" type="button" data-ok="0">Con new Pantallas().mostrar(this, vm) creando un objeto nuevo.</button>
+                    <button class="q-opt" type="button" data-ok="1">Con PantallasKt.mostrar(this, vm) usando el sufijo automático Kt.</button>
+                    <button class="q-opt" type="button" data-ok="0">Java ya no podría compilar ni llamar a funciones de Kotlin.</button>
+                  </div>
+                  <div class="q-fb"></div>
+                </div>
+                <div class="q-card" data-exp="F7 (Step Into) entra dentro del método llamado en la línea actual; F8 (Step Over) lo ejecuta entero sin entrar.">
+                  <p class="q-title">2. Estás pausado en un breakpoint en Android Studio y quieres entrar dentro del método de esa línea. ¿Qué pulsas?</p>
+                  <div class="q-opts">
+                    <button class="q-opt" type="button" data-ok="1">F7 (Step Into) para entrar paso a paso en ese método.</button>
+                    <button class="q-opt" type="button" data-ok="0">F8 (Step Over) para saltar la línea sin entrar dentro.</button>
+                    <button class="q-opt" type="button" data-ok="0">F9 (Resume) para reanudar hasta el próximo breakpoint.</button>
+                  </div>
+                  <div class="q-fb"></div>
+                </div>
+                <div class="q-bar"><span class="q-score">Aciertos: 0 / 2</span><button class="btn q-reset" type="button">Reiniciar quiz</button></div>
+              </div>
+            </article>
+
+            <div class="view-nav">
+              <button class="btn" data-goto="m3" type="button">← Módulo 03: Compose</button>
+              <button class="btn primary" data-goto="m5" type="button">Siguiente: Hilos en Java →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MODULE 5: THREADS IN JAVA ==================== -->
+          <section class="view" id="view-m5">
+            <div class="hero-panel">
+              <div class="chips">
+                <span class="chip chip-bridge">Módulo 05 · UT2.2 Hilos en Java</span>
+                <span class="chip chip-java">Concurrencia Android</span>
+                <span class="chip chip-accent">~7 min</span>
+              </div>
+              <h1>Hilos en Java: ExecutorService, WorkManager y Handler</h1>
+              <p>Si bloqueas el hilo principal 5 segundos, Android lanza un <strong>ANR</strong>. Aprende por qué murió <code>AsyncTask</code> y qué usar en cada caso.</p>
+            </div>
+
+            <article class="chunk" id="m5-b1" data-block="m5:1" data-keywords="asynctask obsoleto api 30 fuga memoria girar decidir arbol hilos">
+              <div class="chunk-top">
+                <div><span class="chunk-kicker">Bloque 1 · Adiós AsyncTask + Decisor</span><h2>¿Por qué se retiró AsyncTask y qué uso ahora?</h2></div>
+                <button class="check-pill" type="button">Marcar visto</button>
+              </div>
+              <div class="alert trap">
+                <strong>AsyncTask obsoleto desde API 30 (Android 11):</strong> al ser clase interna retenía implícitamente la <code>Activity</code> al girar (fuga de memoria, resultado perdido en B y cierres), se tragaba excepciones en <code>doInBackground()</code> y cambiaba serie/paralelo entre versiones. <strong>Nunca</strong> uses <code>AsyncTask</code> ni un <code>new Thread()</code> por tarea.
+              </div>
+              <div class="lab">
+                <div class="lab-head"><span class="lab-badge">Decisor interactivo · 2 preguntas</span></div>
+                <div class="btn-row" id="th-btns">
+                  <button class="btn active" data-th="screen" type="button">1. Calcular / cargar datos para esta pantalla</button>
+                  <button class="btn" data-th="must" type="button">2. Debe terminar aunque cierre la app (subir foto)</button>
+                  <button class="btn" data-th="ui" type="button">3. Efecto visual periódico (reloj, ocultar aviso)</button>
+                </div>
+                <div class="sim-box" id="th-out"></div>
+              </div>
+            </article>
+
+            <article class="chunk" id="m5-b2" data-block="m5:2" data-keywords="executorservice hilos.fondo newfixedthreadpool submit future runnable callable cancel oncleared isinterrupted postvalue setvalue anr">
+              <div class="chunk-top">
+                <div><span class="chunk-kicker">Bloque 2 · Trabajo de pantalla</span><h2>ExecutorService (Hilos.FONDO) + ViewModel</h2></div>
+                <button class="check-pill" type="button">Marcar visto</button>
+              </div>
+              <div class="code-win">
+                <div class="code-bar">
+                  <div class="code-file"><span class="code-dots"><i></i><i></i><i></i></span>Hilos.java + CalculoViewModel.java <span class="chip chip-java" style="padding:0.06rem 0.4rem;">JAVA</span></div>
+                  <button class="copy-btn" type="button">Copiar</button>
+                </div>
+                <pre><code class="lang-java">// Un único pool reutilizable para toda la app (crear hilos es caro)
+public final class Hilos {
+    public static final ExecutorService FONDO = Executors.newFixedThreadPool(4);
+}
+
+// En CalculoViewModel: submit() no bloquea y devuelve Future&lt;?&gt;
+public void calcular(int n) {
+    tarea = Hilos.FONDO.submit(() -&gt; {
+        String r = Calculo.contarPrimos(n); // comprueba isInterrupted()
+        if (r != null) resultado.postValue(r); // OBLIGATORIO postValue() desde pool
+    });
+}
+@Override protected void onCleared() {
+    if (tarea != null) tarea.cancel(true); // cancelación cooperativa al salir
+}</code></pre>
+              </div>
+              <ul class="bullets">
+                <li><strong><code>Runnable</code> vs <code>Callable&lt;T&gt;</code>:</strong> <code>submit(Runnable)</code> devuelve <code>Future&lt;?&gt;</code>; <code>submit(Callable&lt;T&gt;)</code> devuelve <code>Future&lt;T&gt;</code>. <strong>Nunca llames a <code>future.get()</code> en el hilo principal</strong> (bloquea y da ANR).</li>
+                <li><strong><code>postValue()</code> vs <code>setValue()</code>:</strong> llamar a <code>setValue()</code> desde otro hilo lanza <code>IllegalStateException</code>.</li>
+                <li><strong>Cancelación cooperativa:</strong> <code>cancel(true)</code> solo marca la interrupción; el bucle debe comprobar <code>isInterrupted()</code>.</li>
+              </ul>
+            </article>
+
+            <article class="chunk" id="m5-b3" data-block="m5:3" data-keywords="workmanager worker dowork result constraints onetimeworkrequest enqueueuniquework keep workinfo handler looper messagequeue postdelayed removecallbacks defaultlifecycleobserver reloj launchedeffect">
+              <div class="chunk-top">
+                <div><span class="chunk-kicker">Bloque 3 · Persistente y Efectos UI</span><h2>WorkManager vs Handler + Looper</h2></div>
+                <button class="check-pill" type="button">Marcar visto</button>
+              </div>
+              <div class="g2">
+                <div class="card-sm c-accent">
+                  <h4>WorkManager (debe terminar siempre)</h4>
+                  <p>Guarda el encargo en SQLite interna: sobrevive a cierres y reinicios. Heredas de <code>Worker</code> (nunca haces <code>new SubidaWorker()</code>) e implementas <code>doWork()</code> (síncrono en fondo) devolviendo <code>Result.success()</code>, <code>failure()</code> o <code>retry()</code>.</p>
+                  <p style="margin-top:0.45rem;">Usa <code>Constraints</code> (<code>CONNECTED</code>, <code>UNMETERED</code>, batería, carga), <code>Data</code> (<code>getInputData()</code>), <code>enqueueUniqueWork("subida", ExistingWorkPolicy.KEEP, req)</code> y observa <code>LiveData&lt;WorkInfo&gt;</code>. Límite: <strong>10 min</strong> (más → <code>setForegroundAsync</code>; urgente corto → <code>setExpedited</code>; hora exacta → <code>AlarmManager</code>).</p>
+                </div>
+                <div class="card-sm c-bridge">
+                  <h4>Handler + Looper (efectos de interfaz)</h4>
+                  <p>No crea hilos: encola un <code>Runnable</code> en la <code>MessageQueue</code> del hilo principal con <code>new Handler(Looper.getMainLooper())</code> (<code>new Handler()</code> está obsoleto).</p>
+                  <p style="margin-top:0.45rem;">Usa <code>postDelayed(tick, 1000)</code> y <strong>NUNCA <code>Thread.sleep()</code></strong> (congela y da ANR). Guarda <code>tick = this::avanzar</code> en un campo para quitarlo en <code>onStop()</code> con <code>removeCallbacks(tick)</code> usando el patrón Observer (<code>DefaultLifecycleObserver</code>). En Compose: <code>LaunchedEffect</code>.</p>
+                </div>
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th></th><th>Pantalla</th><th>Debe terminar</th><th>Efecto visual</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>Herramienta</strong></td><td>Executor + ViewModel</td><td>WorkManager</td><td>Handler + Looper</td></tr>
+                    <tr><td><strong>Hilo</strong></td><td>Pool (<code>Hilos.FONDO</code>)</td><td>Pool de WorkManager</td><td>Principal</td></tr>
+                    <tr><td><strong>Resultado</strong></td><td><code>postValue()</code></td><td><code>WorkInfo</code></td><td><code>setValue()</code></td></tr>
+                    <tr><td><strong>Al cerrar app</strong></td><td>Se pierde</td><td><strong>Sigue</strong></td><td>Se para</td></tr>
+                    <tr><td><strong>Se cancela en</strong></td><td><code>onCleared()</code></td><td><code>cancelUniqueWork()</code></td><td><code>onStop()</code></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="chunk" id="m5-b4" data-block="m5:4" data-keywords="quiz hilos executor workmanager handler postvalue">
+              <div class="chunk-top">
+                <div><span class="chunk-kicker">Bloque 4 · Comprueba lo que sabes</span><h2>Mini-Quiz Módulo 05</h2></div>
+                <button class="check-pill" type="button">Marcar visto</button>
+              </div>
+              <div class="quiz" data-quiz="q5">
+                <div class="q-card" data-exp="setValue() exige hilo principal; desde un hilo del pool lanza IllegalStateException y debes usar postValue().">
+                  <p class="q-title">1. ¿Qué ocurre si llamas a liveData.setValue(r) desde un hilo de Hilos.FONDO?</p>
+                  <div class="q-opts">
+                    <button class="q-opt" type="button" data-ok="0">Se encola automáticamente y actualiza Compose sin problemas.</button>
+                    <button class="q-opt" type="button" data-ok="1">Lanza IllegalStateException porque exige ejecutarse en el principal.</button>
+                    <button class="q-opt" type="button" data-ok="0">Guarda el resultado en SQLite hasta que termine la actividad.</button>
+                  </div>
+                  <div class="q-fb"></div>
+                </div>
+                <div class="q-card" data-exp="removeCallbacks(tick) busca exactamente el mismo objeto Runnable guardado en el campo; un this::avanzar nuevo no coincide.">
+                  <p class="q-title">2. En la clase Reloj con Handler, ¿por qué guardamos tick = this::avanzar en un atributo?</p>
+                  <div class="q-opts">
+                    <button class="q-opt" type="button" data-ok="1">Para que removeCallbacks(tick) en onStop() encuentre esa misma instancia.</button>
+                    <button class="q-opt" type="button" data-ok="0">Para obligar a que el reloj corra en un hilo secundario del pool.</button>
+                    <button class="q-opt" type="button" data-ok="0">Para evitar que el reloj se detenga al girar o cerrar la pantalla.</button>
+                  </div>
+                  <div class="q-fb"></div>
+                </div>
+                <div class="q-bar"><span class="q-score">Aciertos: 0 / 2</span><button class="btn q-reset" type="button">Reiniciar quiz</button></div>
+              </div>
+            </article>
+
+            <div class="view-nav">
+              <button class="btn" data-goto="m4" type="button">← Módulo 04: Puente Java ↔ Kotlin</button>
+              <button class="btn primary" data-goto="m6" type="button">Siguiente: Persistencia y Room →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MODULE 6: PERSISTENCE, ROOM & DATASTORE ==================== -->
+          <section class="view" id="view-m6">
+            <div class="hero-panel">
+              <div class="chips">
+                <span class="chip chip-bridge">Módulo 06 · UT3 Persistencia</span>
+                <span class="chip chip-accent">SharedPreferences · Room 2.8 · DataStore</span>
+                <span class="chip chip-accent">~8 min</span>
+              </div>
+              <h1>Persistencia de datos en Android</h1>
+              <p><strong>Solo lo que está en disco sobrevive a que el usuario cierre la app o reinicie el móvil.</strong></p>
+            </div>
+
+            <article class="chunk" id="m6-b1" data-block="m6:1" data-keywords="persistencia sobrevive remember remembersaveable savedstatehandle viewmodel sandbox data sharedpreferences apply commit ficheros getfilesdir serializable">
+              <div class="chunk-top">
+                <div><span class="chunk-kicker">Bloque 1 · Supervivencia, Prefs y Ficheros</span><h2>Qué sobrevive a qué + SharedPreferences y Ficheros</h2></div>
+                <button class="check-pill" type="button">Marcar visto</button>
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Dónde está el dato</th><th>Giro / tema</th><th>Cierre sistema</th><th>Cierre usuario</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>remember</code></td><td>No</td><td>No</td><td>No</td></tr>
+                    <tr><td><code>rememberSaveable</code> / <code>SavedStateHandle</code></td><td>Sí</td><td>Sí</td><td>No</td></tr>
+                    <tr><td><code>ViewModel</code></td><td>Sí</td><td>No</td><td>No</td></tr>
+                    <tr><td><strong>Preferencias, Room, ficheros (disco)</strong></td><td><strong>Sí</strong></td><td><strong>Sí</strong></td><td><strong>Sí</strong></td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="g2">
+                <div class="card-sm c-java">
+                  <h4>SharedPreferences (XML privado)</h4>
+                  <p>Para ajustes y contadores sueltos (<code>boolean</code>, <code>int</code>, <code>long</code>, <code>float</code>, <code>String</code>, <code>Set&lt;String&gt;</code>) en <code>/data/data/&lt;paquete&gt;/shared_prefs</code>. Desde <code>AndroidViewModel</code> tienes <code>Application</code>. Usa <strong><code>apply()</code></strong> (segundo plano); <strong>nunca <code>commit()</code></strong> en el hilo principal.</p>
+                </div>
+                <div class="card-sm c-bridge">
+                  <h4>Ficheros (getFilesDir / getCacheDir)</h4>
+                  <p>Sandbox privado sin permisos, siempre en <code>Hilos.FONDO</code> y resultado por <code>postValue()</code>.<br />• <strong>POJO texto:</strong> <code>PrintWriter</code>/<code>BufferedReader</code> con <code>;</code>.<br />• <strong>POJO serializado:</strong> <code>implements Serializable</code> + <code>serialVersionUID = 1L</code> + <code>ObjectOutputStream</code>.</p>
+                </div>
+              </div>
+            </article>
+
+            <article class="chunk" id="m6-b2" data-block="m6:2" data-keywords="room 2.8 sqlite entity primarykey dao query insert delete database roomdatabase singleton applicationcontext">
+              <div class="chunk-top">
+                <div><span class="chunk-kicker">Bloque 2 · Base de datos local</span><h2>Room 2.8: Entity, DAO, Database y Singleton</h2></div>
+                <button class="check-pill" type="button">Marcar visto</button>
+              </div>
+              <p>Room es una capa sobre SQLite, <strong>NO un ORM completo como JPA/Hibernate</strong>: SQL a la vista, sin carga perezosa y <strong>comprobado al compilar</strong>. Usamos <strong>Room 2.8</strong> (admite Java con <code>annotationProcessor</code>; Room 3 exige Kotlin + corrutinas).</p>
+              <div class="code-win">
+                <div class="code-bar">
+                  <div class="code-file"><span class="code-dots"><i></i><i></i><i></i></span>Ruta.java · RutaDao.java · BaseDatos.java <span class="chip chip-java" style="padding:0.06rem 0.4rem;">JAVA · ROOM 2.8</span></div>
+                  <button class="copy-btn" type="button">Copiar</button>
+                </div>
+                <pre><code class="lang-java">@Entity(tableName = "rutas")
+public class Ruta {
+    @PrimaryKey(autoGenerate = true) private final long id; // id = 0 -> autogenera
+    @NonNull private final String nombre;
+    private final double km;
+    public Ruta(long id, String nombre, double km) { ... } // + getters
+}
+
+@Dao
+public interface RutaDao {
+    @Query("SELECT * FROM rutas ORDER BY nombre")
+    LiveData&lt;List&lt;Ruta&gt;&gt; todas(); // observable: corre en hilo de Room
+    @Insert void insertar(Ruta ruta);
+    @Delete void borrar(Ruta ruta);
+}
+
+@Database(entities = {Ruta.class}, version = 1)
+public abstract class BaseDatos extends RoomDatabase {
+    public abstract RutaDao rutas();
+    // Singleton synchronized con c.getApplicationContext() (NUNCA la Activity)
+}</code></pre>
+              </div>
+            </article>
+
+            <article class="chunk" id="m6-b3" data-block="m6:3" data-keywords="simulador room repositorio hilos fondo livedata sin setvalue allowmainthreadqueries">
+              <div class="chunk-top">
+                <div><span class="chunk-kicker">Bloque 3 · Laboratorio vivo</span><h2>Simulador: el viaje de una Ruta en Room (sin setValue)</h2></div>
+                <button class="check-pill" type="button">Marcar visto</button>
+              </div>
+              <p><code>RutasRepositorio</code> esconde SQLite y decide el hilo (<code>Hilos.FONDO</code> para escribir; el hilo de Room para <code>LiveData</code>). Acceso en el hilo principal → <code>IllegalStateException</code> (<code>allowMainThreadQueries()</code> solo para pruebas).</p>
+              <div class="lab">
+                <div class="lab-head"><span class="lab-badge">Simulador · Flujo reactivo SQLite → Compose</span></div>
+                <div class="btn-row">
+                  <button class="btn ok" id="room-add" type="button">+ Guardar nueva Ruta en Room</button>
+                  <button class="btn" id="room-rst" type="button">Vaciar tabla</button>
+                </div>
+                <div class="g2" style="margin-top:0.75rem;">
+                  <div class="sim-box" style="margin-top:0;">
+                    <div class="chip chip-bridge" style="margin-bottom:0.5rem;">Viaje del dato</div>
+                    <ol id="room-trace" style="margin:0;padding-left:1.2rem;font-size:0.84rem;color:var(--text-soft);line-height:1.6;">
+                      <li>Pulsa el botón para ver cómo viaja el dato sin llamar nunca a <code>setValue()</code>.</li>
+                    </ol>
+                  </div>
+                  <div class="sim-box" style="margin-top:0;">
+                    <div class="chip chip-accent" style="margin-bottom:0.5rem;">Tabla SQLite: rutas.db (Live updates)</div>
+                    <div id="room-table" style="font-family:var(--font-mono);font-size:0.8rem;color:var(--text-soft);"></div>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <article class="chunk" id="m6-b4" data-block="m6:4" data-keywords="migraciones migration automigration fallbacktodestructivemigration database inspector device explorer pm clear datastore rxjava3 flowable single updatedataasync">
+              <div class="chunk-top">
+                <div><span class="chunk-kicker">Bloque 4 · Migraciones, Depuración y DataStore</span><h2>Esquema, Inspector y Ampliación DataStore</h2></div>
+                <button class="check-pill" type="button">Marcar visto</button>
+              </div>
+              <div class="g2">
+                <div class="card-sm c-danger">
+                  <h4>Migraciones y Database Inspector</h4>
+                  <p>Cada cambio en una entidad exige subir <code>version</code> + dar una <code>Migration(1, 2)</code> con <code>.addMigrations(DE_1_A_2)</code> (o <code>@AutoMigration</code>). Si falta una, <strong>la app se cierra al abrir la BD</strong>. En desarrollo: <code>fallbackToDestructiveMigration(true)</code> (borra datos).</p>
+                  <p style="margin-top:0.45rem;"><strong>Depurar:</strong> <em>App Inspection → Database Inspector</em> (API 26+, marca <strong>Live updates</strong>) · <em>Device Explorer</em> para <code>shared_prefs</code> y <code>files</code> · <code>adb shell pm clear com.example.rutas</code> para resetear.</p>
+                </div>
+                <div class="card-sm c-kotlin">
+                  <h4>Ampliación: DataStore (Preferences + RxJava3)</h4>
+                  <p>Sustituto moderno de <code>SharedPreferences</code>: lee/escribe fuera del hilo principal en transacción, emite cambios como flujo y reporta errores.</p>
+                  <p style="margin-top:0.45rem;">En Java con <code>datastore-preferences-rxjava3</code>: instancia única con <code>RxPreferenceDataStoreBuilder</code>, claves tipadas (<code>PreferencesKeys.intKey("playa")</code>), escritura <code>updateDataAsync</code> (<code>Single</code>) y lectura <code>Flowable</code> → <code>LiveDataReactiveStreams.fromPublisher(...)</code>. <strong>RxJava NO admite <code>null</code></strong> → pon valor por defecto.</p>
+                </div>
+              </div>
+            </article>
+
+            <article class="chunk" id="m6-b5" data-block="m6:5" data-keywords="quiz room persistencia datastore migraciones">
+              <div class="chunk-top">
+                <div><span class="chunk-kicker">Bloque 5 · Comprueba lo que sabes</span><h2>Mini-Quiz Módulo 06</h2></div>
+                <button class="check-pill" type="button">Marcar visto</button>
+              </div>
+              <div class="quiz" data-quiz="q6">
+                <div class="q-card" data-exp="BaseDatos es un singleton para toda la app: debe recibir getApplicationContext() para no retener nunca una Activity destruida al girar.">
+                  <p class="q-title">1. ¿Qué Context debes pasar a Room.databaseBuilder() en el singleton BaseDatos.get()?</p>
+                  <div class="q-opts">
+                    <button class="q-opt" type="button" data-ok="1">c.getApplicationContext(), para no retener nunca una Activity.</button>
+                    <button class="q-opt" type="button" data-ok="0">La instancia directa de MainActivity para liberar la BD al girar.</button>
+                    <button class="q-opt" type="button" data-ok="0">Un Context nulo, ya que Room detecta la carpeta automáticamente.</button>
+                  </div>
+                  <div class="q-fb"></div>
+                </div>
+                <div class="q-card" data-exp="RxJava prohíbe emitir null en un Flowable, por lo que al leer DataStore hay que devolver un valor por defecto cuando la clave no existe.">
+                  <p class="q-title">2. Con DataStore + RxJava3 en Java, ¿por qué escribimos n != null ? n : 0 al leer una clave?</p>
+                  <div class="q-opts">
+                    <button class="q-opt" type="button" data-ok="0">Porque SQLite rechaza cualquier entero menor o igual que cero.</button>
+                    <button class="q-opt" type="button" data-ok="0">Porque LiveData borra el fichero XML si recibe un valor vacío.</button>
+                    <button class="q-opt" type="button" data-ok="1">Porque RxJava no admite valores null dentro de un flujo Flowable.</button>
+                  </div>
+                  <div class="q-fb"></div>
+                </div>
+                <div class="q-bar"><span class="q-score">Aciertos: 0 / 2</span><button class="btn q-reset" type="button">Reiniciar quiz</button></div>
+              </div>
+            </article>
+
+            <div class="view-nav">
+              <button class="btn" data-goto="m5" type="button">← Módulo 05: Hilos en Java</button>
+              <button class="btn primary" data-goto="m7" type="button">Ir a Chuleta + Examen Global (20 Q) →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MODULE 7: CHULETA + EXAMEN GLOBAL ==================== -->
+          <section class="view" id="view-m7">
+            <div class="hero-panel">
+              <div class="chips">
+                <span class="chip chip-accent">Repaso Final · Imprimible</span>
+                <span class="chip chip-danger">12 Trampas de Examen</span>
+                <span class="chip chip-bridge">Test Global 20 Preguntas</span>
+              </div>
+              <h1>Chuleta Definitiva + Examen Global (UT2 + UT3)</h1>
+              <p>Repasa las 12 trampas más preguntables en 2 minutos y ponte a prueba con 20 preguntas mezcladas de todo el temario.</p>
+              <div class="btn-row" style="margin-top:0.9rem;">
+                <button class="btn" type="button" onclick="window.print()">Imprimir / Guardar PDF</button>
+                <a class="btn primary" href="#global-exam" style="text-decoration:none;">Saltar al Examen Global ↓</a>
+              </div>
+            </div>
+
+            <article class="chunk" id="m7-traps">
+              <div class="chunk-top">
+                <div><span class="chunk-kicker">Memoriza esto antes de entrar</span><h2>Las 12 Trampas Clásicas de Examen</h2></div>
+              </div>
+              <div class="g2">
+                <div class="alert trap"><strong>1. ViewModel + Context:</strong> NUNCA guardes una <code>Activity</code> o su <code>Context</code> en un <code>ViewModel</code>. Si necesitas contexto de app, usa <code>AndroidViewModel</code>.</div>
+                <div class="alert trap"><strong>2. setValue vs postValue:</strong> <code>setValue()</code> solo en hilo principal; desde <code>Hilos.FONDO</code> lanza <code>IllegalStateException</code> → usa <code>postValue()</code>.</div>
+                <div class="alert trap"><strong>3. Orden de Modifiers:</strong> <code>.background().padding()</code> pinta el relleno; <code>.padding().background()</code> deja margen transparente. Igual con <code>clickable</code>.</div>
+                <div class="alert trap"><strong>4. Scroll anidado:</strong> NUNCA pongas un scroll vertical dentro de otro en Compose (cierra la app).</div>
+                <div class="alert trap"><strong>5. Girar el móvil:</strong> <code>onPause → onStop → onDestroy → onCreate → onStart → onResume</code>. Atributos mueren; <code>ViewModel</code> sobrevive.</div>
+                <div class="alert trap"><strong>6. Android 12+ y 17:</strong> Atrás en la 1.ª actividad hace <code>onPause → onStop</code>. En Android 17 (API 37), teclado/modo oscuro no recrean salvo <code>recreateOnConfigChanges</code>.</div>
+                <div class="alert trap"><strong>7. Manifest vs Gradle:</strong> <code>minSdk</code> y <code>targetSdk</code> van en <code>app/build.gradle.kts</code>, NO en <code>AndroidManifest.xml</code>.</div>
+                <div class="alert trap"><strong>8. AsyncTask y ANR:</strong> <code>AsyncTask</code> retirado en API 30. <code>Thread.sleep()</code> o <code>future.get()</code> en hilo principal causan <strong>ANR</strong> (5 s).</div>
+                <div class="alert trap"><strong>9. Handler y tick:</strong> usa <code>new Handler(Looper.getMainLooper())</code>. Guarda el <code>Runnable</code> en un campo para quitarlo en <code>onStop()</code> con <code>removeCallbacks(tick)</code>.</div>
+                <div class="alert trap"><strong>10. SharedPreferences:</strong> usa <code>apply()</code> (segundo plano), nunca <code>commit()</code> en el hilo principal.</div>
+                <div class="alert trap"><strong>11. Room y Migraciones:</strong> Room NO es JPA (SQL comprobado al compilar). Cambiar entidad sin subir <code>version</code> + <code>Migration</code> crashea al abrir. Singleton con <code>getApplicationContext()</code>.</div>
+                <div class="alert trap"><strong>12. DataStore RxJava3:</strong> RxJava NO admite <code>null</code> → devuelve siempre un valor por defecto al leer.</div>
+              </div>
+            </article>
+
+            <article class="chunk" id="global-exam">
+              <div class="chunk-top">
+                <div><span class="chunk-kicker">Práctica intercalada · 20 Preguntas</span><h2>Examen Global Interactivo (UT2.1 + UT2.2 + UT3 + Debug)</h2></div>
+                <div class="btn-row" style="margin:0;">
+                  <button class="btn" id="exam-shuffle" type="button">Mezclar orden</button>
+                  <button class="btn" id="exam-reset" type="button">Reiniciar test</button>
+                </div>
+              </div>
+              <div class="q-bar" style="margin-bottom:0.9rem;">
+                <span id="exam-score">Aciertos: 0 / 20 · Racha: 0</span>
+                <span id="exam-pct" class="chip chip-bridge">0%</span>
+              </div>
+              <div class="quiz" id="exam-list"></div>
+            </article>
+
+            <div class="view-nav">
+              <button class="btn" data-goto="m6" type="button">← Módulo 06: Persistencia</button>
+              <button class="btn primary" data-goto="home" type="button">Volver al Panel Bento ↑</button>
+            </div>
+          </section>
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const STORE_KEY = 'pmdm_studio_spa_v2';
+      const load = () => { try { return JSON.parse(localStorage.getItem(STORE_KEY)) || { done: {}, theme: 'dark', focus: false, lastView: 'home' }; } catch { return { done: {}, theme: 'dark', focus: false, lastView: 'home' }; } };
+      const save = (s) => { try { localStorage.setItem(STORE_KEY, JSON.stringify(s)); } catch {} };
+      const state = load();
+
+      // Toast helper
+      const toastEl = document.getElementById('toast');
+      let toastT = null;
+      function toast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastT);
+        toastT = setTimeout(() => toastEl.classList.remove('show'), 2200);
+      }
+
+      // Theme & Focus
+      document.documentElement.setAttribute('data-theme', state.theme || 'dark');
+      if (state.focus) document.body.classList.add('focus-mode');
+
+      const themeBtn = document.getElementById('btn-theme');
+      const themeTxt = document.getElementById('theme-txt');
+      const syncTheme = () => { themeTxt.textContent = document.documentElement.getAttribute('data-theme') === 'light' ? 'Oscuro' : 'Claro'; };
+      syncTheme();
+      themeBtn.addEventListener('click', () => {
+        const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        state.theme = next; save(state); syncTheme();
+      });
+
+      const focusBtn = document.getElementById('btn-focus');
+      const syncFocus = () => focusBtn.classList.toggle('active', document.body.classList.contains('focus-mode'));
+      syncFocus();
+      focusBtn.addEventListener('click', () => {
+        document.body.classList.toggle('focus-mode');
+        state.focus = document.body.classList.contains('focus-mode');
+        save(state); syncFocus();
+        toast(state.focus ? 'Modo Enfoque activado' : 'Barra lateral visible');
+      });
+
+      // Mobile drawer
+      const rail = document.getElementById('rail');
+      document.getElementById('btn-menu').addEventListener('click', () => rail.classList.toggle('open'));
+
+      // 10-min Sprint Timer
+      const pomoBtn = document.getElementById('btn-pomo');
+      const pomoTxt = document.getElementById('pomo-txt');
+      let secs = 600, pTimer = null;
+      const drawPomo = () => {
+        const m = String(Math.floor(secs / 60)).padStart(2, '0');
+        const s = String(secs % 60).padStart(2, '0');
+        pomoTxt.textContent = `${m}:${s}`;
+      };
+      pomoBtn.addEventListener('click', () => {
+        if (pTimer) { clearInterval(pTimer); pTimer = null; pomoBtn.classList.remove('running'); }
+        else {
+          if (secs <= 0) secs = 600;
+          pomoBtn.classList.add('running');
+          toast('Sprint de 10 min en marcha');
+          pTimer = setInterval(() => {
+            secs--; drawPomo();
+            if (secs <= 0) { clearInterval(pTimer); pTimer = null; pomoBtn.classList.remove('running'); pomoTxt.textContent = 'Descanso'; toast('¡Sprint completado! Descansa 2 min'); }
+          }, 1000);
+        }
+      });
+      pomoBtn.addEventListener('dblclick', () => { clearInterval(pTimer); pTimer = null; secs = 600; pomoBtn.classList.remove('running'); drawPomo(); });
+
+      // View Navigation
+      const views = Array.from(document.querySelectorAll('.view'));
+      const navItems = Array.from(document.querySelectorAll('.nav-item[data-view]'));
+      function showView(id, scrollToId) {
+        views.forEach(v => v.classList.toggle('active', v.id === 'view-' + id));
+        navItems.forEach(n => n.classList.toggle('active', n.dataset.view === id));
+        rail.classList.remove('open');
+        state.lastView = id; save(state);
+        if (scrollToId) {
+          const target = document.getElementById(scrollToId);
+          if (target) setTimeout(() => target.scrollIntoView({ behavior: 'smooth', block: 'start' }), 40);
+        } else {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }
+
+      navItems.forEach(n => n.addEventListener('click', () => showView(n.dataset.view)));
+      const urlView = new URLSearchParams(window.location.search).get('view');
+      if (urlView && document.getElementById('view-' + urlView)) showView(urlView);
+      document.querySelectorAll('[data-goto]').forEach(b => b.addEventListener('click', () => showView(b.dataset.goto)));
+      document.getElementById('btn-resume').addEventListener('click', () => {
+        const next = (state.lastView && state.lastView !== 'home') ? state.lastView : 'm1';
+        showView(next);
+      });
+
+      // Keyboard shortcuts 0-7 and /
+      const keyMap = ['home', 'm1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7'];
+      const searchInput = document.getElementById('search-input');
+      document.addEventListener('keydown', (e) => {
+        if (document.activeElement === searchInput) {
+          if (e.key === 'Escape') { searchInput.blur(); document.getElementById('search-results').classList.remove('open'); }
+          return;
+        }
+        if (e.key === '/') { e.preventDefault(); searchInput.focus(); }
+        if (/^[0-7]$/.test(e.key) && !e.ctrlKey && !e.altKey && !e.metaKey) showView(keyMap[Number(e.key)]);
+      });
+
+      // Instant Search across all blocks
+      const blocks = Array.from(document.querySelectorAll('.chunk[data-block]'));
+      const searchIndex = blocks.map(el => {
+        const modId = el.dataset.block.split(':')[0];
+        const title = el.querySelector('h2') ? el.querySelector('h2').textContent : '';
+        const text = (title + ' ' + (el.dataset.keywords || '') + ' ' + el.textContent).toLowerCase();
+        return { elId: el.id, modId, title, text };
+      });
+      const resBox = document.getElementById('search-results');
+      const modNames = { m1: 'M01 · MVC/MVVM', m2: 'M02 · Actividades', m3: 'M03 · Compose', m4: 'M04 · Puente/Debug', m5: 'M05 · Hilos', m6: 'M06 · Room/DataStore' };
+      searchInput.addEventListener('input', () => {
+        const q = searchInput.value.trim().toLowerCase();
+        if (q.length < 2) { resBox.classList.remove('open'); return; }
+        const hits = searchIndex.filter(x => x.text.includes(q)).slice(0, 8);
+        if (!hits.length) {
+          resBox.innerHTML = '<div style="padding:0.6rem 0.75rem;font-size:0.82rem;color:var(--text-muted);">Sin resultados para "' + q + '"</div>';
+        } else {
+          resBox.innerHTML = hits.map(h =>
+            `<button class="search-hit" type="button" data-mod="${h.modId}" data-el="${h.elId}">
+              <span class="search-hit-title">${h.title}</span>
+              <span class="search-hit-mod">${modNames[h.modId] || h.modId}</span>
+            </button>`
+          ).join('');
+          resBox.querySelectorAll('.search-hit').forEach(btn => {
+            btn.addEventListener('click', () => {
+              showView(btn.dataset.mod, btn.dataset.el);
+              resBox.classList.remove('open');
+              searchInput.value = '';
+            });
+          });
+        }
+        resBox.classList.add('open');
+      });
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('.search-box')) resBox.classList.remove('open');
+      });
+
+      // Block Completion & Ring / XP
+      const ringFg = document.getElementById('ring-fg');
+      const ringPct = document.getElementById('ring-pct');
+      const xpVal = document.getElementById('xp-val');
+      const xpSub = document.getElementById('xp-sub');
+      const CIRC = 144.5;
+
+      function syncProgress() {
+        const counts = { m1: [0, 0], m2: [0, 0], m3: [0, 0], m4: [0, 0], m5: [0, 0], m6: [0, 0] };
+        let doneTotal = 0;
+        blocks.forEach(b => {
+          const key = b.dataset.block;
+          const mod = key.split(':')[0];
+          counts[mod][1]++;
+          const isDone = Boolean(state.done[key]);
+          if (isDone) { counts[mod][0]++; doneTotal++; }
+          b.classList.toggle('is-done', isDone);
+          const pill = b.querySelector('.check-pill');
+          if (pill) {
+            pill.classList.toggle('is-done', isDone);
+            pill.textContent = isDone ? '✓ Completado (+25 XP)' : 'Marcar visto';
+          }
+        });
+        const total = blocks.length;
+        const pct = total ? Math.round((doneTotal / total) * 100) : 0;
+        ringFg.style.strokeDashoffset = String(CIRC * (1 - pct / 100));
+        ringPct.textContent = pct + '%';
+        xpVal.textContent = (doneTotal * 25) + ' XP';
+        xpSub.textContent = `${doneTotal} de ${total} bloques completados`;
+
+        Object.keys(counts).forEach(m => {
+          const [d, t] = counts[m];
+          document.querySelectorAll(`[data-stat="${m}"]`).forEach(el => el.textContent = `${d}/${t}`);
+          document.querySelectorAll(`[data-bar="${m}"]`).forEach(el => el.style.width = (t ? (d / t * 100) : 0) + '%');
+          const nav = document.querySelector(`.nav-item[data-view="${m}"]`);
+          if (nav) nav.classList.toggle('done', d === t && t > 0);
+        });
+      }
+
+      blocks.forEach(b => {
+        const pill = b.querySelector('.check-pill');
+        if (!pill) return;
+        pill.addEventListener('click', () => {
+          const k = b.dataset.block;
+          state.done[k] = !state.done[k];
+          save(state); syncProgress();
+          if (state.done[k]) toast('+25 XP · Bloque dominado');
+        });
+      });
+      syncProgress();
+
+      // 3D Flip Flashcards
+      document.querySelectorAll('.flip-card').forEach(c => c.addEventListener('click', () => c.classList.toggle('flipped')));
+
+      // Lightweight Syntax Highlighter + Copy Buttons
+      function highlightCode(el) {
+        let src = el.textContent;
+        src = src.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const placeholders = [];
+        const hold = (html) => { placeholders.push(html); return `\u0000${placeholders.length - 1}\u0000`; };
+        src = src.replace(/(\/\/[^\n]*)/g, m => hold(`<span class="syn-com">${m}</span>`));
+        src = src.replace(/("(?:\\.|[^"\\])*")/g, m => hold(`<span class="syn-str">${m}</span>`));
+        src = src.replace(/(@[A-Za-z0-9_:]+)/g, m => hold(`<span class="syn-ann">${m}</span>`));
+        src = src.replace(/\b(public|private|protected|class|interface|abstract|extends|implements|static|final|void|return|new|if|else|fun|val|var|package|by|override)\b/g, '<span class="syn-kw">$1</span>');
+        src = src.replace(/\b(ComponentActivity|ViewModel|AndroidViewModel|LiveData|MutableLiveData|Intent|Bundle|ActivityResultLauncher|ExecutorService|Future|Worker|Result|Handler|Looper|RoomDatabase|Modifier|Column|Row|Box|Text|Button|Scaffold|Surface|Card|Runnable|String|Integer|List|Ruta|RutaDao|BaseDatos|ContadorViewModel)\b/g, '<span class="syn-type">$1</span>');
+        src = src.replace(/\u0000(\d+)\u0000/g, (_, i) => placeholders[Number(i)]);
+        el.innerHTML = src;
+      }
+      document.querySelectorAll('.code-win pre code').forEach(el => { if (el.textContent.trim()) highlightCode(el); });
+
+      document.querySelectorAll('.copy-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const code = btn.closest('.code-win').querySelector('pre code').textContent;
+          if (navigator.clipboard) navigator.clipboard.writeText(code).catch(() => {});
+          btn.textContent = '¡Copiado!';
+          setTimeout(() => btn.textContent = 'Copiar', 1400);
+        });
+      });
+
+      // Module Quizzes Engine
+      document.querySelectorAll('.quiz[data-quiz]').forEach(qbox => {
+        const cards = Array.from(qbox.querySelectorAll('.q-card'));
+        const scoreEl = qbox.querySelector('.q-score');
+        let okCount = 0;
+        const sync = () => { if (scoreEl) scoreEl.textContent = `Aciertos: ${okCount} / ${cards.length}`; };
+        cards.forEach(c => {
+          const opts = Array.from(c.querySelectorAll('.q-opt'));
+          const fb = c.querySelector('.q-fb');
+          opts.forEach(o => o.addEventListener('click', () => {
+            if (c.dataset.ans) return;
+            c.dataset.ans = '1';
+            const right = o.dataset.ok === '1';
+            if (right) { o.classList.add('correct'); okCount++; }
+            else { o.classList.add('wrong'); const r = opts.find(x => x.dataset.ok === '1'); if (r) r.classList.add('correct'); }
+            opts.forEach(x => x.disabled = true);
+            fb.classList.add('show');
+            fb.innerHTML = (right ? '<strong style="color:var(--accent);">¡Correcto!</strong> ' : '<strong style="color:var(--danger);">Ojo:</strong> ') + c.dataset.exp;
+            sync();
+          }));
+        });
+        qbox.querySelector('.q-reset').addEventListener('click', () => {
+          okCount = 0;
+          cards.forEach(c => {
+            delete c.dataset.ans;
+            c.querySelectorAll('.q-opt').forEach(o => { o.disabled = false; o.classList.remove('correct', 'wrong'); });
+            const fb = c.querySelector('.q-fb'); fb.classList.remove('show'); fb.innerHTML = '';
+          });
+          sync();
+        });
+      });
+
+      // ===== LAB 1: MVC vs MVVM Phone Rotator =====
+      let mvcN = 0, mvvmN = 0;
+      const pMvc = document.getElementById('phone-mvc'), pMvvm = document.getElementById('phone-mvvm');
+      document.getElementById('m1-add').addEventListener('click', () => {
+        mvcN++; mvvmN++;
+        document.getElementById('mvc-n').textContent = mvcN;
+        document.getElementById('mvvm-n').textContent = mvvmN;
+        document.getElementById('mvc-l').textContent = `Controlador → modelo.sumar() → vista.mostrarValor(${mvcN})`;
+        document.getElementById('mvvm-l').textContent = `Evento sube → VM.sumar() → LiveData avisa → UI: ${mvvmN}`;
+      });
+      document.getElementById('m1-rot').addEventListener('click', () => {
+        pMvc.classList.toggle('rotated'); pMvvm.classList.toggle('rotated');
+        mvcN = 0;
+        document.getElementById('mvc-n').textContent = 0;
+        document.getElementById('mvc-l').textContent = 'Activity destruida y recreada → contador perdido (0).';
+        document.getElementById('mvvm-l').textContent = `Activity recreada, pero ViewModel sigue vivo → conserva ${mvvmN}.`;
+      });
+      document.getElementById('m1-rst').addEventListener('click', () => {
+        mvcN = 0; mvvmN = 0;
+        pMvc.classList.remove('rotated'); pMvvm.classList.remove('rotated');
+        document.getElementById('mvc-n').textContent = 0;
+        document.getElementById('mvvm-n').textContent = 0;
+        document.getElementById('mvc-l').textContent = 'Reiniciado.';
+        document.getElementById('mvvm-l').textContent = 'Reiniciado.';
+      });
+
+      // ===== LAB 2: Activity Lifecycle =====
+      const lcData = {
+        open: { seq: ['onCreate()', 'onStart()', 'onResume()'], note: 'Se crea una sola vez, pasa a visible y recibe el foco del usuario.' },
+        home: { seq: ['onPause()', 'onStop()'], note: 'Deja de verse pero el objeto sigue en RAM (riesgo alto de cierre si falta memoria).' },
+        backapp: { seq: ['onRestart()', 'onStart()', 'onResume()'], note: 'Vuelve desde estado parado sin ejecutar onCreate().' },
+        rotate: { seq: ['onPause()', 'onStop()', 'onDestroy()', 'onCreate()', 'onStart()', 'onResume()'], note: 'Destrucción y recreación completa: atributos normales se pierden; ViewModel sobrevive.' },
+        back2: { seq: ['onPause()', 'onStop()', 'onDestroy()'], note: 'Se desapila la segunda actividad y se libera de memoria.' },
+        back1: { seq: ['onPause()', 'onStop()'], note: 'En Android 12+, Atrás en la primera actividad no destruye; la envía al fondo.' }
+      };
+      const lcNodes = Array.from(document.querySelectorAll('#lc-grid .lc-node'));
+      const lcBtns = Array.from(document.querySelectorAll('#lc-btns .btn'));
+      function renderLc(k) {
+        const d = lcData[k];
+        lcNodes.forEach(n => {
+          const cb = n.dataset.cb;
+          const idx = d.seq.indexOf(cb);
+          n.classList.remove('lit', 'lit-red');
+          if (idx >= 0) {
+            n.classList.add(cb === 'onDestroy()' ? 'lit-red' : 'lit');
+            n.innerHTML = `<span class="lc-order">#${idx + 1}</span>${cb}`;
+          } else {
+            n.textContent = cb;
+          }
+        });
+        document.getElementById('lc-out').innerHTML = `<strong>Secuencia:</strong> <code>${d.seq.join(' → ')}</code><p style="margin:0.4rem 0 0;">${d.note}</p>`;
+        lcBtns.forEach(b => b.classList.toggle('active', b.dataset.lc === k));
+      }
+      lcBtns.forEach(b => b.addEventListener('click', () => renderLc(b.dataset.lc)));
+      renderLc('open');
+
+      // ===== LAB 3: Compose Modifiers & Arrangement =====
+      const modStage = document.getElementById('mod-stage'), modCode = document.getElementById('mod-code');
+      const mBtns = [document.getElementById('mod-a'), document.getElementById('mod-b'), document.getElementById('mod-c')];
+      function setMod(i) {
+        mBtns.forEach((b, idx) => b.classList.toggle('active', idx === i));
+        if (i === 0) {
+          modStage.innerHTML = '<div style="background:#facc15;color:#050814;padding:20px 28px;font-weight:700;border-radius:6px;">Fondo amarillo + relleno interior (16.dp)</div>';
+          modCode.textContent = 'Text(\n  text = "Fondo y después margen",\n  modifier = Modifier\n    .background(Color.Yellow)\n    .padding(16.dp)\n)';
+        } else if (i === 1) {
+          modStage.innerHTML = '<div style="border:2px dashed #94a3b8;padding:20px;border-radius:8px;"><div style="background:#facc15;color:#050814;padding:6px 14px;font-weight:700;border-radius:4px;">Margen transparente fuera + fondo dentro</div></div>';
+          modCode.textContent = 'Text(\n  text = "Margen y después fondo",\n  modifier = Modifier\n    .padding(16.dp)\n    .background(Color.Yellow)\n)';
+        } else {
+          modStage.innerHTML = '<div style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center;"><div style="border:2px solid #22c55e;background:rgba(34,197,94,0.18);padding:16px 20px;border-radius:8px;color:#f8fafc;font-size:0.82rem;font-weight:600;">clickable().padding() → TODO tocable</div><div style="border:2px dashed #64748b;padding:16px;border-radius:8px;"><div style="border:2px solid #38bdf8;background:rgba(56,189,248,0.2);padding:6px 12px;border-radius:6px;color:#f8fafc;font-size:0.82rem;font-weight:600;">padding().clickable() → solo centro</div></div></div>';
+          modCode.textContent = '// clickable antes de padding: responde también el margen\nModifier.clickable { vm.sumar() }.padding(16.dp)\n// padding antes de clickable: solo responde la caja interna\nModifier.padding(16.dp).clickable { vm.sumar() }';
+        }
+        highlightCode(modCode);
+      }
+      mBtns.forEach((b, i) => b.addEventListener('click', () => setMod(i)));
+      setMod(0);
+
+      const arrStage = document.getElementById('arr-stage');
+      const arrBtns = Array.from(document.querySelectorAll('#arr-btns .btn'));
+      arrBtns.forEach(b => b.addEventListener('click', () => {
+        arrStage.style.justifyContent = b.dataset.arr;
+        arrBtns.forEach(x => x.classList.toggle('active', x === b));
+      }));
+
+      // ===== LAB 4: Java <-> Kotlin Bridge Animator =====
+      const brDesc = [
+        'Paso 1 (Kotlin): El usuario pulsa «Sumar» en PantallaContador. Compose no decide la lógica: llama a vm.sumar() en Java.',
+        'Paso 2 (Java): ContadorViewModel suma 1 y llama a clics.setValue(nuevoValor).',
+        'Paso 3 (Java → Kotlin): LiveData detecta el cambio y notifica a los observadores activos en el hilo principal.',
+        'Paso 4 (Kotlin): val clics by vm.clics.observeAsState(0) recibe el nuevo valor y marca el Composable para recomponer.',
+        'Paso 5 (Kotlin UI): Text("Has pulsado $clics veces") se redibuja solo. Al girar el móvil, el ViewModel conserva el valor.'
+      ];
+      let brIdx = 0;
+      function renderBridge() {
+        for (let i = 0; i < 5; i++) document.getElementById('bs-' + i).classList.toggle('lit', i === brIdx);
+        document.getElementById('br-txt').innerHTML = `<strong>${brDesc[brIdx]}</strong>`;
+      }
+      document.getElementById('br-next').addEventListener('click', () => { brIdx = (brIdx + 1) % 5; renderBridge(); });
+      document.getElementById('br-rst').addEventListener('click', () => { brIdx = 0; renderBridge(); });
+      renderBridge();
+
+      // ===== LAB 5: Threads Decider =====
+      const thData = {
+        screen: { t: 'ExecutorService (Hilos.FONDO) + ViewModel', d: 'Sobrevive al giro (ViewModel) sin bloquear la UI. Publica el resultado con postValue() y se cancela en onCleared() con tarea.cancel(true).', c: 'Hilos.FONDO.submit(() -> { String r = ...; resultado.postValue(r); });' },
+        must: { t: 'WorkManager + Worker + Constraints', d: 'Sobrevive a cierres de app y reinicios del móvil (SQLite interna). Reintenta automáticamente si doWork() devuelve Result.retry().', c: 'WorkManager.getInstance(this).enqueueUniqueWork("subida", ExistingWorkPolicy.KEEP, req);' },
+        ui: { t: 'Handler(Looper.getMainLooper()) + DefaultLifecycleObserver', d: 'Corre en el hilo principal sin crear hilos ni usar Thread.sleep() (evita ANR). Se quita en onStop() con removeCallbacks(tick).', c: 'principal.postDelayed(tick, 1000); // y removeCallbacks(tick) en onStop()' }
+      };
+      const thBtns = Array.from(document.querySelectorAll('#th-btns .btn'));
+      function renderTh(k) {
+        const x = thData[k];
+        document.getElementById('th-out').innerHTML = `<div class="chip chip-accent" style="margin-bottom:0.45rem;">Solución recomendada</div><h4 style="margin:0 0 0.35rem;">${x.t}</h4><p style="margin:0 0 0.55rem;color:var(--text-soft);font-size:0.88rem;">${x.d}</p><code>${x.c}</code>`;
+        thBtns.forEach(b => b.classList.toggle('active', b.dataset.th === k));
+      }
+      thBtns.forEach(b => b.addEventListener('click', () => renderTh(b.dataset.th)));
+      renderTh('screen');
+
+      // ===== LAB 6: Room Live Table Simulator =====
+      const sampleRoutes = [
+        { nombre: 'Senda del Oso', km: 22.5 },
+        { nombre: 'Ruta del Cares', km: 12.0 },
+        { nombre: 'Camino de la Costa', km: 18.4 },
+        { nombre: 'Sierra de Guadarrama', km: 15.2 }
+      ];
+      let routes = [{ id: 1, nombre: 'Parque del Retiro', km: 5.4 }];
+      let nextId = 2, rPick = 0;
+      const rTable = document.getElementById('room-table'), rTrace = document.getElementById('room-trace');
+      function drawRoutes() {
+        if (!routes.length) { rTable.innerHTML = '<em>(Tabla vacía — 0 filas)</em>'; return; }
+        rTable.innerHTML = routes.map(r => `<div style="padding:0.28rem 0;border-bottom:1px solid var(--border);">id=<strong>${r.id}</strong> | nombre="${r.nombre}" | km=${r.km}</div>`).join('');
+      }
+      document.getElementById('room-add').addEventListener('click', () => {
+        const s = sampleRoutes[rPick % sampleRoutes.length]; rPick++;
+        const row = { id: nextId++, nombre: s.nombre, km: s.km };
+        routes.push(row);
+        drawRoutes();
+        rTrace.innerHTML =
+          `<li><strong>Kotlin:</strong> usuario pulsa Guardar → llama a <code>alGuardar("${row.nombre}", ${row.km})</code>.</li>` +
+          `<li><strong>ViewModel (Java):</strong> crea <code>new Ruta(0, "${row.nombre}", ${row.km})</code> y llama al repositorio.</li>` +
+          `<li><strong>Repositorio (Java):</strong> inserta en <code>Hilos.FONDO</code> → Room asigna <code>id = ${row.id}</code>.</li>` +
+          `<li><strong>Room + LiveData:</strong> detecta cambio en tabla <code>rutas</code> y emite nueva lista (<strong>sin setValue()</strong>).</li>` +
+          `<li><strong>Compose:</strong> <code>LazyColumn</code> recompone con <code>key = { it.id }</code>.</li>`;
+      });
+      document.getElementById('room-rst').addEventListener('click', () => {
+        routes = []; nextId = 1; drawRoutes();
+        rTrace.innerHTML = '<li>Tabla limpiada (equivalente a <code>adb shell pm clear</code>).</li>';
+      });
+      drawRoutes();
+
+      // ===== MODULE 7: 20-QUESTION GLOBAL EXAM =====
+      const examBank = [
+        { q: 'En MVVM, ¿cuál de estas afirmaciones sobre el ViewModel es correcta?', o: ['Guarda una referencia a la Activity para actualizar botones.', 'No conoce la vista y expone estado observable como LiveData.', 'Se destruye cada vez que el usuario gira el dispositivo móvil.'], a: 1, e: 'El ViewModel nunca conoce la vista y sobrevive a cambios de configuración.' },
+        { q: '¿Qué expone un ViewModel hacia fuera para mantener una única fuente de verdad?', o: ['LiveData de solo lectura, guardando MutableLiveData privado dentro.', 'MutableLiveData público para que Compose lo cambie directamente.', 'Un Bundle estático compartido entre todas las actividades activas.'], a: 0, e: 'Solo el ViewModel modifica el dato (MutableLiveData); la vista solo lee (LiveData).' },
+        { q: '¿Qué clase base heredan las actividades de clase (Java + Compose + ViewModel)?', o: ['Activity directa del SDK original sin soporte de AndroidX.', 'ComponentActivity de AndroidX con soporte moderno de Compose.', 'FragmentActivity pensada exclusivamente para vistas XML clásicas.'], a: 1, e: 'ComponentActivity aporta ViewModel, retroceso moderno y soporte Compose.' },
+        { q: '¿Cuál de estos datos NO va en AndroidManifest.xml sino en app/build.gradle.kts?', o: ['La declaración de permisos peligrosos con uses-permission.', 'El filtro de intención MAIN y LAUNCHER del icono principal.', 'El paquete de aplicación junto con minSdk y targetSdk.'], a: 2, e: 'Gradle inyecta paquete, minSdk y targetSdk desde app/build.gradle.kts.' },
+        { q: 'Al girar la pantalla por defecto, ¿qué secuencia exacta de callbacks se ejecuta?', o: ['onPause, onStop, onDestroy y luego onCreate, onStart, onResume.', 'onPause, onStop, onRestart y después onStart con onResume.', 'Únicamente onPause y onResume sin destruir el objeto Activity.'], a: 0, e: 'La actividad se destruye por completo y se recrea una nueva instancia.' },
+        { q: 'En Android 12+, ¿qué ocurre al pulsar el botón Atrás en la primera actividad?', o: ['Ejecuta onPause, onStop y onDestroy cerrando el proceso.', 'Ejecuta onPause y onStop, enviándola al fondo sin destruirla.', 'Ejecuta onRestart seguido de onCreate limpiando los atributos.'], a: 1, e: 'Desde Android 12+, pulsar Atrás en la raíz la deja detenida en segundo plano.' },
+        { q: '¿Qué API moderna sustituye a startActivityForResult() y onActivityResult()?', o: ['Activity Result API con registerForActivityResult() y contratos.', 'El método onBackPressed() sobrescrito dentro de MainActivity.', 'La clase AsyncTask invocada con execute() desde el hilo principal.'], a: 0, e: 'registerForActivityResult() con StartActivityForResult o RequestPermission.' },
+        { q: '¿Qué launchMode reutiliza la actividad si ya está en la cima y llama a onNewIntent()?', o: ['standard', 'singleTop', 'singleInstance'], a: 1, e: 'singleTop evita duplicar la cima y entrega el nuevo Intent en onNewIntent().' },
+        { q: 'En Android 17 (API 37), ¿qué atributo pide volver a recrear la actividad ante cambios de configuración?', o: ['android:recreateOnConfigChanges', 'android:allowMainThreadQueries', 'android:exported="false"'], a: 0, e: 'En Android 17 teclado/navegación/modo color ya no recrean salvo recreateOnConfigChanges.' },
+        { q: 'En Compose, ¿qué produce Modifier.padding(16.dp).background(Color.Yellow)?', o: ['Fondo amarillo grande que pinta también los 16 dp de relleno.', 'Margen transparente de 16 dp rodeando un fondo amarillo interno.', 'Un fallo en tiempo de ejecución por orden no permitido.'], a: 1, e: 'El orden importa: primero padding deja margen fuera; luego background pinta dentro.' },
+        { q: '¿Qué ocurre si metes una Column con verticalScroll dentro de otra con verticalScroll?', o: ['Compose fusiona ambos desplazamientos de forma automática.', 'La aplicación se cierra con error por scroll anidado infinito.', 'Solo se desplaza la columna interna y la externa queda fija.'], a: 1, e: 'Nunca se mete un scroll vertical dentro de otro en Compose.' },
+        { q: '¿Para qué sirve innerPadding dentro de un Scaffold en Jetpack Compose?', o: ['Para respetar el espacio que ocupan las barras del sistema y del Scaffold.', 'Para redondear las esquinas de todas las Card internas del tema.', 'Para convertir un LiveData de Java en un State de Kotlin.'], a: 0, e: 'Evita que topBar, bottomBar o barras del sistema tapen tu contenido.' },
+        { q: 'Si eliminas @file:JvmName("Pantallas") de Pantallas.kt, ¿cómo lo llama Java?', o: ['PantallasKt.mostrar(this, vm);', 'new Pantallas().mostrar(this, vm);', 'Pantallas.Companion.mostrar(this, vm);'], a: 0, e: 'Kotlin genera por defecto una clase con el sufijo Kt para funciones top-level.' },
+        { q: '¿Para qué se añade androidx.compose.runtime:runtime-livedata en Gradle?', o: ['Para escribir funciones @Composable directamente en ficheros Java.', 'Para usar observeAsState() y observar un LiveData desde Compose.', 'Para generar las tablas de Room al compilar el proyecto.'], a: 1, e: 'runtime-livedata aporta la función de extensión observeAsState().' },
+        { q: 'Depurando en Android Studio, ¿qué hace la tecla F8 (Step Over)?', o: ['Entra paso a paso dentro del método llamado en esa línea.', 'Ejecuta la línea actual sin meterse dentro de sus métodos.', 'Reanuda la aplicación entera hasta el siguiente breakpoint.'], a: 1, e: 'F8 = Step Over (salta sobre el método); F7 = Step Into; F9 = Resume.' },
+        { q: '¿Por qué motivo principal se retiró AsyncTask en la API 30?', o: ['Atada a la actividad: fugas de memoria y pérdida de datos al girar.', 'Porque no permitía ejecutar código fuera del hilo principal.', 'Porque solo funcionaba con bases de datos Room y no con red.'], a: 0, e: 'Como clase interna retenía la Activity destruida al girar y tragaba excepciones.' },
+        { q: '¿Qué excepción lanza llamar a liveData.setValue() desde un hilo de Hilos.FONDO?', o: ['ActivityNotFoundException', 'IllegalStateException', 'IOException'], a: 1, e: 'Desde hilos secundarios debes usar siempre postValue().' },
+        { q: 'Debes subir un archivo al servidor con Wi-Fi aunque el usuario cierre la app. ¿Qué eliges?', o: ['WorkManager con un Worker y Constraint NetworkType.UNMETERED.', 'ExecutorService en ViewModel cancelando el Future en onCleared().', 'Handler con Looper.getMainLooper() y postDelayed cada minuto.'], a: 0, e: 'Solo WorkManager sobrevive a cierres de la app y reinicios del dispositivo.' },
+        { q: '¿Qué pasa en Room si añades una columna a una @Entity pero olvidas la Migration?', o: ['Room altera la tabla sola conservando todas las filas previas.', 'La aplicación se cierra al intentar abrir la base de datos.', 'Room guarda la columna nueva dentro de SharedPreferences.'], a: 1, e: 'Todo cambio de esquema exige subir version y proporcionar Migration (o @AutoMigration).' },
+        { q: '¿Cuál es el único mecanismo cuyos datos sobreviven al cierre manual de la app por el usuario?', o: ['ViewModel con SavedStateHandle en memoria del proceso.', 'rememberSaveable dentro de la pantalla de Jetpack Compose.', 'Almacenamiento en disco: SharedPreferences, ficheros, Room o DataStore.'], a: 2, e: 'Solo lo guardado en disco sobrevive al cierre completo por el usuario o reinicio.' }
+      ];
+
+      let examOrder = examBank.map((_, i) => i);
+      let exOk = 0, exStreak = 0;
+      const examList = document.getElementById('exam-list');
+      const examScore = document.getElementById('exam-score');
+      const examPct = document.getElementById('exam-pct');
+
+      function drawExam() {
+        exOk = 0; exStreak = 0;
+        const syncEx = () => {
+          examScore.textContent = `Aciertos: ${exOk} / ${examBank.length} · Racha: ${exStreak}`;
+          examPct.textContent = Math.round((exOk / examBank.length) * 100) + '%';
+        };
+        syncEx();
+        examList.innerHTML = examOrder.map((idx, pos) => {
+          const item = examBank[idx];
+          return `<div class="q-card" data-idx="${idx}">
+            <p class="q-title">${pos + 1}. ${item.q}</p>
+            <div class="q-opts">${item.o.map((t, oi) => `<button class="q-opt" type="button" data-oi="${oi}">${t}</button>`).join('')}</div>
+            <div class="q-fb"></div>
+          </div>`;
+        }).join('');
+        examList.querySelectorAll('.q-card').forEach(card => {
+          const item = examBank[Number(card.dataset.idx)];
+          const opts = Array.from(card.querySelectorAll('.q-opt'));
+          const fb = card.querySelector('.q-fb');
+          opts.forEach(o => o.addEventListener('click', () => {
+            if (card.dataset.ans) return;
+            card.dataset.ans = '1';
+            const picked = Number(o.dataset.oi);
+            const right = picked === item.a;
+            if (right) { o.classList.add('correct'); exOk++; exStreak++; }
+            else { o.classList.add('wrong'); opts[item.a].classList.add('correct'); exStreak = 0; }
+            opts.forEach(x => x.disabled = true);
+            fb.classList.add('show');
+            fb.innerHTML = (right ? '<strong style="color:var(--accent);">¡Bien!</strong> ' : '<strong style="color:var(--danger);">Repasa esto:</strong> ') + item.e;
+            syncEx();
+          }));
+        });
+      }
+      document.getElementById('exam-reset').addEventListener('click', drawExam);
+      document.getElementById('exam-shuffle').addEventListener('click', () => {
+        for (let i = examOrder.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [examOrder[i], examOrder[j]] = [examOrder[j], examOrder[i]];
+        }
+        drawExam();
+        toast('Preguntas mezcladas');
+      });
+      drawExam();
+    })();
+  </script>
+</body>
+</html>

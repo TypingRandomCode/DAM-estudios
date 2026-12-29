@@ -1,0 +1,1715 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kotlin · RA-2 — 22 Ejercicios Progresivos y Labs Android Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" />
+  <style>
+    :root {
+      --bg: #050814;
+      --bg-dots: rgba(148, 163, 184, 0.11);
+      --bg-topbar: rgba(8, 12, 26, 0.9);
+      --bg-card: rgba(16, 23, 42, 0.9);
+      --bg-card-solid: #11182c;
+      --bg-hover: #17213a;
+      --bg-elevated: #0c1222;
+      --bg-code: #070b16;
+      --bg-code-bar: #0e1528;
+      --bg-inline: rgba(56, 189, 248, 0.12);
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.32);
+
+      --text: #f8fafc;
+      --text-soft: #cbd5e1;
+      --text-muted: #94a3b8;
+
+      --accent: #22c55e;
+      --accent-soft: rgba(34, 197, 94, 0.14);
+      --accent-border: rgba(34, 197, 94, 0.45);
+      --java: #f59e0b;
+      --java-soft: rgba(245, 158, 11, 0.14);
+      --java-border: rgba(245, 158, 11, 0.42);
+      --kotlin: #a78bfa;
+      --kotlin-soft: rgba(167, 139, 250, 0.16);
+      --kotlin-border: rgba(167, 139, 250, 0.46);
+      --bridge: #38bdf8;
+      --bridge-soft: rgba(56, 189, 248, 0.14);
+      --bridge-border: rgba(56, 189, 248, 0.42);
+      --danger: #fb7185;
+      --danger-soft: rgba(251, 113, 133, 0.14);
+      --danger-border: rgba(251, 113, 133, 0.45);
+
+      --font-sans: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Cascadia Code', Consolas, monospace;
+      --radius-xl: 20px;
+      --radius-lg: 15px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    html[data-theme="light"] {
+      --bg: #f1f5f9;
+      --bg-dots: rgba(15, 23, 42, 0.07);
+      --bg-topbar: rgba(255, 255, 255, 0.92);
+      --bg-card: rgba(255, 255, 255, 0.97);
+      --bg-card-solid: #ffffff;
+      --bg-hover: #f8fafc;
+      --bg-elevated: #f8fafc;
+      --bg-code: #0f172a;
+      --bg-code-bar: #1e293b;
+      --bg-inline: rgba(2, 132, 199, 0.1);
+      --border: rgba(15, 23, 42, 0.1);
+      --border-strong: rgba(15, 23, 42, 0.22);
+
+      --text: #0f172a;
+      --text-soft: #334155;
+      --text-muted: #64748b;
+
+      --accent: #15803d;
+      --accent-soft: rgba(21, 128, 61, 0.1);
+      --accent-border: rgba(21, 128, 61, 0.38);
+      --java: #b45309;
+      --java-soft: rgba(180, 83, 9, 0.1);
+      --java-border: rgba(180, 83, 9, 0.38);
+      --kotlin: #6d28d9;
+      --kotlin-soft: rgba(109, 40, 217, 0.1);
+      --kotlin-border: rgba(109, 40, 217, 0.38);
+      --bridge: #0284c7;
+      --bridge-soft: rgba(2, 132, 199, 0.1);
+      --bridge-border: rgba(2, 132, 199, 0.38);
+      --danger: #be123c;
+      --danger-soft: rgba(190, 18, 60, 0.1);
+      --danger-border: rgba(190, 18, 60, 0.38);
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { font-size: 16px; scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      color: var(--text);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(ellipse 65% 45% at 12% -10%, rgba(167, 139, 250, 0.17), transparent 60%),
+        radial-gradient(ellipse 55% 40% at 88% 0%, rgba(34, 197, 94, 0.12), transparent 58%),
+        radial-gradient(circle at 1px 1px, var(--bg-dots) 1px, transparent 0);
+      background-size: 100% 100%, 100% 100%, 26px 26px;
+      background-attachment: fixed;
+      line-height: 1.62;
+    }
+
+    :focus-visible { outline: 2px solid var(--bridge); outline-offset: 2px; }
+
+    /* Topbar */
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: var(--bg-topbar); backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1080px; margin: 0 auto; padding: 0.7rem 1.25rem;
+      display: flex; align-items: center; justify-content: space-between; gap: 0.85rem; flex-wrap: wrap;
+    }
+    .brand { display: inline-flex; align-items: center; gap: 0.6rem; font-weight: 700; font-size: 0.98rem; color: var(--text); text-decoration: none; }
+    .brand-mark {
+      width: 32px; height: 32px; border-radius: 9px;
+      background: linear-gradient(135deg, var(--accent), var(--bridge));
+      display: grid; place-items: center; color: #050814;
+    }
+    .controls { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+    .stat-pill {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      padding: 0.36rem 0.75rem; border-radius: 999px;
+      background: var(--bg-card-solid); border: 1px solid var(--border-strong);
+      font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-soft);
+    }
+    .stat-xp { color: var(--accent); font-weight: 700; }
+    .pill-btn {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      padding: 0.42rem 0.76rem; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--bg-card-solid);
+      color: var(--text-soft); font-family: var(--font-sans); font-size: 0.82rem; font-weight: 600;
+      cursor: pointer; transition: all 180ms var(--ease);
+    }
+    .pill-btn:hover { border-color: var(--border-strong); color: var(--text); background: var(--bg-hover); }
+    .pill-btn.running { border-color: var(--java); color: var(--java); background: var(--java-soft); }
+
+    .prog-track { height: 3px; background: var(--border); }
+    .prog-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--kotlin), var(--bridge), var(--accent)); transition: width 320ms var(--ease); }
+
+    /* Container */
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 1.5rem 1.25rem 4.5rem; }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, rgba(22, 32, 58, 0.95), rgba(13, 19, 36, 0.95));
+      border: 1px solid var(--border-strong); border-radius: var(--radius-xl);
+      padding: 1.65rem 1.85rem; margin-bottom: 1.25rem; box-shadow: var(--shadow);
+    }
+    html[data-theme="light"] .hero { background: linear-gradient(135deg, #ffffff, #eef6ff); }
+    .hero h1 { margin: 0.35rem 0 0.45rem; font-size: clamp(1.5rem, 2.7vw, 2.08rem); line-height: 1.18; letter-spacing: -0.025em; }
+    .hero p { margin: 0; color: var(--text-muted); max-width: 66ch; }
+
+    /* Chips */
+    .chips { display: flex; flex-wrap: wrap; gap: 0.42rem; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 0.3rem;
+      padding: 0.22rem 0.62rem; border-radius: 999px;
+      font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700; border: 1px solid transparent;
+    }
+    .c-n1 { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-border); }
+    .c-n2 { background: var(--bridge-soft); color: var(--bridge); border-color: var(--bridge-border); }
+    .c-n3 { background: var(--java-soft); color: var(--java); border-color: var(--java-border); }
+    .c-n4 { background: var(--kotlin-soft); color: var(--kotlin); border-color: var(--kotlin-border); }
+    .c-n5 { background: rgba(236, 72, 153, 0.16); color: #f472b6; border-color: rgba(244, 114, 182, 0.45); }
+    html[data-theme="light"] .c-n5 { background: rgba(190, 24, 93, 0.1); color: #be185d; border-color: rgba(190, 24, 93, 0.38); }
+    .c-topic { background: var(--bg-elevated); color: var(--text-soft); border-color: var(--border-strong); }
+
+    /* Android Studio Lab Meta & Starter Box */
+    .studio-meta {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 0.65rem; margin: 0.75rem 0;
+    }
+    .studio-pill {
+      background: var(--bg-elevated); border: 1px solid var(--border);
+      border-radius: 10px; padding: 0.6rem 0.8rem; font-size: 0.82rem; color: var(--text-soft);
+    }
+    .studio-pill strong { display: block; font-family: var(--font-mono); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--bridge); margin-bottom: 0.15rem; }
+    .verify-box {
+      background: var(--bridge-soft); border: 1px solid var(--bridge-border); border-left: 4px solid var(--bridge);
+      border-radius: var(--radius-md); padding: 0.75rem 0.95rem; margin: 0.75rem 0;
+      font-size: 0.86rem; color: var(--text-soft);
+    }
+    .verify-box strong { color: var(--text); }
+    .copy-mini {
+      padding: 0.22rem 0.6rem; border-radius: 6px;
+      border: 1px solid rgba(148, 163, 184, 0.28); background: rgba(255, 255, 255, 0.06);
+      color: #e2e8f0; font-family: var(--font-mono); font-size: 0.72rem; cursor: pointer;
+    }
+    .copy-mini:hover { background: rgba(255, 255, 255, 0.16); color: #fff; }
+    .starter-pre { margin: 0; padding: 0.85rem 1rem; overflow-x: auto; font-family: var(--font-mono); font-size: 0.8rem; line-height: 1.54; color: #e2e8f0; }
+    .c-danger { background: var(--danger-soft); color: var(--danger); border-color: var(--danger-border); }
+
+    /* Filter Bar */
+    .filter-panel {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 1rem 1.15rem;
+      margin-bottom: 1.35rem; box-shadow: var(--shadow);
+      display: flex; flex-direction: column; gap: 0.75rem;
+    }
+    .filter-row { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
+    .filter-label { font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); min-width: 72px; }
+
+    .f-btn {
+      padding: 0.38rem 0.75rem; border-radius: 9px;
+      border: 1px solid var(--border); background: var(--bg-elevated);
+      color: var(--text-soft); font-family: var(--font-sans); font-size: 0.8rem; font-weight: 600;
+      cursor: pointer; transition: all 160ms var(--ease);
+    }
+    .f-btn:hover { border-color: var(--border-strong); color: var(--text); }
+    .f-btn.active { background: linear-gradient(135deg, var(--bridge), var(--kotlin)); border-color: transparent; color: #050814; font-weight: 700; }
+
+    /* Level Banner */
+    .level-sep {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; flex-wrap: wrap;
+      margin: 1.65rem 0 0.85rem; padding-bottom: 0.55rem; border-bottom: 1px solid var(--border);
+    }
+    .level-sep h2 { margin: 0; font-size: 1.18rem; letter-spacing: -0.015em; display: flex; align-items: center; gap: 0.6rem; }
+    .level-sep span.desc { font-size: 0.84rem; color: var(--text-muted); }
+
+    /* Exercise Card */
+    .ex-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius-xl); padding: 1.35rem 1.5rem;
+      margin-bottom: 1.15rem; box-shadow: var(--shadow);
+      transition: border-color 220ms var(--ease);
+    }
+    .ex-card.solved {
+      border-color: var(--accent-border);
+      box-shadow: 0 8px 26px rgba(34, 197, 94, 0.09), inset 0 1px 0 rgba(34, 197, 94, 0.16);
+    }
+    .ex-card.hidden { display: none; }
+
+    .ex-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.85rem; margin-bottom: 0.75rem; flex-wrap: wrap; }
+    .ex-title { margin: 0.35rem 0 0.2rem; font-size: 1.1rem; line-height: 1.3; }
+    .ex-prompt { margin: 0 0 0.85rem; color: var(--text-soft); font-size: 0.93rem; max-width: 72ch; }
+    .ex-status {
+      font-family: var(--font-mono); font-size: 0.74rem; font-weight: 700;
+      padding: 0.32rem 0.72rem; border-radius: 999px;
+      border: 1px solid var(--border-strong); color: var(--text-muted); background: var(--bg-elevated);
+      flex-shrink: 0;
+    }
+    .ex-card.solved .ex-status { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+
+    code { font-family: var(--font-mono); font-size: 0.85em; padding: 0.1rem 0.36rem; border-radius: 5px; background: var(--bg-inline); color: var(--text); }
+
+    /* Interactive Code Window — Click-a-Line Bug Hunt */
+    .ide-box {
+      border-radius: var(--radius-md); overflow: hidden;
+      border: 1px solid var(--border-strong); background: var(--bg-code);
+      margin: 0.75rem 0;
+    }
+    .ide-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 0.48rem 0.85rem; background: var(--bg-code-bar);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      font-family: var(--font-mono); font-size: 0.74rem; color: #cbd5e1;
+    }
+    .code-lines { display: flex; flex-direction: column; padding: 0.45rem 0; }
+    .code-line {
+      width: 100%; text-align: left; border: none; background: transparent;
+      display: flex; align-items: baseline; gap: 0.85rem;
+      padding: 0.32rem 0.95rem; color: #e2e8f0;
+      font-family: var(--font-mono); font-size: 0.82rem; line-height: 1.5;
+      cursor: pointer; transition: background 140ms ease;
+    }
+    .code-line:hover:not(:disabled) { background: rgba(56, 189, 248, 0.14); }
+    .code-line .ln { color: #64748b; user-select: none; min-width: 1.4rem; text-align: right; font-size: 0.75rem; }
+    .code-line.hit-ok { background: rgba(34, 197, 94, 0.22) !important; border-left: 3px solid var(--accent); color: #fff; font-weight: 600; }
+    .code-line.hit-bad { background: rgba(251, 113, 133, 0.22) !important; border-left: 3px solid var(--danger); }
+
+    /* Fill-in-the-Blanks Code */
+    .fill-pre {
+      margin: 0; padding: 0.95rem 1.05rem; overflow-x: auto;
+      font-family: var(--font-mono); font-size: 0.83rem; line-height: 1.95; color: #e2e8f0;
+    }
+    .blank-sel {
+      font-family: var(--font-mono); font-size: 0.81rem; font-weight: 600;
+      padding: 0.18rem 0.45rem; border-radius: 6px;
+      border: 1.5px solid var(--bridge-border); background: #131f38; color: #f8fafc;
+      cursor: pointer; vertical-align: baseline;
+    }
+    .blank-sel.ok { border-color: var(--accent); background: rgba(34, 197, 94, 0.22); color: #86efac; }
+    .blank-sel.bad { border-color: var(--danger); background: rgba(251, 113, 133, 0.22); color: #fda4af; }
+
+    /* Sequence Builder (Click to Order) */
+    .seq-pool, .seq-target {
+      display: flex; flex-wrap: wrap; gap: 0.5rem;
+      padding: 0.8rem; border-radius: var(--radius-md);
+      background: var(--bg-elevated); border: 1px dashed var(--border-strong);
+      min-height: 54px; align-items: center; margin: 0.55rem 0;
+    }
+    .seq-target { border-style: solid; border-color: var(--bridge-border); background: var(--bg-code); }
+    .seq-chip {
+      padding: 0.45rem 0.78rem; border-radius: 9px;
+      border: 1px solid var(--border-strong); background: var(--bg-card-solid);
+      color: var(--text); font-family: var(--font-mono); font-size: 0.8rem; font-weight: 600;
+      cursor: pointer; transition: all 160ms var(--ease);
+    }
+    .seq-chip:hover { border-color: var(--bridge); transform: translateY(-1px); }
+    .seq-chip.used { opacity: 0.32; pointer-events: none; }
+    .seq-chip.placed { background: var(--bridge-soft); border-color: var(--bridge); color: #f8fafc; }
+    .seq-chip.ok { background: var(--accent-soft); border-color: var(--accent); color: #86efac; }
+    .seq-chip.bad { background: var(--danger-soft); border-color: var(--danger); color: #fda4af; }
+
+    /* Choice buttons (Scenario / Debug) */
+    .opts { display: grid; gap: 0.48rem; margin: 0.75rem 0; }
+    .opt-btn {
+      text-align: left; padding: 0.65rem 0.92rem; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--bg-elevated);
+      color: var(--text-soft); font-family: var(--font-sans); font-size: 0.88rem;
+      cursor: pointer; transition: all 160ms var(--ease);
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--bridge); color: var(--text); background: var(--bg-hover); }
+    .opt-btn.ok { border-color: var(--accent); background: var(--accent-soft); color: var(--text); font-weight: 600; }
+    .opt-btn.bad { border-color: var(--danger); background: var(--danger-soft); color: var(--danger); }
+
+    /* Action Buttons & Hints */
+    .act-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.8rem; align-items: center; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      padding: 0.48rem 0.9rem; border-radius: 10px;
+      border: 1px solid var(--border-strong); background: var(--bg-elevated);
+      color: var(--text); font-family: var(--font-sans); font-size: 0.83rem; font-weight: 600;
+      cursor: pointer; transition: all 160ms var(--ease);
+    }
+    .btn:hover { border-color: var(--bridge); transform: translateY(-1px); }
+    .btn.primary { background: linear-gradient(135deg, var(--bridge), var(--kotlin)); border-color: transparent; color: #050814; font-weight: 700; }
+    .btn.ok { background: var(--accent); border-color: var(--accent); color: #050814; font-weight: 700; }
+
+    .hint-box, .fb-box, .sol-box {
+      display: none; margin-top: 0.75rem; padding: 0.85rem 1rem;
+      border-radius: var(--radius-md); font-size: 0.88rem; color: var(--text-soft);
+    }
+    .hint-box.show, .fb-box.show, .sol-box.show { display: block; }
+    .hint-box { background: var(--java-soft); border: 1px solid var(--java-border); border-left: 4px solid var(--java); }
+    .fb-box.ok { background: var(--accent-soft); border: 1px solid var(--accent-border); border-left: 4px solid var(--accent); }
+    .fb-box.bad { background: var(--danger-soft); border: 1px solid var(--danger-border); border-left: 4px solid var(--danger); }
+    .sol-box { background: var(--bg-code); border: 1px solid var(--kotlin-border); color: #e2e8f0; }
+    .sol-box pre { margin: 0.4rem 0 0; overflow-x: auto; font-family: var(--font-mono); font-size: 0.8rem; line-height: 1.55; }
+
+    /* Level 4 Guided Checklist */
+    .task-list { list-style: none; margin: 0.75rem 0; padding: 0; display: flex; flex-direction: column; gap: 0.45rem; }
+    .task-item {
+      display: flex; align-items: flex-start; gap: 0.65rem;
+      padding: 0.6rem 0.8rem; border-radius: 10px;
+      background: var(--bg-elevated); border: 1px solid var(--border);
+      cursor: pointer; font-size: 0.89rem; color: var(--text-soft);
+      transition: all 160ms ease;
+    }
+    .task-item:hover { border-color: var(--bridge-border); }
+    .task-item input { margin-top: 0.25rem; accent-color: var(--accent); width: 16px; height: 16px; cursor: pointer; }
+    .task-item.checked { border-color: var(--accent-border); background: var(--accent-soft); color: var(--text); }
+
+    .toast {
+      position: fixed; bottom: 1.3rem; right: 1.3rem; z-index: 80;
+      padding: 0.68rem 1rem; border-radius: 12px;
+      background: var(--bg-card-solid); border: 1px solid var(--accent);
+      color: var(--text); font-family: var(--font-mono); font-size: 0.8rem; font-weight: 700;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      transform: translateY(18px); opacity: 0; pointer-events: none; transition: all 240ms var(--ease);
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+  </style>
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg?v=2" />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../dam2-neobrutal.css" />
+  <script src="../dam2-neobrutal.js" data-back="../../asignatura.html?id=kotlin" data-back-label="← VOLVER A KOTLIN (RA-2)" data-tag="KOTLIN · RA-2 · 22 EJERCICIOS + LABS"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="PMDM-Android-Kotlin-Java-Guia-Interactiva.html">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        </span>
+        Kotlin RA-2 Dojo · Ejercicios Progresivos
+      </a>
+      <div class="controls">
+        <div class="stat-pill"><span id="st-done">0 / 22</span> · <span class="stat-xp" id="st-xp">0 XP</span></div>
+        <button id="btn-pomo" class="pill-btn" type="button" title="Sprint 10 min (doble clic reinicia)">10:00</button>
+        <button id="btn-theme" class="pill-btn" type="button">Claro</button>
+      </div>
+    </div>
+    <div class="prog-track"><div class="prog-fill" id="prog-fill"></div></div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="chips">
+        <span class="chip c-n1">Nivel 1 · Calentamiento</span>
+        <span class="chip c-n2">Nivel 2 · Completa y Ordena</span>
+        <span class="chip c-n3">Nivel 3 · Caza el Bug (Examen)</span>
+        <span class="chip c-n4">Nivel 4 · Retos Guiados</span>
+        <span class="chip c-n5">Nivel 5 · Código Real en Android Studio</span>
+      </div>
+      <h1>22 Ejercicios Progresivos: Teoría Interactiva + Código Real en Android Studio</h1>
+      <p>Sube desde el <strong>Nivel 1</strong> (cazar errores en 30 s) hasta el <strong>Nivel 5</strong> (6 prácticas reales con código base <code>// TODO</code> para escribir, compilar y depurar en Android Studio).</p>
+    </section>
+
+    <section class="filter-panel" aria-label="Filtros de ejercicios">
+      <div class="filter-row" id="f-level">
+        <span class="filter-label">Nivel</span>
+        <button class="f-btn active" data-lvl="all" type="button">Todos (22)</button>
+        <button class="f-btn" data-lvl="1" type="button">N1 · Calentamiento</button>
+        <button class="f-btn" data-lvl="2" type="button">N2 · Construye</button>
+        <button class="f-btn" data-lvl="3" type="button">N3 · Caza el Bug</button>
+        <button class="f-btn" data-lvl="4" type="button">N4 · Retos Guiados</button>
+        <button class="f-btn" data-lvl="5" type="button">N5 · Android Studio (Código)</button>
+      </div>
+      <div class="filter-row" id="f-topic">
+        <span class="filter-label">Tema</span>
+        <button class="f-btn active" data-top="all" type="button">Todos</button>
+        <button class="f-btn" data-top="arch" type="button">MVC / MVVM</button>
+        <button class="f-btn" data-top="act" type="button">Actividades</button>
+        <button class="f-btn" data-top="compose" type="button">Compose</button>
+        <button class="f-btn" data-top="bridge" type="button">Puente + Debug</button>
+        <button class="f-btn" data-top="threads" type="button">Hilos Java</button>
+        <button class="f-btn" data-top="room" type="button">Room / Persistencia</button>
+        <button class="f-btn" data-top="stateflow" type="button">StateFlow</button>
+      </div>
+    </section>
+
+    <!-- ===================== NIVEL 1 ===================== -->
+    <div class="level-sep" data-sep="1">
+      <h2><span class="chip c-n1">Nivel 1</span> Calentamiento: toca la línea culpable</h2>
+      <span class="desc">Enunciado de 1 frase → toca la línea de código con el error.</span>
+    </div>
+
+    <!-- EX 1 -->
+    <article class="ex-card" data-ex="e01" data-lvl="1" data-top="arch" data-xp="20">
+      <div class="ex-head">
+        <div>
+          <div class="chips"><span class="chip c-n1">N1 · +20 XP</span><span class="chip c-topic">MVC / MVVM</span><span class="chip c-danger">Toca la línea con bug</span></div>
+          <h3 class="ex-title">E01 · La fuga de memoria oculta en el ViewModel</h3>
+        </div>
+        <span class="ex-status">Pendiente</span>
+      </div>
+      <p class="ex-prompt">Este <code>ViewModel</code> provoca una fuga de memoria al girar el móvil. <strong>Haz clic en la línea prohibida.</strong></p>
+      <div class="ide-box">
+        <div class="ide-bar"><span>ContadorViewModel.java</span><span>Haz clic en 1 línea</span></div>
+        <div class="code-lines" data-bug="2" data-ok-msg="¡Exacto! Un ViewModel NUNCA debe guardar una referencia a una Activity, vista o su Context (al girar, la Activity vieja no se puede liberar)." data-bad-msg="Esa línea está bien. Busca qué atributo del ViewModel retiene un objeto ligado a la pantalla.">
+          <button class="code-line" type="button" data-i="0"><span class="ln">1</span><span>public class ContadorViewModel extends ViewModel {</span></button>
+          <button class="code-line" type="button" data-i="1"><span class="ln">2</span><span>    private final MutableLiveData&lt;Integer&gt; clics = new MutableLiveData&lt;&gt;(0);</span></button>
+          <button class="code-line" type="button" data-i="2"><span class="ln">3</span><span>    private MainActivity pantallaActual;</span></button>
+          <button class="code-line" type="button" data-i="3"><span class="ln">4</span><span>    public LiveData&lt;Integer&gt; getClics() { return clics; }</span></button>
+          <button class="code-line" type="button" data-i="4"><span class="ln">5</span><span>}</span></button>
+        </div>
+      </div>
+      <div class="act-row">
+        <button class="btn hint-toggle" type="button">Ver pista</button>
+        <button class="btn ex-reset" type="button">Reintentar</button>
+      </div>
+      <div class="hint-box">Pista: recuerda la regla de oro de MVVM: «El ViewModel no conoce la vista».</div>
+      <div class="fb-box"></div>
+    </article>
+
+    <!-- EX 2 -->
+    <article class="ex-card" data-ex="e02" data-lvl="1" data-top="compose" data-xp="20">
+      <div class="ex-head">
+        <div>
+          <div class="chips"><span class="chip c-n1">N1 · +20 XP</span><span class="chip c-topic">Compose</span><span class="chip c-danger">Toca la línea con bug</span></div>
+          <h3 class="ex-title">E02 · El Text que se pegó al borde amarillo</h3>
+        </div>
+        <span class="ex-status">Pendiente</span>
+      </div>
+      <p class="ex-prompt">Queremos un <strong>margen transparente de 16 dp por fuera</strong> y luego pintar el fondo amarillo solo alrededor del texto. <strong>Toca la línea que está mal colocada.</strong></p>
+      <div class="ide-box">
+        <div class="ide-bar"><span>Pantallas.kt</span><span>Haz clic en 1 línea</span></div>
+        <div class="code-lines" data-bug="3" data-ok-msg="¡Bien visto! Con background antes de padding, el amarillo pinta también el espacio de 16 dp. Para margen exterior transparente, padding(16.dp) debe ir ANTES de background()." data-bad-msg="Esa línea es correcta. Fíjate en el orden de los modificadores: cada uno actúa sobre el resultado del anterior.">
+          <button class="code-line" type="button" data-i="0"><span class="ln">1</span><span>Text(</span></button>
+          <button class="code-line" type="button" data-i="1"><span class="ln">2</span><span>    text = "Aviso importante",</span></button>
+          <button class="code-line" type="button" data-i="2"><span class="ln">3</span><span>    modifier = Modifier</span></button>
+          <button class="code-line" type="button" data-i="3"><span class="ln">4</span><span>        .background(Color.Yellow)</span></button>
+          <button class="code-line" type="button" data-i="4"><span class="ln">5</span><span>        .padding(16.dp)</span></button>
+          <button class="code-line" type="button" data-i="5"><span class="ln">6</span><span>)</span></button>
+        </div>
+      </div>
+      <div class="act-row">
+        <button class="btn hint-toggle" type="button">Ver pista</button>
+        <button class="btn ex-reset" type="button">Reintentar</button>
+      </div>
+      <div class="hint-box">Pista: Compose no tiene <code>margin</code>. Un <code>padding</code> hace de margen externo solo si va ANTES de pintar el fondo.</div>
+      <div class="fb-box"></div>
+    </article>
+
+    <!-- EX 3 -->
+    <article class="ex-card" data-ex="e03" data-lvl="1" data-top="threads" data-xp="20">
+      <div class="ex-head">
+        <div>
+          <div class="chips"><span class="chip c-n1">N1 · +20 XP</span><span class="chip c-topic">Hilos Java</span><span class="chip c-danger">Toca la línea con bug</span></div>
+          <h3 class="ex-title">E03 · IllegalStateException al terminar el cálculo</h3>
+        </div>
+        <span class="ex-status">Pendiente</span>
+      </div>
+      <p class="ex-prompt">Al acabar el cálculo de primos en el pool de hilos, la app crashea con <code>IllegalStateException</code>. <strong>Toca la línea que provoca el crash.</strong></p>
+      <div class="ide-box">
+        <div class="ide-bar"><span>CalculoViewModel.java</span><span>Haz clic en 1 línea</span></div>
+        <div class="code-lines" data-bug="3" data-ok-msg="¡Clavado! setValue() solo puede llamarse desde el hilo principal. Dentro de Hilos.FONDO debes usar resultado.postValue(r)." data-bad-msg="Esa línea no causa el crash. Piensa en qué método de MutableLiveData prohíbe ejecutarse desde un hilo secundario.">
+          <button class="code-line" type="button" data-i="0"><span class="ln">1</span><span>public void calcular(int n) {</span></button>
+          <button class="code-line" type="button" data-i="1"><span class="ln">2</span><span>    tarea = Hilos.FONDO.submit(() -&gt; {</span></button>
+          <button class="code-line" type="button" data-i="2"><span class="ln">3</span><span>        String r = Calculo.contarPrimos(n);</span></button>
+          <button class="code-line" type="button" data-i="3"><span class="ln">4</span><span>        if (r != null) resultado.setValue(r);</span></button>
+          <button class="code-line" type="button" data-i="4"><span class="ln">5</span><span>    });</span></button>
+          <button class="code-line" type="button" data-i="5"><span class="ln">6</span><span>}</span></button>
+        </div>
+      </div>
+      <div class="act-row">
+        <button class="btn hint-toggle" type="button">Ver pista</button>
+        <button class="btn ex-reset" type="button">Reintentar</button>
+      </div>
+      <div class="hint-box">Pista: hay dos métodos para actualizar un <code>MutableLiveData</code>: uno para el hilo principal y otro para hilos de fondo.</div>
+      <div class="fb-box"></div>
+    </article>
+
+    <!-- EX 4 -->
+    <article class="ex-card" data-ex="e04" data-lvl="1" data-top="stateflow" data-xp="20">
+      <div class="ex-head">
+        <div>
+          <div class="chips"><span class="chip c-n1">N1 · +20 XP</span><span class="chip c-topic">StateFlow</span><span class="chip c-danger">Toca la línea con bug</span></div>
+          <h3 class="ex-title">E04 · Añado una tarea a la lista y Compose no se entera</h3>
+        </div>
+        <span class="ex-status">Pendiente</span>
+      </div>
+      <p class="ex-prompt">En Kotlin con <code>StateFlow</code>, añadimos un elemento a la lista pero la UI no se redibuja nunca. <strong>Toca la línea culpable.</strong></p>
+      <div class="ide-box">
+        <div class="ide-bar"><span>TareasViewModel.kt</span><span>Haz clic en 1 línea</span></div>
+        <div class="code-lines" data-bug="3" data-ok-msg="¡Genial! Mutar la misma lista en sitio hace que StateFlow compare lista == lista (true por Any.equals) e ignore la emisión. Usa lista inmutable: _tareas.update { it + texto }." data-bad-msg="Esa línea no rompe la reactividad. Recuerda cómo decide StateFlow si un valor cambió (Any.equals).">
+          <button class="code-line" type="button" data-i="0"><span class="ln">1</span><span>private val _tareas = MutableStateFlow(mutableListOf&lt;String&gt;())</span></button>
+          <button class="code-line" type="button" data-i="1"><span class="ln">2</span><span>val tareas: StateFlow&lt;List&lt;String&gt;&gt; = _tareas.asStateFlow()</span></button>
+          <button class="code-line" type="button" data-i="2"><span class="ln">3</span><span>fun anadir(texto: String) {</span></button>
+          <button class="code-line" type="button" data-i="3"><span class="ln">4</span><span>    _tareas.value.add(texto)</span></button>
+          <button class="code-line" type="button" data-i="4"><span class="ln">5</span><span>}</span></button>
+        </div>
+      </div>
+      <div class="act-row">
+        <button class="btn hint-toggle" type="button">Ver pista</button>
+        <button class="btn ex-reset" type="button">Reintentar</button>
+      </div>
+      <div class="hint-box">Pista: <code>StateFlow</code> lleva <code>distinctUntilChanged()</code> integrado. Si el objeto lista sigue siendo el mismo, no emite.</div>
+      <div class="fb-box"></div>
+    </article>
+
+    <!-- ===================== NIVEL 2 ===================== -->
+    <div class="level-sep" data-sep="2">
+      <h2><span class="chip c-n2">Nivel 2</span> Construye: rellena huecos y ordena flujos</h2>
+      <span class="desc">Completa código real de clase y ordena secuencias clave de memoria.</span>
+    </div>
+
+    <!-- EX 5 -->
+    <article class="ex-card" data-ex="e05" data-lvl="2" data-top="bridge" data-xp="35">
+      <div class="ex-head">
+        <div>
+          <div class="chips"><span class="chip c-n2">N2 · +35 XP</span><span class="chip c-topic">Puente Java ↔ Kotlin</span><span class="chip c-topic">Rellena huecos</span></div>
+          <h3 class="ex-title">E05 · Conecta Pantallas.kt con MainActivity.java</h3>
+        </div>
+        <span class="ex-status">Pendiente</span>
+      </div>
+      <p class="ex-prompt">Completa los 3 huecos para que <code>MainActivity.java</code> llame a <code>Pantallas.mostrar(this, vm)</code> y Compose observe los clics de Java.</p>
+      <div class="ide-box">
+        <div class="ide-bar"><span>Pantallas.kt</span><span>Elige los 3 huecos</span></div>
+        <pre class="fill-pre"><select class="blank-sel" data-ans="@file:JvmName(&quot;Pantallas&quot;)"><option value="">-- hueco 1 --</option><option value="@file:JvmName(&quot;Pantallas&quot;)">@file:JvmName("Pantallas")</option><option value="@Composable">@Composable</option><option value="@Entity(tableName = &quot;Pantallas&quot;)">@Entity(tableName = "Pantallas")</option></select>
+package com.example.contador
+
+fun mostrar(actividad: ComponentActivity, vm: ContadorViewModel) {
+    actividad.<select class="blank-sel" data-ans="setContent"><option value="">-- hueco 2 --</option><option value="startActivity">startActivity</option><option value="setContent">setContent</option><option value="setResult">setResult</option></select> {
+        ContadorTheme { PantallaContador(vm) }
+    }
+}
+
+@Composable
+fun PantallaContador(vm: ContadorViewModel) {
+    val clics by vm.clics.<select class="blank-sel" data-ans="observeAsState(0)"><option value="">-- hueco 3 --</option><option value="postValue(0)">postValue(0)</option><option value="observeAsState(0)">observeAsState(0)</option><option value="getIntent()">getIntent()</option></select>
+    Text("Clics: $clics")
+}</pre>
+      </div>
+      <div class="act-row">
+        <button class="btn primary fill-check" type="button">Comprobar huecos</button>
+        <button class="btn hint-toggle" type="button">Ver pista</button>
+        <button class="btn ex-reset" type="button">Reiniciar</button>
+      </div>
+      <div class="hint-box">Pista: sin la anotación del hueco 1 Java vería <code>PantallasKt</code>; el hueco 2 monta Compose en la Activity; el hueco 3 viene de <code>runtime-livedata</code>.</div>
+      <div class="fb-box" data-ok-msg="¡Perfecto! Con @file:JvmName, actividad.setContent y observeAsState(0) ya tienes montado el puente Java ↔ Kotlin de clase."></div>
+    </article>
+
+    <!-- EX 6 -->
+    <article class="ex-card" data-ex="e06" data-lvl="2" data-top="act" data-xp="35">
+      <div class="ex-head">
+        <div>
+          <div class="chips"><span class="chip c-n2">N2 · +35 XP</span><span class="chip c-topic">Actividades</span><span class="chip c-topic">Ordena la secuencia</span></div>
+          <h3 class="ex-title">E06 · Orden exacto al girar el móvil (sin Android 17 overrides)</h3>
+        </div>
+        <span class="ex-status">Pendiente</span>
+      </div>
+      <p class="ex-prompt">El usuario está usando la app (en <code>onResume</code>) y gira el teléfono. <strong>Pulsa los 6 callbacks en el orden exacto</strong> en que Android los ejecuta.</p>
+      <div class="seq-wrap" data-order="onPause(),onStop(),onDestroy(),onCreate(),onStart(),onResume()" data-ok-msg="¡Clavado! Al girar, la instancia vieja muere (onPause → onStop → onDestroy) y la nueva nace (onCreate → onStart → onResume).">
+        <div class="seq-pool">
+          <button class="seq-chip" type="button" data-v="onCreate()">onCreate()</button>
+          <button class="seq-chip" type="button" data-v="onDestroy()">onDestroy()</button>
+          <button class="seq-chip" type="button" data-v="onStart()">onStart()</button>
+          <button class="seq-chip" type="button" data-v="onPause()">onPause()</button>
+          <button class="seq-chip" type="button" data-v="onResume()">onResume()</button>
+          <button class="seq-chip" type="button" data-v="onStop()">onStop()</button>
+        </div>
+        <div class="seq-target"><span style="font-size:0.78rem;color:var(--text-muted);font-family:var(--font-mono);">Tu secuencia aparecerá aquí...</span></div>
+      </div>
+      <div class="act-row">
+        <button class="btn primary seq-check" type="button">Comprobar orden</button>
+        <button class="btn ex-reset" type="button">Vaciar</button>
+      </div>
+      <div class="fb-box"></div>
+    </article>
+
+    <!-- EX 7 -->
+    <article class="ex-card" data-ex="e07" data-lvl="2" data-top="room" data-xp="35">
+      <div class="ex-head">
+        <div>
+          <div class="chips"><span class="chip c-n2">N2 · +35 XP</span><span class="chip c-topic">Room / Persistencia</span><span class="chip c-topic">Rellena huecos</span></div>
+          <h3 class="ex-title">E07 · Completa la Entidad, el DAO y el Singleton de Room 2.8</h3>
+        </div>
+        <span class="ex-status">Pendiente</span>
+      </div>
+      <p class="ex-prompt">Completa las 4 piezas obligatorias de Room en Java para que la tabla <code>rutas</code> funcione y no filtre la Activity.</p>
+      <div class="ide-box">
+        <div class="ide-bar"><span>Ruta.java + RutaDao.java + BaseDatos.java</span><span>4 huecos</span></div>
+        <pre class="fill-pre"><select class="blank-sel" data-ans="@Entity"><option value="">-- 1 --</option><option value="@Entity">@Entity</option><option value="@Composable">@Composable</option><option value="@Dao">@Dao</option></select>(tableName = "rutas")
+public class Ruta {
+    <select class="blank-sel" data-ans="@PrimaryKey(autoGenerate = true)"><option value="">-- 2 --</option><option value="@PrimaryKey(autoGenerate = true)">@PrimaryKey(autoGenerate = true)</option><option value="@NonNull">@NonNull</option><option value="@Query">@Query</option></select>
+    private final long id;
+}
+
+@Dao public interface RutaDao {
+    @Query("SELECT * FROM rutas ORDER BY nombre")
+    <select class="blank-sel" data-ans="LiveData&lt;List&lt;Ruta&gt;&gt;"><option value="">-- 3 --</option><option value="LiveData&lt;List&lt;Ruta&gt;&gt;">LiveData&lt;List&lt;Ruta&gt;&gt;</option><option value="void">void</option><option value="Intent">Intent</option></select> todas(); // se actualiza sola
+}
+
+// Singleton BaseDatos.get(Context c):
+instancia = Room.databaseBuilder(
+    <select class="blank-sel" data-ans="c.getApplicationContext()"><option value="">-- 4 --</option><option value="this">this</option><option value="c.getApplicationContext()">c.getApplicationContext()</option><option value="null">null</option></select>, BaseDatos.class, "rutas.db"
+).build();</pre>
+      </div>
+      <div class="act-row">
+        <button class="btn primary fill-check" type="button">Comprobar huecos</button>
+        <button class="btn hint-toggle" type="button">Ver pista</button>
+        <button class="btn ex-reset" type="button">Reiniciar</button>
+      </div>
+      <div class="hint-box">Pista: el hueco 3 devuelve el tipo observable que hace que Room repita la consulta sola; el hueco 4 evita retener una Activity.</div>
+      <div class="fb-box" data-ok-msg="¡Impecable! Dominas las 4 piezas esenciales de Room 2.8 en Java."></div>
+    </article>
+
+    <!-- EX 8 -->
+    <article class="ex-card" data-ex="e08" data-lvl="2" data-top="room" data-xp="35">
+      <div class="ex-head">
+        <div>
+          <div class="chips"><span class="chip c-n2">N2 · +35 XP</span><span class="chip c-topic">Room / Persistencia</span><span class="chip c-topic">Ordena la secuencia</span></div>
+          <h3 class="ex-title">E08 · Ordena el viaje de una nueva Ruta (sin setValue)</h3>
+        </div>
+        <span class="ex-status">Pendiente</span>
+      </div>
+      <p class="ex-prompt">El usuario pulsa «Guardar» en Compose. <strong>Ordena los 5 pasos</strong> que sigue el dato desde el clic hasta que aparece en la lista.</p>
+      <div class="seq-wrap" data-order="1. Kotlin llama a alGuardar,2. ViewModel crea Ruta(id=0),3. Repo inserta en Hilos.FONDO,4. Room repite el @Query,5. LiveData recompone Compose" data-ok-msg="¡Perfecto! Así funciona la fuente única de verdad en Room: la escritura baja al disco y el LiveData sube el cambio solo.">
+        <div class="seq-pool">
+          <button class="seq-chip" type="button" data-v="4. Room repite el @Query">4. Room repite el @Query</button>
+          <button class="seq-chip" type="button" data-v="1. Kotlin llama a alGuardar">1. Kotlin llama a alGuardar</button>
+          <button class="seq-chip" type="button" data-v="5. LiveData recompone Compose">5. LiveData recompone Compose</button>
+          <button class="seq-chip" type="button" data-v="3. Repo inserta en Hilos.FONDO">3. Repo inserta en Hilos.FONDO</button>
+          <button class="seq-chip" type="button" data-v="2. ViewModel crea Ruta(id=0)">2. ViewModel crea Ruta(id=0)</button>
+        </div>
+        <div class="seq-target"><span style="font-size:0.78rem;color:var(--text-muted);font-family:var(--font-mono);">Pulsa los pasos en orden...</span></div>
+      </div>
+      <div class="act-row">
+        <button class="btn primary seq-check" type="button">Comprobar orden</button>
+        <button class="btn ex-reset" type="button">Vaciar</button>
+      </div>
+      <div class="fb-box"></div>
+    </article>
+
+    <!-- EX 9 -->
+    <article class="ex-card" data-ex="e09" data-lvl="2" data-top="stateflow" data-xp="35">
+      <div class="ex-head">
+        <div>
+          <div class="chips"><span class="chip c-n2">N2 · +35 XP</span><span class="chip c-topic">StateFlow</span><span class="chip c-topic">Rellena huecos</span></div>
+          <h3 class="ex-title">E09 · Expone un StateFlow seguro y léelo en Compose</h3>
+        </div>
+        <span class="ex-status">Pendiente</span>
+      </div>
+      <p class="ex-prompt">Rellena los 3 huecos para seguir la guía oficial de Android (encapsulación + actualización atómica + recolección segura con ciclo de vida).</p>
+      <div class="ide-box">
+        <div class="ide-bar"><span>MarcadorViewModel.kt + Pantalla.kt</span><span>3 huecos</span></div>
+        <pre class="fill-pre">private val _puntos = MutableStateFlow(0)
+val puntos: StateFlow&lt;Int&gt; = _puntos.<select class="blank-sel" data-ans="asStateFlow()"><option value="">-- 1 --</option><option value="asStateFlow()">asStateFlow()</option><option value="postValue(0)">postValue(0)</option><option value="commit()">commit()</option></select>
+
+fun anotar() {
+    _puntos.<select class="blank-sel" data-ans="update { it + 1 }"><option value="">-- 2 --</option><option value="update { it + 1 }">update { it + 1 }</option><option value="setValue(1)">setValue(1)</option><option value="cancel(true)">cancel(true)</option></select>
+}
+
+// Dentro del @Composable:
+val puntos by vm.puntos.<select class="blank-sel" data-ans="collectAsStateWithLifecycle()"><option value="">-- 3 --</option><option value="observeAsState(0)">observeAsState(0)</option><option value="collectAsStateWithLifecycle()">collectAsStateWithLifecycle()</option><option value="get()">get()</option></select></pre>
+      </div>
+      <div class="act-row">
+        <button class="btn primary fill-check" type="button">Comprobar huecos</button>
+        <button class="btn hint-toggle" type="button">Ver pista</button>
+        <button class="btn ex-reset" type="button">Reiniciar</button>
+      </div>
+      <div class="hint-box">Pista: en Compose, el recolector oficial que pausa al pasar a segundo plano (<code>ON_STOP</code>) termina en <code>WithLifecycle()</code>.</div>
+      <div class="fb-box" data-ok-msg="¡De diez! asStateFlow() protege la escritura, update {} es seguro entre hilos y collectAsStateWithLifecycle() respeta el ciclo de vida."></div>
+    </article>
+
+    <!-- ===================== NIVEL 3 ===================== -->
+    <div class="level-sep" data-sep="3">
+      <h2><span class="chip c-n3">Nivel 3</span> Caza el Bug: casos reales de examen</h2>
+      <span class="desc">Diagnostica por qué falla la app y elige el parche correcto.</span>
+    </div>
+
+    <!-- EX 10 -->
+    <article class="ex-card" data-ex="e10" data-lvl="3" data-top="threads" data-xp="50">
+      <div class="ex-head">
+        <div>
+          <div class="chips"><span class="chip c-n3">N3 · +50 XP</span><span class="chip c-topic">Hilos Java · Handler</span><span class="chip c-topic">Diagnóstico</span></div>
+          <h3 class="ex-title">E10 · El reloj fantasma que no se para en onStop()</h3>
+        </div>
+        <span class="ex-status">Pendiente</span>
+      </div>
+      <p class="ex-prompt">Un alumno escribió <code>principal.postDelayed(this::avanzar, 1000)</code> y en <code>onStop()</code> puso <code>principal.removeCallbacks(this::avanzar)</code>. Al minimizar la app, Logcat sigue imprimiendo la hora cada segundo. <strong>¿Por qué falla y cómo se arregla?</strong></p>
+      <div class="opts" data-ans="1" data-ok-msg="¡Exacto! Cada referencia this::avanzar crea un objeto Runnable distinto en Java. Hay que guardar private final Runnable tick = this::avanzar; y pasar siempre tick a post, postDelayed y removeCallbacks.">
+        <button class="opt-btn" type="button" data-i="0">Porque Handler corre en un hilo de fondo y debe pararse con tarea.cancel(true).</button>
+        <button class="opt-btn" type="button" data-i="1">Porque cada this::avanzar crea un Runnable distinto; debe guardarse en un campo tick.</button>
+        <button class="opt-btn" type="button" data-i="2">Porque falta llamar a Thread.sleep(1000) dentro de onStop() antes de quitarlo.</button>
+      </div>
+      <div class="act-row">
+        <button class="btn hint-toggle" type="button">Ver pista</button>
+        <button class="btn ex-reset" type="button">Reintentar</button>
+      </div>
+      <div class="hint-box">Pista: <code>removeCallbacks(r)</code> elimina de la cola solo el objeto exacto que coincida con la referencia que metiste.</div>
+      <div class="fb-box"></div>
+    </article>
+
+    <!-- EX 11 -->
+    <article class="ex-card" data-ex="e11" data-lvl="3" data-top="room" data-xp="50">
+      <div class="ex-head">
+        <div>
+          <div class="chips"><span class="chip c-n3">N3 · +50 XP</span><span class="chip c-topic">Room + Debug</span><span class="chip c-topic">Diagnóstico</span></div>
+          <h3 class="ex-title">E11 · Crash inmediato al añadir la columna «desnivel»</h3>
+        </div>
+        <span class="ex-status">Pendiente</span>
+      </div>
+      <p class="ex-prompt">Añades <code>private final int desnivel;</code> a <code>Ruta.java</code> y subes <code>version = 2</code> en <code>@Database</code>. Al instalar sobre el emulador donde ya existía la app v1, se cierra al instante. <strong>¿Qué haces en Logcat y en el código para resolverlo en producción sin perder las rutas del usuario?</strong></p>
+      <div class="opts" data-ans="0" data-ok-msg="¡Perfecto! Filtras level:error en Logcat para confirmar el error de migración y añades Migration(1, 2) con ALTER TABLE rutas ADD COLUMN desnivel INTEGER NOT NULL DEFAULT 0 registrada con .addMigrations(DE_1_A_2).">
+        <button class="opt-btn" type="button" data-i="0">Ver el stack trace con level:error y añadir Migration(1, 2) con ALTER TABLE y addMigrations().</button>
+        <button class="opt-btn" type="button" data-i="1">Activar allowMainThreadQueries() en el builder para que Room cree la columna sola.</button>
+        <button class="opt-btn" type="button" data-i="2">Poner fallbackToDestructiveMigration(true) porque conserva todas las rutas antiguas.</button>
+      </div>
+      <div class="act-row">
+        <button class="btn hint-toggle" type="button">Ver pista</button>
+        <button class="btn ex-reset" type="button">Reintentar</button>
+      </div>
+      <div class="hint-box">Pista: <code>fallbackToDestructiveMigration(true)</code> solo vale en desarrollo porque <strong>borra los datos</strong>.</div>
+      <div class="fb-box"></div>
+    </article>
+
+    <!-- EX 12 -->
+    <article class="ex-card" data-ex="e12" data-lvl="3" data-top="act" data-xp="50">
+      <div class="ex-head">
+        <div>
+          <div class="chips"><span class="chip c-n3">N3 · +50 XP</span><span class="chip c-topic">Actividades + Debug</span><span class="chip c-topic">Diagnóstico</span></div>
+          <h3 class="ex-title">E12 · Intent implícito, Breakpoint y cierre del proceso</h3>
+        </div>
+        <span class="ex-status">Pendiente</span>
+      </div>
+      <p class="ex-prompt">Tu app abre una web con <code>startActivity(new Intent(Intent.ACTION_VIEW, uri))</code> sin chooser en un emulador sin navegador y crashea. Además, quieres guardar el texto que escribe el usuario para que sobreviva incluso si Android mata el proceso en segundo plano. <strong>¿Qué combinación resuelve ambos problemas?</strong></p>
+      <div class="opts" data-ans="2" data-ok-msg="¡De examen! Capturas ActivityNotFoundException en el Intent implícito y usas SavedStateHandle / rememberSaveable (sobreviven a giro y a muerte del proceso por el sistema).">
+        <button class="opt-btn" type="button" data-i="0">Añadir android:exported="true" y guardar el texto en un atributo normal de la Activity.</button>
+        <button class="opt-btn" type="button" data-i="1">Usar singleTask en el Manifest y guardar el texto solo con remember() en Compose.</button>
+        <button class="opt-btn" type="button" data-i="2">Capturar ActivityNotFoundException y guardar el texto con rememberSaveable o SavedStateHandle.</button>
+      </div>
+      <div class="act-row">
+        <button class="btn hint-toggle" type="button">Ver pista</button>
+        <button class="btn ex-reset" type="button">Reintentar</button>
+      </div>
+      <div class="hint-box">Pista: <code>ViewModel</code> sobrevive al giro, pero NO a la muerte del proceso por el sistema; <code>SavedStateHandle</code> y <code>rememberSaveable</code> SÍ.</div>
+      <div class="fb-box"></div>
+    </article>
+
+    <!-- ===================== NIVEL 4 ===================== -->
+    <div class="level-sep" data-sep="4">
+      <h2><span class="chip c-n4">Nivel 4</span> Retos Prácticos Guiados (para programar en Android Studio)</h2>
+      <span class="desc">Enunciados claros con checklist interactivo, pistas y solución oculta para comparar.</span>
+    </div>
+
+    <!-- EX 13 -->
+    <article class="ex-card" data-ex="e13" data-lvl="4" data-top="bridge" data-xp="75">
+      <div class="ex-head">
+        <div>
+          <div class="chips"><span class="chip c-n4">N4 · +75 XP</span><span class="chip c-topic">Puente Java ↔ Kotlin + Compose</span><span class="chip c-topic">Mini-App</span></div>
+          <h3 class="ex-title">E13 · Reto A: Contador Completo (Java lógica + Kotlin UI + Compartir)</h3>
+        </div>
+        <span class="ex-status">Pendiente</span>
+      </div>
+      <p class="ex-prompt">Monta una app donde Java controla el contador y comparte el resultado por Intent implícito, mientras Kotlin dibuja la pantalla con botones Material 3. <strong>Ve tachando cada paso según lo programes:</strong></p>
+      <ul class="task-list" data-checklist="4">
+        <li class="task-item"><input type="checkbox" /><span><strong>1. Dependencia:</strong> añade <code>implementation("androidx.compose.runtime:runtime-livedata")</code> en <code>app/build.gradle.kts</code> y sincroniza.</span></li>
+        <li class="task-item"><input type="checkbox" /><span><strong>2. ViewModel (Java):</strong> crea <code>ContadorViewModel</code> con <code>MutableLiveData&lt;Integer&gt;(0)</code> privado, <code>getClics()</code>, <code>sumar()</code> y <code>reiniciar()</code>.</span></li>
+        <li class="task-item"><input type="checkbox" /><span><strong>3. Activity (Java):</strong> en <code>MainActivity extends ComponentActivity</code>, obtén el VM con <code>ViewModelProvider</code>, añade un método <code>compartir()</code> con <code>ACTION_SEND</code> + <code>createChooser</code> y llama a <code>Pantallas.mostrar(this, vm, this::compartir)</code>.</span></li>
+        <li class="task-item"><input type="checkbox" /><span><strong>4. Pantalla (Kotlin):</strong> en <code>Pantallas.kt</code> con <code>@file:JvmName("Pantallas")</code>, lee <code>val clics by vm.clics.observeAsState(0)</code>, usa <code>Scaffold</code> con <code>innerPadding</code>, un <code>Button</code> (Sumar), un <code>OutlinedButton</code> (Reiniciar) y un <code>TextButton</code> (Compartir). Gira el emulador y comprueba que no vuelve a 0.</span></li>
+      </ul>
+      <div class="act-row">
+        <button class="btn hint-toggle" type="button">Ver pista de arquitectura</button>
+        <button class="btn primary sol-toggle" type="button">Ver solución de referencia</button>
+      </div>
+      <div class="hint-box">Pista: respeta la regla de Material 3: <strong>un solo botón lleno (<code>Button</code>) por pantalla</strong> para la acción principal (Sumar); usa <code>OutlinedButton</code> y <code>TextButton</code> para las secundarias.</div>
+      <div class="sol-box">
+        <strong>Solución de referencia (Pantallas.kt + MainActivity.java):</strong>
+        <pre>@file:JvmName("Pantallas")
+package com.example.contador
+
+fun mostrar(act: ComponentActivity, vm: ContadorViewModel, onCompartir: Runnable) {
+    act.setContent {
+        ContadorTheme {
+            Scaffold(Modifier.fillMaxSize()) { innerPadding -&gt;
+                PantallaContador(vm, onCompartir, Modifier.padding(innerPadding))
+            }
+        }
+    }
+}
+
+@Composable
+fun PantallaContador(vm: ContadorViewModel, onCompartir: Runnable, modifier: Modifier = Modifier) {
+    val clics by vm.clics.observeAsState(0)
+    Column(
+        modifier = modifier.fillMaxSize().padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text("Clics: $clics", style = MaterialTheme.typography.displayMedium)
+        Button(onClick = { vm.sumar() }) { Text("Sumar") }
+        OutlinedButton(onClick = { vm.reiniciar() }) { Text("Reiniciar") }
+        TextButton(onClick = { onCompartir.run() }) { Text("Compartir") }
+    }
+}</pre>
+      </div>
+    </article>
+
+    <!-- EX 14 -->
+    <article class="ex-card" data-ex="e14" data-lvl="4" data-top="threads" data-xp="75">
+      <div class="ex-head">
+        <div>
+          <div class="chips"><span class="chip c-n4">N4 · +75 XP</span><span class="chip c-topic">Hilos Java</span><span class="chip c-topic">Mini-App</span></div>
+          <h3 class="ex-title">E14 · Reto B: Cálculo Pesado Cancelable + Subida con WorkManager</h3>
+        </div>
+        <span class="ex-status">Pendiente</span>
+      </div>
+      <p class="ex-prompt">Combina las dos herramientas de fondo de UT2.2 sin provocar ningún ANR ni fuga de memoria:</p>
+      <ul class="task-list" data-checklist="4">
+        <li class="task-item"><input type="checkbox" /><span><strong>1. Pool único:</strong> crea <code>Hilos.java</code> con <code>public static final ExecutorService FONDO = Executors.newFixedThreadPool(4);</code>.</span></li>
+        <li class="task-item"><input type="checkbox" /><span><strong>2. Cálculo cooperativo:</strong> en <code>CalculoViewModel</code>, lanza la tarea con <code>submit()</code>, comprueba <code>Thread.currentThread().isInterrupted()</code> dentro del bucle, publica con <code>postValue()</code> y cancela con <code>tarea.cancel(true)</code> en <code>onCleared()</code>.</span></li>
+        <li class="task-item"><input type="checkbox" /><span><strong>3. Worker persistente:</strong> crea <code>SubidaWorker extends Worker</code> que lea <code>getInputData().getString("ruta")</code> y devuelva <code>Result.success()</code>, <code>Result.failure()</code> (si es null) o <code>Result.retry()</code> (si captura <code>IOException</code>).</span></li>
+        <li class="task-item"><input type="checkbox" /><span><strong>4. Encolar con Wi-Fi:</strong> encola con <code>OneTimeWorkRequest</code> + <code>Constraints</code> (<code>NetworkType.UNMETERED</code>) + <code>enqueueUniqueWork("subida", ExistingWorkPolicy.KEEP, req)</code> y observa <code>LiveData&lt;WorkInfo&gt;</code> en Logcat.</span></li>
+      </ul>
+      <div class="act-row">
+        <button class="btn hint-toggle" type="button">Ver pista de prueba</button>
+        <button class="btn primary sol-toggle" type="button">Ver solución de referencia</button>
+      </div>
+      <div class="hint-box">Pista: prueba a poner un breakpoint dentro de <code>doWork()</code> y verifica en la ventana Debug que corre en un hilo de WorkManager (no en <code>main</code>).</div>
+      <div class="sol-box">
+        <strong>Solución de referencia (Encolado WorkManager):</strong>
+        <pre>Constraints wifi = new Constraints.Builder()
+    .setRequiredNetworkType(NetworkType.UNMETERED)
+    .build();
+Data entrada = new Data.Builder().putString("ruta", "/files/foto.jpg").build();
+OneTimeWorkRequest req = new OneTimeWorkRequest.Builder(SubidaWorker.class)
+    .setConstraints(wifi)
+    .setInputData(entrada)
+    .build();
+WorkManager.getInstance(this).enqueueUniqueWork(
+    "subida", ExistingWorkPolicy.KEEP, req);</pre>
+      </div>
+    </article>
+
+    <!-- EX 15 -->
+    <article class="ex-card" data-ex="e15" data-lvl="4" data-top="room" data-xp="75">
+      <div class="ex-head">
+        <div>
+          <div class="chips"><span class="chip c-n4">N4 · +75 XP</span><span class="chip c-topic">Room 2.8 + Migración</span><span class="chip c-topic">Mini-App</span></div>
+          <h3 class="ex-title">E15 · Reto C: App de Rutas con Room 2.8 y Migración v1 → v2</h3>
+        </div>
+        <span class="ex-status">Pendiente</span>
+      </div>
+      <p class="ex-prompt">Construye la persistencia completa de UT3 y evoluciona el esquema sin perder datos:</p>
+      <ul class="task-list" data-checklist="4">
+        <li class="task-item"><input type="checkbox" /><span><strong>1. Capa Room v1:</strong> crea <code>Ruta</code> (<code>@Entity</code>, <code>@PrimaryKey(autoGenerate = true)</code>), <code>RutaDao</code> (<code>LiveData&lt;List&lt;Ruta&gt;&gt; todas()</code>, <code>@Insert</code>, <code>@Delete</code>) y singleton <code>BaseDatos</code> con <code>c.getApplicationContext()</code>.</span></li>
+        <li class="task-item"><input type="checkbox" /><span><strong>2. Repositorio + ViewModel:</strong> <code>RutasRepositorio</code> ejecuta <code>dao.insertar(r)</code> en <code>Hilos.FONDO</code> y devuelve <code>dao.todas()</code>. <code>RutasViewModel extends AndroidViewModel</code> expone la lista sin llamar jamás a <code>setValue()</code>.</span></li>
+        <li class="task-item"><input type="checkbox" /><span><strong>3. Compose + Inspector:</strong> muestra las rutas en una <code>LazyColumn</code> con <code>items(rutas, key = { it.id })</code>. Abre <em>App Inspection → Database Inspector</em> con <strong>Live updates</strong> e inserta 2 rutas.</span></li>
+        <li class="task-item"><input type="checkbox" /><span><strong>4. Migración v1 → v2:</strong> añade el campo <code>int desnivel</code> a <code>Ruta</code>, sube <code>version = 2</code>, crea <code>Migration DE_1_A_2</code> con <code>ALTER TABLE rutas ADD COLUMN desnivel INTEGER NOT NULL DEFAULT 0</code> y regístrala con <code>.addMigrations(DE_1_A_2)</code>. Comprueba que las 2 rutas antiguas siguen ahí con desnivel 0.</span></li>
+      </ul>
+      <div class="act-row">
+        <button class="btn hint-toggle" type="button">Ver pista Room</button>
+        <button class="btn primary sol-toggle" type="button">Ver solución de referencia</button>
+      </div>
+      <div class="hint-box">Pista: si pruebas primero a subir a <code>version = 2</code> SIN <code>addMigrations</code> verás el crash real en Logcat, y al añadir la migración comprobarás cómo se soluciona conservando las filas.</div>
+      <div class="sol-box">
+        <strong>Solución de referencia (Migration 1 → 2):</strong>
+        <pre>static final Migration DE_1_A_2 = new Migration(1, 2) {
+    @Override
+    public void migrate(@NonNull SupportSQLiteDatabase db) {
+        db.execSQL("ALTER TABLE rutas ADD COLUMN desnivel INTEGER NOT NULL DEFAULT 0");
+    }
+};
+
+// En BaseDatos.get(Context c):
+instancia = Room.databaseBuilder(c.getApplicationContext(), BaseDatos.class, "rutas.db")
+    .addMigrations(DE_1_A_2)
+    .build();</pre>
+      </div>
+    </article>
+
+    <!-- EX 16 -->
+    <article class="ex-card" data-ex="e16" data-lvl="4" data-top="stateflow" data-xp="75">
+      <div class="ex-head">
+        <div>
+          <div class="chips"><span class="chip c-n4">N4 · +75 XP</span><span class="chip c-topic">StateFlow + Kotlin Moderno</span><span class="chip c-topic">Mini-App</span></div>
+          <h3 class="ex-title">E16 · Reto D: Migra de LiveData (Java) a StateFlow + UiState (Kotlin)</h3>
+        </div>
+        <span class="ex-status">Pendiente</span>
+      </div>
+      <p class="ex-prompt">Da el salto al patrón moderno de Android con un <code>data class UiState</code> inmutable y <code>StateFlow</code>:</p>
+      <ul class="task-list" data-checklist="4">
+        <li class="task-item"><input type="checkbox" /><span><strong>1. Estado inmutable:</strong> define <code>data class ContadorUiState(val clics: Int = 0, val historial: List&lt;String&gt; = emptyList())</code>.</span></li>
+        <li class="task-item"><input type="checkbox" /><span><strong>2. StateFlow encapsulado:</strong> en <code>ContadorViewModel : ViewModel()</code>, declara <code>private val _uiState = MutableStateFlow(ContadorUiState())</code> y <code>val uiState: StateFlow&lt;ContadorUiState&gt; = _uiState.asStateFlow()</code>.</span></li>
+        <li class="task-item"><input type="checkbox" /><span><strong>3. Copia inmutable con update:</strong> en <code>sumar()</code>, usa <code>_uiState.update { actual -&gt; actual.copy(clics = actual.clics + 1, historial = actual.historial + "Clic #${actual.clics + 1}") }</code> (sin mutar listas).</span></li>
+        <li class="task-item"><input type="checkbox" /><span><strong>4. Recolección segura en Compose:</strong> lee <code>val state by vm.uiState.collectAsStateWithLifecycle()</code> y pinta el número y el historial en pantalla.</span></li>
+      </ul>
+      <div class="act-row">
+        <button class="btn hint-toggle" type="button">Ver pista StateFlow</button>
+        <button class="btn primary sol-toggle" type="button">Ver solución de referencia</button>
+      </div>
+      <div class="hint-box">Pista: usar <code>actual.copy(...)</code> con una nueva lista (<code>+</code>) garantiza que <code>Any.equals</code> detecte el cambio y <code>StateFlow</code> emita el nuevo estado.</div>
+      <div class="sol-box">
+        <strong>Solución de referencia (Kotlin moderno):</strong>
+        <pre>data class ContadorUiState(
+    val clics: Int = 0,
+    val historial: List&lt;String&gt; = emptyList()
+)
+
+class ContadorViewModel : ViewModel() {
+    private val _uiState = MutableStateFlow(ContadorUiState())
+    val uiState: StateFlow&lt;ContadorUiState&gt; = _uiState.asStateFlow()
+
+    fun sumar() {
+        _uiState.update { st -&gt;
+            val n = st.clics + 1
+            st.copy(clics = n, historial = st.historial + "Clic #$n")
+        }
+    }
+}
+
+@Composable
+fun PantallaModerna(vm: ContadorViewModel) {
+    val state by vm.uiState.collectAsStateWithLifecycle()
+    Column(Modifier.padding(24.dp)) {
+        Text("Clics: ${state.clics}", style = MaterialTheme.typography.headlineMedium)
+        Button(onClick = { vm.sumar() }) { Text("Sumar") }
+    }
+}</pre>
+      </div>
+    </article>
+
+    <!-- ===================== NIVEL 5: PRÁCTICAS REALES EN ANDROID STUDIO ===================== -->
+    <div class="level-sep" data-sep="5">
+      <h2><span class="chip c-n5">Nivel 5</span> Laboratorio Android Studio: escribe código real desde cero</h2>
+      <span class="desc">6 prácticas incrementales con plantilla <code>// TODO</code>, pruebas en el emulador y solución oculta.</span>
+    </div>
+
+    <!-- EX 17 -->
+    <article class="ex-card" data-ex="e17" data-lvl="5" data-top="act" data-xp="100">
+      <div class="ex-head">
+        <div>
+          <div class="chips"><span class="chip c-n5">N5 · Práctica 1 · +100 XP</span><span class="chip c-topic">Actividades + Logcat + Breakpoints</span><span class="chip c-topic">~15 min</span></div>
+          <h3 class="ex-title">E17 · Rastreador de Ciclo de Vida y Bundle en Android Studio</h3>
+        </div>
+        <span class="ex-status">Pendiente</span>
+      </div>
+      <div class="studio-meta">
+        <div class="studio-pill"><strong>Proyecto</strong>Empty Activity · API 24 · <code>CicloVidaLab</code></div>
+        <div class="studio-pill"><strong>Archivos a escribir</strong><code>MainActivity.java</code> (borra <code>MainActivity.kt</code>)</div>
+        <div class="studio-pill"><strong>Meta observable</strong>Ver los 7 callbacks en Logcat y conservar un contador al girar</div>
+      </div>
+      <p class="ex-prompt">Copia la plantilla base en <code>MainActivity.java</code>, completa los <code>// TODO</code> y verifica el comportamiento real en Logcat y con un Breakpoint.</p>
+      <div class="ide-box">
+        <div class="ide-bar"><span>Plantilla inicial · MainActivity.java</span><button class="copy-mini" type="button">Copiar plantilla</button></div>
+        <pre class="starter-pre">public class MainActivity extends ComponentActivity {
+    private static final String TAG = "CICLO";
+    private static final String CLAVE_VECES = "veces";
+    private int vecesCreada = 0;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        // TODO 1: Si savedInstanceState != null, recupera vecesCreada del Bundle
+        vecesCreada++;
+        Log.d(TAG, "onCreate -> vecesCreada=" + vecesCreada);
+        // TODO 2: Muestra un Toast indicando "onCreate #" + vecesCreada
+    }
+
+    // TODO 3: Sobrescribe onStart, onResume, onPause, onStop, onRestart y onDestroy
+    // registrando cada uno con Log.d(TAG, "nombreMetodo")
+
+    // TODO 4: Sobrescribe onSaveInstanceState(Bundle outState) y guarda vecesCreada
+}</pre>
+      </div>
+      <div class="verify-box">
+        <strong>Cómo comprobarlo en Android Studio:</strong><br />
+        1. Abre <em>Logcat</em> y filtra por <code>tag:CICLO</code>.<br />
+        2. Pon un <strong>Line Breakpoint</strong> en <code>vecesCreada++</code>, ejecuta con <strong>Debug</strong> (icono del bicho) y avanza con <strong>F8 (Step Over)</strong>.<br />
+        3. Gira el emulador (<strong>Ctrl + F11</strong>) y verifica que salen los 6 métodos y <code>vecesCreada</code> sube a <code>2</code>. Pulsa Inicio y vuelve para ver <code>onRestart</code>.
+      </div>
+      <ul class="task-list" data-checklist="4">
+        <li class="task-item"><input type="checkbox" /><span>He registrado los 7 callbacks y filtrado en Logcat por <code>tag:CICLO</code>.</span></li>
+        <li class="task-item"><input type="checkbox" /><span>Al girar el emulador, el Toast muestra <code>onCreate #2</code> gracias a <code>onSaveInstanceState</code>.</span></li>
+        <li class="task-item"><input type="checkbox" /><span>He parado en un breakpoint con Debug y comprobado el valor de <code>savedInstanceState</code> en el panel Variables.</span></li>
+        <li class="task-item"><input type="checkbox" /><span><strong>Extra:</strong> he pulsado Atrás en Android 12+ y comprobado que ejecuta <code>onPause → onStop</code> sin <code>onDestroy</code>.</span></li>
+      </ul>
+      <div class="act-row">
+        <button class="btn hint-toggle" type="button">Ver pista</button>
+        <button class="btn primary sol-toggle" type="button">Ver solución completa</button>
+      </div>
+      <div class="hint-box">Pista: llama siempre a <code>super.onSaveInstanceState(outState);</code> antes o después de <code>outState.putInt(CLAVE_VECES, vecesCreada);</code>.</div>
+      <div class="sol-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;"><strong>Solución · MainActivity.java</strong><button class="copy-mini" type="button">Copiar solución</button></div>
+        <pre>if (savedInstanceState != null) {
+    vecesCreada = savedInstanceState.getInt(CLAVE_VECES, 0);
+}
+vecesCreada++;
+Toast.makeText(this, "onCreate #" + vecesCreada, Toast.LENGTH_SHORT).show();
+
+@Override protected void onStart() { super.onStart(); Log.d(TAG, "onStart"); }
+@Override protected void onResume() { super.onResume(); Log.d(TAG, "onResume"); }
+@Override protected void onPause() { super.onPause(); Log.d(TAG, "onPause"); }
+@Override protected void onStop() { super.onStop(); Log.d(TAG, "onStop"); }
+@Override protected void onRestart() { super.onRestart(); Log.d(TAG, "onRestart"); }
+@Override protected void onDestroy() { super.onDestroy(); Log.d(TAG, "onDestroy"); }
+
+@Override
+protected void onSaveInstanceState(@NonNull Bundle outState) {
+    super.onSaveInstanceState(outState);
+    outState.putInt(CLAVE_VECES, vecesCreada);
+}</pre>
+      </div>
+    </article>
+
+    <!-- EX 18 -->
+    <article class="ex-card" data-ex="e18" data-lvl="5" data-top="act" data-xp="100">
+      <div class="ex-head">
+        <div>
+          <div class="chips"><span class="chip c-n5">N5 · Práctica 2 · +100 XP</span><span class="chip c-topic">Intents + Activity Result + Permisos</span><span class="chip c-topic">~20 min</span></div>
+          <h3 class="ex-title">E18 · Dos Actividades con Retorno de Datos y Permiso de Cámara</h3>
+        </div>
+        <span class="ex-status">Pendiente</span>
+      </div>
+      <div class="studio-meta">
+        <div class="studio-pill"><strong>Proyecto</strong><code>IntentsLab</code> · 2 actividades Java</div>
+        <div class="studio-pill"><strong>Archivos</strong><code>Extras.java</code>, <code>MainActivity.java</code>, <code>DetalleActivity.java</code>, <code>AndroidManifest.xml</code></div>
+        <div class="studio-pill"><strong>Meta observable</strong>Pasar un nombre, devolver confirmación y pedir permiso CAMERA</div>
+      </div>
+      <p class="ex-prompt">Escribe la comunicación ida y vuelta usando la <strong>Activity Result API</strong> moderna (prohibido <code>startActivityForResult</code>) y el permiso peligroso <code>CAMERA</code>.</p>
+      <div class="ide-box">
+        <div class="ide-bar"><span>Plantilla inicial · MainActivity.java + DetalleActivity.java</span><button class="copy-mini" type="button">Copiar plantilla</button></div>
+        <pre class="starter-pre">// 1) En Extras.java:
+public final class Extras {
+    public static final String NOMBRE = "com.example.intentslab.NOMBRE";
+    public static final String RESP   = "com.example.intentslab.RESP";
+}
+
+// 2) En MainActivity.java:
+// TODO 1: Registra ActivityResultLauncher&lt;Intent&gt; con StartActivityForResult()
+//         que lea Extras.RESP si resultCode == RESULT_OK y lo muestre en Logcat/Toast
+// TODO 2: Registra ActivityResultLauncher&lt;String&gt; con RequestPermission()
+// TODO 3: Método abrirDetalle(): crea Intent explícito, putExtra(Extras.NOMBRE, "Ada") y lanzador.launch(intent)
+// TODO 4: Método pedirCamara(): comprueba checkSelfPermission y lanza permiso si falta
+
+// 3) En DetalleActivity.java:
+// TODO 5: Declárala en AndroidManifest.xml con android:exported="false"
+// TODO 6: En aceptar(), mete Extras.RESP = "Confirmado" en un Intent, llama setResult(RESULT_OK, datos) y finish()</pre>
+      </div>
+      <div class="verify-box">
+        <strong>Cómo comprobarlo en Android Studio:</strong><br />
+        1. Añade <code>&lt;uses-permission android:name="android.permission.CAMERA"/&gt;</code> fuera de <code>&lt;application&gt;</code>.<br />
+        2. Al volver de <code>DetalleActivity</code> debes ver el Toast/Log con <code>"Confirmado"</code>.<br />
+        3. Al llamar a <code>pedirCamara()</code> debe aparecer el diálogo nativo del sistema pidiendo acceso a la cámara.
+      </div>
+      <ul class="task-list" data-checklist="4">
+        <li class="task-item"><input type="checkbox" /><span><code>DetalleActivity</code> está declarada en <code>AndroidManifest.xml</code> con <code>android:exported="false"</code>.</span></li>
+        <li class="task-item"><input type="checkbox" /><span><code>MainActivity</code> envía <code>Extras.NOMBRE</code> y recibe <code>Extras.RESP</code> vía <code>registerForActivityResult</code>.</span></li>
+        <li class="task-item"><input type="checkbox" /><span>El permiso <code>CAMERA</code> está en el Manifest y se pide en ejecución con <code>RequestPermission()</code>.</span></li>
+        <li class="task-item"><input type="checkbox" /><span><strong>Extra:</strong> añade un <code>OnBackPressedCallback</code> con <code>getOnBackPressedDispatcher()</code> que muestre un Toast antes de salir.</span></li>
+      </ul>
+      <div class="act-row">
+        <button class="btn hint-toggle" type="button">Ver pista</button>
+        <button class="btn primary sol-toggle" type="button">Ver solución completa</button>
+      </div>
+      <div class="hint-box">Pista: registra siempre los <code>registerForActivityResult(...)</code> como campos de la clase (o antes de <code>onStart</code>), nunca dentro de un clic.</div>
+      <div class="sol-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;"><strong>Solución · Activity Result + Permiso</strong><button class="copy-mini" type="button">Copiar solución</button></div>
+        <pre>private final ActivityResultLauncher&lt;Intent&gt; lanzador =
+    registerForActivityResult(new StartActivityForResult(), res -&gt; {
+        if (res.getResultCode() != RESULT_OK || res.getData() == null) return;
+        String resp = res.getData().getStringExtra(Extras.RESP);
+        Toast.makeText(this, "Respuesta: " + resp, Toast.LENGTH_SHORT).show();
+    });
+
+private final ActivityResultLauncher&lt;String&gt; permisoCam =
+    registerForActivityResult(new RequestPermission(),
+        ok -&gt; Log.d("PERM", "Cámara concedida: " + ok));
+
+private void pedirCamara() {
+    if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA)
+            == PackageManager.PERMISSION_GRANTED) {
+        Log.d("PERM", "Ya tiene permiso");
+    } else {
+        permisoCam.launch(Manifest.permission.CAMERA);
+    }
+}</pre>
+      </div>
+    </article>
+
+    <!-- EX 19 -->
+    <article class="ex-card" data-ex="e19" data-lvl="5" data-top="compose" data-xp="100">
+      <div class="ex-head">
+        <div>
+          <div class="chips"><span class="chip c-n5">N5 · Práctica 3 · +100 XP</span><span class="chip c-topic">Jetpack Compose · Material 3</span><span class="chip c-topic">~20 min</span></div>
+          <h3 class="ex-title">E19 · Tarjeta de Perfil Material 3 con @PreviewLightDark</h3>
+        </div>
+        <span class="ex-status">Pendiente</span>
+      </div>
+      <div class="studio-meta">
+        <div class="studio-pill"><strong>Proyecto</strong>Empty Activity · <code>PerfilComposeLab</code></div>
+        <div class="studio-pill"><strong>Archivo</strong><code>Pantallas.kt</code> (Kotlin)</div>
+        <div class="studio-pill"><strong>Meta observable</strong>Ver 2 previsualizaciones (clara y oscura) en el panel Split sin lanzar emulador</div>
+      </div>
+      <p class="ex-prompt">Diseña una tarjeta de perfil completa aplicando <code>Scaffold</code>, <code>Card</code>, <code>Row</code>, <code>Column</code>, <code>Box</code> con badge, <code>Modifier.weight(1f)</code> y colores del tema <code>X / onX</code>.</p>
+      <div class="ide-box">
+        <div class="ide-bar"><span>Plantilla inicial · Pantallas.kt</span><button class="copy-mini" type="button">Copiar plantilla</button></div>
+        <pre class="starter-pre">@Composable
+fun TarjetaPerfil(nombre: String, rol: String, modifier: Modifier = Modifier) {
+    // TODO 1: Card con fillMaxWidth() y Column interior con padding(16.dp) y spacedBy(12.dp)
+    // TODO 2: Row (CenterVertically):
+    //   - Box con Image circular (size 64.dp, clip(CircleShape)) + Text("PRO") alineado en BottomEnd
+    //   - Column con padding(start = 16.dp): Text(nombre, titleMedium) y Text(rol, bodyMedium)
+    // TODO 3: Row (fillMaxWidth, spacedBy(8.dp)) con 2 botones del MISMO ancho (Modifier.weight(1f)):
+    //   - OutlinedButton("Mensaje") + Button("Seguir")
+}
+
+// TODO 4: Crea @PreviewLightDark @Composable fun PreviewPerfil() envuelto en tu Theme + Surface</pre>
+      </div>
+      <div class="verify-box">
+        <strong>Cómo comprobarlo en Android Studio:</strong><br />
+        1. Pulsa <strong>Split</strong> arriba a la derecha del editor y luego <strong>Build &amp; Refresh</strong>.<br />
+        2. Verifica que aparecen <strong>dos vistas</strong> (modo claro y modo oscuro) y que el texto sigue siendo legible en ambos gracias a <code>MaterialTheme.colorScheme</code>.<br />
+        3. Comprueba que «Mensaje» y «Seguir» miden exactamente lo mismo aunque tengan distinto número de letras.
+      </div>
+      <ul class="task-list" data-checklist="4">
+        <li class="task-item"><input type="checkbox" /><span>El avatar tiene forma circular con <code>clip(CircleShape)</code> y badge en <code>Alignment.BottomEnd</code> dentro de un <code>Box</code>.</span></li>
+        <li class="task-item"><input type="checkbox" /><span>Los dos botones ocupan 50% y 50% usando <code>Modifier.weight(1f)</code> con <code>Arrangement.spacedBy(8.dp)</code>.</span></li>
+        <li class="task-item"><input type="checkbox" /><span>Solo hay un botón relleno (<code>Button</code>) para la acción principal («Seguir»).</span></li>
+        <li class="task-item"><input type="checkbox" /><span><code>@PreviewLightDark</code> renderiza claro y oscuro correctamente en el panel Split.</span></li>
+      </ul>
+      <div class="act-row">
+        <button class="btn hint-toggle" type="button">Ver pista</button>
+        <button class="btn primary sol-toggle" type="button">Ver solución completa</button>
+      </div>
+      <div class="hint-box">Pista: en el badge <code>"PRO"</code> dentro del <code>Box</code>, encadena <code>Modifier.align(Alignment.BottomEnd).background(MaterialTheme.colorScheme.primary).padding(horizontal = 6.dp)</code> y usa <code>color = MaterialTheme.colorScheme.onPrimary</code>.</div>
+      <div class="sol-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;"><strong>Solución · Pantallas.kt</strong><button class="copy-mini" type="button">Copiar solución</button></div>
+        <pre>@Composable
+fun TarjetaPerfil(nombre: String, rol: String, modifier: Modifier = Modifier) {
+    Card(modifier = modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box {
+                    Image(
+                        painter = painterResource(R.drawable.ic_launcher_foreground),
+                        contentDescription = "Avatar de $nombre",
+                        modifier = Modifier.size(64.dp).clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.primaryContainer)
+                    )
+                    Text(
+                        text = "PRO",
+                        color = MaterialTheme.colorScheme.onPrimary,
+                        style = MaterialTheme.typography.labelSmall,
+                        modifier = Modifier.align(Alignment.BottomEnd)
+                            .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(4.dp))
+                            .padding(horizontal = 5.dp, vertical = 2.dp)
+                    )
+                }
+                Column(Modifier.padding(start = 16.dp)) {
+                    Text(nombre, style = MaterialTheme.typography.titleMedium)
+                    Text(rol, style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = {}, modifier = Modifier.weight(1f)) { Text("Mensaje") }
+                Button(onClick = {}, modifier = Modifier.weight(1f)) { Text("Seguir") }
+            }
+        }
+    }
+}</pre>
+      </div>
+    </article>
+
+    <!-- EX 20 -->
+    <article class="ex-card" data-ex="e20" data-lvl="5" data-top="bridge" data-xp="100">
+      <div class="ex-head">
+        <div>
+          <div class="chips"><span class="chip c-n5">N5 · Práctica 4 · +100 XP</span><span class="chip c-topic">Puente Java ↔ Kotlin + TextField</span><span class="chip c-topic">~25 min</span></div>
+          <h3 class="ex-title">E20 · Lista de Compras Mixta (Java ViewModel + Kotlin Compose)</h3>
+        </div>
+        <span class="ex-status">Pendiente</span>
+      </div>
+      <div class="studio-meta">
+        <div class="studio-pill"><strong>Proyecto</strong><code>CompraMixtaLab</code> · <code>runtime-livedata</code></div>
+        <div class="studio-pill"><strong>Archivos</strong><code>MainActivity.java</code>, <code>CompraViewModel.java</code>, <code>Pantallas.kt</code></div>
+        <div class="studio-pill"><strong>Meta observable</strong>Añadir productos, girar sin perder la lista y compartirla por WhatsApp/Mail</div>
+      </div>
+      <p class="ex-prompt">Escribe una app mixta real: <strong>Java</strong> gestiona la lista en un <code>ViewModel</code> y lanza el <code>Intent.ACTION_SEND</code>; <strong>Kotlin</strong> solo dibuja el <code>OutlinedTextField</code> (<code>rememberTextFieldState</code>) y la <code>LazyColumn</code>.</p>
+      <div class="ide-box">
+        <div class="ide-bar"><span>Plantilla inicial · CompraViewModel.java</span><button class="copy-mini" type="button">Copiar plantilla</button></div>
+        <pre class="starter-pre">public class CompraViewModel extends ViewModel {
+    private final MutableLiveData&lt;List&lt;String&gt;&gt; items = new MutableLiveData&lt;&gt;(new ArrayList&lt;&gt;());
+
+    public LiveData&lt;List&lt;String&gt;&gt; getItems() { return items; }
+
+    public void anadir(String producto) {
+        String limpio = producto == null ? "" : producto.trim();
+        if (limpio.isEmpty()) return;
+        // TODO 1: Crea una NUEVA ArrayList copiando items.getValue(), añade limpio y llama setValue()
+    }
+
+    public String textoParaCompartir() {
+        // TODO 2: Devuelve los productos unidos con "\n- "
+        return "";
+    }
+}</pre>
+      </div>
+      <div class="verify-box">
+        <strong>Cómo comprobarlo en Android Studio:</strong><br />
+        1. Añade 3 productos y <strong>gira el emulador (Ctrl + F11)</strong>: tanto el texto escrito a medias como los 3 productos deben sobrevivir.<br />
+        2. Pulsa <strong>Compartir</strong> y verifica que se abre el <code>Chooser</code> de Android con la lista formateada.
+      </div>
+      <ul class="task-list" data-checklist="4">
+        <li class="task-item"><input type="checkbox" /><span><code>CompraViewModel.java</code> crea una nueva lista en <code>anadir()</code> para disparar la recomposición.</span></li>
+        <li class="task-item"><input type="checkbox" /><span><code>Pantallas.kt</code> usa <code>@file:JvmName("Pantallas")</code>, <code>vm.items.observeAsState(emptyList())</code> y <code>rememberTextFieldState()</code>.</span></li>
+        <li class="task-item"><input type="checkbox" /><span><code>MainActivity.java</code> pasa <code>this::compartir</code> como <code>Runnable</code> a <code>Pantallas.mostrar(...)</code>.</span></li>
+        <li class="task-item"><input type="checkbox" /><span>Tras añadir un producto, el campo de texto se limpia con <code>campo.clearText()</code>.</span></li>
+      </ul>
+      <div class="act-row">
+        <button class="btn hint-toggle" type="button">Ver pista</button>
+        <button class="btn primary sol-toggle" type="button">Ver solución completa</button>
+      </div>
+      <div class="hint-box">Pista: en Java, si haces <code>items.getValue().add(limpio)</code> y pasas la misma lista a <code>setValue</code>, Compose puede no detectar el cambio. Haz siempre <code>List&lt;String&gt; nueva = new ArrayList&lt;&gt;(items.getValue()); nueva.add(limpio); items.setValue(nueva);</code>.</div>
+      <div class="sol-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;"><strong>Solución · Pantallas.kt (Puente + TextField)</strong><button class="copy-mini" type="button">Copiar solución</button></div>
+        <pre>@file:JvmName("Pantallas")
+package com.example.compramixtalab
+
+fun mostrar(act: ComponentActivity, vm: CompraViewModel, onCompartir: Runnable) {
+    act.setContent {
+        Scaffold(Modifier.fillMaxSize()) { pad -&gt;
+            val lista by vm.items.observeAsState(emptyList())
+            val campo = rememberTextFieldState()
+            Column(Modifier.padding(pad).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(campo, label = { Text("Producto") }, modifier = Modifier.weight(1f))
+                    Button(onClick = { vm.anadir(campo.text.toString()); campo.clearText() }) { Text("Añadir") }
+                }
+                OutlinedButton(onClick = { onCompartir.run() }) { Text("Compartir lista") }
+                LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    items(lista) { prod -&gt; Text("• $prod") }
+                }
+            }
+        }
+    }
+}</pre>
+      </div>
+    </article>
+
+    <!-- EX 21 -->
+    <article class="ex-card" data-ex="e21" data-lvl="5" data-top="threads" data-xp="100">
+      <div class="ex-head">
+        <div>
+          <div class="chips"><span class="chip c-n5">N5 · Práctica 5 · +100 XP</span><span class="chip c-topic">Hilos Java · Executor + Handler + WorkManager</span><span class="chip c-topic">~30 min</span></div>
+          <h3 class="ex-title">E21 · Panel Concurrente: Reloj + Primos en Pool + BackupWorker</h3>
+        </div>
+        <span class="ex-status">Pendiente</span>
+      </div>
+      <div class="studio-meta">
+        <div class="studio-pill"><strong>Proyecto</strong><code>HilosLab</code> · dependencia <code>androidx.work:work-runtime</code></div>
+        <div class="studio-pill"><strong>Archivos</strong><code>Hilos.java</code>, <code>Reloj.java</code>, <code>CalculoViewModel.java</code>, <code>BackupWorker.java</code></div>
+        <div class="studio-pill"><strong>Meta observable</strong>Reloj vivo sin congelarse mientras se calculan primos + Worker que sobrevive al cierre</div>
+      </div>
+      <p class="ex-prompt">Demuestra en el emulador que el reloj <strong>sigue ticando cada segundo sin trabarse</strong> mientras calculas números primos hasta 2.000.000 en <code>Hilos.FONDO</code>, y programa un <code>Worker</code> que se ejecute incluso si cierras la app.</p>
+      <div class="ide-box">
+        <div class="ide-bar"><span>Plantilla inicial · Calculo.java + BackupWorker.java</span><button class="copy-mini" type="button">Copiar plantilla</button></div>
+        <pre class="starter-pre">// En Calculo.java:
+public static String contarPrimos(int hasta) {
+    int cuenta = 0;
+    for (int k = 2; k &lt;= hasta; k++) {
+        // TODO 1: Si Thread.currentThread().isInterrupted(), devuelve null inmediatamente
+        if (esPrimo(k)) cuenta++;
+    }
+    return "Primos hasta " + hasta + ": " + cuenta;
+}
+
+// En BackupWorker.java:
+public class BackupWorker extends Worker {
+    public BackupWorker(@NonNull Context ctx, @NonNull WorkerParameters params) { super(ctx, params); }
+    @NonNull @Override
+    public Result doWork() {
+        String nota = getInputData().getString("nota");
+        // TODO 2: Si nota == null devuelve Result.failure(); simula subida, registra Log.d("BACKUP", nota) y devuelve Result.success()
+        return Result.success();
+    }
+}</pre>
+      </div>
+      <div class="verify-box">
+        <strong>Cómo comprobarlo en Android Studio:</strong><br />
+        1. Pulsa «Calcular primos» y observa el reloj en pantalla: debe seguir avanzando cada segundo (0 bloqueos, 0 ANR).<br />
+        2. Minimiza la app: en Logcat (<code>tag:RELOJ</code>) el reloj debe <strong>dejar de imprimir al instante</strong> gracias a <code>removeCallbacks(tick)</code>.<br />
+        3. Activa modo avión, pulsa «Programar Backup», cierra la app y quita el modo avión: en Logcat (<code>tag:BACKUP</code>) verás ejecutarse el Worker al volver la red.
+      </div>
+      <ul class="task-list" data-checklist="4">
+        <li class="task-item"><input type="checkbox" /><span><code>Reloj implements DefaultLifecycleObserver</code> usa <code>Handler(Looper.getMainLooper())</code> y campo <code>tick</code>.</span></li>
+        <li class="task-item"><input type="checkbox" /><span><code>CalculoViewModel</code> usa <code>Hilos.FONDO.submit(...)</code>, <code>postValue()</code> y <code>tarea.cancel(true)</code> en <code>onCleared()</code>.</span></li>
+        <li class="task-item"><input type="checkbox" /><span><code>BackupWorker</code> se encola con <code>NetworkType.CONNECTED</code> y <code>ExistingWorkPolicy.KEEP</code>.</span></li>
+        <li class="task-item"><input type="checkbox" /><span>Verificado en Logcat que el reloj se detiene en <code>onStop()</code> y el Worker corre tras recuperar red.</span></li>
+      </ul>
+      <div class="act-row">
+        <button class="btn hint-toggle" type="button">Ver pista</button>
+        <button class="btn primary sol-toggle" type="button">Ver solución completa</button>
+      </div>
+      <div class="hint-box">Pista: no olvides conectar el reloj al ciclo de vida en <code>MainActivity.onCreate()</code> con <code>getLifecycle().addObserver(reloj);</code>.</div>
+      <div class="sol-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;"><strong>Solución · Reloj.java (Handler + Lifecycle)</strong><button class="copy-mini" type="button">Copiar solución</button></div>
+        <pre>public class Reloj implements DefaultLifecycleObserver {
+    private final Handler principal = new Handler(Looper.getMainLooper());
+    private final MutableLiveData&lt;String&gt; hora = new MutableLiveData&lt;&gt;("");
+    private final Runnable tick = this::avanzar;
+
+    private void avanzar() {
+        hora.setValue(DateFormat.format("HH:mm:ss", System.currentTimeMillis()).toString());
+        principal.postDelayed(tick, 1000);
+    }
+    @Override public void onStart(@NonNull LifecycleOwner owner) { principal.post(tick); }
+    @Override public void onStop(@NonNull LifecycleOwner owner) { principal.removeCallbacks(tick); }
+    public LiveData&lt;String&gt; getHora() { return hora; }
+}</pre>
+      </div>
+    </article>
+
+    <!-- EX 22 -->
+    <article class="ex-card" data-ex="e22" data-lvl="5" data-top="room" data-xp="120">
+      <div class="ex-head">
+        <div>
+          <div class="chips"><span class="chip c-n5">N5 · Práctica Final · +120 XP</span><span class="chip c-topic">Room 2.8 + Migración + Bonus StateFlow</span><span class="chip c-topic">~35 min</span></div>
+          <h3 class="ex-title">E22 · Proyecto Final: Diario de Rutas (Room v1→v2 + Inspector + Bonus StateFlow)</h3>
+        </div>
+        <span class="ex-status">Pendiente</span>
+      </div>
+      <div class="studio-meta">
+        <div class="studio-pill"><strong>Proyecto</strong><code>RutasRoomLab</code> · Room 2.8.5 (<code>annotationProcessor</code>)</div>
+        <div class="studio-pill"><strong>Capas</strong><code>Ruta</code> → <code>RutaDao</code> → <code>BaseDatos</code> → <code>RutasRepositorio</code> → <code>RutasViewModel</code> → <code>Pantallas.kt</code></div>
+        <div class="studio-pill"><strong>Meta observable</strong>Cerrar del todo la app y que sigan tus rutas; migrar v1→v2 sin perder filas</div>
+      </div>
+      <p class="ex-prompt">El examen práctico completo en un solo proyecto. Primero hazlo funcionar en <strong>v1</strong>, luego ciérrala del todo para comprobar persistencia real, y por último ejecuta la <strong>migración a v2</strong>.</p>
+      <div class="ide-box">
+        <div class="ide-bar"><span>Dependencias · app/build.gradle.kts</span><button class="copy-mini" type="button">Copiar dependencias</button></div>
+        <pre class="starter-pre">dependencies {
+    implementation("androidx.compose.runtime:runtime-livedata")
+    implementation("androidx.room:room-runtime:2.8.5")
+    annotationProcessor("androidx.room:room-compiler:2.8.5")
+    // Para el bonus StateFlow en Compose:
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
+}</pre>
+      </div>
+      <div class="verify-box">
+        <strong>Cómo comprobarlo en Android Studio:</strong><br />
+        1. Inserta 2 rutas, abre <em>View → Tool Windows → App Inspection → Database Inspector</em> y marca <strong>Live updates</strong>.<br />
+        2. <strong>Cierra completamente la app</strong> (desliza en recientes) y vuelve a abrirla: las 2 rutas deben aparecer.<br />
+        3. Añade <code>desnivel</code> + sube a <code>version = 2</code> + <code>addMigrations(DE_1_A_2)</code> y reinstala SIN borrar almacenamiento: las 2 rutas antiguas deben seguir ahí con <code>desnivel = 0</code>.
+      </div>
+      <ul class="task-list" data-checklist="5">
+        <li class="task-item"><input type="checkbox" /><span><strong>Fase 1 (Room v1):</strong> <code>Ruta</code>, <code>RutaDao</code>, singleton <code>BaseDatos</code> con <code>getApplicationContext()</code> y <code>RutasRepositorio</code> usando <code>Hilos.FONDO</code>.</span></li>
+        <li class="task-item"><input type="checkbox" /><span><strong>Fase 2 (UI reactiva):</strong> <code>RutasViewModel</code> sin <code>setValue()</code> + <code>LazyColumn</code> con <code>items(rutas, key = { it.id })</code> + botón borrar en cada fila.</span></li>
+        <li class="task-item"><input type="checkbox" /><span><strong>Fase 3 (Inspector):</strong> comprobado en <em>Database Inspector (Live updates)</em> que insertar/borrar cambia la tabla en directo y sobrevive al cierre total.</span></li>
+        <li class="task-item"><input type="checkbox" /><span><strong>Fase 4 (Migración v1 → v2):</strong> añadido campo <code>desnivel</code> + <code>Migration(1, 2)</code> conservando las filas antiguas.</span></li>
+        <li class="task-item"><input type="checkbox" /><span><strong>Fase 5 (Bonus Kotlin StateFlow):</strong> crea un segundo ViewModel en Kotlin (<code>FiltroUiState</code> + <code>MutableStateFlow</code> + <code>collectAsStateWithLifecycle()</code>) para filtrar rutas por km mínimos.</span></li>
+      </ul>
+      <div class="act-row">
+        <button class="btn hint-toggle" type="button">Ver pista de migración</button>
+        <button class="btn primary sol-toggle" type="button">Ver solución clave</button>
+      </div>
+      <div class="hint-box">Pista: si borras la tabla durante pruebas y quieres empezar de cero desde la terminal, usa <code>adb shell pm clear com.example.rutasroomlab</code>.</div>
+      <div class="sol-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;"><strong>Solución clave · Repositorio + Bonus StateFlow</strong><button class="copy-mini" type="button">Copiar solución</button></div>
+        <pre>// RutasRepositorio.java
+public class RutasRepositorio {
+    private final RutaDao dao;
+    public RutasRepositorio(Context c) { dao = BaseDatos.get(c).rutas(); }
+    public LiveData&lt;List&lt;Ruta&gt;&gt; todas() { return dao.todas(); }
+    public void guardar(Ruta r) { Hilos.FONDO.execute(() -&gt; dao.insertar(r)); }
+    public void borrar(Ruta r)  { Hilos.FONDO.execute(() -&gt; dao.borrar(r)); }
+}
+
+// Bonus Kotlin · Filtro con StateFlow
+class FiltroViewModel : ViewModel() {
+    private val _kmMin = MutableStateFlow(0.0)
+    val kmMin: StateFlow&lt;Double&gt; = _kmMin.asStateFlow()
+    fun cambiarMinimo(km: Double) { _kmMin.value = km }
+}</pre>
+      </div>
+    </article>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const KEY = 'pmdm_dojo_v1';
+      const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || { solved: {}, theme: 'dark' }; } catch { return { solved: {}, theme: 'dark' }; } };
+      const save = (s) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {} };
+      const state = load();
+
+      // Toast
+      const toastEl = document.getElementById('toast');
+      let tmr = null;
+      const toast = (m) => { toastEl.textContent = m; toastEl.classList.add('show'); clearTimeout(tmr); tmr = setTimeout(() => toastEl.classList.remove('show'), 2200); };
+
+      // Theme
+      document.documentElement.setAttribute('data-theme', state.theme || 'dark');
+      const themeBtn = document.getElementById('btn-theme');
+      const syncTheme = () => { themeBtn.textContent = document.documentElement.getAttribute('data-theme') === 'light' ? 'Oscuro' : 'Claro'; };
+      syncTheme();
+      themeBtn.addEventListener('click', () => {
+        const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        state.theme = next; save(state); syncTheme();
+      });
+
+      // Sprint 10:00
+      const pomoBtn = document.getElementById('btn-pomo');
+      let secs = 600, pInt = null;
+      const drawPomo = () => { pomoBtn.textContent = `${String(Math.floor(secs/60)).padStart(2,'0')}:${String(secs%60).padStart(2,'0')}`; };
+      pomoBtn.addEventListener('click', () => {
+        if (pInt) { clearInterval(pInt); pInt = null; pomoBtn.classList.remove('running'); }
+        else {
+          if (secs <= 0) secs = 600;
+          pomoBtn.classList.add('running');
+          pInt = setInterval(() => {
+            secs--; drawPomo();
+            if (secs <= 0) { clearInterval(pInt); pInt = null; pomoBtn.classList.remove('running'); pomoBtn.textContent = 'Descanso'; toast('¡Sprint terminado!'); }
+          }, 1000);
+        }
+      });
+      pomoBtn.addEventListener('dblclick', () => { clearInterval(pInt); pInt = null; secs = 600; pomoBtn.classList.remove('running'); drawPomo(); });
+
+      // Progress & XP
+      const cards = Array.from(document.querySelectorAll('.ex-card'));
+      function syncProgress() {
+        let count = 0, xp = 0;
+        cards.forEach(c => {
+          const id = c.dataset.ex;
+          const ok = Boolean(state.solved[id]);
+          c.classList.toggle('solved', ok);
+          const st = c.querySelector('.ex-status');
+          if (st) st.textContent = ok ? `✓ Resuelto (+${c.dataset.xp} XP)` : 'Pendiente';
+          if (ok) { count++; xp += Number(c.dataset.xp || 0); }
+        });
+        document.getElementById('st-done').textContent = `${count} / ${cards.length}`;
+        document.getElementById('st-xp').textContent = `${xp} XP`;
+        document.getElementById('prog-fill').style.width = Math.round((count / cards.length) * 100) + '%';
+      }
+      function markSolved(card) {
+        const id = card.dataset.ex;
+        if (!state.solved[id]) {
+          state.solved[id] = true;
+          save(state);
+          toast(`+${card.dataset.xp} XP · ¡Ejercicio superado!`);
+        }
+        syncProgress();
+      }
+      syncProgress();
+
+      // Filters (Level + Topic)
+      let curLvl = 'all', curTop = 'all';
+      const seps = Array.from(document.querySelectorAll('.level-sep'));
+      function applyFilters() {
+        cards.forEach(c => {
+          const okL = curLvl === 'all' || c.dataset.lvl === curLvl;
+          const okT = curTop === 'all' || c.dataset.top === curTop;
+          c.classList.toggle('hidden', !(okL && okT));
+        });
+        seps.forEach(s => {
+          const lvl = s.dataset.sep;
+          const anyVis = cards.some(c => c.dataset.lvl === lvl && !c.classList.contains('hidden'));
+          s.style.display = anyVis ? '' : 'none';
+        });
+      }
+      document.querySelectorAll('#f-level .f-btn').forEach(b => b.addEventListener('click', () => {
+        curLvl = b.dataset.lvl;
+        document.querySelectorAll('#f-level .f-btn').forEach(x => x.classList.toggle('active', x === b));
+        applyFilters();
+      }));
+      document.querySelectorAll('#f-topic .f-btn').forEach(b => b.addEventListener('click', () => {
+        curTop = b.dataset.top;
+        document.querySelectorAll('#f-topic .f-btn').forEach(x => x.classList.toggle('active', x === b));
+        applyFilters();
+      }));
+
+      // Hints & Solutions toggles
+      document.querySelectorAll('.hint-toggle').forEach(b => b.addEventListener('click', () => {
+        const box = b.closest('.ex-card').querySelector('.hint-box');
+        if (box) box.classList.toggle('show');
+      }));
+      document.querySelectorAll('.sol-toggle').forEach(b => b.addEventListener('click', () => {
+        const box = b.closest('.ex-card').querySelector('.sol-box');
+        if (box) {
+          box.classList.toggle('show');
+          b.textContent = box.classList.contains('show') ? 'Ocultar solución' : 'Ver solución de referencia';
+        }
+      }));
+
+      // TYPE 1: Click-a-line Bug Hunt
+      document.querySelectorAll('.code-lines').forEach(group => {
+        const card = group.closest('.ex-card');
+        const bugIdx = Number(group.dataset.bug);
+        const lines = Array.from(group.querySelectorAll('.code-line'));
+        const fb = card.querySelector('.fb-box');
+        lines.forEach(ln => ln.addEventListener('click', () => {
+          const i = Number(ln.dataset.i);
+          lines.forEach(l => l.classList.remove('hit-ok', 'hit-bad'));
+          fb.className = 'fb-box show';
+          if (i === bugIdx) {
+            ln.classList.add('hit-ok');
+            fb.classList.add('ok');
+            fb.innerHTML = '<strong>¡Acertaste!</strong> ' + group.dataset.okMsg;
+            markSolved(card);
+          } else {
+            ln.classList.add('hit-bad');
+            fb.classList.add('bad');
+            fb.innerHTML = '<strong>Casi:</strong> ' + group.dataset.badMsg;
+          }
+        }));
+        const rst = card.querySelector('.ex-reset');
+        if (rst) rst.addEventListener('click', () => {
+          lines.forEach(l => l.classList.remove('hit-ok', 'hit-bad'));
+          fb.className = 'fb-box'; fb.innerHTML = '';
+        });
+      });
+
+      // TYPE 2: Fill-in-the-Blanks
+      document.querySelectorAll('.fill-check').forEach(btn => {
+        const card = btn.closest('.ex-card');
+        const sels = Array.from(card.querySelectorAll('.blank-sel'));
+        const fb = card.querySelector('.fb-box');
+        btn.addEventListener('click', () => {
+          let good = 0;
+          sels.forEach(s => {
+            s.classList.remove('ok', 'bad');
+            if (s.value === s.dataset.ans) { s.classList.add('ok'); good++; }
+            else { s.classList.add('bad'); }
+          });
+          fb.className = 'fb-box show';
+          if (good === sels.length) {
+            fb.classList.add('ok');
+            fb.innerHTML = '<strong>¡Perfecto!</strong> ' + (fb.dataset.okMsg || 'Todos los huecos correctos.');
+            markSolved(card);
+          } else {
+            fb.classList.add('bad');
+            fb.innerHTML = `<strong>${good} de ${sels.length} correctos.</strong> Revisa los huecos marcados en rojo (puedes pulsar «Ver pista»).`;
+          }
+        });
+        const rst = card.querySelector('.ex-reset');
+        if (rst) rst.addEventListener('click', () => {
+          sels.forEach(s => { s.value = ''; s.classList.remove('ok', 'bad'); });
+          fb.className = 'fb-box'; fb.innerHTML = '';
+        });
+      });
+
+      // TYPE 3: Sequence Builder
+      document.querySelectorAll('.seq-wrap').forEach(wrap => {
+        const card = wrap.closest('.ex-card');
+        const poolBtns = Array.from(wrap.querySelectorAll('.seq-pool .seq-chip'));
+        const target = wrap.querySelector('.seq-target');
+        const fb = card.querySelector('.fb-box');
+        const expected = wrap.dataset.order.split(',');
+        let picked = [];
+
+        function renderTarget() {
+          if (!picked.length) {
+            target.innerHTML = '<span style="font-size:0.78rem;color:var(--text-muted);font-family:var(--font-mono);">Pulsa los bloques en orden...</span>';
+            return;
+          }
+          target.innerHTML = picked.map((v, idx) =>
+            `<button class="seq-chip placed" type="button" data-rm="${idx}">${idx + 1}. ${v}</button>`
+          ).join('');
+          target.querySelectorAll('[data-rm]').forEach(b => b.addEventListener('click', () => {
+            const val = picked.splice(Number(b.dataset.rm), 1)[0];
+            const orig = poolBtns.find(p => p.dataset.v === val);
+            if (orig) orig.classList.remove('used');
+            renderTarget();
+          }));
+        }
+
+        poolBtns.forEach(b => b.addEventListener('click', () => {
+          b.classList.add('used');
+          picked.push(b.dataset.v);
+          renderTarget();
+        }));
+
+        card.querySelector('.seq-check').addEventListener('click', () => {
+          fb.className = 'fb-box show';
+          if (picked.length !== expected.length) {
+            fb.classList.add('bad');
+            fb.innerHTML = `<strong>Faltan bloques:</strong> coloca los ${expected.length} pasos antes de comprobar.`;
+            return;
+          }
+          let allOk = true;
+          const placed = Array.from(target.querySelectorAll('.seq-chip'));
+          picked.forEach((v, idx) => {
+            if (v === expected[idx]) placed[idx].classList.add('ok');
+            else { placed[idx].classList.add('bad'); allOk = false; }
+          });
+          if (allOk) {
+            fb.classList.add('ok');
+            fb.innerHTML = '<strong>¡Orden exacto!</strong> ' + wrap.dataset.okMsg;
+            markSolved(card);
+          } else {
+            fb.classList.add('bad');
+            fb.innerHTML = '<strong>Hay pasos fuera de sitio:</strong> toca cualquier bloque rojo para sacarlo y reordenarlo.';
+          }
+        });
+
+        card.querySelector('.ex-reset').addEventListener('click', () => {
+          picked = [];
+          poolBtns.forEach(p => p.classList.remove('used'));
+          fb.className = 'fb-box'; fb.innerHTML = '';
+          renderTarget();
+        });
+      });
+
+      // TYPE 4: Level 3 Scenario Diagnostic
+      document.querySelectorAll('.opts').forEach(box => {
+        const card = box.closest('.ex-card');
+        const ans = Number(box.dataset.ans);
+        const btns = Array.from(box.querySelectorAll('.opt-btn'));
+        const fb = card.querySelector('.fb-box');
+        btns.forEach(b => b.addEventListener('click', () => {
+          const i = Number(b.dataset.i);
+          btns.forEach(x => { x.classList.remove('ok', 'bad'); x.disabled = true; });
+          fb.className = 'fb-box show';
+          if (i === ans) {
+            b.classList.add('ok');
+            fb.classList.add('ok');
+            fb.innerHTML = '<strong>¡Diagnóstico perfecto!</strong> ' + box.dataset.okMsg;
+            markSolved(card);
+          } else {
+            b.classList.add('bad');
+            btns[ans].classList.add('ok');
+            fb.classList.add('bad');
+            fb.innerHTML = '<strong>No exactamente:</strong> ' + box.dataset.okMsg;
+          }
+        }));
+        card.querySelector('.ex-reset').addEventListener('click', () => {
+          btns.forEach(x => { x.disabled = false; x.classList.remove('ok', 'bad'); });
+          fb.className = 'fb-box'; fb.innerHTML = '';
+        });
+      });
+
+      // Copy starter/solution buttons
+      document.querySelectorAll('.copy-mini').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const container = btn.closest('.ide-box, .sol-box');
+          const pre = container ? container.querySelector('pre') : null;
+          if (!pre) return;
+          if (navigator.clipboard) navigator.clipboard.writeText(pre.textContent).catch(() => {});
+          const old = btn.textContent;
+          btn.textContent = '¡Copiado!';
+          setTimeout(() => { btn.textContent = old; }, 1400);
+        });
+      });
+
+      // TYPE 5: Level 4 & 5 Guided Checklists
+      document.querySelectorAll('.task-list').forEach(list => {
+        const card = list.closest('.ex-card');
+        const items = Array.from(list.querySelectorAll('.task-item'));
+        items.forEach(li => {
+          const chk = li.querySelector('input');
+          li.addEventListener('click', (e) => {
+            if (e.target !== chk) chk.checked = !chk.checked;
+            li.classList.toggle('checked', chk.checked);
+            if (items.every(x => x.querySelector('input').checked)) markSolved(card);
+          });
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

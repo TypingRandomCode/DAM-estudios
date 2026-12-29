@@ -1,0 +1,321 @@
+/* =========================================================================
+   CUADERNO DAM2 — CAPA NEO-BRUTALISTA UNIFICADA PARA TODAS LAS LECCIONES
+   Sincroniza las 3 paletas (ÁCIDO, EDITORIAL, DARK) con index.html y asignatura.html
+   ========================================================================= */
+
+:root,
+html[data-dam2-theme="acid"] {
+  --nb-bg: #f3efe4;
+  --nb-dot: rgba(17, 17, 17, 0.11);
+  --nb-surface: #ffffff;
+  --nb-surface-alt: #fbf9f3;
+  --nb-ink: #111111;
+  --nb-muted: #3a3a40;
+  --nb-border: #111111;
+  --nb-accent: #c6ff00;
+  --nb-accent-ink: #111111;
+  --nb-accent-2: #ff4d1c;
+  --nb-accent-2-ink: #ffffff;
+  --nb-accent-3: #ffd60a;
+  --nb-accent-4: #a78bfa;
+  --nb-accent-5: #2dd4bf;
+  --nb-shadow-sm: 4px 4px 0 #111111;
+  --nb-shadow-md: 6px 6px 0 #111111;
+  --nb-shadow-lg: 9px 9px 0 #111111;
+
+  /* Mapeo a variables internas de las guías interactivas */
+  --bg: #f3efe4 !important;
+  --bg-dots: rgba(17, 17, 17, 0.11) !important;
+  --bg-rail: #ffffff !important;
+  --bg-topbar: #ffffff !important;
+  --bg-card: #ffffff !important;
+  --bg-card-solid: #ffffff !important;
+  --bg-card-hover: #fbf9f3 !important;
+  --bg-hover: #fbf9f3 !important;
+  --bg-elevated: #fbf9f3 !important;
+  --bg-code: #111114 !important;
+  --bg-code-bar: #1c1c22 !important;
+  --bg-inline: rgba(198, 255, 0, 0.42) !important;
+  --border: #111111 !important;
+  --border-strong: #111111 !important;
+
+  --text: #111111 !important;
+  --text-soft: #27272a !important;
+  --text-muted: #4b4b54 !important;
+
+  --accent: #15803d !important;
+  --accent-soft: #e9ff99 !important;
+  --accent-border: #111111 !important;
+  --accent-glow: rgba(198, 255, 0, 0.45) !important;
+
+  --java: #b45309 !important;
+  --java-soft: #fef08a !important;
+  --java-border: #111111 !important;
+
+  --kotlin: #6d28d9 !important;
+  --kotlin-soft: #ede9fe !important;
+  --kotlin-border: #111111 !important;
+
+  --bridge: #0369a1 !important;
+  --bridge-soft: #ccfbf1 !important;
+  --bridge-border: #111111 !important;
+
+  --danger: #dc2626 !important;
+  --danger-soft: #fee2e2 !important;
+  --danger-border: #111111 !important;
+
+  --font-sans: 'Space Grotesk', system-ui, sans-serif !important;
+  --font-mono: 'JetBrains Mono', 'Space Mono', monospace !important;
+  --radius-xl: 0px !important;
+  --radius-lg: 0px !important;
+  --radius-md: 0px !important;
+  --radius-sm: 0px !important;
+  --shadow: 6px 6px 0 #111111 !important;
+  --shadow-card: 6px 6px 0 #111111 !important;
+  --shadow-hover: 8px 8px 0 #111111 !important;
+}
+
+html[data-dam2-theme="editorial"] {
+  --nb-bg: #f8f5ee;
+  --nb-dot: rgba(17, 17, 17, 0.09);
+  --nb-surface: #ffffff;
+  --nb-surface-alt: #fffdf8;
+  --nb-accent: #f5c518;
+  --nb-accent-2: #e63b2e;
+  --nb-accent-3: #10b981;
+  --nb-accent-4: #fb923c;
+  --nb-accent-5: #f472b6;
+  --bg: #f8f5ee !important;
+  --bg-elevated: #fffdf8 !important;
+  --bg-inline: rgba(245, 197, 24, 0.38) !important;
+  --accent-soft: #fef3c7 !important;
+}
+
+html[data-dam2-theme="dark"] {
+  --nb-bg: #111113;
+  --nb-dot: rgba(255, 255, 255, 0.09);
+  --nb-surface: #1b1b1f;
+  --nb-surface-alt: #222228;
+  --nb-ink: #f7f7f7;
+  --nb-muted: #c4c4cc;
+  --nb-border: #ffffff;
+  --nb-accent: #d4ff00;
+  --nb-accent-ink: #111111;
+  --nb-accent-2: #ff5e5b;
+  --nb-accent-2-ink: #111111;
+  --nb-accent-3: #ffd60a;
+  --nb-accent-4: #c084fc;
+  --nb-accent-5: #2dd4bf;
+  --nb-shadow-sm: 4px 4px 0 #d4ff00;
+  --nb-shadow-md: 6px 6px 0 #d4ff00;
+  --nb-shadow-lg: 9px 9px 0 #ff5e5b;
+
+  --bg: #111113 !important;
+  --bg-dots: rgba(255, 255, 255, 0.09) !important;
+  --bg-rail: #141418 !important;
+  --bg-topbar: #141418 !important;
+  --bg-card: #1b1b1f !important;
+  --bg-card-solid: #1b1b1f !important;
+  --bg-card-hover: #24242b !important;
+  --bg-hover: #24242b !important;
+  --bg-elevated: #222228 !important;
+  --bg-code: #09090c !important;
+  --bg-code-bar: #15151a !important;
+  --bg-inline: rgba(212, 255, 0, 0.16) !important;
+  --border: #ffffff !important;
+  --border-strong: #ffffff !important;
+
+  --text: #f7f7f7 !important;
+  --text-soft: #d4d4d8 !important;
+  --text-muted: #a1a1aa !important;
+
+  --accent: #d4ff00 !important;
+  --accent-soft: rgba(212, 255, 0, 0.16) !important;
+  --accent-border: #d4ff00 !important;
+  --java: #ffd60a !important;
+  --java-soft: rgba(255, 214, 10, 0.16) !important;
+  --java-border: #ffd60a !important;
+  --kotlin: #c084fc !important;
+  --kotlin-soft: rgba(192, 132, 252, 0.18) !important;
+  --kotlin-border: #c084fc !important;
+  --bridge: #2dd4bf !important;
+  --bridge-soft: rgba(45, 212, 191, 0.16) !important;
+  --bridge-border: #2dd4bf !important;
+  --danger: #ff5e5b !important;
+  --danger-soft: rgba(255, 94, 91, 0.18) !important;
+  --danger-border: #ff5e5b !important;
+
+  --shadow: 6px 6px 0 #d4ff00 !important;
+  --shadow-card: 6px 6px 0 #d4ff00 !important;
+  --shadow-hover: 8px 8px 0 #ff5e5b !important;
+}
+
+/* Scrollbar oculta en toda la app */
+*, *::before, *::after { scrollbar-width: none !important; -ms-overflow-style: none !important; }
+*::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
+
+body {
+  background-color: var(--nb-bg) !important;
+  background-image: radial-gradient(var(--nb-dot) 1.35px, transparent 1.35px) !important;
+  background-size: 20px 20px !important;
+  background-attachment: scroll !important;
+  color: var(--nb-ink) !important;
+  font-family: 'Space Grotesk', system-ui, sans-serif !important;
+  overflow-x: clip;
+}
+
+/* Barra superior unificada Cuaderno DAM2 */
+.dam2-nb-bar {
+  position: sticky; top: 0; z-index: 120;
+  background: #111111; color: #ffffff;
+  border-bottom: 3px solid var(--nb-border);
+  padding: 0.52rem 1.15rem;
+  display: flex; align-items: center; justify-content: space-between; gap: 0.7rem; flex-wrap: wrap;
+  font-family: 'Space Mono', monospace;
+}
+.dam2-nb-left { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.dam2-nb-back {
+  display: inline-flex; align-items: center; gap: 0.35rem;
+  background: var(--nb-accent); color: var(--nb-accent-ink);
+  border: 2.5px solid #ffffff; box-shadow: 3px 3px 0 var(--nb-accent-2);
+  padding: 0.28rem 0.65rem; font-size: 0.71rem; font-weight: 800; text-decoration: none;
+  transition: transform 90ms ease;
+}
+.dam2-nb-back:hover { background: var(--nb-accent-2); color: var(--nb-accent-2-ink); transform: translate(-1px, -1px); }
+.dam2-nb-home {
+  display: inline-flex; align-items: center;
+  background: #23232a; color: #ffffff; border: 2px solid #ffffff;
+  padding: 0.28rem 0.58rem; font-size: 0.68rem; font-weight: 700; text-decoration: none;
+}
+.dam2-nb-home:hover { background: var(--nb-accent); color: #111111; }
+.dam2-nb-tag {
+  font-size: 0.68rem; font-weight: 700; color: var(--nb-accent);
+  border: 1.5px dashed #52525b; padding: 0.2rem 0.52rem;
+}
+.dam2-nb-themes {
+  display: flex; align-items: center; gap: 0.22rem;
+  background: #1b1b20; border: 2px solid #ffffff; padding: 0.14rem;
+}
+.dam2-nb-th {
+  background: transparent; color: #d4d4d8; border: 1.5px solid transparent;
+  padding: 0.18rem 0.44rem; font-family: 'Space Mono', monospace; font-size: 0.64rem; font-weight: 700; cursor: pointer;
+}
+.dam2-nb-th.active { background: var(--nb-accent); color: #111111; border-color: #111111; }
+
+/* Oculta el botón de tema viejo (2 modos) para usar las 3 paletas DAM2 */
+#btn-theme { display: none !important; }
+
+/* Tipografía y geometría Neo-Brutalista */
+h1, h2, .hero h1, .hero-panel h1, .chunk-title {
+  font-family: 'Archivo Black', 'Syne', sans-serif !important;
+  letter-spacing: -0.025em !important;
+}
+
+.topbar {
+  top: 46px !important;
+  background: var(--nb-surface) !important;
+  backdrop-filter: none !important;
+  border-bottom: 3px solid var(--nb-border) !important;
+}
+.rail {
+  top: 46px !important;
+  height: calc(100vh - 46px) !important;
+  background: var(--bg-rail) !important;
+  backdrop-filter: none !important;
+  border-right: 3px solid var(--nb-border) !important;
+}
+
+/* Heroes oscuros estilo asignatura.html */
+.hero, .hero-panel {
+  background: #111111 !important;
+  color: #ffffff !important;
+  border: 3px solid var(--nb-border) !important;
+  border-radius: 0 !important;
+  box-shadow: 9px 9px 0 var(--nb-accent) !important;
+}
+.hero h1, .hero-panel h1 { color: #ffffff !important; text-transform: uppercase; }
+.hero p, .hero-panel p { color: #d4d4d8 !important; }
+.hero .chip, .hero-panel .chip {
+  border-radius: 0 !important;
+  border: 2px solid #ffffff !important;
+  background: #1d1d24 !important;
+  color: var(--nb-accent) !important;
+}
+
+/* Bloques, tarjetas y tiles */
+.chunk, .bento-tile, .ex-card, .card, .sim-box, .quiz-box, .flash-face, .call, .callout, .cmp-card, .rule-card, .tip-box, .level-banner, .studio-card, .lab-card {
+  border-radius: 0 !important;
+  border: 3px solid var(--nb-border) !important;
+  box-shadow: var(--nb-shadow-md) !important;
+}
+.chunk, .bento-tile, .ex-card {
+  background: var(--nb-surface) !important;
+}
+.bento-tile:hover, .ex-card:hover {
+  transform: translate(-2px, -2px) !important;
+  box-shadow: var(--nb-shadow-lg) !important;
+}
+
+/* Chips, botones y pills */
+.chip, .pill-btn, .btn, .nav-item, .stat-pill, .tab-btn, .filter-btn, .opt-btn, .q-opt, .lc-node, .b-step, .kbd, .code-block, pre, .search-input, .search-box {
+  border-radius: 0 !important;
+}
+.btn, .pill-btn, .filter-btn, .tab-btn {
+  border: 2.5px solid var(--nb-border) !important;
+  box-shadow: 3px 3px 0 var(--nb-border) !important;
+  font-family: 'Space Mono', monospace !important;
+  font-weight: 700 !important;
+}
+.btn:hover, .pill-btn:hover, .filter-btn:hover, .tab-btn:hover {
+  background: var(--nb-accent) !important;
+  color: #111111 !important;
+  transform: translate(-1px, -1px) !important;
+}
+.btn.primary, .btn.active, .filter-btn.active, .tab-btn.active, .nav-item.active {
+  background: var(--nb-accent) !important;
+  color: #111111 !important;
+  border-color: var(--nb-border) !important;
+  box-shadow: 4px 4px 0 var(--nb-accent-2) !important;
+}
+.nav-item.active .nav-text, .nav-item.active .nav-stat, .nav-item.active .nav-badge {
+  color: #111111 !important;
+}
+.nav-item {
+  border: 2px solid transparent !important;
+}
+.nav-item:hover {
+  border-color: var(--nb-border) !important;
+  background: var(--nb-surface-alt) !important;
+}
+
+/* Bloques de código siempre oscuros y legibles */
+.code-block, pre, .phone-mock, .compose-stage, .arr-stage {
+  background: #111114 !important;
+  color: #f4f4f5 !important;
+  border: 3px solid var(--nb-border) !important;
+  box-shadow: 5px 5px 0 var(--nb-accent-2) !important;
+}
+.code-bar, .code-head {
+  background: #1c1c22 !important;
+  color: var(--nb-accent) !important;
+  border-bottom: 2px solid #3f3f46 !important;
+}
+code:not(pre code) {
+  background: var(--bg-inline) !important;
+  color: var(--nb-ink) !important;
+  border: 1.5px solid var(--nb-border) !important;
+  border-radius: 0 !important;
+  padding: 0.05rem 0.32rem !important;
+}
+
+/* Barra de progreso superior */
+.prog-line, .prog-track { height: 5px !important; background: #27272a !important; }
+.prog-line > div, .prog-fill {
+  background: linear-gradient(90deg, var(--nb-accent-2), var(--nb-accent)) !important;
+}
+
+@media (max-width: 640px) {
+  .dam2-nb-bar { padding: 0.45rem 0.8rem; }
+  .dam2-nb-tag { display: none; }
+  .topbar { top: 44px !important; }
+}
