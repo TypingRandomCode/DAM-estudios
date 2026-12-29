@@ -573,7 +573,8 @@
     .span-7 { grid-column: span 7; }
     .span-5 { grid-column: span 5; }
     .span-6 { grid-column: span 6; }
-    @media (max-width: 900px) { .span-7, .span-5, .span-6 { grid-column: span 12; } }
+    .span-12 { grid-column: span 12; }
+    @media (max-width: 900px) { .span-7, .span-5, .span-6, .span-12 { grid-column: span 12; } }
 
     .b-card.featured { background: var(--accent); color: var(--accent-ink); }
     .b-card.inverted { background: #141417; color: #ffffff; }
@@ -1028,7 +1029,7 @@
             <a class="btn-brutal purple" href="#aimlab">AIM LAB &amp; RADAR GEEK</a>
           </div>
           <div class="hero-stats">
-            <div class="stat-stamp"><strong>06</strong><span>ASIGNATURAS</span></div>
+            <div class="stat-stamp"><strong>05</strong><span>ASIGNATURAS</span></div>
             <div class="stat-stamp"><strong id="stat-upcoming">00</strong><span>PRÓXIMAS FECHAS</span></div>
             <div class="stat-stamp"><strong id="stat-aim-best">0</strong><span>RÉCORD AIM LAB</span></div>
           </div>
@@ -1095,7 +1096,7 @@
         <div class="arch-circuit">
           <div class="arch-wire-bg"><div class="arch-wire-fill" id="arch-wire-fill"></div></div>
           <div class="arch-nodes" id="arch-nodes">
-            <button class="arch-nbtn active" data-idx="0" type="button"><span>01 · MÓVIL (PMDM)</span><span>KT</span></button>
+            <button class="arch-nbtn active" data-idx="0" type="button"><span>01 · MÓVIL (KOTLIN)</span><span>KT</span></button>
             <button class="arch-nbtn" data-idx="1" type="button"><span>02 · DESKTOP (DI)</span><span>C#</span></button>
             <button class="arch-nbtn" data-idx="2" type="button"><span>03 · RED (PSP)</span><span>TCP</span></button>
             <button class="arch-nbtn" data-idx="3" type="button"><span>04 · DATOS (AD/SGE)</span><span>ORM</span></button>
@@ -1108,11 +1109,11 @@
               <div class="arch-info">
                 <div>
                   <span class="arch-kicker">CAPA 01 // MÓVIL ANDROID</span>
-                  <h3>PMDM: KOTLIN + JAVA + COMPOSE</h3>
-                  <p>Pantallas declarativas con Jetpack Compose conectadas a ViewModel en Java mediante StateFlow, hilos en fondo y Room 2.8.</p>
+                  <h3>KOTLIN: ANDROID + JAVA + COMPOSE</h3>
+                  <p>Pantallas declarativas con Jetpack Compose conectadas a ViewModel mediante StateFlow, hilos en segundo plano y persistencia con Room.</p>
                 </div>
                 <div class="arch-pills">
-                  <button class="arch-pill open-sub-btn" data-modal="pmdm" type="button">VER MÓDULO PMDM →</button>
+                  <button class="arch-pill open-sub-btn" data-modal="kotlin" type="button">VER MÓDULO KOTLIN →</button>
                 </div>
               </div>
               <pre class="arch-code">@Composable
@@ -1164,13 +1165,13 @@ fun PantallaRutas(vm: RutasViewModel) {
             <article class="arch-slide s4">
               <div class="arch-info">
                 <div>
-                  <span class="arch-kicker" style="background:var(--accent-2);color:#ffffff;">CAPA 04 // DATOS, ERP &amp; EMPRESA</span>
-                  <h3>AD + SGE + IPE2: SQL, ORM &amp; ODOO</h3>
-                  <p>Persistencia relacional segura con JDBC y Hibernate ORM / Jakarta Persistence, gestión empresarial Odoo y sostenibilidad.</p>
+                  <span class="arch-kicker" style="background:var(--accent-2);color:#ffffff;">CAPA 04 // DATOS &amp; ERP</span>
+                  <h3>ACCESO A DATOS &amp; SISTEMAS DE GESTIÓN</h3>
+                  <p>Persistencia relacional segura con JDBC y Hibernate ORM / Jakarta Persistence junto a módulos empresariales en Sistemas de Gestión (Odoo).</p>
                 </div>
                 <div class="arch-pills">
-                  <button class="arch-pill open-sub-btn" data-modal="ad" type="button">VER MÓDULO AD →</button>
-                  <button class="arch-pill open-sub-btn" data-modal="sge" type="button">VER MÓDULO SGE →</button>
+                  <button class="arch-pill open-sub-btn" data-modal="ad" type="button">VER ACCESO A DATOS →</button>
+                  <button class="arch-pill open-sub-btn" data-modal="sge" type="button">VER SISTEMAS DE GESTIÓN →</button>
                 </div>
               </div>
               <pre class="arch-code">@Entity @Table(name = "maratones")
@@ -1252,11 +1253,11 @@ public class Maraton {
 
         <div class="sub-toolbar">
           <div class="sub-filters" id="sub-filters">
-            <button class="sub-fbtn active" data-cat="all" type="button">TODAS (6)</button>
-            <button class="sub-fbtn" data-cat="mobile" type="button">MÓVIL</button>
+            <button class="sub-fbtn active" data-cat="all" type="button">TODAS (5)</button>
             <button class="sub-fbtn" data-cat="data" type="button">DATOS</button>
-            <button class="sub-fbtn" data-cat="desktop" type="button">DESKTOP</button>
-            <button class="sub-fbtn" data-cat="net" type="button">RED &amp; ERP</button>
+            <button class="sub-fbtn" data-cat="desktop" type="button">INTERFACES</button>
+            <button class="sub-fbtn" data-cat="net" type="button">PSP &amp; GESTIÓN</button>
+            <button class="sub-fbtn" data-cat="mobile" type="button">KOTLIN</button>
           </div>
           <div class="sub-global-prog">
             <span>TEMARIO COMPLETADO:</span>
@@ -1266,107 +1267,90 @@ public class Maraton {
         </div>
 
         <div class="bento-12" id="sub-bento">
-          <article class="b-card featured span-7" data-cat="mobile" data-reveal style="--d:0ms;">
+          <article class="b-card inverted span-7" data-cat="data" data-reveal style="--d:0ms;">
             <div>
-              <div class="b-top"><span class="b-badge">01 · PMDM · MÓVIL</span><span style="font-family:'Space Mono',monospace;font-size:0.73rem;font-weight:700;">KOTLIN + JAVA + COMPOSE</span></div>
-              <h3>ANDROID: DE CERO A STATEFLOW Y ROOM 2.8</h3>
-              <p>Marca los temas que ya dominas o prueba el orden de Modifiers en Jetpack Compose:</p>
-              <div class="topic-chips">
-                <button class="t-chip" data-tid="pmdm-1" type="button">[ ] UT2.1 Compose &amp; MVVM</button>
-                <button class="t-chip" data-tid="pmdm-2" type="button">[ ] UT2.2 Hilos Java</button>
-                <button class="t-chip" data-tid="pmdm-3" type="button">[ ] UT2.3 Room 2.8</button>
-                <button class="t-chip" data-tid="pmdm-4" type="button">[ ] StateFlow Visual</button>
-                <button class="t-chip" data-tid="pmdm-5" type="button">[ ] 22 Labs Studio</button>
-              </div>
-              <div class="mini-toy">
-                <div class="toy-row"><strong style="font-family:'Space Mono',monospace;font-size:0.72rem;">MINI-LAB COMPOSE: ORDEN DE MODIFIERS</strong><button class="toy-btn" id="mod-flip" type="button">INVERTIR ORDEN</button></div>
-                <div class="toy-code" id="mod-code">Modifier.padding(16.dp).background(Verde) → Fondo SOLO dentro del margen</div>
-              </div>
-            </div>
-            <div class="b-foot"><span>PRÓXIMAMENTE</span><button class="open-sub-btn" data-modal="pmdm" type="button">VER ESTADO PMDM →</button></div>
-          </article>
-
-          <article class="b-card inverted span-5" data-cat="data" data-reveal style="--d:90ms;">
-            <div>
-              <div class="b-top"><span class="b-badge">02 · AD · DATOS</span><span style="font-family:'Space Mono',monospace;font-size:0.72rem;color:#c6ff00;">SQL + ORM</span></div>
+              <div class="b-top"><span class="b-badge">01 · ACCESO A DATOS</span><span style="font-family:'Space Mono',monospace;font-size:0.72rem;color:#c6ff00;">SQL + JDBC + ORM</span></div>
               <h3>ACCESO A DATOS</h3>
-              <p>JDBC RA2, Hibernate ORM / Jakarta Persistence y tests nivel examen difícil.</p>
+              <p>Persistencia relacional en Java con JDBC, Hibernate ORM / Jakarta Persistence y manejo seguro de bases de datos.</p>
               <div class="topic-chips">
-                <button class="t-chip" data-tid="ad-1" type="button">[ ] RA2 JDBC</button>
-                <button class="t-chip" data-tid="ad-2" type="button">[ ] Test Difícil</button>
-                <button class="t-chip" data-tid="ad-3" type="button">[ ] UT3 Hibernate</button>
-                <button class="t-chip" data-tid="ad-4" type="button">[ ] Test Maratones</button>
+                <button class="t-chip" data-tid="ad-1" type="button">[ ] Ficheros &amp; JDBC</button>
+                <button class="t-chip" data-tid="ad-2" type="button">[ ] Hibernate ORM</button>
+                <button class="t-chip" data-tid="ad-3" type="button">[ ] Consultas &amp; Tests</button>
               </div>
               <div class="mini-toy">
                 <div class="toy-row"><strong style="font-family:'Space Mono',monospace;font-size:0.7rem;">CAMBIAR ENFOQUE</strong><button class="toy-btn" id="ad-flip" type="button">JDBC ↔ HIBERNATE</button></div>
                 <div class="toy-code" id="ad-code">PreparedStatement ps = cn.prepareStatement("SELECT * FROM rutas WHERE id=?");</div>
               </div>
             </div>
-            <div class="b-foot"><span>PRÓXIMAMENTE</span><button class="open-sub-btn" data-modal="ad" type="button">VER ESTADO AD →</button></div>
+            <div class="b-foot"><span>PRÓXIMAMENTE</span><button class="open-sub-btn" data-modal="ad" type="button">ABRIR ACCESO A DATOS →</button></div>
           </article>
 
-          <article class="b-card warm span-5" data-cat="desktop" data-reveal style="--d:60ms;">
+          <article class="b-card warm span-5" data-cat="desktop" data-reveal style="--d:80ms;">
             <div>
-              <div class="b-top"><span class="b-badge">03 · DI · DESKTOP</span><span style="font-family:'Space Mono',monospace;font-size:0.72rem;font-weight:700;">C# &amp; WPF</span></div>
-              <h3>INTERFACES</h3>
-              <p>Comparativa C# vs Java, XAML declarativo y tests de Data Binding por niveles.</p>
+              <div class="b-top"><span class="b-badge">02 · INTERFACES</span><span style="font-family:'Space Mono',monospace;font-size:0.72rem;font-weight:700;">C# &amp; WPF</span></div>
+              <h3>DESARROLLO DE INTERFACES</h3>
+              <p>Aplicaciones de escritorio modernas en C# y WPF, XAML declarativo y Data Binding reactivo.</p>
               <div class="topic-chips">
-                <button class="t-chip" data-tid="di-1" type="button">[ ] C# vs Java</button>
-                <button class="t-chip" data-tid="di-2" type="button">[ ] T4 Data Binding</button>
-                <button class="t-chip" data-tid="di-3" type="button">[ ] Test Niveles</button>
+                <button class="t-chip" data-tid="di-1" type="button">[ ] Fundamentos C#</button>
+                <button class="t-chip" data-tid="di-2" type="button">[ ] XAML &amp; WPF</button>
+                <button class="t-chip" data-tid="di-3" type="button">[ ] Data Binding</button>
               </div>
               <div class="mini-toy">
                 <div class="toy-row"><strong style="font-family:'Space Mono',monospace;font-size:0.7rem;">TRADUCTOR RÁPIDO</strong><button class="toy-btn" id="di-flip" type="button">JAVA → C#</button></div>
                 <div class="toy-code" id="di-code">Java: private String nombre; public String getNombre() { return nombre; }</div>
               </div>
             </div>
-            <div class="b-foot"><span>PRÓXIMAMENTE</span><button class="open-sub-btn" data-modal="di" type="button">VER ESTADO DI →</button></div>
+            <div class="b-foot"><span>PRÓXIMAMENTE</span><button class="open-sub-btn" data-modal="di" type="button">ABRIR INTERFACES →</button></div>
           </article>
 
-          <article class="b-card span-7" data-cat="net" data-reveal style="--d:140ms;">
+          <article class="b-card span-5" data-cat="net" data-reveal style="--d:60ms;">
             <div>
-              <div class="b-top"><span class="b-badge" style="background:var(--accent-4);color:#111111;">04 · PSP · RED &amp; HILOS</span><span style="font-family:'Space Mono',monospace;font-size:0.72rem;font-weight:700;">SOCKETS TCP</span></div>
-              <h3>SERVICIOS Y PROCESOS</h3>
-              <p>Sockets cliente-servidor en Java, hilos seguros con pools y Juego de Retos en red.</p>
+              <div class="b-top"><span class="b-badge" style="background:var(--accent-4);color:#111111;">03 · PSP</span><span style="font-family:'Space Mono',monospace;font-size:0.72rem;font-weight:700;">HILOS &amp; SOCKETS</span></div>
+              <h3>PSP</h3>
+              <p>Programación de servicios y procesos: concurrencia, hilos seguros con pools y sockets cliente-servidor TCP.</p>
               <div class="topic-chips">
-                <button class="t-chip" data-tid="psp-1" type="button">[ ] UT3 Sockets TCP</button>
-                <button class="t-chip" data-tid="psp-2" type="button">[ ] Hilos y Pools</button>
-                <button class="t-chip" data-tid="psp-3" type="button">[ ] Juego de Retos</button>
+                <button class="t-chip" data-tid="psp-1" type="button">[ ] Procesos e Hilos</button>
+                <button class="t-chip" data-tid="psp-2" type="button">[ ] Sockets TCP</button>
+                <button class="t-chip" data-tid="psp-3" type="button">[ ] Servicios en Red</button>
               </div>
               <div class="mini-toy">
                 <div class="toy-row"><strong style="font-family:'Space Mono',monospace;font-size:0.71rem;">SIMULADOR PING TCP :5000</strong><button class="toy-btn" id="tcp-send" type="button">ENVIAR PAQUETE →</button></div>
                 <div class="tcp-lane"><span>CLIENTE</span><div class="tcp-pkt" id="tcp-pkt"></div><span id="tcp-ack">SERVIDOR (IDLE)</span></div>
               </div>
             </div>
-            <div class="b-foot"><span>PRÓXIMAMENTE</span><button class="open-sub-btn" data-modal="psp" type="button">VER ESTADO PSP →</button></div>
+            <div class="b-foot"><span>PRÓXIMAMENTE</span><button class="open-sub-btn" data-modal="psp" type="button">ABRIR PSP →</button></div>
           </article>
 
-          <article class="b-card span-6" data-cat="net" data-reveal="left" style="--d:60ms;">
+          <article class="b-card featured span-7" data-cat="mobile" data-reveal style="--d:120ms;">
             <div>
-              <div class="b-top"><span class="b-badge" style="background:var(--accent-5);color:#111111;">05 · SGE · ODOO ERP</span><span style="font-family:'Space Mono',monospace;font-size:0.72rem;font-weight:700;">RA3 + RA4</span></div>
+              <div class="b-top"><span class="b-badge">04 · KOTLIN · MÓVIL</span><span style="font-family:'Space Mono',monospace;font-size:0.73rem;font-weight:700;">ANDROID + COMPOSE</span></div>
+              <h3>KOTLIN</h3>
+              <p>Desarrollo Android con Kotlin, interoperabilidad con Java, Jetpack Compose, StateFlow y persistencia con Room.</p>
+              <div class="topic-chips">
+                <button class="t-chip" data-tid="kotlin-1" type="button">[ ] Jetpack Compose &amp; MVVM</button>
+                <button class="t-chip" data-tid="kotlin-2" type="button">[ ] Hilos &amp; Corrutinas</button>
+                <button class="t-chip" data-tid="kotlin-3" type="button">[ ] StateFlow &amp; Room</button>
+              </div>
+              <div class="mini-toy">
+                <div class="toy-row"><strong style="font-family:'Space Mono',monospace;font-size:0.72rem;">MINI-LAB COMPOSE: ORDEN DE MODIFIERS</strong><button class="toy-btn" id="mod-flip" type="button">INVERTIR ORDEN</button></div>
+                <div class="toy-code" id="mod-code">Modifier.padding(16.dp).background(Verde) → Fondo SOLO dentro del margen</div>
+              </div>
+            </div>
+            <div class="b-foot"><span>PRÓXIMAMENTE</span><button class="open-sub-btn" data-modal="kotlin" type="button">ABRIR KOTLIN →</button></div>
+          </article>
+
+          <article class="b-card span-12" data-cat="net" data-reveal style="--d:80ms;">
+            <div>
+              <div class="b-top"><span class="b-badge" style="background:var(--accent-5);color:#111111;">05 · SISTEMAS DE GESTIÓN</span><span style="font-family:'Space Mono',monospace;font-size:0.72rem;font-weight:700;">ERP · ODOO</span></div>
               <h3>SISTEMAS DE GESTIÓN</h3>
-              <p>Almacén, Pedidos, CRM, Ausencias, Tienda Web Stripe y guion de defensa oral RA4.</p>
+              <p>Implantación y personalización de sistemas ERP empresariales (Odoo): inventario, CRM, ventas, módulos y defensa práctica.</p>
               <div class="topic-chips">
                 <button class="t-chip" data-tid="sge-1" type="button">[ ] Almacén &amp; CRM</button>
-                <button class="t-chip" data-tid="sge-2" type="button">[ ] Tienda Stripe</button>
-                <button class="t-chip" data-tid="sge-3" type="button">[ ] Defensa Oral RA4</button>
+                <button class="t-chip" data-tid="sge-2" type="button">[ ] Módulos &amp; Flujos ERP</button>
+                <button class="t-chip" data-tid="sge-3" type="button">[ ] Informes &amp; Defensa</button>
               </div>
             </div>
-            <div class="b-foot"><span>PRÓXIMAMENTE</span><button class="open-sub-btn" data-modal="sge" type="button">VER ESTADO SGE →</button></div>
-          </article>
-
-          <article class="b-card span-6" data-cat="desktop" data-reveal="right" style="--d:120ms;">
-            <div>
-              <div class="b-top"><span class="b-badge" style="background:var(--accent-2);color:var(--accent-2-ink);">06 · IPE2 &amp; SOSTENIBILIDAD</span><span style="font-family:'Space Mono',monospace;font-size:0.72rem;font-weight:700;">RA2 · RA3 · UD3</span></div>
-              <h3>EMPRESA Y SOSTENIBILIDAD</h3>
-              <p>Competencias personales, iniciativa emprendedora y software sostenible.</p>
-              <div class="topic-chips">
-                <button class="t-chip" data-tid="ipe-1" type="button">[ ] RA2 Personales</button>
-                <button class="t-chip" data-tid="ipe-2" type="button">[ ] RA3 Emprendimiento</button>
-                <button class="t-chip" data-tid="ipe-3" type="button">[ ] UD3 Sostenibilidad</button>
-              </div>
-            </div>
-            <div class="b-foot"><span>PRÓXIMAMENTE</span><button class="open-sub-btn" data-modal="ipe" type="button">VER ESTADO IPE2 →</button></div>
+            <div class="b-foot"><span>PRÓXIMAMENTE</span><button class="open-sub-btn" data-modal="sge" type="button">ABRIR SISTEMAS DE GESTIÓN →</button></div>
           </article>
         </div>
       </div>
@@ -1379,7 +1363,7 @@ public class Maraton {
           <div>
             <div class="cd-meta">
               <span class="cd-pill" id="cd-type">PRÓXIMO EXAMEN</span>
-              <span class="cd-pill sub" id="cd-sub">PMDM</span>
+              <span class="cd-pill sub" id="cd-sub">DAM2</span>
               <span style="font-family:'Space Mono',monospace;font-size:0.72rem;color:#d4d4d8;font-weight:700;" id="cd-date">---</span>
             </div>
             <h2 class="cd-title" id="cd-title">Cargando próxima fecha de clase...</h2>
@@ -1616,11 +1600,11 @@ public class Maraton {
           </div>
           <div class="term-out" id="term-out">
             <div class="t-line hi">[DAM2 SHELL v2.6] Bienvenido al cierre interactivo del cuaderno.</div>
-            <div class="t-line ok">Escribe <strong>help</strong> para ver comandos, <strong>open pmdm</strong> para abrir apuntes, o prueba el Easter Egg <strong>matrix</strong>.</div>
+            <div class="t-line ok">Escribe <strong>help</strong> para ver comandos, <strong>open kotlin</strong> para abrir apuntes, o prueba el Easter Egg <strong>matrix</strong>.</div>
           </div>
           <div class="term-prompt">
             <span class="term-ps">dam2@shell:~$</span>
-            <input class="term-in" id="term-in" type="text" placeholder="escribe help, ls, open pmdm, examen, matrix..." autocomplete="off" />
+            <input class="term-in" id="term-in" type="text" placeholder="escribe help, ls, open kotlin, examen, matrix..." autocomplete="off" />
           </div>
         </div>
 
@@ -1632,7 +1616,7 @@ public class Maraton {
           <div class="cmd-chips" id="cmd-chips">
             <button class="cmd-chip" data-cmd="help" type="button">help</button>
             <button class="cmd-chip" data-cmd="ls" type="button">ls</button>
-            <button class="cmd-chip" data-cmd="open pmdm" type="button">open pmdm</button>
+            <button class="cmd-chip" data-cmd="open kotlin" type="button">open kotlin</button>
             <button class="cmd-chip" data-cmd="examen" type="button">examen</button>
             <button class="cmd-chip" data-cmd="whoami" type="button">whoami</button>
             <button class="cmd-chip" data-cmd="theme" type="button">theme</button>
@@ -1640,7 +1624,7 @@ public class Maraton {
             <button class="cmd-chip" data-cmd="clear" type="button">clear</button>
           </div>
           <div style="font-family:'Space Mono',monospace;font-size:0.7rem;color:#a1a1aa;">
-            TIP: Escribe el nombre de cualquier asignatura (<code>pmdm</code>, <code>ad</code>, <code>di</code>, <code>psp</code>, <code>sge</code>, <code>ipe</code>) para abrir sus archivos.
+            TIP: Escribe el nombre de cualquier asignatura (<code>ad</code>, <code>di</code>, <code>psp</code>, <code>kotlin</code>, <code>sge</code>) para abrir sus archivos.
           </div>
         </aside>
       </div>
@@ -1922,12 +1906,11 @@ public class Maraton {
       });
 
       const subResources = {
-        pmdm: { tag: '01 · PMDM', title: 'Android: Java + Kotlin + Compose', desc: 'Espacio reservado para los apuntes y ejercicios de esta asignatura.', items: [] },
-        ad:   { tag: '02 · AD', title: 'Acceso a Datos (JDBC & Hibernate)', desc: 'Espacio reservado para las guías y tests de esta asignatura.', items: [] },
-        di:   { tag: '03 · DI', title: 'Desarrollo de Interfaces (C# & WPF)', desc: 'Espacio reservado para el temario y prácticas de esta asignatura.', items: [] },
-        psp:  { tag: '04 · PSP', title: 'Servicios y Procesos (TCP & Hilos)', desc: 'Espacio reservado para las prácticas de red y concurrencia.', items: [] },
-        sge:  { tag: '05 · SGE', title: 'Sistemas de Gestión (Odoo ERP)', desc: 'Espacio reservado para informes y defensa oral de Odoo.', items: [] },
-        ipe:  { tag: '06 · IPE2', title: 'IPE2 y Sostenibilidad Aplicada', desc: 'Espacio reservado para guías y resúmenes interactivos.', items: [] }
+        ad:     { tag: '01 · AD', title: 'Acceso a Datos', desc: 'Espacio reservado para los apuntes, guías y tests de Acceso a Datos.', items: [] },
+        di:     { tag: '02 · DI', title: 'Desarrollo de Interfaces', desc: 'Espacio reservado para el temario y prácticas de Desarrollo de Interfaces.', items: [] },
+        psp:    { tag: '03 · PSP', title: 'PSP (Servicios y Procesos)', desc: 'Espacio reservado para las prácticas y teoría de PSP.', items: [] },
+        kotlin: { tag: '04 · KOTLIN', title: 'Kotlin (Android & Compose)', desc: 'Espacio reservado para los apuntes, esquemas y ejercicios de Kotlin.', items: [] },
+        sge:    { tag: '05 · SGE', title: 'Sistemas de Gestión', desc: 'Espacio reservado para los apuntes y prácticas de Sistemas de Gestión.', items: [] }
       };
       const subModal = document.getElementById('sub-modal');
       function openSubModal(key) {
@@ -1947,7 +1930,13 @@ public class Maraton {
       window.addEventListener('keydown', e => { if (e.key === 'Escape' && subModal.classList.contains('open')) subModal.classList.remove('open'); });
 
       // ===== 5B. CUENTA ATRÁS EN VIVO CONECTADA AL TEMARIO =====
-      const subToKey = { PMDM: 'pmdm', AD: 'ad', DI: 'di', PSP: 'psp', SGE: 'sge', IPE2: 'ipe' };
+      const subToKey = {
+        AD: 'ad', 'ACCESO A DATOS': 'ad',
+        DI: 'di', 'DESARROLLO DE INTERFACES': 'di', INTERFACES: 'di',
+        PSP: 'psp',
+        KOTLIN: 'kotlin',
+        SGE: 'sge', 'SISTEMAS DE GESTIÓN': 'sge', 'SISTEMAS DE GESTION': 'sge'
+      };
       let nextEvTarget = null, nextEvSubKey = null;
 
       function syncCountdown() {
@@ -1975,7 +1964,7 @@ public class Maraton {
         // Set target deadline at 09:00 local time on the exam/delivery date
         nextEvTarget = new Date(parts[0], parts[1] - 1, parts[2], 9, 0, 0);
         if (nextEvTarget <= now) nextEvTarget = new Date(parts[0], parts[1] - 1, parts[2], 23, 59, 59);
-        nextEvSubKey = subToKey[ev.sub] || 'pmdm';
+        nextEvSubKey = subToKey[(ev.sub || '').toUpperCase()] || 'kotlin';
         const res = subResources[nextEvSubKey];
 
         document.getElementById('cd-type').textContent = 'PRÓXIMO · ' + (typeLabel[ev.type] || 'EVENTO');
@@ -2534,7 +2523,7 @@ public class Maraton {
         { m: 12, d: 10, y: 1993, tag: 'VIDEOJUEGOS', t: 'Se lanza DOOM de id Software', desc: 'Revolucionó los FPS, los motores 3D en tiempo real, el multijugador en red y el modding comunitario.' },
         { m: 12, d: 3,  y: 1994, tag: 'VIDEOJUEGOS', t: 'Lanzamiento original de PlayStation en Japón', desc: 'Sony entró al mercado de consolas con gráficos 3D en CD-ROM y cambió la industria del videojuego para siempre.' },
         { m: 11, d: 18, y: 2011, tag: 'VIDEOJUEGOS', t: 'Sale Minecraft 1.0 (programado en Java)', desc: 'La prueba definitiva de que con Java se puede construir el videojuego más vendido de toda la historia.' },
-        { m: 9,  d: 23, y: 2008, tag: 'MÓVIL · DAM', t: 'Se presenta el HTC Dream, primer móvil con Android', desc: 'Arranca la plataforma Android que hoy programamos en PMDM con Kotlin, Jetpack Compose y Room.' },
+        { m: 9,  d: 23, y: 2008, tag: 'MÓVIL · DAM', t: 'Se presenta el HTC Dream, primer móvil con Android', desc: 'Arranca la plataforma Android que hoy programamos en Kotlin con Jetpack Compose y Room.' },
         { m: 6,  d: 12, y: 2017, tag: 'IA & CÓDIGO', t: 'Se publica el paper "Attention Is All You Need"', desc: 'Nace la arquitectura Transformer que dio origen a todos los modelos modernos de Inteligencia Artificial generativa.' },
         { m: 2,  d: 15, y: 2016, tag: 'LENGUAJES', t: 'JetBrains lanza Kotlin 1.0 oficial', desc: 'El lenguaje pragmático 100% interoperable con Java que Google acabó adoptando como lenguaje principal de Android.' },
         { m: 5,  d: 23, y: 1995, tag: 'LENGUAJES', t: 'Sun Microsystems anuncia Java 1.0', desc: '"Write once, run anywhere": la base de la JVM que atraviesa casi todo el ciclo de DAM.' },
@@ -3100,9 +3089,9 @@ public class Maraton {
         tPrint('cmd', 'dam2@shell:~$ ' + raw);
 
         if (c === 'help') {
-          tPrint('hi', 'Comandos: ls | open <pmdm|ad|di|psp|sge|ipe> | examen | aim | theme | whoami | matrix | clear');
+          tPrint('hi', 'Comandos: ls | open <ad|di|psp|kotlin|sge> | examen | aim | theme | whoami | matrix | clear');
         } else if (c === 'ls') {
-          tPrint('ok', 'pmdm/   acceso-datos/   interfaces/   psp/   sge/   ipe2/');
+          tPrint('ok', 'acceso-datos/   interfaces/   psp/   kotlin/   sistemas-gestion/');
         } else if (c === 'whoami') {
           tPrint('hi', 'student@2-dam | stack: Kotlin + Java + C# WPF + SQL + TCP | estado: listo para aprobar');
         } else if (c === 'examen' || c === 'next') {
@@ -3134,7 +3123,14 @@ public class Maraton {
           tPrint('hi', 'Iniciando protocolo Matrix DAM2... (ESC o clic para volver)');
           startMatrix();
         } else {
-          const target = c.replace(/^open\s+/, '').replace('ipe2', 'ipe');
+          const rawTarget = c.replace(/^open\s+/, '').trim();
+          const aliasMap = {
+            'acceso-datos': 'ad', 'acceso a datos': 'ad', datos: 'ad',
+            'interfaces': 'di', 'desarrollo de interfaces': 'di',
+            'sistemas-gestion': 'sge', 'sistemas de gestion': 'sge', 'sistemas de gestión': 'sge', gestion: 'sge',
+            'kt': 'kotlin'
+          };
+          const target = aliasMap[rawTarget] || rawTarget;
           if (subResources[target]) {
             tPrint('hi', `Abriendo recursos de ${subResources[target].title}...`);
             openSubModal(target);
