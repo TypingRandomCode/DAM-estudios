@@ -974,7 +974,7 @@
           </div>
           <div class="hero-stats">
             <div class="stat-stamp"><strong>06</strong><span>ASIGNATURAS</span></div>
-            <div class="stat-stamp"><strong id="stat-upcoming">04</strong><span>PRÓXIMAS FECHAS</span></div>
+            <div class="stat-stamp"><strong id="stat-upcoming">00</strong><span>PRÓXIMAS FECHAS</span></div>
             <div class="stat-stamp"><strong id="stat-aim-best">0</strong><span>RÉCORD AIM LAB</span></div>
           </div>
         </div>
@@ -1895,10 +1895,11 @@ public class Maraton {
       document.querySelectorAll('.open-sub-btn').forEach(btn => btn.addEventListener('click', () => openSubModal(btn.dataset.modal)));
       document.getElementById('modal-close').addEventListener('click', () => subModal.classList.remove('open'));
       subModal.addEventListener('click', e => { if (e.target === subModal) subModal.classList.remove('open'); });
+      window.addEventListener('keydown', e => { if (e.key === 'Escape' && subModal.classList.contains('open')) subModal.classList.remove('open'); });
 
       // ===== 5B. CUENTA ATRÁS EN VIVO CONECTADA AL TEMARIO =====
       const subToKey = { PMDM: 'pmdm', AD: 'ad', DI: 'di', PSP: 'psp', SGE: 'sge', IPE2: 'ipe' };
-      let nextEvTarget = null, nextEvSubKey = 'pmdm';
+      let nextEvTarget = null, nextEvSubKey = null;
 
       function syncCountdown() {
         const now = new Date();
@@ -1906,15 +1907,18 @@ public class Maraton {
           .filter(e => diffDays(e.date) >= 0)
           .sort((a, b) => a.date.localeCompare(b.date));
         const ev = upcoming[0] || null;
+        const vsN = document.getElementById('vs-next');
         if (!ev) {
           nextEvTarget = null;
-          nextEvSubKey = 'pmdm';
+          nextEvSubKey = null;
           document.getElementById('cd-type').textContent = 'SIN FECHAS PRÓXIMAS';
           document.getElementById('cd-sub').textContent = 'DAM2';
           document.getElementById('cd-date').textContent = 'TODO AL DÍA';
           document.getElementById('cd-title').textContent = '¡No tienes exámenes ni entregas pendientes!';
-          document.getElementById('cd-desc').textContent = 'Aprovecha para repasar cualquier módulo o jugar una ronda en Aim Lab abajo.';
+          document.getElementById('cd-desc').textContent = 'Aprovecha para explorar las asignaturas o echar una partida en Aim Lab abajo.';
+          document.getElementById('cd-cta-txt').textContent = '→ PULSA PARA IR A LAS ASIGNATURAS';
           document.getElementById('cd-quick').innerHTML = '';
+          if (vsN) vsN.textContent = 'PRÓXIMO: TODO AL DÍA';
           ['cd-d','cd-h','cd-m','cd-s'].forEach(id => { document.getElementById(id).textContent = '00'; });
           return;
         }
@@ -1928,7 +1932,6 @@ public class Maraton {
         document.getElementById('cd-type').textContent = 'PRÓXIMO · ' + (typeLabel[ev.type] || 'EVENTO');
         document.getElementById('cd-sub').textContent = ev.sub;
         document.getElementById('cd-date').textContent = `${ev.date} · ${dueText(ev.date)}`;
-        const vsN = document.getElementById('vs-next');
         if (vsN) vsN.textContent = `PRÓXIMO: ${ev.sub} (${dueText(ev.date)})`;
         document.getElementById('cd-title').textContent = ev.title;
         document.getElementById('cd-desc').textContent = `Pulsa esta tarjeta para abrir todos los apuntes de ${ev.sub}, o entra directo a los archivos clave abajo:`;
@@ -1960,8 +1963,16 @@ public class Maraton {
       }
 
       const cdCard = document.getElementById('cd-card');
-      cdCard.addEventListener('click', () => openSubModal(nextEvSubKey));
-      cdCard.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openSubModal(nextEvSubKey); } });
+      const activateCountdown = () => {
+        if (nextEvSubKey) openSubModal(nextEvSubKey);
+        else {
+          const targetEl = document.getElementById('asignaturas');
+          if (lenisInst && targetEl) lenisInst.scrollTo(targetEl, { offset: -54 });
+          else if (targetEl) targetEl.scrollIntoView({ behavior: 'smooth' });
+        }
+      };
+      cdCard.addEventListener('click', activateCountdown);
+      cdCard.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); activateCountdown(); } });
       syncCountdown();
       setInterval(tickCountdown, 1000);
 
@@ -2402,49 +2413,113 @@ public class Maraton {
         histIdx = (histIdx + 1) % sortedHist.length; showOtd();
       });
 
-      // Radar Tech / AI / Gaming (Live Dev.to API + Offline Fallback)
+      // Radar Tech / AI / Gaming en Español (prioriza español + traduce titulares en inglés con caché)
       const fallbackNews = [
-        { cat: 'ai', src: 'IA & DEV', date: 'RADAR', title: 'Agentes de código y modelos multimodales: cómo integrarlos en apps Android y backend', url: 'https://dev.to/t/ai' },
-        { cat: 'gamedev', src: 'GAMING', date: 'RADAR', title: 'Motores indie (Godot, Unity C#, Unreal) y optimización de shaders en tiempo real', url: 'https://dev.to/t/gamedev' },
-        { cat: 'programming', src: 'ANDROID', date: 'RADAR', title: 'Kotlin Multiplatform + Jetpack Compose: un solo código para Android, Desktop e iOS', url: 'https://developer.android.com/compose' },
-        { cat: 'ai', src: 'IA', date: 'RADAR', title: 'Modelos locales pequeños (SLMs) corriendo en móviles Android y portátiles sin nube', url: 'https://dev.to/t/machinelearning' },
-        { cat: 'gamedev', src: 'VIDEOJUEGOS', date: 'RADAR', title: 'Cómo funciona la sincronización de red (Sockets y Netcode) en juegos multijugador', url: 'https://dev.to/t/gamedev' },
-        { cat: 'programming', src: 'TECH', date: 'RADAR', title: 'De Java clásico a arquitecturas reactivas con Flows, Coroutines y ORM modernos', url: 'https://dev.to/t/kotlin' }
+        { cat: 'ai', src: 'IA · ES', date: 'RADAR', title: 'Agentes de código y modelos multimodales: cómo integrarlos en apps Android y backend', url: 'https://dev.to/t/ai' },
+        { cat: 'gamedev', src: 'GAMING · ES', date: 'RADAR', title: 'Motores indie (Godot, Unity C#, Unreal) y optimización de shaders en tiempo real', url: 'https://dev.to/t/gamedev' },
+        { cat: 'programming', src: 'ANDROID · ES', date: 'RADAR', title: 'Kotlin Multiplatform + Jetpack Compose: un solo código para Android, Desktop e iOS', url: 'https://developer.android.com/compose' },
+        { cat: 'ai', src: 'IA · ES', date: 'RADAR', title: 'Modelos locales pequeños (SLMs) corriendo en móviles Android y portátiles sin nube', url: 'https://dev.to/t/machinelearning' },
+        { cat: 'gamedev', src: 'VIDEOJUEGOS · ES', date: 'RADAR', title: 'Cómo funciona la sincronización de red (Sockets y Netcode) en juegos multijugador', url: 'https://dev.to/t/gamedev' },
+        { cat: 'programming', src: 'TECH · ES', date: 'RADAR', title: 'De Java clásico a arquitecturas reactivas con Flows, Coroutines y ORM modernos', url: 'https://dev.to/t/kotlin' }
       ];
       let liveArticles = [];
       let curNewsCat = 'all';
+
+      const TR_KEY = 'dam2_radar_tr_es_v1';
+      let trCache = {};
+      try { trCache = JSON.parse(sessionStorage.getItem(TR_KEY) || '{}'); } catch { trCache = {}; }
+
+      function looksSpanish(str) {
+        return /[áéíóúñ¿¡]/i.test(str) || /\b(cómo|para|con|desde|guía|programación|videojuegos|inteligencia|aplicaciones|desarrollo)\b/i.test(str);
+      }
+
+      async function translateHeadlineToEs(text) {
+        if (!text || looksSpanish(text)) return { title: text, translated: false };
+        if (trCache[text]) return { title: trCache[text], translated: true };
+        try {
+          const r = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text.slice(0, 260))}&langpair=en|es`);
+          if (!r.ok) return { title: text, translated: false };
+          const data = await r.json();
+          const out = data && data.responseData && data.responseData.translatedText;
+          if (out && out.trim() && !/MYMEMORY WARNING/i.test(out)) {
+            trCache[text] = out.trim();
+            try { sessionStorage.setItem(TR_KEY, JSON.stringify(trCache)); } catch {}
+            return { title: out.trim(), translated: true };
+          }
+        } catch {}
+        return { title: text, translated: false };
+      }
+
+      function classifySpanishPost(x) {
+        const blob = (x.title + ' ' + (x.tag_list || []).join(' ')).toLowerCase();
+        if (/\b(ia|ai|llm|gpt|gemini|claude|machinelearning|openai|agente)\b/.test(blob)) return 'ai';
+        if (/\b(game|gamedev|unity|godot|unreal|videojuego|gaming)\b/.test(blob)) return 'gamedev';
+        return 'programming';
+      }
 
       function renderFeed() {
         const feedEl = document.getElementById('news-feed');
         const source = liveArticles.length ? liveArticles : fallbackNews;
         const list = curNewsCat === 'all' ? source : source.filter(a => a.cat === curNewsCat);
         feedEl.innerHTML = (list.length ? list : source).slice(0, 6).map(a => `
-          <a class="nf-item" href="${a.url}" target="_blank" rel="noopener noreferrer">
-            <div class="nf-meta"><span>${a.src}</span><span>${a.date}</span></div>
-            <div class="nf-title">${a.title}</div>
+          <a class="nf-item" href="${escHtml(a.url)}" target="_blank" rel="noopener noreferrer">
+            <div class="nf-meta"><span>${escHtml(a.src)}</span><span>${escHtml(a.date)}</span></div>
+            <div class="nf-title">${escHtml(a.title)}</div>
           </a>`).join('');
       }
 
       async function fetchLiveRadar() {
         const badge = document.getElementById('feed-mode');
-        badge.textContent = 'ACTUALIZANDO...';
+        badge.textContent = 'BUSCANDO EN ES...';
         try {
-          const tags = ['ai', 'gamedev', 'programming'];
-          const res = await Promise.all(tags.map(t =>
-            fetch(`https://dev.to/api/articles?tag=${t}&top=7&per_page=3`)
-              .then(r => r.ok ? r.json() : [])
-              .then(arr => arr.map(x => ({
-                cat: t,
-                src: t === 'ai' ? 'IA · LIVE' : t === 'gamedev' ? 'GAMING · LIVE' : 'TECH · LIVE',
-                date: x.readable_publish_date || 'HOY',
-                title: x.title,
-                url: x.url
-              })))
-          ));
-          const merged = res.flat();
+          const [esRes, aiRes, gdRes, techRes] = await Promise.all([
+            fetch('https://dev.to/api/articles?tag=spanish&top=14&per_page=4').then(r => r.ok ? r.json() : []).catch(() => []),
+            fetch('https://dev.to/api/articles?tag=ai&top=7&per_page=2').then(r => r.ok ? r.json() : []).catch(() => []),
+            fetch('https://dev.to/api/articles?tag=gamedev&top=7&per_page=2').then(r => r.ok ? r.json() : []).catch(() => []),
+            fetch('https://dev.to/api/articles?tag=programming&top=7&per_page=2').then(r => r.ok ? r.json() : []).catch(() => [])
+          ]);
+
+          const esItems = (Array.isArray(esRes) ? esRes : []).map(x => {
+            const cat = classifySpanishPost(x);
+            return {
+              cat,
+              src: (cat === 'ai' ? 'IA' : cat === 'gamedev' ? 'GAMING' : 'TECH') + ' · ES',
+              date: x.readable_publish_date || 'HOY',
+              title: x.title,
+              url: x.url,
+              nativeEs: true
+            };
+          });
+
+          const rawEn = [
+            ...(Array.isArray(aiRes) ? aiRes : []).map(x => ({ cat: 'ai', base: 'IA', date: x.readable_publish_date || 'HOY', title: x.title, url: x.url })),
+            ...(Array.isArray(gdRes) ? gdRes : []).map(x => ({ cat: 'gamedev', base: 'GAMING', date: x.readable_publish_date || 'HOY', title: x.title, url: x.url })),
+            ...(Array.isArray(techRes) ? techRes : []).map(x => ({ cat: 'programming', base: 'TECH', date: x.readable_publish_date || 'HOY', title: x.title, url: x.url }))
+          ];
+
+          badge.textContent = 'TRADUCIENDO ES...';
+          const translatedEn = await Promise.all(rawEn.map(async item => {
+            const tr = await translateHeadlineToEs(item.title);
+            return {
+              cat: item.cat,
+              src: item.base + (tr.translated ? ' · TRAD. ES' : ' · LIVE'),
+              date: item.date,
+              title: tr.title,
+              url: item.url
+            };
+          }));
+
+          // Deduplicate by URL, prioritizing native Spanish + balanced categories
+          const seen = new Set();
+          const merged = [...esItems, ...translatedEn].filter(item => {
+            if (!item.url || seen.has(item.url)) return false;
+            seen.add(item.url);
+            return true;
+          });
+
           if (merged.length) {
             liveArticles = merged;
-            badge.textContent = 'FEED EN VIVO';
+            badge.textContent = 'EN VIVO · ES';
           } else {
             badge.textContent = 'MODO OFFLINE';
           }
@@ -2836,13 +2911,15 @@ public class Maraton {
           const ev = officialEvents.filter(e => diffDays(e.date) >= 0).sort((a, b) => a.date.localeCompare(b.date))[0];
           if (ev) {
             tPrint('hi', `PRÓXIMO: [${typeLabel[ev.type]} · ${ev.sub}] ${ev.title} (${ev.date} · ${dueText(ev.date)})`);
-            document.getElementById('countdown-band').scrollIntoView({ behavior: 'smooth' });
+            if (lenisInst) lenisInst.scrollTo('#countdown-band', { offset: -54 });
+            else document.getElementById('countdown-band').scrollIntoView({ behavior: 'smooth' });
           } else {
             tPrint('ok', 'No hay exámenes ni entregas pendientes.');
           }
         } else if (c === 'aim') {
           tPrint('hi', `Saltando a Aim Lab Gridshot... Tu récord actual: ${aimBest} pts.`);
-          document.getElementById('aimlab').scrollIntoView({ behavior: 'smooth' });
+          if (lenisInst) lenisInst.scrollTo('#aimlab', { offset: -54 });
+          else document.getElementById('aimlab').scrollIntoView({ behavior: 'smooth' });
         } else if (c === 'theme' || themeOrder.includes(c)) {
           const cur = document.body.dataset.theme || 'acid';
           const nxt = themeOrder.includes(c) ? c : themeOrder[(themeOrder.indexOf(cur) + 1) % themeOrder.length];
