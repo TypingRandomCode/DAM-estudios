@@ -1038,7 +1038,6 @@
             <h2 class="sec-title">DEL MÓVIL AL SERVIDOR: UN SOLO SISTEMA</h2>
             <p class="dam-intro">Haz scroll hacia abajo para recorrer las 4 capas de <strong>Desarrollo de Aplicaciones Multiplataforma</strong> en horizontal, o pulsa cualquier capa del circuito:</p>
           </div>
-          <button class="btn-brutal" id="run-flow" type="button">▶ RECORRER CAPAS</button>
         </div>
 
         <div class="arch-circuit">
@@ -1699,19 +1698,6 @@ public class Maraton {
         }
       }
       archNodes.forEach(btn => btn.addEventListener('click', () => goToArchSlide(Number(btn.dataset.idx))));
-      document.getElementById('run-flow').addEventListener('click', () => {
-        if (horizST && lenisInst) {
-          lenisInst.scrollTo(horizST.start, {
-            duration: 0.5,
-            onComplete: () => lenisInst.scrollTo(horizST.end, { duration: 3.4 })
-          });
-        } else if (horizST && typeof window.gsap !== 'undefined') {
-          const proxy = { y: window.scrollY };
-          window.gsap.to(proxy, { y: horizST.end, duration: 2.8, ease: 'power1.inOut', onUpdate: () => window.scrollTo(0, proxy.y) });
-        } else {
-          [0, 1, 2, 3].forEach((i, step) => setTimeout(() => goToArchSlide(i), step * 900));
-        }
-      });
       if (archViewport) {
         archViewport.addEventListener('scroll', () => {
           if (horizST) return;
