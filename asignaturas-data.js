@@ -48,12 +48,84 @@ window.DAM2_ASIGNATURAS = {
     order: '03',
     short: 'PSP',
     name: 'PSP',
-    tagline: 'PROCESOS · HILOS · SOCKETS TCP · RED',
+    tagline: 'PROCESOS · FORK/PIPE · PROCESSBUILDER · CONCURRENCIA',
     accentVar: '--accent-4',
     badgeBg: '#a78bfa',
     badgeInk: '#111111',
-    description: 'Programación de Servicios y Procesos: programación multiproceso, concurrencia segura con hilos y pools, comunicaciones cliente-servidor con Sockets TCP/UDP y servicios en red.',
-    ras: []
+    description: 'Programación de Servicios y Procesos: programación multiproceso en Linux/C y Java 21 (ProcessBuilder, fork, pipes, señales), concurrencia (Bernstein), paralelismo (Amdahl), hilos y comunicaciones en red.',
+    ras: [
+      {
+        id: 'RA-1',
+        title: 'Programación Multiproceso: SO, Linux/C, Java ProcessBuilder, Concurrencia y Paralelismo',
+        summary: 'Unificación completa de los 5 PDFs y 16 códigos de clase (Ejemplo1–9, fork1–4, pipe_dos_tuberias) verificada contra Java 21 Javadoc y Linux man-pages: BCP, estados, fork/exec/wait, pipes/FIFOs/señales, ProcessBuilder, Bernstein, Amdahl y sistemas distribuidos.',
+        topics: [
+          {
+            id: 'psp-ra1-t1',
+            tag: 'TEMA 01 · FUNDAMENTOS SO',
+            title: 'Procesos, BCP, /proc, Estados y Round Robin',
+            summary: 'Multiprogramación vs multiproceso, programa vs proceso vs hilo vs servicio, BCP (task_struct), ps/pstree//proc, simulador interactivo de 3 estados y planificador Round Robin con diagrama de Gantt.',
+            keywords: ['BCP', 'Estados', 'Round Robin', 'ps / /proc'],
+            href: './temas/psp/ra1-guia.html?view=m1'
+          },
+          {
+            id: 'psp-ra1-t2',
+            tag: 'TEMA 02 · LINUX Y C',
+            title: 'E/S POSIX, system(), fork(), exec y wait()',
+            summary: 'open/read/write/close, riesgos de system(), fork() con Copy-on-Write y fflush(stdout), execl() + _exit(127), huérfanos vs zombis (<defunct>) y simulador visual del árbol fork().',
+            keywords: ['fork()', 'execl', 'waitpid', 'Zombis'],
+            href: './temas/psp/ra1-guia.html?view=m2'
+          },
+          {
+            id: 'psp-ra1-t3',
+            tag: 'TEMA 03 · IPC LINUX',
+            title: 'Pipes, FIFOs y Señales (kill / sigaction)',
+            summary: 'Tuberías anónimas fd[0]/fd[1], cierre obligatorio de extremos para EOF, 2 pipes bidireccionales (Abuelo-Hijo-Nieto), mkfifo, señales SIGKILL/SIGTERM (128+n) y simulador de EOF/SIGPIPE.',
+            keywords: ['pipe()', 'FIFO', 'sigaction', '143 / 137'],
+            href: './temas/psp/ra1-guia.html?view=m3'
+          },
+          {
+            id: 'psp-ra1-t4',
+            tag: 'TEMA 04 · JAVA 21',
+            title: 'ProcessBuilder, Process, Flujos y Deadlock 64 KiB',
+            summary: 'Los 9 ejemplos de clase, regla de flujos desde el padre, Redirect/inheritIO, startPipeline(), inputReader() (trampa CP850 en Windows), ProcessHandle y laboratorio de bloqueo por buffer lleno.',
+            keywords: ['ProcessBuilder', 'inputReader', 'startPipeline', 'Deadlock'],
+            href: './temas/psp/ra1-guia.html?view=m4'
+          },
+          {
+            id: 'psp-ra1-t5',
+            tag: 'TEMA 05 · CONCURRENCIA',
+            title: 'Concurrencia, Condiciones de Bernstein e Hilos',
+            summary: 'Concurrencia vs paralelismo, indeterminismo, comprobador interactivo de las 3 condiciones de Bernstein (RAW/WAR/WAW), exclusión mutua, región crítica, Thread vs Process y ContadorSinProteger.',
+            keywords: ['Bernstein', 'Región crítica', 'Thread', 'Indeterminismo'],
+            href: './temas/psp/ra1-guia.html?view=m5'
+          },
+          {
+            id: 'psp-ra1-t6',
+            tag: 'TEMA 06 · PARALELA Y RED',
+            title: 'Ley de Amdahl, Maestro-Esclavo, Distribuidos y PVM/MPI',
+            summary: 'Memoria compartida vs paso de mensajes, calculadora visual Ley de Amdahl (y contraste Gustafson), MaestroSuma, BarraCalor (doble búfer + halo), sistemas distribuidos y PVM vs MPI 4.1/5.0.',
+            keywords: ['Ley de Amdahl', 'Maestro-Esclavo', 'Doble búfer', 'PVM / MPI'],
+            href: './temas/psp/ra1-guia.html?view=m6'
+          },
+          {
+            id: 'psp-ra1-t7',
+            tag: 'TEMA 07 · REPASO GLOBAL',
+            title: 'Chuleta Maestra Linux/Java + Examen RA-1 (20 Q)',
+            summary: 'Equivalencias Linux ↔ Windows/WSL, Top 10 trampas clásicas de examen y simulacro interactivo de 20 preguntas mezclables con corrección inmediata.',
+            keywords: ['Linux ↔ Win', 'Top 10 Trampas', 'Examen 20 Q'],
+            href: './temas/psp/ra1-guia.html?view=m7'
+          },
+          {
+            id: 'psp-ra1-t8',
+            tag: 'TEMA 08 · PRÁCTICA + LABS',
+            title: '20 Ejercicios Progresivos: Java 21 + Linux/WSL',
+            summary: '5 niveles progresivos con todos los ejercicios clave del libro: caza el bug, rellena huecos, trampas de fork/buffer/Bernstein/Amdahl, 5 retos en Java 21 y 3 laboratorios reales en Linux/WSL.',
+            keywords: ['20 Ejercicios', 'Java 21', 'Linux / WSL'],
+            href: './temas/psp/ra1-ejercicios.html'
+          }
+        ]
+      }
+    ]
   },
   kotlin: {
     id: 'kotlin',

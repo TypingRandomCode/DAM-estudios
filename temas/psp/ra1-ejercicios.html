@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PSP · RA-1 — 20 Ejercicios Progresivos (Java ProcessBuilder + Linux/C)</title>
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg?v=2" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../dam2-neobrutal.css" />
+  <script src="../dam2-neobrutal.js" data-back="../../asignatura.html?id=psp" data-back-label="← VOLVER A PSP (RA-1)" data-tag="PSP · RA-1 · 20 EJERCICIOS"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; line-height: 1.58; min-height: 100vh; }
+    button, input, select { font-family: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 3px solid var(--nb-accent-2); outline-offset: 2px; }
+
+    .topbar {
+      position: sticky; top: 46px; z-index: 30;
+      padding: 0.65rem 1.25rem; display: flex; justify-content: space-between; align-items: center; gap: 0.7rem; flex-wrap: wrap;
+    }
+    .tb-brand { font-family: 'Archivo Black', sans-serif; font-size: 0.96rem; }
+    .tb-stats { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; font-family: 'Space Mono', monospace; font-size: 0.74rem; font-weight: 800; }
+    .stat-pill { padding: 0.3rem 0.65rem; background: var(--nb-surface-alt); border: 2.5px solid var(--nb-border); }
+    .prog-track { height: 5px; background: #27272a; }
+    .prog-fill { height: 100%; width: 0%; transition: width 260ms ease; }
+
+    .wrap { max-width: 1060px; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
+    .hero { padding: 1.65rem 1.8rem; margin-bottom: 1.35rem; }
+    .hero h1 { margin: 0.45rem 0 0.5rem; font-size: clamp(1.5rem, 3vw, 2.2rem); line-height: 1.06; }
+    .hero p { margin: 0; max-width: 68ch; font-size: 0.95rem; }
+    .chips { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+    .chip { padding: 0.18rem 0.55rem; font-family: 'Space Mono', monospace; font-size: 0.67rem; font-weight: 800; }
+
+    .filters { display: flex; gap: 0.45rem; flex-wrap: wrap; margin-bottom: 1.3rem; }
+    .filter-btn { padding: 0.38rem 0.72rem; background: var(--nb-surface); color: var(--nb-ink); font-size: 0.72rem; }
+
+    .level-banner {
+      padding: 0.85rem 1.15rem; margin: 1.6rem 0 0.9rem;
+      background: #111111; color: #ffffff;
+      display: flex; justify-content: space-between; align-items: center; gap: 0.7rem; flex-wrap: wrap;
+    }
+    .level-banner h2 { margin: 0; font-size: 1.12rem; color: var(--nb-accent); text-transform: uppercase; }
+    .level-banner span { font-family: 'Space Mono', monospace; font-size: 0.7rem; color: #d4d4d8; }
+
+    .ex-card { padding: 1.25rem 1.35rem; margin-bottom: 1rem; transition: transform 110ms ease; }
+    .ex-card.hidden { display: none; }
+    .ex-top { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 0.55rem; }
+    .ex-badge {
+      padding: 0.16rem 0.55rem; background: var(--nb-accent); color: #111111;
+      border: 2px solid var(--nb-border); font-family: 'Space Mono', monospace; font-size: 0.67rem; font-weight: 800;
+    }
+    .ex-status { font-family: 'Space Mono', monospace; font-size: 0.7rem; font-weight: 800; padding: 0.16rem 0.5rem; border: 2px solid var(--nb-border); background: var(--nb-surface-alt); }
+    .ex-status.ok { background: var(--nb-accent); color: #111111; }
+    .ex-card h3 { margin: 0.2rem 0 0.45rem; font-family: 'Archivo Black', sans-serif; font-size: 1.08rem; }
+    .ex-prompt { margin: 0 0 0.75rem; font-size: 0.89rem; color: var(--text-soft); }
+
+    .bug-code { border: 2.5px solid var(--nb-border); background: #111111; padding: 0.5rem 0; margin: 0.6rem 0; }
+    .bug-line {
+      width: 100%; text-align: left; display: flex; gap: 0.75rem; align-items: baseline;
+      padding: 0.34rem 0.85rem; background: transparent; border: 0; color: #f4f4f0;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.8rem;
+    }
+    .bug-line:hover { background: rgba(198,255,0,0.14); }
+    .bug-line.ok { background: #c6ff00 !important; color: #111111 !important; font-weight: 800; }
+    .bug-line.bad { background: #ff4500 !important; color: #ffffff !important; }
+    .ln { opacity: 0.45; min-width: 18px; user-select: none; }
+
+    .fill-box {
+      padding: 0.9rem 1rem; background: #111111; color: #f4f4f0; border: 2.5px solid var(--nb-border);
+      font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; line-height: 1.75; overflow-x: auto; white-space: pre-wrap;
+    }
+    .fill-in {
+      width: 155px; padding: 0.16rem 0.42rem; border: 2px solid var(--nb-accent); background: #1c1c20; color: #c6ff00;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; font-weight: 700;
+    }
+
+    .opts { display: grid; gap: 0.45rem; margin: 0.6rem 0; }
+    .opt-btn {
+      width: 100%; text-align: left; padding: 0.55rem 0.75rem; font-size: 0.84rem; font-weight: 600;
+      background: var(--nb-surface-alt); color: var(--nb-ink); border: 2px solid var(--nb-border);
+    }
+    .opt-btn:hover:not(:disabled) { background: var(--nb-accent); color: #111111; }
+    .opt-btn.ok { background: #c6ff00 !important; color: #111111 !important; font-weight: 800; }
+    .opt-btn.bad { background: #ff4500 !important; color: #ffffff !important; }
+
+    .ex-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.75rem; }
+    .btn { padding: 0.42rem 0.78rem; font-size: 0.75rem; background: var(--nb-surface); color: var(--nb-ink); }
+    .fb { margin-top: 0.65rem; padding: 0.6rem 0.8rem; font-size: 0.84rem; font-weight: 700; display: none; border-left: 4px solid var(--nb-border); background: var(--nb-surface-alt); }
+    .fb.show { display: block; }
+
+    .sol-box { display: none; margin-top: 0.75rem; border: 2.5px solid var(--nb-border); background: #111111; color: #f4f4f0; }
+    .sol-box.open { display: block; }
+    .sol-bar { padding: 0.42rem 0.8rem; background: #1c1c20; display: flex; justify-content: space-between; align-items: center; font-family: 'Space Mono', monospace; font-size: 0.7rem; color: var(--nb-accent); font-weight: 800; }
+    .sol-box pre { margin: 0; padding: 0.85rem 1rem; overflow-x: auto; font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; line-height: 1.5; }
+    .copy-sol { padding: 0.18rem 0.5rem; background: var(--nb-accent); color: #111; border: 2px solid #000; font-family: 'Space Mono', monospace; font-size: 0.66rem; font-weight: 800; }
+
+    .checklist { list-style: none; padding: 0; margin: 0.6rem 0; display: grid; gap: 0.35rem; }
+    .checklist li { font-size: 0.85rem; color: var(--text-soft); padding: 0.38rem 0.55rem; background: var(--nb-surface-alt); border: 1.5px solid var(--nb-border); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="tb-brand">PSP · RA-1 · DOJO 20 EJERCICIOS</div>
+    <div class="tb-stats">
+      <span class="stat-pill" id="stat-done">0 / 20 RESUELTOS</span>
+      <span class="stat-pill" id="stat-xp">0 XP</span>
+      <a class="btn" href="./ra1-guia.html" style="text-decoration:none;">← VOLVER A GUÍA RA-1</a>
+    </div>
+  </header>
+  <div class="prog-track"><div class="prog-fill" id="prog-fill"></div></div>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="chips">
+        <span class="chip">5 NIVELES PROGRESIVOS</span>
+        <span class="chip">C/LINUX + JAVA 21 PROCESSBUILDER</span>
+        <span class="chip">BERNSTEIN · AMDAHL · MAESTRO-ESCLAVO</span>
+      </div>
+      <h1>20 Ejercicios Progresivos PSP RA-1</h1>
+      <p>Desde <strong>cazar bugs de examen en 20 segundos</strong> (Nivel 1–3) hasta resolver los <strong>retos oficiales del libro en Java 21 y Linux/WSL</strong> (Nivel 4–5) con solución comentada ocultable.</p>
+    </section>
+
+    <div class="filters" role="group" aria-label="Filtrar ejercicios por nivel">
+      <button class="filter-btn active" data-lvl="all" type="button">TODOS (20)</button>
+      <button class="filter-btn" data-lvl="1" type="button">N1 · CAZA EL BUG (4)</button>
+      <button class="filter-btn" data-lvl="2" type="button">N2 · COMPLETA CÓDIGO (4)</button>
+      <button class="filter-btn" data-lvl="3" type="button">N3 · TRAMPAS EXAMEN (4)</button>
+      <button class="filter-btn" data-lvl="4" type="button">N4 · RETOS JAVA 21 (5)</button>
+      <button class="filter-btn" data-lvl="5" type="button">N5 · LAB LINUX / WSL (3)</button>
+    </div>
+
+    <!-- ==================== NIVEL 1 ==================== -->
+    <div class="level-banner" data-banner="1"><h2>Nivel 1 · Caza la línea culpable</h2><span>Toca la línea exacta con el fallo (+50 XP c/u)</span></div>
+
+    <article class="ex-card" data-ex="e01" data-lvl="1">
+      <div class="ex-top"><span class="ex-badge">E01 · JAVA PROCESSBUILDER</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>IOException al lanzar <code>ls -l</code></h3>
+      <p class="ex-prompt">Este código falla con <code>Cannot run program "ls -l": error=2</code>. Toca la línea culpable.</p>
+      <div class="bug-code" data-bug="3" data-ok="Exacto: ProcessBuilder exige pasar la orden y cada argumento como cadenas separadas: new ProcessBuilder(&quot;ls&quot;, &quot;-l&quot;)." data-bad="Esa línea es correcta; fíjate en cómo se construye el comando del ProcessBuilder.">
+        <button class="bug-line" data-i="1" type="button"><span class="ln">1</span>public static void main(String[] args) throws Exception {</button>
+        <button class="bug-line" data-i="2" type="button"><span class="ln">2</span>    ProcessBuilder pb = new ProcessBuilder();</button>
+        <button class="bug-line" data-i="3" type="button"><span class="ln">3</span>    pb.command("ls -l");</button>
+        <button class="bug-line" data-i="4" type="button"><span class="ln">4</span>    Process p = pb.inheritIO().start();</button>
+        <button class="bug-line" data-i="5" type="button"><span class="ln">5</span>    System.out.println("Exit: " + p.waitFor());</button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e02" data-lvl="1">
+      <div class="ex-top"><span class="ex-badge">E02 · JAVA STDIN / EOF</span><span class="ex-status">PENDIENTE</span></div>
+      <h3><code>sort</code> se queda colgado eternamente</h3>
+      <p class="ex-prompt">Enviamos 2 frutas a <code>sort</code>, pero el programa nunca imprime nada ni termina. Toca la línea que falta corregir/cerrar.</p>
+      <div class="bug-code" data-bug="4" data-ok="¡Bingo! Hacer flush() envía los bytes, pero sort no ordena hasta recibir EOF cerrando el flujo con bw.close() (o usando try-with-resources)." data-bad="Esa línea funciona bien; piensa qué necesita sort para saber que no llegarán más líneas.">
+        <button class="bug-line" data-i="1" type="button"><span class="ln">1</span>Process p = new ProcessBuilder("sort").start();</button>
+        <button class="bug-line" data-i="2" type="button"><span class="ln">2</span>BufferedWriter bw = new BufferedWriter(new OutputStreamWriter(p.getOutputStream()));</button>
+        <button class="bug-line" data-i="3" type="button"><span class="ln">3</span>bw.write("pera\nmanzana\n");</button>
+        <button class="bug-line" data-i="4" type="button"><span class="ln">4</span>bw.flush(); // falta cerrar el flujo</button>
+        <button class="bug-line" data-i="5" type="button"><span class="ln">5</span>p.inputReader().lines().forEach(System.out::println);</button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e03" data-lvl="1">
+      <div class="ex-top"><span class="ex-badge">E03 · LINUX C PIPE()</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>El hijo nunca recibe EOF en el <code>pipe()</code></h3>
+      <p class="ex-prompt">El padre escribe y cierra <code>fd[1]</code>, pero el hijo sigue bloqueado en <code>while(read(...) &gt; 0)</code>. Toca la línea donde el hijo comete el error.</p>
+      <div class="bug-code" data-bug="2" data-ok="¡Clavado! El hijo cerró fd[0] (lectura) en vez de fd[1] (escritura), dejando abierto su propio fd[1]. El lector SIEMPRE cierra fd[1]." data-bad="Revisa qué extremo del pipe cierra el hijo (fd[0] = lectura, fd[1] = escritura).">
+        <button class="bug-line" data-i="1" type="button"><span class="ln">1</span>if (pid == 0) { /* HIJO: va a leer del padre */</button>
+        <button class="bug-line" data-i="2" type="button"><span class="ln">2</span>    close(fd[0]); /* cierra el extremo equivocado */</button>
+        <button class="bug-line" data-i="3" type="button"><span class="ln">3</span>    while ((n = read(fd[0], buf, sizeof(buf) - 1)) > 0) {</button>
+        <button class="bug-line" data-i="4" type="button"><span class="ln">4</span>        buf[n] = '\0'; printf("%s", buf);</button>
+        <button class="bug-line" data-i="5" type="button"><span class="ln">5</span>    }</button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e04" data-lvl="1">
+      <div class="ex-top"><span class="ex-badge">E04 · LINUX C EXEC()</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Llamada incorrecta a <code>execl()</code> en el hijo</h3>
+      <p class="ex-prompt">Un alumno escribe el equivalente de <code>Exec1.c</code> pero provoca comportamiento indefinido (crash). Toca la línea culpable.</p>
+      <div class="bug-code" data-bug="3" data-ok="¡Exacto! La lista variádica de execl() DEBE terminar obligatoriamente en (char *)NULL como centinela." data-bad="Esa línea es válida; revisa el último argumento obligatorio de execl().">
+        <button class="bug-line" data-i="1" type="button"><span class="ln">1</span>if (pid == 0) {</button>
+        <button class="bug-line" data-i="2" type="button"><span class="ln">2</span>    fflush(stdout);</button>
+        <button class="bug-line" data-i="3" type="button"><span class="ln">3</span>    execl("/bin/ls", "ls", "-l");</button>
+        <button class="bug-line" data-i="4" type="button"><span class="ln">4</span>    perror("execl");</button>
+        <button class="bug-line" data-i="5" type="button"><span class="ln">5</span>    _exit(127);</button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <!-- ==================== NIVEL 2 ==================== -->
+    <div class="level-banner" data-banner="2"><h2>Nivel 2 · Rellena los huecos</h2><span>Completa las llamadas exactas de C/POSIX y Java 21 (+60 XP c/u)</span></div>
+
+    <article class="ex-card" data-ex="e05" data-lvl="2">
+      <div class="ex-top"><span class="ex-badge">E05 · FORK + WAITPID + WEXITSTATUS</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Recoge el código real de salida del hijo en C</h3>
+      <p class="ex-prompt">Completa la comprobación del hijo (<code>0</code>), la espera al PID concreto y la macro que extrae el código de salida.</p>
+      <div class="fill-box">pid_t pid = fork();
+if (pid == <input class="fill-in" data-ans="0" placeholder="hijo?" />) { _exit(7); }
+int estado;
+<input class="fill-in" data-ans="waitpid" placeholder="esperar a pid" />(pid, &amp;estado, 0);
+if (WIFEXITED(estado)) printf("Exit: %d\n", <input class="fill-in" data-ans="WEXITSTATUS" placeholder="macro código" />(estado));</div>
+      <div class="ex-actions"><button class="btn primary check-fill" type="button">COMPROBAR</button></div>
+      <div class="fb" data-ok="¡Perfecto! pid == 0 es el hijo, waitpid(pid, &amp;estado, 0) espera a ese hijo concreto y WEXITSTATUS(estado) devuelve 7."></div>
+    </article>
+
+    <article class="ex-card" data-ex="e06" data-lvl="2">
+      <div class="ex-top"><span class="ex-badge">E06 · PIPE BIDIRECCIONAL EN C</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Cierra los extremos sobrantes en 2 pipes (<code>ida</code> y <code>vuelta</code>)</h3>
+      <p class="ex-prompt">El padre escribe en <code>ida</code> y lee de <code>vuelta</code>. Indica qué índice (<code>0</code> o <code>1</code>) cierra el padre en cada pipe antes de comunicarse.</p>
+      <div class="fill-box">/* PADRE: escribe en ida[1], lee de vuelta[0] */
+close(ida[<input class="fill-in" data-ans="0" placeholder="0 o 1" />]);
+close(vuelta[<input class="fill-in" data-ans="1" placeholder="0 o 1" />]);
+write(ida[1], &amp;n, sizeof(n));
+read(vuelta[0], &amp;res, sizeof(res));</div>
+      <div class="ex-actions"><button class="btn primary check-fill" type="button">COMPROBAR</button></div>
+      <div class="fb" data-ok="¡Exacto! El padre no lee de ida (cierra ida[0]) ni escribe en vuelta (cierra vuelta[1])."></div>
+    </article>
+
+    <article class="ex-card" data-ex="e07" data-lvl="2">
+      <div class="ex-top"><span class="ex-badge">E07 · PROCESSBUILDER + CLASSPATH</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Lanza otra clase Java desde Java fusionando errores</h3>
+      <p class="ex-prompt">Completa la propiedad del classpath, el método para mezclar stderr con stdout y el método que bloquea hasta terminar.</p>
+      <div class="fill-box">String cp = System.getProperty("<input class="fill-in" data-ans="java.class.path" placeholder="propiedad cp" />");
+ProcessBuilder pb = new ProcessBuilder("java", "-cp", cp, "Hijo");
+pb.<input class="fill-in" data-ans="redirectErrorStream" placeholder="fusionar stderr" />(true);
+Process p = pb.start();
+p.inputReader().lines().forEach(System.out::println);
+int codigo = p.<input class="fill-in" data-ans="waitFor" placeholder="esperar hijo" />();</div>
+      <div class="ex-actions"><button class="btn primary check-fill" type="button">COMPROBAR</button></div>
+      <div class="fb" data-ok="¡Clavado! java.class.path + redirectErrorStream(true) + waitFor() es el combo limpio de Java 21."></div>
+    </article>
+
+    <article class="ex-card" data-ex="e08" data-lvl="2">
+      <div class="ex-top"><span class="ex-badge">E08 · PIPELINE JAVA 9+ (EJ. 3.7)</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Encadena <code>ls /etc | grep conf | wc -l</code> sin shell</h3>
+      <p class="ex-prompt">Completa el método estático de <code>ProcessBuilder</code> (Java 9+) y el flujo del último proceso.</p>
+      <div class="fill-box">List&lt;Process&gt; procs = ProcessBuilder.<input class="fill-in" data-ans="startPipeline" placeholder="método pipeline" />(List.of(
+    new ProcessBuilder("ls", "/etc"),
+    new ProcessBuilder("grep", "conf"),
+    new ProcessBuilder("wc", "-l")));
+Process ultimo = procs.get(procs.size() - 1);
+System.out.println(ultimo.<input class="fill-in" data-ans="inputReader" placeholder="lector Java 17" />().readLine());</div>
+      <div class="ex-actions"><button class="btn primary check-fill" type="button">COMPROBAR</button></div>
+      <div class="fb" data-ok="¡Genial! ProcessBuilder.startPipeline() conecta las tuberías directamente sin invocar bash -c."></div>
+    </article>
+
+    <!-- ==================== NIVEL 3 ==================== -->
+    <div class="level-banner" data-banner="3"><h2>Nivel 3 · Trampas Clásicas de Examen</h2><span>Razona antes de pulsar (+70 XP c/u)</span></div>
+
+    <article class="ex-card" data-ex="e09" data-lvl="3">
+      <div class="ex-top"><span class="ex-badge">E09 · FORK DOBLE (EJ. 2.3)</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>¿Cuántas veces imprime «hola» el programa <code>fork(); fork(); printf("hola\n");</code>?</h3>
+      <p class="ex-prompt">No hay ningún <code>if</code> ni <code>wait()</code>, solo dos llamadas consecutivas a <code>fork()</code> seguidas de <code>printf</code>.</p>
+      <div class="opts" data-ans="2" data-ok="El primer fork crea 2 procesos; luego ambos ejecutan el segundo fork creando 2 más → 2^2 = 4 procesos imprimen 'hola'.">
+        <button class="opt-btn" data-i="0" type="button">2 veces (una por cada llamada a fork)</button>
+        <button class="opt-btn" data-i="1" type="button">3 veces (padre, hijo y nieto)</button>
+        <button class="opt-btn" data-i="2" type="button">4 veces (2^2 procesos en total)</button>
+        <button class="opt-btn" data-i="3" type="button">Depende de si se llamó a fflush</button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e10" data-lvl="3">
+      <div class="ex-top"><span class="ex-badge">E10 · DEADLOCK BUFFER 64 KiB</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Un hijo emite 1 MB por <code>stdout</code> y el padre llama directo a <code>p.waitFor()</code></h3>
+      <p class="ex-prompt">¿Qué ocurre al ejecutarlo en Linux y cuál es la causa exacta?</p>
+      <div class="opts" data-ans="1" data-ok="Exacto: al llenar el pipe (64 KiB en Linux) el hijo se bloquea escribiendo mientras el padre espera en waitFor() → deadlock. Solución: drenar stdout antes de waitFor() o usar Redirect.DISCARD / inheritIO().">
+        <button class="opt-btn" data-i="0" type="button">Termina con código 137 por memoria llena</button>
+        <button class="opt-btn" data-i="1" type="button">Interbloqueo (deadlock) al llenarse el pipe</button>
+        <button class="opt-btn" data-i="2" type="button">Java descarta el exceso automáticamente</button>
+        <button class="opt-btn" data-i="3" type="button">Lanza InterruptedException a los 2 segundos</button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e11" data-lvl="3">
+      <div class="ex-top"><span class="ex-badge">E11 · BERNSTEIN (EJERCICIO 4.3)</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Análisis de <code>S1: p = q + 1</code>, <code>S2: r = s * t</code>, <code>S3: q = r - 2</code>, <code>S4: u = p + s</code></h3>
+      <p class="ex-prompt">¿Qué pareja de instrucciones <strong>SÍ</strong> puede ejecutarse de forma concurrente cumpliendo las 3 condiciones de Bernstein?</p>
+      <div class="opts" data-ans="0" data-ok="¡Perfecto! S2 lee {s, t} y escribe {r}; S4 lee {p, s} y escribe {u}. Comparten lectura de 's' (permitido), y ningún conjunto de escritura se cruza con lectura ni escritura del otro.">
+        <button class="opt-btn" data-i="0" type="button">S2 y S4 (comparten solo lectura de s)</button>
+        <button class="opt-btn" data-i="1" type="button">S1 y S3 (S1 lee q y S3 escribe q)</button>
+        <button class="opt-btn" data-i="2" type="button">S1 y S4 (S1 escribe p y S4 lee p)</button>
+        <button class="opt-btn" data-i="3" type="button">S2 y S3 (S2 escribe r y S3 lee r)</button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e12" data-lvl="3">
+      <div class="ex-top"><span class="ex-badge">E12 · AMDAHL + SEÑALES LINUX</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Aceleración con <code>p = 0.8</code> en 4 núcleos y código de <code>destroyForcibly()</code></h3>
+      <p class="ex-prompt">Calcula <code>A(4)</code> para <code>p = 0.8</code> y el código de salida en Linux cuando matas un hijo con <code>p.destroyForcibly()</code>.</p>
+      <div class="opts" data-ans="3" data-ok="¡Brutal! A(4) = 1 / (0.2 + 0.8/4) = 1 / 0.4 = 2.5×; y destroyForcibly() envía SIGKILL (9) → 128 + 9 = 137.">
+        <button class="opt-btn" data-i="0" type="button">A(4) = 4.0× y código de salida 143</button>
+        <button class="opt-btn" data-i="1" type="button">A(4) = 3.2× y código de salida 127</button>
+        <button class="opt-btn" data-i="2" type="button">A(4) = 5.0× y código de salida 143</button>
+        <button class="opt-btn" data-i="3" type="button">A(4) = 2.5× y código de salida 137</button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <!-- ==================== NIVEL 4 ==================== -->
+    <div class="level-banner" data-banner="4"><h2>Nivel 4 · Retos Prácticos en Java 21</h2><span>Programa en tu IDE y compara con la solución comentada (+100 XP c/u)</span></div>
+
+    <article class="ex-card" data-ex="e13" data-lvl="4">
+      <div class="ex-top"><span class="ex-badge">E13 · EJERCICIO 3.2 (ARGS + OUT/ERR)</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Lanzador genérico <code>Ejecuta.java</code> con stdout y stderr separados</h3>
+      <p class="ex-prompt">Recibe cualquier comando por <code>args</code> (ej. <code>java Ejecuta ls -l /etc /noexiste</code>), muestra <code>OUT&gt;</code> y <code>ERR&gt;</code> por separado y el código de salida final.</p>
+      <ul class="checklist">
+        <li>✓ Valida <code>args.length &gt; 0</code> y pasa <code>new ProcessBuilder(args)</code>.</li>
+        <li>✓ Lee <code>p.inputReader()</code> y <code>p.errorReader()</code> antes de <code>p.waitFor()</code>.</li>
+      </ul>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER SOLUCIÓN COMENTADA</button>
+        <button class="btn primary mark-lab" type="button">MARCAR HECHO (+100 XP)</button>
+      </div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>Ejecuta.java · Java 21</span><button class="copy-sol" type="button">Copiar</button></div>
+        <pre><code>import java.io.*;
+public class Ejecuta {
+    public static void main(String[] args) throws Exception {
+        if (args.length == 0) { System.err.println("Uso: java Ejecuta &lt;orden&gt; [args]"); System.exit(1); }
+        Process p = new ProcessBuilder(args).start();
+        try (var out = p.inputReader(); var err = p.errorReader()) {
+            out.lines().forEach(l -&gt; System.out.println("OUT&gt; " + l));
+            err.lines().forEach(l -&gt; System.out.println("ERR&gt; " + l));
+        }
+        System.out.println("Código de salida: " + p.waitFor());
+    }
+}</code></pre>
+      </div>
+    </article>
+
+    <article class="ex-card" data-ex="e14" data-lvl="4">
+      <div class="ex-top"><span class="ex-badge">E14 · EJERCICIO 3.3 (REDIRECTOUTPUT)</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Guarda <code>ps -e</code> (o <code>tasklist</code>) en <code>procesos.txt</code> y cuenta procesos</h3>
+      <p class="ex-prompt">Redirige la salida estándar a un fichero con <code>redirectOutput(File)</code>, espera a que termine y cuenta cuántas líneas de proceso se han guardado.</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER SOLUCIÓN COMENTADA</button>
+        <button class="btn primary mark-lab" type="button">MARCAR HECHO (+100 XP)</button>
+      </div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>CuentaProcesos.java · Multiplataforma Linux/Windows</span><button class="copy-sol" type="button">Copiar</button></div>
+        <pre><code>import java.io.*;
+import java.nio.file.*;
+public class CuentaProcesos {
+    public static void main(String[] args) throws Exception {
+        boolean win = System.getProperty("os.name").toLowerCase().contains("win");
+        ProcessBuilder pb = win ? new ProcessBuilder("tasklist", "/NH") : new ProcessBuilder("ps", "-e", "--no-headers");
+        File out = new File("procesos.txt");
+        pb.redirectOutput(out);
+        int exit = pb.start().waitFor();
+        long total = Files.lines(out.toPath()).filter(l -&gt; !l.isBlank()).count();
+        System.out.println("Exit=" + exit + " · Procesos activos: " + total);
+    }
+}</code></pre>
+      </div>
+    </article>
+
+    <article class="ex-card" data-ex="e15" data-lvl="4">
+      <div class="ex-top"><span class="ex-badge">E15 · EJERCICIO 3.4 (PADRE ↔ HIJO STDIN)</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Hijo sumador por <code>System.in</code> + Padre con validación de errores</h3>
+      <p class="ex-prompt">El hijo lee 2 números por entrada estándar e imprime su suma (si falta alguno o no es número, escribe en <code>System.err</code> y hace <code>System.exit(1)</code>). El padre le envía los 2 números, cierra el flujo y recoge salida + código.</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER SOLUCIÓN COMENTADA</button>
+        <button class="btn primary mark-lab" type="button">MARCAR HECHO (+100 XP)</button>
+      </div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>HijoSuma.java + PadreSuma.java</span><button class="copy-sol" type="button">Copiar</button></div>
+        <pre><code>// --- HijoSuma.java ---
+import java.util.*;
+public class HijoSuma {
+    public static void main(String[] args) {
+        try (Scanner sc = new Scanner(System.in)) {
+            if (!sc.hasNextDouble()) { System.err.println("Falta primer número"); System.exit(1); }
+            double a = sc.nextDouble();
+            if (!sc.hasNextDouble()) { System.err.println("Falta segundo número"); System.exit(1); }
+            double b = sc.nextDouble();
+            System.out.println(a + b);
+        }
+    }
+}
+
+// --- PadreSuma.java ---
+import java.io.*;
+public class PadreSuma {
+    public static void main(String[] args) throws Exception {
+        String cp = System.getProperty("java.class.path");
+        Process p = new ProcessBuilder("java", "-cp", cp, "HijoSuma").redirectErrorStream(true).start();
+        try (var out = p.outputWriter()) { out.write("12.5\n7.5\n"); } // close() -> EOF
+        System.out.println("Respuesta: " + p.inputReader().readLine());
+        System.out.println("Exit code: " + p.waitFor());
+    }
+}</code></pre>
+      </div>
+    </article>
+
+    <article class="ex-card" data-ex="e16" data-lvl="4">
+      <div class="ex-top"><span class="ex-badge">E16 · EJERCICIOS 3.5 &amp; 3.6 (3 HIJOS + TIMEOUT)</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Lanza 3 hijos en paralelo y aplica timeout con <code>waitFor(3, SECONDS)</code></h3>
+      <p class="ex-prompt">Demuestra paralelismo lanzando 3 procesos antes de esperar a ninguno, muestra sus PIDs y destruye automáticamente cualquier hijo que supere 3 segundos.</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER SOLUCIÓN COMENTADA</button>
+        <button class="btn primary mark-lab" type="button">MARCAR HECHO (+100 XP)</button>
+      </div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>LanzaConTimeout.java · Java 21</span><button class="copy-sol" type="button">Copiar</button></div>
+        <pre><code>import java.util.*;
+import java.util.concurrent.TimeUnit;
+public class LanzaConTimeout {
+    public static void main(String[] args) throws Exception {
+        List&lt;Process&gt; hijos = new ArrayList&lt;&gt;();
+        for (int s : new int[]{1, 2, 10}) {
+            Process p = new ProcessBuilder("sleep", String.valueOf(s)).start();
+            System.out.println("Lanzado sleep " + s + " → PID=" + p.pid());
+            hijos.add(p);
+        }
+        for (Process p : hijos) {
+            boolean ok = p.waitFor(3, TimeUnit.SECONDS);
+            if (!ok) {
+                p.destroy(); // SIGTERM (143 en Linux)
+                p.waitFor();
+                System.out.println("PID " + p.pid() + " destruido por timeout → exit=" + p.exitValue());
+            } else {
+                System.out.println("PID " + p.pid() + " terminó a tiempo → exit=" + p.exitValue());
+            }
+        }
+    }
+}</code></pre>
+      </div>
+    </article>
+
+    <article class="ex-card" data-ex="e17" data-lvl="4">
+      <div class="ex-top"><span class="ex-badge">E17 · EJERCICIOS 3.9 &amp; 5.6 (MAESTRO-ESCLAVO)</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Aproxima π con la serie de Leibniz repartida entre N procesos esclavos</h3>
+      <p class="ex-prompt">Cada esclavo suma su rango <code>[ini, fin)</code> de <code>(-1)<sup>k</sup> / (2k + 1)</code>, el maestro lanza todos antes de leer y multiplica la suma total por 4 comparando con <code>Math.PI</code>.</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER SOLUCIÓN COMENTADA</button>
+        <button class="btn primary mark-lab" type="button">MARCAR HECHO (+100 XP)</button>
+      </div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>EsclavoPi.java + MaestroPi.java</span><button class="copy-sol" type="button">Copiar</button></div>
+        <pre><code>// --- EsclavoPi.java ---
+public class EsclavoPi {
+    public static void main(String[] args) {
+        long ini = Long.parseLong(args[0]), fin = Long.parseLong(args[1]);
+        double s = 0.0;
+        for (long k = ini; k &lt; fin; k++) s += ((k % 2 == 0) ? 1.0 : -1.0) / (2 * k + 1);
+        System.out.println(s);
+    }
+}
+// --- MaestroPi.java ---
+import java.util.*;
+public class MaestroPi {
+    public static void main(String[] args) throws Exception {
+        long N = 200_000_000L; int workers = 4; long trozo = N / workers;
+        String cp = System.getProperty("java.class.path");
+        List&lt;Process&gt; list = new ArrayList&lt;&gt;();
+        for (int i = 0; i &lt; workers; i++) {
+            long ini = i * trozo, fin = (i == workers - 1) ? N : ini + trozo;
+            list.add(new ProcessBuilder("java", "-cp", cp, "EsclavoPi", "" + ini, "" + fin).start());
+        }
+        double total = 0;
+        for (Process p : list) { total += Double.parseDouble(p.inputReader().readLine()); p.waitFor(); }
+        System.out.printf("π aprox = %.10f | Math.PI = %.10f%n", total * 4, Math.PI);
+    }
+}</code></pre>
+      </div>
+    </article>
+
+    <!-- ==================== NIVEL 5 ==================== -->
+    <div class="level-banner" data-banner="5"><h2>Nivel 5 · Laboratorio Linux / WSL y C</h2><span>Ejecuta y comprueba en terminal Ubuntu/WSL (+120 XP c/u)</span></div>
+
+    <article class="ex-card" data-ex="e18" data-lvl="5">
+      <div class="ex-top"><span class="ex-badge">E18 · LAB /PROC + SEÑALES (EJ. 1.4, 1.5, 2.8)</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Observa estados <code>R</code>, <code>S</code>, <code>T</code> y mata con <code>SIGTERM</code> / <code>SIGKILL</code></h3>
+      <p class="ex-prompt">Comprueba en directo cómo cambia la columna <code>STAT</code> y el código de salida <code>$?</code> (<code>143</code> vs <code>137</code>).</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER COMANDOS DEL LAB</button>
+        <button class="btn primary mark-lab" type="button">MARCAR HECHO (+120 XP)</button>
+      </div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>Terminal Linux / WSL</span><button class="copy-sol" type="button">Copiar</button></div>
+        <pre><code># 1. Compara un proceso dormido (S) y uno en CPU al 100% (R)
+sleep 200 &amp; PID_S=$!
+yes &gt; /dev/null &amp; PID_R=$!
+ps -o pid,ppid,stat,pcpu,cmd -p $PID_S,$PID_R
+
+# 2. Detén (T) y reanuda el sleep con señales
+kill -STOP $PID_S &amp;&amp; ps -o pid,stat,cmd -p $PID_S   # Verás STAT = T
+kill -CONT $PID_S &amp;&amp; ps -o pid,stat,cmd -p $PID_S   # Vuelve a S
+
+# 3. Comprueba los códigos 128 + señal
+kill -TERM $PID_S; wait $PID_S; echo "SIGTERM -> $?" # 143 (128+15)
+kill -KILL $PID_R; wait $PID_R; echo "SIGKILL -> $?" # 137 (128+9)
+
+# 4. Inspecciona el BCP de tu shell en /proc
+grep -E "^(Name|State|Pid|PPid|VmRSS)" /proc/$$/status</code></pre>
+      </div>
+    </article>
+
+    <article class="ex-card" data-ex="e19" data-lvl="5">
+      <div class="ex-top"><span class="ex-badge">E19 · LAB ZOMBI &amp; FFLUSH (EJ. 2.4 &amp; 2.9)</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Caza un proceso <code>&lt;defunct&gt;</code> y reproduce la duplicación de <code>printf()</code></h3>
+      <p class="ex-prompt">Compila el código de clase con <code>gcc -Wall</code> y demuestra por qué <code>fflush(stdout)</code> antes de <code>fork()</code> es obligatorio cuando hay redirección a tubería.</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER COMANDOS DEL LAB</button>
+        <button class="btn primary mark-lab" type="button">MARCAR HECHO (+120 XP)</button>
+      </div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>Experimento Zombi + Buffer stdio</span><button class="copy-sol" type="button">Copiar</button></div>
+        <pre><code># 1. Duplicación del buffer de printf al redirigir a un pipe (sin fflush):
+./c02_fork_sin_fflush | cat   # "Valor inicial: 10" aparece DOS veces
+
+# 2. Compilar y observar el proceso zombi antes y después de wait():
+gcc -Wall -o c09_zombi c09_zombi.c &amp;&amp; ./c09_zombi
+# Antes de wait():  PID PPID Z [c09_zombi] &lt;defunct&gt;
+# Después de wait(): desaparece de la tabla de procesos</code></pre>
+      </div>
+    </article>
+
+    <article class="ex-card" data-ex="e20" data-lvl="5">
+      <div class="ex-top"><span class="ex-badge">E20 · LAB FIFO ENTRE 2 TERMINALES (EJ. 2.6)</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Comunica dos procesos sin parentesco mediante <code>mkfifo</code></h3>
+      <p class="ex-prompt">Comprueba el bloqueo simétrico al abrir un FIFO: ni el lector ni el escritor avanzan hasta que el otro extremo abre el archivo especial <code>prw-r--r--</code>.</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER COMANDOS DEL LAB</button>
+        <button class="btn primary mark-lab" type="button">MARCAR HECHO (+120 XP)</button>
+      </div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>Terminal 1 y Terminal 2 (Linux / WSL)</span><button class="copy-sol" type="button">Copiar</button></div>
+        <pre><code># Terminal 1 (crea FIFO y bloquea leyendo):
+mkfifo /tmp/miFIFO
+ls -l /tmp/miFIFO        # Empieza por 'p' (prw-r--r--) y tamaño 0 bytes
+cat /tmp/miFIFO          # Queda BLOQUEADO esperando un escritor
+
+# Terminal 2 (desbloquea al lector enviando datos):
+ls /etc &gt; /tmp/miFIFO
+
+# Limpieza final:
+rm /tmp/miFIFO</code></pre>
+      </div>
+    </article>
+  </main>
+
+  <script>
+    (() => {
+      const STORE = 'dam2_psp_ra1_ex_v1';
+      const load = () => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch { return {}; } };
+      const save = (s) => { try { localStorage.setItem(STORE, JSON.stringify(s)); } catch {} };
+      const done = load();
+      const cards = Array.from(document.querySelectorAll('.ex-card[data-ex]'));
+      const xpByLvl = { 1: 50, 2: 60, 3: 70, 4: 100, 5: 120 };
+
+      function sync() {
+        let n = 0, xp = 0;
+        cards.forEach(c => {
+          const ok = Boolean(done[c.dataset.ex]);
+          const st = c.querySelector('.ex-status');
+          if (st) { st.textContent = ok ? '✓ RESUELTO' : 'PENDIENTE'; st.classList.toggle('ok', ok); }
+          if (ok) { n++; xp += xpByLvl[Number(c.dataset.lvl)] || 50; }
+        });
+        document.getElementById('stat-done').textContent = `${n} / ${cards.length} RESUELTOS`;
+        document.getElementById('stat-xp').textContent = `${xp} XP`;
+        document.getElementById('prog-fill').style.width = Math.round((n / cards.length) * 100) + '%';
+      }
+      function markDone(card) { done[card.dataset.ex] = true; save(done); sync(); }
+
+      // Filtros por nivel
+      const fBtns = Array.from(document.querySelectorAll('.filter-btn'));
+      const banners = Array.from(document.querySelectorAll('.level-banner'));
+      fBtns.forEach(b => b.addEventListener('click', () => {
+        const lvl = b.dataset.lvl;
+        fBtns.forEach(x => x.classList.toggle('active', x === b));
+        cards.forEach(c => c.classList.toggle('hidden', lvl !== 'all' && c.dataset.lvl !== lvl));
+        banners.forEach(bn => { bn.style.display = (lvl === 'all' || bn.dataset.banner === lvl) ? '' : 'none'; });
+      }));
+
+      // Nivel 1: Caza la línea culpable
+      document.querySelectorAll('.bug-code').forEach(box => {
+        const card = box.closest('.ex-card'), fb = card.querySelector('.fb');
+        const target = box.dataset.bug;
+        const lines = Array.from(box.querySelectorAll('.bug-line'));
+        lines.forEach(ln => ln.addEventListener('click', () => {
+          lines.forEach(l => l.classList.remove('ok', 'bad'));
+          const ok = ln.dataset.i === target;
+          ln.classList.add(ok ? 'ok' : 'bad');
+          fb.textContent = (ok ? '✓ ' + box.dataset.ok : '✗ ' + box.dataset.bad);
+          fb.classList.add('show');
+          if (ok) markDone(card);
+        }));
+      });
+
+      // Nivel 2: Rellena huecos
+      document.querySelectorAll('.check-fill').forEach(btn => btn.addEventListener('click', () => {
+        const card = btn.closest('.ex-card'), fb = card.querySelector('.fb');
+        const inputs = Array.from(card.querySelectorAll('.fill-in'));
+        let okAll = true;
+        inputs.forEach(inp => {
+          const val = inp.value.trim();
+          const good = val === inp.dataset.ans;
+          inp.style.borderColor = good ? '#c6ff00' : '#ff4500';
+          if (!good) okAll = false;
+        });
+        fb.textContent = okAll ? '✓ ' + fb.dataset.ok : '✗ Algún hueco no coincide exactamente (revisa mayúsculas/minúsculas).';
+        fb.classList.add('show');
+        if (okAll) markDone(card);
+      }));
+
+      // Nivel 3: Opciones múltiples
+      document.querySelectorAll('.opts').forEach(box => {
+        const card = box.closest('.ex-card'), fb = card.querySelector('.fb');
+        const ans = Number(box.dataset.ans);
+        const btns = Array.from(box.querySelectorAll('.opt-btn'));
+        btns.forEach(btn => btn.addEventListener('click', () => {
+          if (box.dataset.locked) return;
+          box.dataset.locked = '1';
+          const i = Number(btn.dataset.i), ok = i === ans;
+          btns.forEach((b, idx) => { b.disabled = true; if (idx === ans) b.classList.add('ok'); else if (idx === i) b.classList.add('bad'); });
+          fb.textContent = (ok ? '✓ CORRECTO: ' : '✗ OJO: ') + box.dataset.ok;
+          fb.classList.add('show');
+          if (ok) markDone(card);
+        }));
+      });
+
+      // Nivel 4 y 5: Soluciones ocultables + Marcar hecho + Copiar
+      document.querySelectorAll('.toggle-sol').forEach(btn => btn.addEventListener('click', () => {
+        const sol = btn.closest('.ex-card').querySelector('.sol-box');
+        sol.classList.toggle('open');
+        btn.textContent = sol.classList.contains('open') ? 'OCULTAR SOLUCIÓN' : 'VER SOLUCIÓN COMENTADA';
+      }));
+      document.querySelectorAll('.mark-lab').forEach(btn => btn.addEventListener('click', () => {
+        markDone(btn.closest('.ex-card'));
+      }));
+      document.querySelectorAll('.copy-sol').forEach(btn => btn.addEventListener('click', () => {
+        const pre = btn.closest('.sol-box').querySelector('pre');
+        if (pre && navigator.clipboard) navigator.clipboard.writeText(pre.textContent).catch(() => {});
+        const old = btn.textContent; btn.textContent = '¡Copiado!';
+        setTimeout(() => { btn.textContent = old; }, 1200);
+      }));
+
+      sync();
+    })();
+  </script>
+</body>
+</html>

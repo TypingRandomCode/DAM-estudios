@@ -1,0 +1,1510 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PSP · RA-1 — Guía Interactiva Multiproceso (SO, Linux/C, Java ProcessBuilder, Concurrencia y Paralelismo)</title>
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg?v=2" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../dam2-neobrutal.css" />
+  <script src="../dam2-neobrutal.js" data-back="../../asignatura.html?id=psp" data-back-label="← VOLVER A PSP (RA-1)" data-tag="PSP · RA-1 · MULTIPROCESO"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html { font-size: 16px; scroll-behavior: smooth; }
+    body { margin: 0; line-height: 1.6; min-height: 100vh; }
+    button, input, select { font-family: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 3px solid var(--nb-accent-2); outline-offset: 2px; }
+
+    .app-frame { display: grid; grid-template-columns: 276px minmax(0, 1fr); min-height: calc(100vh - 46px); }
+    body.focus-mode .app-frame { grid-template-columns: minmax(0, 1fr); }
+    body.focus-mode .rail { display: none; }
+    body.focus-mode .stage-inner { max-width: 900px; }
+
+    .rail {
+      position: sticky; top: 46px; height: calc(100vh - 46px); overflow-y: auto;
+      padding: 1.1rem 0.95rem 1.5rem; display: flex; flex-direction: column; gap: 1rem; z-index: 30;
+    }
+    .rail-brand { display: flex; align-items: center; gap: 0.65rem; padding: 0.3rem; }
+    .rail-logo {
+      width: 38px; height: 38px; display: grid; place-items: center;
+      background: var(--nb-accent); color: #111111; border: 2.5px solid var(--nb-border);
+      box-shadow: 3px 3px 0 var(--nb-accent-2); font-family: 'Archivo Black', sans-serif; font-size: 0.88rem;
+    }
+    .rail-title { font-family: 'Archivo Black', sans-serif; font-size: 0.92rem; line-height: 1.1; }
+    .rail-sub { font-family: 'Space Mono', monospace; font-size: 0.67rem; color: var(--text-muted); }
+
+    .xp-card {
+      background: var(--nb-surface-alt); border: 2.5px solid var(--nb-border); box-shadow: 4px 4px 0 var(--nb-border);
+      padding: 0.75rem; display: flex; flex-direction: column; gap: 0.45rem;
+    }
+    .xp-top { display: flex; justify-content: space-between; align-items: baseline; font-family: 'Space Mono', monospace; font-weight: 800; font-size: 0.78rem; }
+    .xp-bar { height: 12px; border: 2px solid var(--nb-border); background: var(--nb-bg); overflow: hidden; }
+    .xp-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--nb-accent-2), var(--nb-accent)); transition: width 260ms ease; }
+    .xp-sub { font-family: 'Space Mono', monospace; font-size: 0.66rem; color: var(--text-muted); }
+
+    .rail-label { font-family: 'Space Mono', monospace; font-size: 0.66rem; font-weight: 800; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.35rem; }
+    .nav-list { display: flex; flex-direction: column; gap: 0.34rem; }
+    .nav-item {
+      width: 100%; display: flex; align-items: center; gap: 0.55rem; padding: 0.48rem 0.6rem;
+      background: transparent; color: var(--text); text-align: left; font-size: 0.82rem; font-weight: 700;
+      transition: transform 90ms ease;
+    }
+    .nav-badge {
+      width: 24px; height: 24px; flex-shrink: 0; display: grid; place-items: center;
+      background: var(--nb-ink); color: var(--nb-accent); font-family: 'Space Mono', monospace; font-size: 0.7rem; font-weight: 800;
+    }
+    .nav-text { flex: 1; min-width: 0; line-height: 1.2; }
+    .nav-stat { font-family: 'Space Mono', monospace; font-size: 0.66rem; opacity: 0.8; }
+
+    .main-col { min-width: 0; display: flex; flex-direction: column; }
+    .topbar {
+      position: sticky; top: 46px; z-index: 25;
+      padding: 0.62rem 1.2rem; display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap;
+    }
+    .search-box { position: relative; flex: 1; min-width: 210px; max-width: 440px; }
+    .search-box input { width: 100%; padding: 0.46rem 0.75rem; font-size: 0.84rem; font-weight: 600; }
+    .search-results {
+      position: absolute; top: calc(100% + 6px); left: 0; right: 0; max-height: 300px; overflow-y: auto;
+      background: var(--nb-surface); border: 2.5px solid var(--nb-border); box-shadow: 6px 6px 0 var(--nb-border);
+      display: none; z-index: 60;
+    }
+    .search-results.open { display: block; }
+    .search-hit {
+      width: 100%; text-align: left; padding: 0.55rem 0.75rem; background: transparent; color: var(--text);
+      border: 0; border-bottom: 1.5px solid var(--nb-border); display: flex; justify-content: space-between; gap: 0.5rem; font-size: 0.8rem;
+    }
+    .search-hit:hover { background: var(--nb-accent); color: #111111; }
+
+    .tb-actions { display: flex; align-items: center; gap: 0.45rem; margin-left: auto; flex-wrap: wrap; }
+    .pill-btn {
+      padding: 0.36rem 0.68rem; font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 800;
+      text-transform: uppercase; background: var(--nb-surface); color: var(--nb-ink);
+    }
+    .pill-btn.running { background: var(--nb-accent-2) !important; color: #ffffff !important; }
+
+    .stage { padding: 1.5rem 1.35rem 4rem; }
+    .stage-inner { max-width: 1020px; margin: 0 auto; }
+    .view { display: none; animation: fadeIn 180ms ease; }
+    .view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .hero-panel { padding: 1.7rem 1.85rem; margin-bottom: 1.4rem; }
+    .hero-panel h1 { margin: 0.45rem 0 0.55rem; font-size: clamp(1.55rem, 3.1vw, 2.3rem); line-height: 1.05; }
+    .hero-panel p { margin: 0; font-size: 0.96rem; max-width: 68ch; }
+    .chips { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+    .chip { padding: 0.18rem 0.55rem; font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 800; }
+
+    .bento { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 1rem; margin-top: 1.2rem; }
+    .bento-card { padding: 1.15rem; display: flex; flex-direction: column; gap: 0.5rem; text-align: left; color: var(--text); }
+    .bento-card h3 { margin: 0; font-family: 'Archivo Black', sans-serif; font-size: 1.02rem; }
+    .bento-card p { margin: 0; font-size: 0.85rem; color: var(--text-soft); flex: 1; }
+    .bento-foot { display: flex; justify-content: space-between; align-items: center; font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 800; margin-top: 0.4rem; }
+
+    .chunk { padding: 1.35rem 1.45rem; margin-bottom: 1.2rem; }
+    .chunk-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.8rem; flex-wrap: wrap; margin-bottom: 0.8rem; }
+    .chunk-kicker { font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 800; text-transform: uppercase; color: var(--text-muted); display: block; }
+    .chunk-title { margin: 0.15rem 0 0; font-size: 1.22rem; line-height: 1.15; }
+    .done-btn {
+      padding: 0.34rem 0.68rem; font-family: 'Space Mono', monospace; font-size: 0.7rem; font-weight: 800;
+      background: var(--nb-surface-alt); color: var(--nb-ink); border: 2px solid var(--nb-border); box-shadow: 2px 2px 0 var(--nb-border);
+    }
+    .done-btn.is-done { background: var(--nb-accent); color: #111111; }
+
+    .g2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 0.9rem; margin: 0.75rem 0; }
+    .g3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.8rem; margin: 0.75rem 0; }
+    .card-sm { padding: 0.95rem 1rem; }
+    .card-sm h4 { margin: 0 0 0.35rem; font-family: 'Archivo Black', sans-serif; font-size: 0.94rem; }
+    .card-sm p, .card-sm li { margin: 0; font-size: 0.86rem; color: var(--text-soft); }
+    .card-sm ul { margin: 0.35rem 0 0; padding-left: 1.1rem; }
+
+    .alert { padding: 0.85rem 1rem; margin: 0.85rem 0; font-size: 0.88rem; }
+    .alert strong { font-weight: 800; }
+
+    .code-win { margin: 0.85rem 0; overflow: hidden; }
+    .code-bar {
+      padding: 0.45rem 0.85rem; display: flex; justify-content: space-between; align-items: center;
+      font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 700; color: #f4f4f0;
+    }
+    .copy-btn {
+      padding: 0.2rem 0.55rem; background: var(--nb-accent); color: #111111;
+      border: 2px solid #000000; font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 800;
+    }
+    .code-win pre {
+      margin: 0; padding: 0.95rem 1rem; overflow-x: auto; font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem; line-height: 1.55; color: #f4f4f0;
+    }
+
+    .tbl-wrap { overflow-x: auto; margin: 0.85rem 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { padding: 0.58rem 0.72rem; text-align: left; border: 2px solid var(--nb-border); vertical-align: top; }
+
+    /* Simuladores interactivos */
+    .lab { padding: 1.05rem; margin: 0.9rem 0; }
+    .lab-head { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.7rem; }
+    .lab-title { font-family: 'Space Mono', monospace; font-size: 0.74rem; font-weight: 800; text-transform: uppercase; background: #111111; color: var(--nb-accent); padding: 0.2rem 0.55rem; }
+    .lab-btns { display: flex; gap: 0.45rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+    .btn { padding: 0.42rem 0.78rem; font-size: 0.76rem; background: var(--nb-surface); color: var(--nb-ink); }
+    .lab-out {
+      padding: 0.9rem 1rem; background: #111111; color: #f4f4f0; border: 2.5px solid var(--nb-border);
+      font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; line-height: 1.55; white-space: pre-wrap;
+    }
+    .lab-out .hi { color: #c6ff00; font-weight: 700; }
+    .lab-out .err { color: #ff6b4a; font-weight: 700; }
+    .lab-out .ok { color: #4ade80; font-weight: 700; }
+    .lab-out .mut { color: #a1a1aa; }
+
+    /* State machine visual */
+    .state-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.65rem; margin-bottom: 0.75rem; }
+    .st-node {
+      padding: 0.75rem 0.65rem; border: 2.5px solid var(--nb-border); background: var(--nb-surface);
+      text-align: center; font-family: 'Space Mono', monospace; font-size: 0.76rem; font-weight: 800;
+      transition: transform 140ms ease, background 140ms ease;
+    }
+    .st-node small { display: block; font-weight: 500; font-size: 0.66rem; color: var(--text-muted); margin-top: 0.2rem; }
+    .st-node.lit { background: var(--nb-accent); color: #111111; transform: translate(-2px, -2px); box-shadow: 4px 4px 0 var(--nb-border); }
+    .st-node.lit small { color: #111111; }
+    .st-node.lit-err { background: var(--nb-accent-2); color: #ffffff; transform: translate(-2px, -2px); box-shadow: 4px 4px 0 var(--nb-border); }
+    .st-node.lit-err small { color: #ffffff; }
+
+    /* Gantt visual */
+    .gantt-row { display: flex; gap: 3px; flex-wrap: wrap; margin: 0.65rem 0; }
+    .g-cell {
+      min-width: 52px; padding: 0.42rem 0.5rem; border: 2px solid #000000;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; font-weight: 800; text-align: center; color: #111111;
+    }
+    .g-A { background: #c6ff00; }
+    .g-B { background: #a78bfa; }
+    .g-C { background: #2dd4bf; }
+
+    /* Bernstein custom inputs */
+    .bern-inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.6rem; margin-bottom: 0.7rem; }
+    .bern-inputs label { display: flex; flex-direction: column; gap: 0.25rem; font-family: 'Space Mono', monospace; font-size: 0.7rem; font-weight: 800; }
+    .bern-inputs input { padding: 0.45rem 0.6rem; border: 2.5px solid var(--nb-border); background: var(--nb-surface); color: var(--nb-ink); font-family: 'JetBrains Mono', monospace; font-size: 0.84rem; font-weight: 700; }
+
+    /* Amdahl range controls */
+    .slider-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0.85rem; margin-bottom: 0.8rem; }
+    .slider-box { padding: 0.7rem 0.85rem; border: 2px solid var(--nb-border); background: var(--nb-surface); }
+    .slider-box label { display: flex; justify-content: space-between; font-family: 'Space Mono', monospace; font-size: 0.74rem; font-weight: 800; margin-bottom: 0.4rem; }
+    .slider-box input[type="range"] { width: 100%; accent-color: var(--nb-accent-2); }
+    .amdahl-bars { display: flex; flex-direction: column; gap: 0.45rem; margin-top: 0.7rem; }
+    .a-track { height: 26px; border: 2px solid #000; background: #27272a; position: relative; overflow: hidden; }
+    .a-fill { height: 100%; display: flex; align-items: center; padding-left: 8px; font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 800; color: #111; transition: width 220ms ease; white-space: nowrap; }
+
+    /* Flashcards 3D */
+    .fc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.85rem; margin: 0.85rem 0; }
+    .fc { perspective: 900px; height: 158px; cursor: pointer; background: transparent; border: 0; padding: 0; text-align: left; }
+    .fc-inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 380ms cubic-bezier(.2,.8,.2,1); }
+    .fc.flipped .fc-inner { transform: rotateY(180deg); }
+    .fc-face {
+      position: absolute; inset: 0; backface-visibility: hidden; padding: 0.9rem;
+      display: flex; flex-direction: column; justify-content: space-between;
+      border: 2.5px solid var(--nb-border); box-shadow: 4px 4px 0 var(--nb-border);
+    }
+    .fc-front { background: var(--nb-surface); color: var(--nb-ink); }
+    .fc-back { background: #111111; color: #f4f4f0; transform: rotateY(180deg); }
+    .fc-tag { font-family: 'Space Mono', monospace; font-size: 0.64rem; font-weight: 800; text-transform: uppercase; opacity: 0.75; }
+    .fc-q { font-weight: 800; font-size: 0.88rem; line-height: 1.3; }
+    .fc-a { font-size: 0.82rem; line-height: 1.38; color: var(--nb-accent); font-weight: 700; }
+
+    /* Quizzes */
+    .quiz-box { display: flex; flex-direction: column; gap: 0.85rem; margin-top: 0.7rem; }
+    .q-card { padding: 1rem; border: 2.5px solid var(--nb-border); background: var(--nb-surface); box-shadow: 4px 4px 0 var(--nb-border); }
+    .q-stem { font-weight: 800; font-size: 0.92rem; margin: 0 0 0.65rem; }
+    .q-opts { display: grid; gap: 0.45rem; }
+    .q-opt {
+      width: 100%; text-align: left; padding: 0.55rem 0.75rem; font-size: 0.84rem; font-weight: 600;
+      background: var(--nb-surface-alt); color: var(--nb-ink); border: 2px solid var(--nb-border);
+    }
+    .q-opt:hover:not(:disabled) { background: var(--nb-accent); color: #111111; }
+    .q-opt.ok { background: #c6ff00 !important; color: #111111 !important; font-weight: 800; }
+    .q-opt.bad { background: #ff4500 !important; color: #ffffff !important; }
+    .q-fb { margin-top: 0.55rem; font-size: 0.82rem; font-weight: 700; display: none; padding: 0.48rem 0.65rem; border-left: 4px solid var(--nb-border); background: var(--nb-surface-alt); }
+    .q-fb.show { display: block; }
+
+    .mod-footer { display: flex; justify-content: space-between; align-items: center; gap: 0.7rem; flex-wrap: wrap; margin-top: 1.4rem; padding-top: 1rem; border-top: 2.5px solid var(--nb-border); }
+    .mob-menu-btn { display: none; }
+    .sr-ref { font-size: 0.76rem; color: var(--text-muted); margin-top: 0.75rem; border-top: 1.5px dashed var(--nb-border); padding-top: 0.55rem; }
+    .sr-ref a { color: inherit; font-weight: 700; }
+
+    @media (max-width: 900px) {
+      .app-frame { grid-template-columns: 1fr; }
+      .rail { position: fixed; left: 0; top: 46px; bottom: 0; width: 280px; transform: translateX(-105%); transition: transform 180ms ease; z-index: 60; }
+      .rail.open { transform: translateX(0); }
+      .mob-menu-btn { display: inline-flex; }
+      .stage { padding: 1rem 0.85rem 3.5rem; }
+      .hero-panel { padding: 1.2rem; }
+      .chunk { padding: 1.05rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-frame">
+    <aside class="rail" id="rail" aria-label="Navegación de módulos PSP RA-1">
+      <div class="rail-brand">
+        <div class="rail-logo">PSP</div>
+        <div>
+          <div class="rail-title">PSP · RA-1</div>
+          <div class="rail-sub">MULTIPROCESO · UT1</div>
+        </div>
+      </div>
+
+      <div class="xp-card">
+        <div class="xp-top"><span>PROGRESO RA-1</span><span id="xp-val">0 XP</span></div>
+        <div class="xp-bar"><div class="xp-fill" id="xp-fill"></div></div>
+        <div class="xp-sub" id="xp-sub">0 de 24 bloques dominados</div>
+      </div>
+
+      <div>
+        <div class="rail-label">Mapa de Módulos (0–7)</div>
+        <div class="nav-list">
+          <button class="nav-item active" data-view="home" type="button"><span class="nav-badge">0</span><span class="nav-text">Panel Bento RA-1</span></button>
+          <button class="nav-item" data-view="m1" type="button"><span class="nav-badge">1</span><span class="nav-text">SO, BCP y Estados</span><span class="nav-stat" data-stat="m1">0/4</span></button>
+          <button class="nav-item" data-view="m2" type="button"><span class="nav-badge">2</span><span class="nav-text">Linux/C: fork, exec, wait</span><span class="nav-stat" data-stat="m2">0/4</span></button>
+          <button class="nav-item" data-view="m3" type="button"><span class="nav-badge">3</span><span class="nav-text">IPC: Pipes, FIFOs y Señales</span><span class="nav-stat" data-stat="m3">0/4</span></button>
+          <button class="nav-item" data-view="m4" type="button"><span class="nav-badge">4</span><span class="nav-text">Java: ProcessBuilder y Flujos</span><span class="nav-stat" data-stat="m4">0/4</span></button>
+          <button class="nav-item" data-view="m5" type="button"><span class="nav-badge">5</span><span class="nav-text">Concurrencia y Bernstein</span><span class="nav-stat" data-stat="m5">0/4</span></button>
+          <button class="nav-item" data-view="m6" type="button"><span class="nav-badge">6</span><span class="nav-text">Paralela, Amdahl y Distribuida</span><span class="nav-stat" data-stat="m6">0/4</span></button>
+          <button class="nav-item" data-view="m7" type="button"><span class="nav-badge">7</span><span class="nav-text">Chuleta + Examen (20 Q)</span></button>
+        </div>
+      </div>
+
+      <div style="margin-top:auto;">
+        <a class="btn primary" href="./ra1-ejercicios.html" style="display:block;text-align:center;text-decoration:none;width:100%;">IR A 20 EJERCICIOS →</a>
+      </div>
+    </aside>
+
+    <div class="main-col">
+      <header class="topbar">
+        <button class="pill-btn mob-menu-btn" id="btn-menu" type="button">☰ TEMAS</button>
+        <div class="search-box">
+          <input id="search-input" type="search" placeholder="Buscar en RA-1 (atajo /): fork, pipe, ProcessBuilder, Bernstein, Amdahl..." autocomplete="off" />
+          <div class="search-results" id="search-results"></div>
+        </div>
+        <div class="tb-actions">
+          <button class="pill-btn" id="btn-pomo" type="button" title="Sprint TDAH 10 min (doble clic reinicia)">⏱ <span id="pomo-txt">10:00</span></button>
+          <button class="pill-btn" id="btn-focus" type="button">MODO FOCO</button>
+          <button class="pill-btn" id="btn-resume" type="button">REANUDAR</button>
+        </div>
+      </header>
+
+      <main class="stage">
+        <div class="stage-inner">
+
+          <!-- ==================== HOME ==================== -->
+          <section class="view active" id="view-home">
+            <div class="hero-panel">
+              <div class="chips">
+                <span class="chip">PSP · RA-1 · UT1 MULTIPROCESO</span>
+                <span class="chip">5 PDFs + 16 CÓDIGOS C/JAVA UNIFICADOS</span>
+                <span class="chip">JAVA 21 + LINUX POSIX</span>
+              </div>
+              <h1>Programación Multiproceso sin muros de texto</h1>
+              <p>Todos los apuntes, prácticas guiadas en C y Java (<code>Ejemplo1</code>–<code>Ejemplo9</code>, <code>fork1</code>–<code>fork4</code>, <code>pipe_dos_tuberias</code>) y el libro completo de UT1 sintetizados en <strong>7 módulos con 7 simuladores vivos</strong>, verificación contra Javadoc de OpenJDK 21 y páginas <code>man</code> de Linux.</p>
+              <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:1rem;">
+                <button class="btn primary" data-goto="m1" type="button">EMPEZAR POR MÓDULO 01 →</button>
+                <a class="btn" href="./ra1-ejercicios.html" style="text-decoration:none;">20 EJERCICIOS PROGRESIVOS</a>
+                <button class="btn" data-goto="m7" type="button">CHULETA + EXAMEN 20 Q</button>
+              </div>
+            </div>
+
+            <div class="bento">
+              <button class="bento-card" data-goto="m1" type="button">
+                <span class="chip">MÓDULO 01 · SO &amp; ESTADOS</span>
+                <h3>Procesos, BCP, /proc y Round Robin</h3>
+                <p>Multiprogramación vs multiproceso, programa vs proceso vs hilo vs servicio, BCP (<code>task_struct</code>), <code>ps</code>/<code>pstree</code>, simulador de 3 estados y Gantt Round Robin.</p>
+                <div class="bento-foot"><span>4 bloques · 2 sims</span><span data-stat="m1">0/4</span></div>
+              </button>
+              <button class="bento-card" data-goto="m2" type="button">
+                <span class="chip">MÓDULO 02 · LINUX &amp; C</span>
+                <h3>E/S POSIX, system, fork, exec y wait</h3>
+                <p><code>open/read/write</code>, por qué evitar <code>system()</code>, <code>fork()</code> (Copy-on-Write y <code>fflush</code>), <code>execl</code> + <code>_exit(127)</code>, zombis vs huérfanos y árbol <code>fork()</code> vivo.</p>
+                <div class="bento-foot"><span>4 bloques · 1 sim</span><span data-stat="m2">0/4</span></div>
+              </button>
+              <button class="bento-card" data-goto="m3" type="button">
+                <span class="chip">MÓDULO 03 · IPC LINUX</span>
+                <h3>Pipes, FIFOs y Señales (kill / sigaction)</h3>
+                <p>Tuberías <code>fd[0]/fd[1]</code>, 2 pipes bidireccionales, Abuelo-Hijo-Nieto, <code>mkfifo</code>, barra <code>|</code> del shell, señales <code>128 + n</code> y simulador de EOF / <code>SIGPIPE</code>.</p>
+                <div class="bento-foot"><span>4 bloques · 1 sim</span><span data-stat="m3">0/4</span></div>
+              </button>
+              <button class="bento-card" data-goto="m4" type="button">
+                <span class="chip">MÓDULO 04 · JAVA 21</span>
+                <h3>ProcessBuilder, Process y Trampa 64 KiB</h3>
+                <p>Los 9 ejemplos de clase, 3 flujos desde el padre, <code>Redirect</code>, <code>startPipeline()</code>, <code>inputReader()</code> (trampa CP850 en Windows), <code>ProcessHandle</code> y sim de Deadlock.</p>
+                <div class="bento-foot"><span>4 bloques · 1 sim</span><span data-stat="m4">0/4</span></div>
+              </button>
+              <button class="bento-card" data-goto="m5" type="button">
+                <span class="chip">MÓDULO 05 · CONCURRENCIA</span>
+                <h3>Bernstein, Exclusión Mutua e Hilos</h3>
+                <p>Concurrencia vs paralelismo, indeterminismo, comprobador vivo de las 3 condiciones de Bernstein, región crítica, sincronización y <code>ContadorSinProteger</code>.</p>
+                <div class="bento-foot"><span>4 bloques · 1 sim</span><span data-stat="m5">0/4</span></div>
+              </button>
+              <button class="bento-card" data-goto="m6" type="button">
+                <span class="chip">MÓDULO 06 · PARALELA &amp; RED</span>
+                <h3>Amdahl, Maestro-Esclavo y Distribuidos</h3>
+                <p>Memoria compartida vs paso de mensajes, calculadora visual Ley de Amdahl, <code>MaestroSuma</code>, <code>BarraCalor</code> (doble búfer + halo), sistemas distribuidos y PVM vs MPI.</p>
+                <div class="bento-foot"><span>4 bloques · 1 sim</span><span data-stat="m6">0/4</span></div>
+              </button>
+              <button class="bento-card" data-goto="m7" type="button">
+                <span class="chip">MÓDULO 07 · REPASO FINAL</span>
+                <h3>Chuleta Linux/Java + Examen (20 Q)</h3>
+                <p>Tabla Linux ↔ Windows/WSL, chuleta de llamadas C y API Java 21, Top 10 trampas de examen y simulacro de 20 preguntas con corrección al instante.</p>
+                <div class="bento-foot"><span>Chuleta + Test 20 Q</span><span>ABRIR →</span></div>
+              </button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 1: SO, BCP, ESTADOS Y ROUND ROBIN ==================== -->
+          <section class="view" id="view-m1">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 01 · UT1 FUNDAMENTOS</span><span class="chip">~7 MIN</span></div>
+              <h1>Procesos, Sistema Operativo, BCP y Estados</h1>
+              <p>La <strong>multitarea es una cualidad lógica del sistema operativo</strong>, no solo del hardware: un único núcleo alternando turnos muy rápidos ya da concurrencia (<em>multiprogramación</em>); varios núcleos a la vez dan paralelismo real (<em>multiproceso</em>).</p>
+            </div>
+
+            <article class="chunk" data-block="m1:1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 1.1 · Vocabulario esencial</span><h2 class="chunk-title">Programa vs Proceso vs Hilo vs Servicio</h2></div>
+                <button class="done-btn" data-done="m1:1" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4>Programa (pasivo) vs Proceso (activo)</h4>
+                  <ul>
+                    <li><strong>Programa:</strong> instrucciones y datos en disco (<code>/bin/ls</code>). No hace nada hasta lanzarlo.</li>
+                    <li><strong>Proceso:</strong> programa en ejecución en RAM con su propio <strong>PID</strong>, memoria aislada, pila, contador de programa (PC) y recursos en el <strong>BCP</strong>.</li>
+                    <li>De <strong>1 programa</strong> pueden nacer <strong>varios procesos</strong> independientes a la vez.</li>
+                  </ul>
+                </div>
+                <div class="card-sm">
+                  <h4>Hilo (Thread) vs Servicio (Daemon)</h4>
+                  <ul>
+                    <li><strong>Hilo:</strong> secuencia de ejecución <em>dentro</em> de un proceso. Tiene PC y pila propios, pero <strong>comparte memoria y PID</strong> con sus hermanos.</li>
+                    <li><strong>Servicio:</strong> proceso en segundo plano sin interfaz directa del usuario que atiende a otros procesos (ej. servidor web, <code>systemd</code>).</li>
+                    <li><strong>4 núcleos ≠ 4 procesadores</strong> y no implica 4 apps distintas: una sola app puede usar los 4 núcleos.</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="alert">
+                <strong>Compilados, interpretados y JVM:</strong> C compila a binario nativo del SO (rápido, dependiente de arquitectura); Python/PHP se traducen al vuelo; <strong>Java</strong> compila a <em>bytecode</em> que corre sobre la <strong>JVM</strong> ("SO intermedio" multiplataforma). <em>Dato teórico (Turing):</em> no existe un algoritmo que decida cualquier problema (<em>Entscheidungsproblem</em>); de ahí nacen las clases <strong>P</strong> (resolubles en tiempo polinómico) y <strong>NP</strong> (verificables en tiempo polinómico).
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m1:2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 1.2 · El BCP y herramientas Linux</span><h2 class="chunk-title">BCP (<code>task_struct</code>), <code>/proc</code> y observar procesos</h2></div>
+                <button class="done-btn" data-done="m1:2" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <p>El <strong>BCP (Bloque de Control de Proceso)</strong> —<code>task_struct</code> en el kernel de Linux— es la "fotografía" que guarda el SO para quitarle la CPU a un proceso y devolvérsela luego en el punto exacto (<strong>cambio de contexto</strong>: trabajo necesario pero improductivo).</p>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4>Qué guarda el BCP</h4>
+                  <ul>
+                    <li><strong>PID</strong> y <strong>PPID</strong> (no cambian durante su vida).</li>
+                    <li><strong>Estado</strong>, <strong>Contador de programa (PC)</strong> y <strong>Registros de CPU</strong> (se guardan/cargan en cada cambio de contexto).</li>
+                    <li>Planificación (prioridad), gestión de memoria, contabilidad CPU y tabla de ficheros/E-S abiertos.</li>
+                  </ul>
+                </div>
+                <div class="card-sm">
+                  <h4>Comandos clave en Linux</h4>
+                  <ul>
+                    <li><code>ps -o pid,ppid,stat,cmd --forest</code> → árbol con columnas.</li>
+                    <li><code>pstree -p $$</code> → árbol desde tu shell (<code>$$</code>).</li>
+                    <li><code>top</code> / <code>htop</code> → vista viva por %CPU.</li>
+                    <li><code>cat /proc/&lt;PID&gt;/status</code> → fichero virtual generado del BCP (<code>Name</code>, <code>State</code>, <code>Pid</code>, <code>PPid</code>, <code>VmRSS</code>).</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Letra <code>STAT</code> (ps)</th><th>Estado real en Linux</th><th>Equivalencia modelo 3 estados</th><th>Detalle oficial (<code>man 5 proc</code>)</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>R</code></td><td><code>TASK_RUNNING</code></td><td>En ejecución o Listo</td><td>Linux no separa si está en CPU o esperando turno en cola.</td></tr>
+                    <tr><td><code>S</code></td><td><code>TASK_INTERRUPTIBLE</code></td><td>Bloqueado</td><td>Dormido esperando un evento (teclado, <code>sleep</code>, red); responde a señales.</td></tr>
+                    <tr><td><code>D</code></td><td><code>TASK_UNINTERRUPTIBLE</code></td><td>Bloqueado (E/S crítica)</td><td>Espera E/S de disco/kernel; <strong>inmune incluso a <code>SIGKILL</code></strong> hasta volver del kernel.</td></tr>
+                    <tr><td><code>T</code></td><td><code>__TASK_STOPPED</code></td><td>Detenido (Bloqueado)</td><td>Pausado por señal (<code>kill -STOP</code> / Ctrl+Z) hasta recibir <code>SIGCONT</code>.</td></tr>
+                    <tr><td><code>Z</code></td><td><code>EXIT_ZOMBIE</code></td><td>Zombi (<code>&lt;defunct&gt;</code>)</td><td>Terminado pero sin <code>wait()</code> del padre: 0 % CPU, conserva entrada en tabla de procesos.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m1:3">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 1.3 · Simuladores interactivos</span><h2 class="chunk-title">Máquina de 3 Estados + Planificador Round Robin</h2></div>
+                <button class="done-btn" data-done="m1:3" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="lab">
+                <div class="lab-head"><span class="lab-title">SIMULADOR 1 · ESTADOS Y TRANSICIONES ①–④</span></div>
+                <div class="state-grid">
+                  <div class="st-node lit" id="st-listo">LISTO<small>Cola de CPU (R)</small></div>
+                  <div class="st-node" id="st-ejec">EN EJECUCIÓN<small>Usando núcleo (R)</small></div>
+                  <div class="st-node" id="st-bloq">BLOQUEADO<small>Esperando E/S (S/D)</small></div>
+                  <div class="st-node" id="st-zomb">ZOMBI (Z)<small>Fin sin wait()</small></div>
+                </div>
+                <div class="lab-btns">
+                  <button class="btn primary" id="tr-1" type="button">① Asignar CPU</button>
+                  <button class="btn" id="tr-2" type="button">② Fin de Quantum</button>
+                  <button class="btn" id="tr-3" type="button">③ Pedir Disco / wait()</button>
+                  <button class="btn" id="tr-4" type="button">④ Llega Dato E/S</button>
+                  <button class="btn" id="tr-bad" type="button">✗ Probar Bloqueado → Ejecución</button>
+                  <button class="btn" id="tr-z" type="button">Terminar sin wait() → Z</button>
+                </div>
+                <div class="lab-out" id="st-log">Estado inicial: <span class="hi">LISTO</span>. Pulsa las transiciones ①–④ para comprobar cuáles existen y cuáles son ilegales en el modelo clásico.</div>
+              </div>
+
+              <div class="lab">
+                <div class="lab-head"><span class="lab-title">SIMULADOR 2 · ROUND ROBIN (PROCESOS A=6, B=4, C=3 · EJ. 1.7–1.8)</span></div>
+                <div class="lab-btns">
+                  <button class="btn" data-rr="1" type="button">Quantum = 1 (muchos cambios)</button>
+                  <button class="btn primary" data-rr="2" type="button">Quantum = 2 (equilibrado)</button>
+                  <button class="btn" data-rr="4" type="button">Quantum = 4 (casi FCFS)</button>
+                  <button class="btn" data-rr="10" type="button">Quantum = 10 (= FCFS)</button>
+                </div>
+                <div class="gantt-row" id="rr-gantt"></div>
+                <div class="lab-out" id="rr-out"></div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m1:4">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 1.4 · Recuerdo activo</span><h2 class="chunk-title">Flashcards 3D + Mini-Quiz Módulo 01</h2></div>
+                <button class="done-btn" data-done="m1:4" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="fc-grid">
+                <button class="fc" type="button"><div class="fc-inner"><div class="fc-face fc-front"><span class="fc-tag">Flashcard 1</span><div class="fc-q">¿Por qué no existe la transición Bloqueado → En ejecución?</div><span class="fc-tag">Toca para girar →</span></div><div class="fc-face fc-back"><span class="fc-tag">Respuesta</span><div class="fc-a">Cuando llega el evento esperado, la CPU puede estar ocupada por otro proceso: primero pasa a Listo y espera su turno.</div></div></div></button>
+                <button class="fc" type="button"><div class="fc-inner"><div class="fc-face fc-front"><span class="fc-tag">Flashcard 2</span><div class="fc-q">¿Qué pasa en Round Robin si el quantum es diminuto vs enorme?</div><span class="fc-tag">Toca para girar →</span></div><div class="fc-face fc-back"><span class="fc-tag">Respuesta</span><div class="fc-a">Diminuto = exceso de cambios de contexto improductivos. Enorme = degenera en FCFS (primero en llegar, primero atendido).</div></div></div></button>
+                <button class="fc" type="button"><div class="fc-inner"><div class="fc-face fc-front"><span class="fc-tag">Flashcard 3</span><div class="fc-q">¿Qué proceso es la raíz del árbol de procesos en Linux?</div><span class="fc-tag">Toca para girar →</span></div><div class="fc-face fc-back"><span class="fc-tag">Respuesta</span><div class="fc-a">El proceso con PID 1 (systemd o init), que arranca el sistema y adopta procesos huérfanos.</div></div></div></button>
+              </div>
+              <div class="quiz-box" id="quiz-m1"></div>
+              <div class="sr-ref">Fuentes verificadas: <a href="https://man7.org/linux/man-pages/man5/proc_pid_status.5.html" target="_blank" rel="noopener">man 5 proc_pid_status</a> · <a href="https://man7.org/linux/man-pages/man1/ps.1.html" target="_blank" rel="noopener">man 1 ps</a>.</div>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-goto="home" type="button">← Panel Bento</button>
+              <button class="btn primary" data-goto="m2" type="button">Siguiente: Linux/C (fork, exec, wait) →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 2: CONTROL DE PROCESOS EN LINUX/C ==================== -->
+          <section class="view" id="view-m2">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 02 · CONTROL EN LINUX/C</span><span class="chip">fich_es · system · fork1–4 · Exec1</span><span class="chip">~8 MIN</span></div>
+              <h1>E/S POSIX, <code>system()</code>, <code>fork()</code>, <code>exec</code> y <code>wait()</code></h1>
+              <p>Las llamadas del sistema de Linux están expuestas en C. Recuerda la regla de oro de Unix: <strong><code>fork()</code> crea el proceso hijo y <code>exec*()</code> transforma su programa manteniendo el mismo PID</strong>.</p>
+            </div>
+
+            <article class="chunk" data-block="m2:1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 2.1 · Llamadas al sistema de ficheros (fich_es.c)</span><h2 class="chunk-title">Descriptores de fichero: <code>open</code>, <code>read</code>, <code>write</code> y <code>close</code></h2></div>
+                <button class="done-btn" data-done="m2:1" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4>Descriptores y flags</h4>
+                  <ul>
+                    <li>Todo proceso arranca con 3 descriptores abiertos: <strong><code>0</code> (stdin)</strong>, <strong><code>1</code> (stdout)</strong> y <strong><code>2</code> (stderr)</strong>.</li>
+                    <li><code>open("datos.txt", flags)</code>: <code>0 = O_RDONLY</code>, <code>1 = O_WRONLY</code>, <code>2 = O_RDWR</code> (si no existe y no pasas <code>O_CREAT</code>, devuelve <code>-1</code>).</li>
+                    <li><code>read()</code> y <code>write()</code> trabajan con <strong>bytes crudos</strong> (no añaden <code>'\0'</code> al final). <code>read() == 0</code> significa <strong>EOF</strong>.</li>
+                  </ul>
+                </div>
+                <div class="card-sm">
+                  <h4><code>system()</code> vs familia <code>exec*</code></h4>
+                  <ul>
+                    <li><strong><code>system("orden")</code>:</strong> lanza <code>/bin/sh -c</code> y espera. Permite <code>&gt;</code> y <code>|</code>, pero sufre <strong>inyección de comandos</strong> (<code>; rm -rf ~</code>) y devuelve un <em>wait status</em> codificado (ej. comando inexistente <code>127 × 256 = 32512</code> → usa <code>WEXITSTATUS(r)</code>).</li>
+                    <li><strong><code>execl("/bin/ls","ls","-l",(char*)NULL)</code>:</strong> sustituye el código del proceso actual (<strong>mismo PID</strong>). Si tiene éxito <strong>NUNCA vuelve</strong>; si falla devuelve <code>-1</code> y el hijo sale con <strong><code>_exit(127)</code></strong>.</li>
+                  </ul>
+                </div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m2:2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 2.2 · fork1.c – fork4.c y fork_abuelo.c</span><h2 class="chunk-title">Cómo funciona <code>fork()</code>, <code>wait()</code>, Huérfanos y Zombis</h2></div>
+                <button class="done-btn" data-done="m2:2" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Valor que devuelve <code>fork()</code></th><th>En qué proceso estás</th><th>Qué debes hacer</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>-1</code></td><td>Solo en el padre (error)</td><td>Mostrar error con <code>perror("fork")</code> y salir con <code>EXIT_FAILURE</code>.</td></tr>
+                    <tr><td><code>0</code></td><td><strong>Proceso HIJO</strong></td><td>Ejecutar lógica del hijo (<code>getpid()</code> propio, <code>getppid()</code> del padre) y terminar con <code>exit(0)</code> / <code>_exit()</code>.</td></tr>
+                    <tr><td><code>&gt; 0</code> (PID del hijo)</td><td><strong>Proceso PADRE</strong></td><td>Esperar con <code>wait(NULL)</code>, <code>wait(&amp;estado)</code> o <code>waitpid(pid, &amp;estado, 0)</code>.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="code-win">
+                <div class="code-bar"><span>fork_exec_wait.c · Patrón completo (POSIX)</span><button class="copy-btn" type="button">Copiar</button></div>
+                <pre><code>fflush(stdout); // Evita duplicar el buffer stdio al hacer fork()
+pid_t pid = fork();
+if (pid == -1) { perror("fork"); exit(EXIT_FAILURE); }
+if (pid == 0) {
+    // HIJO: transforma su imagen en /bin/ls (mismo PID)
+    execl("/bin/ls", "ls", "-l", "/etc/hostname", (char *)NULL);
+    perror("execl");
+    _exit(127); // _exit (NO exit) para no vaciar buffers heredados dos veces
+}
+int estado;
+waitpid(pid, &amp;estado, 0); // Bloquea al padre hasta recoger al hijo
+if (WIFEXITED(estado))
+    printf("Terminó normal con código %d\n", WEXITSTATUS(estado));
+else if (WIFSIGNALED(estado))
+    printf("Murió por señal %d\n", WTERMSIG(estado));</code></pre>
+              </div>
+              <div class="g2">
+                <div class="alert"><strong>Copy-On-Write (COW) + memorias separadas:</strong> Linux no copia toda la RAM al instante al hacer <code>fork()</code>; comparte páginas en solo lectura y duplica la página solo cuando padre o hijo escriben en ella. Resultado: cambiar una variable en el hijo <strong>nunca afecta al padre</strong>.</div>
+                <div class="alert"><strong>Huérfano vs Zombi:</strong> Si el <strong>padre muere antes</strong> → el hijo queda <strong>huérfano</strong> y lo adopta PID 1 (<code>systemd</code> / subreaper). Si el <strong>hijo muere y el padre NO llama a <code>wait()</code></strong> → queda <strong>Zombi (<code>Z</code> / <code>&lt;defunct&gt;</code>)</strong> ocupando una entrada en la tabla de procesos (ni <code>kill -9</code> lo borra; solo <code>wait()</code> del padre o matar al padre).</div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m2:3">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 2.3 · Simulador interactivo</span><h2 class="chunk-title">Árbol de Procesos <code>fork()</code> en vivo</h2></div>
+                <button class="done-btn" data-done="m2:3" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="lab">
+                <div class="lab-head"><span class="lab-title">SIMULADOR 3 · TRAZA DE FORK(), EXEC() Y WAIT()</span></div>
+                <div class="lab-btns" id="fk-btns">
+                  <button class="btn primary" data-fk="one" type="button">1 fork() + wait()</button>
+                  <button class="btn" data-fk="two" type="button">fork(); fork(); (Ej. 2.3 → 4 procesos)</button>
+                  <button class="btn" data-fk="gen3" type="button">Abuelo → Hijo → Nieto (fork4.c)</button>
+                  <button class="btn" data-fk="exec" type="button">fork() + execl("/bin/ls")</button>
+                  <button class="btn" data-fk="zombi" type="button">Sin wait() → Proceso Zombi</button>
+                </div>
+                <div class="lab-out" id="fk-out"></div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m2:4">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 2.4 · Comprueba lo aprendido</span><h2 class="chunk-title">Mini-Quiz Módulo 02</h2></div>
+                <button class="done-btn" data-done="m2:4" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="quiz-box" id="quiz-m2"></div>
+              <div class="sr-ref">Fuentes verificadas: <a href="https://man7.org/linux/man-pages/man2/fork.2.html" target="_blank" rel="noopener">man 2 fork</a> · <a href="https://man7.org/linux/man-pages/man3/exec.3.html" target="_blank" rel="noopener">man 3 exec</a> · <a href="https://man7.org/linux/man-pages/man2/wait.2.html" target="_blank" rel="noopener">man 2 wait</a> · <a href="https://man7.org/linux/man-pages/man3/system.3.html" target="_blank" rel="noopener">man 3 system</a>.</div>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-goto="m1" type="button">← Módulo 01: SO y Estados</button>
+              <button class="btn primary" data-goto="m3" type="button">Siguiente: Pipes, FIFOs y Señales →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 3: IPC EN LINUX ==================== -->
+          <section class="view" id="view-m3">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 03 · COMUNICACIÓN IPC</span><span class="chip">pipe_basico · pipe_dos_tuberias · FIFOs · Señales</span><span class="chip">~7 MIN</span></div>
+              <h1>Pipes, FIFOs y Señales en Linux</h1>
+              <p>Como cada proceso tiene su memoria aislada, para colaborar necesitan <strong>IPC (Inter-Process Communication)</strong>: tuberías (<code>pipe</code>/<code>FIFO</code>) para enviar bytes y <strong>señales</strong> para avisos asíncronos.</p>
+            </div>
+
+            <article class="chunk" data-block="m3:1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 3.1 · Tuberías anónimas y con nombre</span><h2 class="chunk-title">Las 3 reglas de oro de <code>pipe()</code> y los <code>FIFO</code></h2></div>
+                <button class="done-btn" data-done="m3:1" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="g3">
+                <div class="card-sm">
+                  <h4>1. Unidireccional + <code>fd[0]/fd[1]</code></h4>
+                  <p><code>pipe(fd)</code> <strong>antes</strong> de <code>fork()</code> crea <code>fd[0]</code> (lectura) y <code>fd[1]</code> (escritura). En Linux es <strong>estrictamente unidireccional</strong>: para diálogo en dos sentidos necesitas <strong>2 pipes</strong> (ej. <code>ida[2]</code> y <code>vuelta[2]</code> o <code>pipe_dos_tuberias.c</code>).</p>
+                </div>
+                <div class="card-sm">
+                  <h4>2. Cierra el extremo no usado</h4>
+                  <p>El lector cierra <code>fd[1]</code> y el escritor cierra <code>fd[0]</code>. <strong>Crítico:</strong> <code>read()</code> solo devuelve <code>0</code> (EOF) cuando <strong>TODOS</strong> los descriptores de escritura del pipe están cerrados. Si el lector olvida cerrar su copia de <code>fd[1]</code>, ¡se bloquea para siempre!</p>
+                </div>
+                <div class="card-sm">
+                  <h4>3. Buffer 64 KiB + <code>SIGPIPE</code></h4>
+                  <p>Buffer típico en Linux: <strong>64 KiB</strong> (escritura atómica garantizada hasta <code>PIPE_BUF = 4096 B</code>). Leer de pipe vacío bloquea; escribir en pipe lleno bloquea; escribir sin ningún lector abierto dispara <strong><code>SIGPIPE</code> / <code>EPIPE</code></strong>.</p>
+                </div>
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Mecanismo IPC</th><th>¿Emparentados?</th><th>Identificación</th><th>Clave técnica</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong><code>pipe(fd)</code></strong></td><td>Sí (heredado por <code>fork()</code>)</td><td>Descriptores <code>fd[0]</code>, <code>fd[1]</code></td><td>Flujo de bytes en RAM del kernel; base de la barra <code>|</code> del shell (<code>pipe + fork + dup2 + exec</code>).</td></tr>
+                    <tr><td><strong><code>FIFO</code> (<code>mkfifo</code>)</strong></td><td><strong>No necesariamente</strong></td><td>Ruta en disco (<code>prw-r--r--</code>)</td><td>Tiene nombre en FS pero los datos viajan por RAM del kernel. <code>open()</code> bloquea hasta abrir ambos extremos.</td></tr>
+                    <tr><td><strong>Señales</strong></td><td>Cualquiera (con permisos)</td><td>PID + nº de señal</td><td>Avisos asíncronos (no envían datos arbitrarios).</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m3:2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 3.2 · Sincronización por señales</span><h2 class="chunk-title"><code>kill()</code>, <code>sigaction()</code>, <code>pause()</code> y códigos <code>128 + n</code></h2></div>
+                <button class="done-btn" data-done="m3:2" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Señal</th><th>Nº (x86/ARM)</th><th>Acción / Significado</th><th>¿Se puede capturar?</th><th>Código salida (<code>128+n</code>)</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>SIGINT</code></td><td><code>2</code></td><td>Interrupción teclado (<code>Ctrl+C</code>)</td><td>Sí</td><td><code>130</code></td></tr>
+                    <tr><td><code>SIGKILL</code></td><td><code>9</code></td><td>Matar sin remedio (<code>destroyForcibly</code>)</td><td><strong>NO (ni ignorar)</strong></td><td><strong><code>137</code></strong></td></tr>
+                    <tr><td><code>SIGUSR1</code></td><td><code>10</code></td><td>Uso libre de aplicaciones</td><td>Sí</td><td><code>138</code></td></tr>
+                    <tr><td><code>SIGTERM</code></td><td><code>15</code></td><td>Terminación educada (<code>kill</code> por defecto / <code>destroy</code>)</td><td>Sí</td><td><strong><code>143</code></strong></td></tr>
+                    <tr><td><code>SIGCHLD</code></td><td><code>17</code></td><td>El kernel avisa al padre de que un hijo terminó</td><td>Sí</td><td>—</td></tr>
+                    <tr><td><code>SIGCONT</code> / <code>SIGSTOP</code></td><td><code>18</code> / <code>19</code></td><td>Reanudar / Detener proceso (estado <code>T</code>)</td><td>CONT sí · <strong>STOP NO</strong></td><td>—</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="alert">
+                <strong>Reglas de oro de señales (<code>man 2 sigaction</code> &amp; <code>man 7 signal-safety</code>):</strong> usa <strong><code>sigaction()</code></strong> en lugar del antiguo <code>signal()</code> (semántica portable). Dentro de un manejador (<em>handler</em>) SOLO puedes llamar funciones <strong>async-signal-safe</strong>: <code>write(2)</code> SÍ, <strong><code>printf(3)</code> / <code>malloc(3)</code> NO</strong>. Instala el manejador <em>antes</em> del <code>fork()</code> para evitar condiciones de carrera.
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m3:3">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 3.3 · Simulador interactivo</span><h2 class="chunk-title">Laboratorio de Tubería <code>pipe()</code>: flujo correcto, Deadlock y <code>SIGPIPE</code></h2></div>
+                <button class="done-btn" data-done="m3:3" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="lab">
+                <div class="lab-head"><span class="lab-title">SIMULADOR 4 · PIPE(FD) Y CIERRE DE DESCRIPTORES</span></div>
+                <div class="lab-btns" id="pp-btns">
+                  <button class="btn primary" data-pp="ok" type="button">1. Flujo correcto (EOF limpio)</button>
+                  <button class="btn" data-pp="noclose" type="button">2. Error: olvidar close(fd[1])</button>
+                  <button class="btn" data-pp="sigpipe" type="button">3. Error: escribir sin lector (SIGPIPE)</button>
+                  <button class="btn" data-pp="chain" type="button">4. Cadena Abuelo ↔ Hijo ↔ Nieto (2 pipes)</button>
+                </div>
+                <div class="lab-out" id="pp-out"></div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m3:4">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 3.4 · Comprueba lo aprendido</span><h2 class="chunk-title">Mini-Quiz Módulo 03</h2></div>
+                <button class="done-btn" data-done="m3:4" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="quiz-box" id="quiz-m3"></div>
+              <div class="sr-ref">Fuentes verificadas: <a href="https://man7.org/linux/man-pages/man7/pipe.7.html" target="_blank" rel="noopener">man 7 pipe</a> · <a href="https://man7.org/linux/man-pages/man7/fifo.7.html" target="_blank" rel="noopener">man 7 fifo</a> · <a href="https://man7.org/linux/man-pages/man7/signal.7.html" target="_blank" rel="noopener">man 7 signal</a> · <a href="https://man7.org/linux/man-pages/man7/signal-safety.7.html" target="_blank" rel="noopener">man 7 signal-safety</a>.</div>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-goto="m2" type="button">← Módulo 02: Linux y C</button>
+              <button class="btn primary" data-goto="m4" type="button">Siguiente: Java ProcessBuilder →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 4: PROCESOS EN JAVA ==================== -->
+          <section class="view" id="view-m4">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 04 · JAVA 21 PROCESOS</span><span class="chip">Ejemplo1–Ejemplo9 + Cap. 3</span><span class="chip">~9 MIN</span></div>
+              <h1><code>ProcessBuilder</code>, <code>Process</code>, Flujos y Trampa del Buffer</h1>
+              <p>Java no tiene <code>fork()</code>. Todo gira en dos fases: <strong>Fase 1 (plano/configuración) con <code>ProcessBuilder</code></strong> y <strong>Fase 2 (mando a distancia en ejecución) con <code>Process</code></strong>.</p>
+            </div>
+
+            <article class="chunk" data-block="m4:1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 4.1 · Los 3 flujos + API moderna JDK 17–21</span><h2 class="chunk-title">Regla del Padre (<code>Input</code> vs <code>Output</code>) y por qué no usar <code>Runtime.exec(String)</code></h2></div>
+                <button class="done-btn" data-done="m4:1" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="alert">
+                <strong><code>Runtime.exec(String)</code> obsoleto desde Java 18 (<code>@Deprecated(since="18")</code>):</strong> trocea la cadena por espacios con <code>StringTokenizer</code> ignorando comillas y rompe rutas con espacios. Usa siempre <strong><code>new ProcessBuilder("orden", "arg1", "arg2")</code></strong> (un elemento por argumento).
+              </div>
+              <div class="g3">
+                <div class="card-sm">
+                  <h4><code>p.getInputStream()</code></h4>
+                  <p>El padre <strong>LEE</strong> lo que el hijo escribe en su <strong>stdout</strong>. Desde <strong>Java 17</strong> puedes usar directamente <strong><code>p.inputReader()</code></strong> (<code>BufferedReader</code>).</p>
+                </div>
+                <div class="card-sm">
+                  <h4><code>p.getErrorStream()</code></h4>
+                  <p>El padre <strong>LEE</strong> la salida de error (<strong>stderr</strong>) del hijo (¡trampa clásica: <code>java -version</code> escribe en stderr!). En Java 17+: <strong><code>p.errorReader()</code></strong>.</p>
+                </div>
+                <div class="card-sm">
+                  <h4><code>p.getOutputStream()</code></h4>
+                  <p>El padre <strong>ESCRIBE</strong> y llega a la <strong>stdin</strong> del hijo. En Java 17+: <strong><code>p.outputWriter()</code></strong>. <strong>Obligatorio cerrar el flujo (try-with-resources)</strong> para mandar EOF al hijo.</p>
+                </div>
+              </div>
+              <div class="alert">
+                <strong>¡Trampa real de codificación en Windows (JDK 18–25)!</strong> Aunque <strong>JEP 400 (JDK 18+)</strong> puso UTF-8 como charset por defecto en Java, <code>p.inputReader()</code> usa <code>native.encoding</code> (<code>Cp1252</code> en Windows España) mientras <code>cmd.exe</code> (<code>DIR</code>) emite en OEM <strong><code>CP850</code></strong> → salen caracteres raros en tildes/ñ. Solución: <code>p.inputReader(Charset.forName("CP850"))</code> o <code>chcp 65001</code> + <code>StandardCharsets.UTF_8</code>.
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m4:2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 4.2 · Ejemplos 3–9: Redirecciones, Entorno, PID y Pipelines</span><h2 class="chunk-title">Configuración avanzada de <code>ProcessBuilder</code> y ciclo de vida</h2></div>
+                <button class="done-btn" data-done="m4:2" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="code-win">
+                <div class="code-bar"><span>EjemploCompletoJava21.java · Redirección, -cp, PID y timeout</span><button class="copy-btn" type="button">Copiar</button></div>
+                <pre><code>String cp = System.getProperty("java.class.path"); // Lanzar otro programa Java (Ej. 3 / 5)
+ProcessBuilder pb = new ProcessBuilder("java", "-cp", cp, "Mayusculas");
+pb.directory(new File("target/classes"));          // Carpeta de trabajo SOLO del hijo
+pb.environment().put("SALUDO", "DAM2");            // Env var SOLO del hijo
+pb.redirectErrorStream(true);                      // Fusiona stderr en stdout (1 solo flujo)
+// Alternativas: pb.inheritIO() | pb.redirectOutput(File) | pb.redirectError(Redirect.DISCARD)
+
+Process p = pb.start();
+System.out.println("Padre PID=" + ProcessHandle.current().pid() + " -> Hijo PID=" + p.pid());
+
+try (var out = p.outputWriter()) { // Cierra al salir del try -> envía EOF al hijo
+    out.write("hola psp\n");
+}
+try (var in = p.inputReader()) {   // Leer SIEMPRE antes de waitFor() para evitar deadlock
+    in.lines().forEach(System.out::println);
+}
+if (!p.waitFor(5, TimeUnit.SECONDS)) {
+    p.destroy();                   // Linux: SIGTERM (143) | Windows: TerminateProcess (1)
+    p.destroyForcibly();           // Linux: SIGKILL (137)
+}
+// Encadenar procesos sin shell (Java 9+): ProcessBuilder.startPipeline(List.of(pb1, pb2, pb3));</code></pre>
+              </div>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4>No hay shell por defecto</h4>
+                  <p><code>new ProcessBuilder("echo", "hola", "&gt;", "f.txt")</code> NO redirige: imprime literal <code>hola &gt; f.txt</code>. Para <code>&gt;</code>, <code>|</code>, <code>*</code> o <code>$VAR</code> usa <code>"bash","-c","..."</code> (Linux) o <code>"cmd","/c","..."</code> (Windows), o mejor aún: <code>redirectOutput()</code> y <code>startPipeline()</code>.</p>
+                </div>
+                <div class="card-sm">
+                  <h4><code>Process.onExit()</code> y <code>descendants()</code> (Java 9+)</h4>
+                  <p><code>p.onExit()</code> devuelve un <code>CompletableFuture&lt;Process&gt;</code> asíncrono sin bloquear el hilo. En Windows, <code>destroy()</code> no mata nietos detrás de <code>cmd /c</code> salvo destruir antes <code>p.descendants().forEach(ProcessHandle::destroy)</code>.</p>
+                </div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m4:3">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 4.3 · Simulador interactivo</span><h2 class="chunk-title">Laboratorio de Flujos y Deadlock por Buffer Lleno (64 KiB)</h2></div>
+                <button class="done-btn" data-done="m4:3" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="lab">
+                <div class="lab-head"><span class="lab-title">SIMULADOR 5 · PROCESSBUILDER + BUFFER DEADLOCK</span></div>
+                <div class="lab-btns" id="pb-btns">
+                  <button class="btn primary" data-pb="ok" type="button">Leer stdout + stderr + waitFor()</button>
+                  <button class="btn" data-pb="noclose" type="button">Escribir a sort SIN close()</button>
+                  <button class="btn" data-pb="deadlock" type="button">waitFor() SIN leer 1 MB (DEADLOCK)</button>
+                  <button class="btn" data-pb="inherit" type="button">pb.inheritIO() (Ej. 2InheritIO)</button>
+                  <button class="btn" data-pb="redirect" type="button">Redirect.from + INHERIT + to (Ej. 9)</button>
+                </div>
+                <div class="lab-out" id="pb-out"></div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m4:4">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 4.4 · Comprueba lo aprendido</span><h2 class="chunk-title">Mini-Quiz Módulo 04</h2></div>
+                <button class="done-btn" data-done="m4:4" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="quiz-box" id="quiz-m4"></div>
+              <div class="sr-ref">Fuentes verificadas: <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/ProcessBuilder.html" target="_blank" rel="noopener">Javadoc ProcessBuilder (Java 21)</a> · <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Process.html" target="_blank" rel="noopener">Javadoc Process (Java 21)</a> · <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/ProcessHandle.html" target="_blank" rel="noopener">Javadoc ProcessHandle</a> · <a href="https://openjdk.org/jeps/400" target="_blank" rel="noopener">JEP 400 UTF-8</a>.</div>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-goto="m3" type="button">← Módulo 03: IPC Linux</button>
+              <button class="btn primary" data-goto="m5" type="button">Siguiente: Concurrencia y Bernstein →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 5: CONCURRENCIA, BERNSTEIN E HILOS ==================== -->
+          <section class="view" id="view-m5">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 05 · CONCURRENCIA</span><span class="chip">BERNSTEIN + EXCLUSIÓN MUTUA + HILOS</span><span class="chip">~7 MIN</span></div>
+              <h1>Programación Concurrente, Bernstein y Primer Vistazo a Hilos</h1>
+              <p><strong>Todo programa paralelo es concurrente; no todo programa concurrente es paralelo.</strong> Dos procesos son concurrentes si sus ejecuciones se <em>solapan en el tiempo</em> (orden parcial → <strong>indeterminismo</strong>).</p>
+            </div>
+
+            <article class="chunk" data-block="m5:1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 5.1 · Criterio matemático</span><h2 class="chunk-title">Las 3 Condiciones de Bernstein (1966)</h2></div>
+                <button class="done-btn" data-done="m5:1" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <p>Para cada grupo de instrucciones <code>S<sub>i</sub></code> definimos su conjunto de lectura <strong><code>L(S<sub>i</sub>)</code></strong> (variables que lee) y su conjunto de escritura <strong><code>E(S<sub>i</sub>)</code></strong> (variables que escribe). Dos grupos <code>S<sub>i</sub></code> y <code>S<sub>j</sub></code> pueden ejecutarse concurrentemente <strong>si y solo si</strong> se cumplen las 3 condiciones:</p>
+              <div class="g3">
+                <div class="card-sm"><h4>1.ª Sin dependencia WAR</h4><p><strong><code>L(S<sub>i</sub>) ∩ E(S<sub>j</sub>) = ∅</code></strong><br />Lo que lee <code>S<sub>i</sub></code> no lo escribe <code>S<sub>j</sub></code>.</p></div>
+                <div class="card-sm"><h4>2.ª Sin dependencia RAW</h4><p><strong><code>E(S<sub>i</sub>) ∩ L(S<sub>j</sub>) = ∅</code></strong><br />Lo que escribe <code>S<sub>i</sub></code> no lo lee <code>S<sub>j</sub></code>.</p></div>
+                <div class="card-sm"><h4>3.ª Sin dependencia WAW</h4><p><strong><code>E(S<sub>i</sub>) ∩ E(S<sub>j</sub>) = ∅</code></strong><br />No escriben a la vez la misma variable.</p></div>
+              </div>
+              <div class="alert"><strong>Regla rápida de examen:</strong> dos lecturas simultáneas de la misma variable (<code>L ∩ L</code>) <strong>SÍ se permiten</strong>. Cualquier variable compartida donde al menos uno escriba rompe Bernstein.</div>
+            </article>
+
+            <article class="chunk" data-block="m5:2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 5.2 · Simulador interactivo</span><h2 class="chunk-title">Comprobador Automático de Condiciones de Bernstein</h2></div>
+                <button class="done-btn" data-done="m5:2" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="lab">
+                <div class="lab-head"><span class="lab-title">SIMULADOR 6 · ANALIZADOR L(S) / E(S) DE BERNSTEIN</span></div>
+                <div class="lab-btns">
+                  <button class="btn primary" data-bp="a = b + c|d = a * 2" type="button">S1 y S2 (RAW ✘)</button>
+                  <button class="btn" data-bp="a = b + c|e = b - 1" type="button">S1 y S3 (SÍ ✔)</button>
+                  <button class="btn" data-bp="e = b - 1|b = e + 1" type="button">S3 y S4 (doble fallo)</button>
+                  <button class="btn" data-bp="p = q + 1|q = r - 2" type="button">Ej 4.3: S1 y S3</button>
+                  <button class="btn" data-bp="c = c + 1|c = c + 1" type="button">contador++ (2 hilos)</button>
+                </div>
+                <div class="bern-inputs">
+                  <label>INSTRUCCIÓN S1 (ej. a = b + c)<input id="b-s1" value="a = b + c" /></label>
+                  <label>INSTRUCCIÓN S2 (ej. d = a * 2)<input id="b-s2" value="d = a * 2" /></label>
+                </div>
+                <div class="lab-out" id="bern-out"></div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m5:3">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 5.3 · Problemas inherentes + Hilos</span><h2 class="chunk-title">Exclusión Mutua, Sincronización y <code>Thread</code> vs <code>Process</code></h2></div>
+                <button class="done-btn" data-done="m5:3" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4>Exclusión mutua (Región crítica)</h4>
+                  <p>Impide que dos hilos/procesos modifiquen a la vez una variable compartida (ej. 2 personas sacando dinero de la misma cuenta o <code>contador++</code>). La <strong>región crítica</strong> solo admite 1 ejecutor a la vez durante un tiempo finito.</p>
+                </div>
+                <div class="card-sm">
+                  <h4>Condición de sincronización</h4>
+                  <p>Un proceso P1 no puede avanzar hasta que P2 alcance cierto estado (ej. el lector del chat espera a que el emisor escriba). Herramientas de UT2/UT3: semáforos, monitores, buzones, <em>rendez-vous</em>.</p>
+                </div>
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Característica</th><th>Proceso (<code>ProcessBuilder</code>)</th><th>Hilo (<code>Thread</code>)</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>Memoria</strong></td><td>Independiente (aislada)</td><td><strong>Compartida</strong> (mismo heap)</td></tr>
+                    <tr><td><strong>Comunicación</strong></td><td>Pipes, FIFOs, señales, sockets</td><td>Directa mediante variables compartidas (riesgo de <em>race condition</em>)</td></tr>
+                    <tr><td><strong>PID / Cambio de contexto</strong></td><td>PID propio · más costoso</td><td>Mismo PID del proceso · más barato</td></tr>
+                    <tr><td><strong>Arranque en Java</strong></td><td><code>pb.start()</code></td><td><code>h.start()</code> (¡NO llamar a <code>h.run()</code> directo!). <em>Java 21: Virtual Threads (JEP 444)</em>.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="alert"><strong>Por qué falla <code>ContadorSinProteger</code>:</strong> <code>contador++</code> son 3 pasos (leer → sumar 1 → escribir). Dos hilos haciendo 1.000.000 de incrementos incumplen las 3 condiciones de Bernstein y dan resultados distintos y menores de 2.000.000 (<em>condición de carrera</em>).</div>
+            </article>
+
+            <article class="chunk" data-block="m5:4">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 5.4 · Comprueba lo aprendido</span><h2 class="chunk-title">Mini-Quiz Módulo 05</h2></div>
+                <button class="done-btn" data-done="m5:4" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="quiz-box" id="quiz-m5"></div>
+              <div class="sr-ref">Fuentes verificadas: Bernstein (1966) IEEE Trans. Electronic Computers · <a href="https://openjdk.org/jeps/444" target="_blank" rel="noopener">JEP 444 Virtual Threads (Java 21)</a>.</div>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-goto="m4" type="button">← Módulo 04: Java ProcessBuilder</button>
+              <button class="btn primary" data-goto="m6" type="button">Siguiente: Paralela, Amdahl y Distribuida →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 6: PARALELA, AMDAHL Y DISTRIBUIDA ==================== -->
+          <section class="view" id="view-m6">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 06 · PARALELA Y DISTRIBUIDA</span><span class="chip">AMDAHL · MAESTRO-ESCLAVO · PVM/MPI</span><span class="chip">~7 MIN</span></div>
+              <h1>Programación Paralela, Ley de Amdahl y Sistemas Distribuidos</h1>
+              <p>Repartir un cálculo entre varios núcleos o máquinas acelera el resultado, pero <strong>la parte secuencial y el coste de comunicar imponen un techo</strong> que explica la Ley de Amdahl.</p>
+            </div>
+
+            <article class="chunk" data-block="m6:1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 6.1 · Modelos y Ley de Amdahl</span><h2 class="chunk-title">Memoria compartida vs Paso de mensajes + Calculadora de Amdahl</h2></div>
+                <button class="done-btn" data-done="m6:1" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="lab">
+                <div class="lab-head"><span class="lab-title">SIMULADOR 7 · LEY DE AMDAHL: A(N) = 1 / ((1 − p) + p / N)</span></div>
+                <div class="slider-row">
+                  <div class="slider-box">
+                    <label><span>Fracción paralelizable (p)</span><span id="am-p-val">80% (0.80)</span></label>
+                    <input id="am-p" type="range" min="10" max="99" value="80" />
+                  </div>
+                  <div class="slider-box">
+                    <label><span>Procesadores / Núcleos (N)</span><span id="am-n-val">4</span></label>
+                    <input id="am-n" type="range" min="1" max="64" value="4" />
+                  </div>
+                </div>
+                <div class="amdahl-bars">
+                  <div class="a-track"><div class="a-fill" id="am-bar-seq" style="width:100%;background:#ffd60a;">Secuencial: 100.0 s (1.00×)</div></div>
+                  <div class="a-track"><div class="a-fill" id="am-bar-par" style="width:40%;background:#c6ff00;">Paralelo: 40.0 s (2.50×)</div></div>
+                </div>
+                <div class="lab-out" id="am-out" style="margin-top:0.7rem;"></div>
+              </div>
+              <div class="alert"><strong>Nota de ampliación (Ley de Gustafson, 1988):</strong> Amdahl asume un tamaño de problema <em>fijo</em> (<em>strong scaling</em>). En supercomputación, cuando añades núcleos sueles aumentar también el tamaño del problema (<em>weak scaling</em>), donde la aceleración crece casi linealmente: <code>S<sub>scaled</sub>(N) = α + N·(1 − α)</code>.</div>
+            </article>
+
+            <article class="chunk" data-block="m6:2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 6.2 · Patrones prácticos del libro</span><h2 class="chunk-title">Maestro-Esclavo (<code>MaestroSuma</code>) y Doble Búfer (<code>BarraCalor</code>)</h2></div>
+                <button class="done-btn" data-done="m6:2" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4>Esquema Maestro-Esclavo (<code>MaestroSuma</code>)</h4>
+                  <ul>
+                    <li><strong>Regla crítica:</strong> el maestro lanza <strong>TODOS</strong> los procesos esclavos en un primer bucle <em>antes</em> de leer resultados o llamar a <code>waitFor()</code> en un segundo bucle (si esperaras tras cada uno, sería secuencial).</li>
+                    <li>Cada esclavo es una JVM nueva (arranque de décimas de segundo): solo compensa con trabajo grande y hasta igualar tus núcleos (<code>nproc</code>).</li>
+                  </ul>
+                </div>
+                <div class="card-sm">
+                  <h4>Difusión de calor (<code>BarraCalor</code>)</h4>
+                  <ul>
+                    <li><strong>Doble búfer (<code>actual</code> → <code>siguiente</code>):</strong> cada celda solo lee de <code>actual</code> y escribe en su posición disjunta de <code>siguiente</code> → cumple Bernstein y permite paralelizar todo el paso.</li>
+                    <li>Estable solo si <strong><code>α ≤ 0.5</code></strong> (con <code>α = 0.6</code> aparecen temperaturas negativas).</li>
+                    <li>Al repartir entre procesos, los vecinos intercambian sus bordes (<strong>celdas fantasma / halo</strong>) antes de cada paso.</li>
+                  </ul>
+                </div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m6:3">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 6.3 · Sistemas Distribuidos, PVM y MPI</span><h2 class="chunk-title">Los 4 tipos de programación y PVM (1989) vs MPI (estándar HPC)</h2></div>
+                <button class="done-btn" data-done="m6:3" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Tipo</th><th>Idea central</th><th>Comunicación</th><th>Objetivo típico</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>Secuencial</strong></td><td>Una instrucción tras otra</td><td>—</td><td>Programas sencillos</td></tr>
+                    <tr><td><strong>Concurrente</strong></td><td>Varias actividades solapadas en el tiempo</td><td>Memoria compartida o mensajes</td><td>Aprovechar CPU, modelar eventos</td></tr>
+                    <tr><td><strong>Paralela</strong></td><td>Ejecución simultánea real en ≥2 núcleos</td><td>Memoria compartida o mensajes</td><td><strong>Velocidad</strong> (aceleración)</td></tr>
+                    <tr><td><strong>Distribuida</strong></td><td>Ordenadores independientes en red</td><td><strong>Solo paso de mensajes</strong></td><td>Repartir recursos, servicio, tolerar fallos</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4>3 consecuencias de un sistema distribuido</h4>
+                  <ul>
+                    <li><strong>Concurrencia:</strong> cada máquina corre a su ritmo.</li>
+                    <li><strong>Sin reloj global:</strong> imposible ordenar con precisión eventos entre máquinas distintas.</li>
+                    <li><strong>Fallos independientes:</strong> no siempre se distingue "caído" de "tarda en responder". Arquitectura reina: <strong>Cliente-Servidor</strong> (sockets/RPC/RMI en UT4).</li>
+                  </ul>
+                </div>
+                <div class="card-sm">
+                  <h4>PVM vs MPI (estándar actual)</h4>
+                  <ul>
+                    <li><strong>PVM (ORNL, 1989):</strong> pionero ("máquina virtual paralela"). En C: <code>pvm_spawn</code>, enviar en <strong>3 pasos</strong> (<code>initsend → pk → send</code>) y recibir en <strong>2</strong> (<code>recv → upk</code>) con etiquetas.</li>
+                    <li><strong>MPI (MPI 4.1 / MPI 5.0; Open MPI):</strong> estándar dominante en supercomputación por colectivas optimizadas, portabilidad y soporte RDMA/InfiniBand.</li>
+                  </ul>
+                </div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m6:4">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 6.4 · Comprueba lo aprendido</span><h2 class="chunk-title">Mini-Quiz Módulo 06</h2></div>
+                <button class="done-btn" data-done="m6:4" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="quiz-box" id="quiz-m6"></div>
+              <div class="sr-ref">Fuentes verificadas: <a href="https://www.mpi-forum.org/docs/" target="_blank" rel="noopener">MPI Forum Standards (4.1 / 5.0)</a> · <a href="https://docs.open-mpi.org/" target="_blank" rel="noopener">Open MPI Documentation</a> · <a href="https://www.netlib.org/pvm3/" target="_blank" rel="noopener">Netlib PVM3</a>.</div>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-goto="m5" type="button">← Módulo 05: Concurrencia</button>
+              <button class="btn primary" data-goto="m7" type="button">Ir a Chuleta Maestra + Examen (20 Q) →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 7: CHULETA + EXAMEN GLOBAL 20 Q ==================== -->
+          <section class="view" id="view-m7">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 07 · REPASO GLOBAL RA-1</span><span class="chip">CHULETA + TOP 10 TRAMPAS + 20 Q</span></div>
+              <h1>Chuleta Maestra PSP RA-1 + Examen Global (20 Preguntas)</h1>
+              <p>Repasa las equivalencias Linux ↔ Windows/WSL, las 10 trampas clásicas de examen y ponte a prueba con el simulacro completo de 20 preguntas.</p>
+            </div>
+
+            <article class="chunk">
+              <div class="chunk-head"><div><span class="chunk-kicker">Referencia rápida</span><h2 class="chunk-title">Equivalencias Linux ↔ Windows y Top 10 Trampas de Examen</h2></div></div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Linux / WSL (apuntes)</th><th>Windows nativo</th><th>Nota para Java <code>ProcessBuilder</code></th></tr></thead>
+                  <tbody>
+                    <tr><td><code>ls -l</code> / <code>cat f</code></td><td><code>cmd /c dir</code> / <code>cmd /c type f</code></td><td>En Windows <code>dir</code> es comando interno de <code>cmd.exe</code> (requiere <code>"cmd","/c","dir"</code>).</td></tr>
+                    <tr><td><code>ps -e</code> / <code>kill</code></td><td><code>tasklist</code> / <code>taskkill</code></td><td>En Linux <code>destroy()</code>=143 / <code>destroyForcibly()</code>=137; en Windows ambos usan <code>TerminateProcess</code>.</td></tr>
+                    <tr><td><code>bash -c "..."</code></td><td><code>cmd /c "..."</code></td><td>Necesario solo si usas <code>&gt;</code>, <code>|</code>, <code>*</code> o <code>$VAR</code>.</td></tr>
+                    <tr><td>UTF-8 por defecto</td><td><code>cmd.exe</code> usa OEM <code>CP850</code></td><td>Pasa <code>Charset.forName("CP850")</code> a <code>inputReader(...)</code> o usa <code>chcp 65001</code>.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="g2">
+                <div class="alert"><strong>1. <code>ProcessBuilder("ls -l")</code> falla:</strong> pasa cada argumento separado: <code>new ProcessBuilder("ls", "-l")</code>.</div>
+                <div class="alert"><strong>2. Nombres de flujos en Java:</strong> <code>getInputStream()</code> LEE al hijo; <code>getOutputStream()</code> ESCRIBE al hijo.</div>
+                <div class="alert"><strong>3. Olvidar cerrar <code>OutputStream</code>:</strong> <code>sort</code> o el hijo Java se cuelgan esperando EOF para siempre.</div>
+                <div class="alert"><strong>4. Deadlock 64 KiB:</strong> llamar a <code>waitFor()</code> sin consumir <code>stdout</code>/<code>stderr</code> llena el pipe y cuelga ambos procesos.</div>
+                <div class="alert"><strong>5. <code>java -version</code> en stderr:</strong> imprime por <code>getErrorStream()</code>, no por <code>getInputStream()</code>.</div>
+                <div class="alert"><strong>6. <code>fork()</code> + buffer <code>printf</code>:</strong> sin <code>fflush(stdout)</code> antes de <code>fork()</code>, la salida redirigida se duplica.</div>
+                <div class="alert"><strong>7. <code>pipe()</code> sin cerrar <code>fd[1]</code>:</strong> el lector nunca recibe <code>read() == 0</code> (EOF) y queda bloqueado.</div>
+                <div class="alert"><strong>8. <code>system()</code> y el 32512:</strong> devuelve <em>wait status</em> (<code>127*256</code>), usa <code>WEXITSTATUS(r)</code> y nunca pases input de usuario.</div>
+                <div class="alert"><strong>9. <code>SIGKILL</code> (9) y <code>SIGSTOP</code> (19):</strong> imposibles de capturar o ignorar. En handlers solo <code>write()</code>, nunca <code>printf()</code>.</div>
+                <div class="alert"><strong>10. Maestro-Esclavo:</strong> lanza TODOS los esclavos en un bucle antes de leer/esperar con <code>waitFor()</code>.</div>
+              </div>
+            </article>
+
+            <article class="chunk">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Simulacro completo · 20 Preguntas</span><h2 class="chunk-title">Examen Global PSP RA-1</h2></div>
+                <div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;">
+                  <span class="chip" id="exam-score">0 / 20</span>
+                  <button class="btn" id="exam-shuffle" type="button">Mezclar</button>
+                  <button class="btn primary" id="exam-reset" type="button">Reiniciar</button>
+                </div>
+              </div>
+              <div class="quiz-box" id="exam-container"></div>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-goto="m6" type="button">← Módulo 06: Paralela y Distribuida</button>
+              <a class="btn primary" href="./ra1-ejercicios.html" style="text-decoration:none;">PRACTICAR 20 EJERCICIOS →</a>
+            </div>
+          </section>
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const STORE_KEY = 'dam2_psp_ra1_v1';
+      const load = () => { try { return JSON.parse(localStorage.getItem(STORE_KEY)) || { done: {}, lastView: 'home' }; } catch { return { done: {}, lastView: 'home' }; } };
+      const save = (s) => { try { localStorage.setItem(STORE_KEY, JSON.stringify(s)); } catch {} };
+      const state = load();
+
+      // 1. Navegación entre vistas y deep-link ?view=m1..m7
+      const views = Array.from(document.querySelectorAll('.view'));
+      const navItems = Array.from(document.querySelectorAll('.nav-item[data-view]'));
+      const rail = document.getElementById('rail');
+
+      function showView(id, scrollElId) {
+        const target = document.getElementById('view-' + id);
+        if (!target) return;
+        views.forEach(v => v.classList.toggle('active', v === target));
+        navItems.forEach(n => n.classList.toggle('active', n.dataset.view === id));
+        rail.classList.remove('open');
+        state.lastView = id;
+        save(state);
+        if (scrollElId) {
+          const el = document.getElementById(scrollElId);
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }
+
+      navItems.forEach(n => n.addEventListener('click', () => showView(n.dataset.view)));
+      document.querySelectorAll('[data-goto]').forEach(b => b.addEventListener('click', () => showView(b.dataset.goto)));
+      document.getElementById('btn-resume').addEventListener('click', () => showView(state.lastView && state.lastView !== 'home' ? state.lastView : 'm1'));
+      document.getElementById('btn-menu').addEventListener('click', () => rail.classList.toggle('open'));
+      document.getElementById('btn-focus').addEventListener('click', () => document.body.classList.toggle('focus-mode'));
+
+      const urlView = new URLSearchParams(window.location.search).get('view');
+      if (urlView && document.getElementById('view-' + urlView)) showView(urlView);
+
+      // 2. Progreso XP dinámico por bloques
+      const doneBtns = Array.from(document.querySelectorAll('.done-btn[data-done]'));
+      function syncProgress() {
+        const total = doneBtns.length;
+        let count = 0;
+        const perMod = { m1: [0, 0], m2: [0, 0], m3: [0, 0], m4: [0, 0], m5: [0, 0], m6: [0, 0] };
+        doneBtns.forEach(b => {
+          const id = b.dataset.done;
+          const m = id.split(':')[0];
+          if (perMod[m]) perMod[m][1]++;
+          const ok = Boolean(state.done[id]);
+          b.classList.toggle('is-done', ok);
+          b.textContent = ok ? '[✓] DOMINADO' : '[ ] MARCAR DOMINADO';
+          if (ok) { count++; if (perMod[m]) perMod[m][0]++; }
+        });
+        Object.keys(perMod).forEach(m => {
+          document.querySelectorAll(`[data-stat="${m}"]`).forEach(st => { st.textContent = `${perMod[m][0]}/${perMod[m][1]}`; });
+        });
+        const pct = total ? Math.round((count / total) * 100) : 0;
+        document.getElementById('xp-val').textContent = `${count * 50} XP`;
+        document.getElementById('xp-fill').style.width = pct + '%';
+        document.getElementById('xp-sub').textContent = `${count} de ${total} bloques dominados (${pct}%)`;
+      }
+      doneBtns.forEach(b => b.addEventListener('click', () => {
+        state.done[b.dataset.done] = !state.done[b.dataset.done];
+        save(state); syncProgress();
+      }));
+      syncProgress();
+
+      // 3. Pomodoro Sprint TDAH (10 min)
+      let secs = 600, pTimer = null;
+      const pomoBtn = document.getElementById('btn-pomo'), pomoTxt = document.getElementById('pomo-txt');
+      const drawPomo = () => { pomoTxt.textContent = `${String(Math.floor(secs / 60)).padStart(2, '0')}:${String(secs % 60).padStart(2, '0')}`; };
+      pomoBtn.addEventListener('click', () => {
+        if (pTimer) { clearInterval(pTimer); pTimer = null; pomoBtn.classList.remove('running'); }
+        else {
+          if (secs <= 0) secs = 600;
+          pomoBtn.classList.add('running');
+          pTimer = setInterval(() => { secs--; drawPomo(); if (secs <= 0) { clearInterval(pTimer); pTimer = null; pomoBtn.classList.remove('running'); pomoTxt.textContent = '¡LISTO!'; } }, 1000);
+        }
+      });
+      pomoBtn.addEventListener('dblclick', () => { clearInterval(pTimer); pTimer = null; secs = 600; pomoBtn.classList.remove('running'); drawPomo(); });
+
+      // 4. Búsqueda instantánea (/) y atajos 0-7
+      const searchIn = document.getElementById('search-input');
+      const searchRes = document.getElementById('search-results');
+      const blocks = Array.from(document.querySelectorAll('.chunk[data-block]')).map((el, i) => {
+        if (!el.id) el.id = 'blk-' + i;
+        return { id: el.id, mod: el.dataset.block.split(':')[0], title: (el.querySelector('.chunk-title') || {}).textContent || '', text: el.textContent.toLowerCase() };
+      });
+      searchIn.addEventListener('input', () => {
+        const q = searchIn.value.trim().toLowerCase();
+        if (q.length < 2) { searchRes.classList.remove('open'); return; }
+        const hits = blocks.filter(b => b.text.includes(q)).slice(0, 8);
+        searchRes.innerHTML = hits.length
+          ? hits.map(h => `<button class="search-hit" data-m="${h.mod}" data-el="${h.id}" type="button"><span>${h.title}</span><strong>${h.mod.toUpperCase()}</strong></button>`).join('')
+          : '<div style="padding:0.6rem;font-size:0.78rem;">Sin resultados en RA-1</div>';
+        searchRes.classList.add('open');
+        searchRes.querySelectorAll('.search-hit').forEach(btn => btn.addEventListener('click', () => {
+          showView(btn.dataset.m, btn.dataset.el);
+          searchRes.classList.remove('open'); searchIn.value = '';
+        }));
+      });
+      document.addEventListener('click', (e) => { if (!e.target.closest('.search-box')) searchRes.classList.remove('open'); });
+      const keyMap = ['home', 'm1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7'];
+      document.addEventListener('keydown', (e) => {
+        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) {
+          if (e.key === 'Escape') { document.activeElement.blur(); searchRes.classList.remove('open'); }
+          return;
+        }
+        if (e.key === '/') { e.preventDefault(); searchIn.focus(); }
+        if (/^[0-7]$/.test(e.key) && !e.ctrlKey && !e.altKey && !e.metaKey) showView(keyMap[Number(e.key)]);
+      });
+
+      // 5. Copiar código + Flashcards
+      document.querySelectorAll('.copy-btn').forEach(btn => btn.addEventListener('click', () => {
+        const pre = btn.closest('.code-win').querySelector('pre');
+        if (pre && navigator.clipboard) navigator.clipboard.writeText(pre.textContent).catch(() => {});
+        const old = btn.textContent; btn.textContent = '¡COPIADO!';
+        setTimeout(() => { btn.textContent = old; }, 1200);
+      }));
+      document.querySelectorAll('.fc').forEach(fc => fc.addEventListener('click', () => fc.classList.toggle('flipped')));
+
+      // ===== SIMULADOR 1: 3 ESTADOS + TRANSICIONES =====
+      let curState = 'listo';
+      const stNodes = {
+        listo: document.getElementById('st-listo'),
+        ejec: document.getElementById('st-ejec'),
+        bloq: document.getElementById('st-bloq'),
+        zomb: document.getElementById('st-zomb')
+      };
+      const stLog = document.getElementById('st-log');
+      function paintState(target, isErr, msg) {
+        Object.values(stNodes).forEach(n => n.classList.remove('lit', 'lit-err'));
+        if (target && stNodes[target]) stNodes[target].classList.add(isErr ? 'lit-err' : 'lit');
+        stLog.innerHTML = msg;
+      }
+      document.getElementById('tr-1').addEventListener('click', () => {
+        if (curState === 'listo') { curState = 'ejec'; paintState('ejec', false, '<span class="ok">Transición ① (Listo → En ejecución):</span> El planificador elige el proceso y el despachador realiza el cambio de contexto cargando su BCP.'); }
+        else paintState(curState, true, `<span class="err">Bloqueado:</span> Solo un proceso en <strong>LISTO</strong> puede pasar a EN EJECUCIÓN (actual: ${curState.toUpperCase()}).`);
+      });
+      document.getElementById('tr-2').addEventListener('click', () => {
+        if (curState === 'ejec') { curState = 'listo'; paintState('listo', false, '<span class="hi">Transición ② (En ejecución → Listo):</span> Se agotó el quantum de CPU. El SO guarda PC/registros en el BCP y lo devuelve al final de la cola.'); }
+        else paintState(curState, true, '<span class="err">No aplica:</span> Solo un proceso <strong>EN EJECUCIÓN</strong> puede agotar su turno de CPU.');
+      });
+      document.getElementById('tr-3').addEventListener('click', () => {
+        if (curState === 'ejec') { curState = 'bloq'; paintState('bloq', false, '<span class="hi">Transición ③ (En ejecución → Bloqueado):</span> Pide disco, lee un pipe vacío o llama a wait(). Cede la CPU (0 % uso) hasta que ocurra el evento.'); }
+        else paintState(curState, true, '<span class="err">Transición inexistente:</span> Un proceso en <strong>LISTO</strong> no puede pedir E/S; solo el que está EN EJECUCIÓN se bloquea.');
+      });
+      document.getElementById('tr-4').addEventListener('click', () => {
+        if (curState === 'bloq') { curState = 'listo'; paintState('listo', false, '<span class="ok">Transición ④ (Bloqueado → Listo):</span> Llegó el dato del disco o terminó el hijo. Pasa a LISTO (nunca salta directo a CPU).'); }
+        else paintState(curState, true, '<span class="err">No aplica:</span> El proceso no estaba esperando ningún evento (estado actual: ' + curState.toUpperCase() + ').');
+      });
+      document.getElementById('tr-bad').addEventListener('click', () => {
+        paintState('bloq', true, '<span class="err">TRANSICIÓN ILEGAL (Bloqueado ✗→ En ejecución):</span> En el modelo de 3 estados JAMÁS se salta de Bloqueado a Ejecución: la CPU puede estar ocupada por otro proceso, así que siempre pasa primero por LISTO (④).');
+        curState = 'bloq';
+      });
+      document.getElementById('tr-z').addEventListener('click', () => {
+        curState = 'zomb';
+        paintState('zomb', true, '<span class="err">Proceso Zombi (STAT = Z / &lt;defunct&gt;):</span> El hijo terminó pero su padre aún no llamó a wait(). No gasta CPU ni RAM de usuario, pero retiene su PID/task_struct hasta ser recogido. Pulsa ④ o ① tras reiniciar (o pulsa aquí de nuevo para reset a LISTO).');
+        setTimeout(() => { curState = 'listo'; }, 10);
+      });
+
+      // ===== SIMULADOR 2: ROUND ROBIN =====
+      const rrGantt = document.getElementById('rr-gantt'), rrOut = document.getElementById('rr-out');
+      const rrBtns = Array.from(document.querySelectorAll('[data-rr]'));
+      function runRR(q) {
+        const procs = [{ id: 'A', rem: 6, cpu: 6, fin: 0 }, { id: 'B', rem: 4, cpu: 4, fin: 0 }, { id: 'C', rem: 3, cpu: 3, fin: 0 }];
+        const queue = [0, 1, 2];
+        const slices = [];
+        let t = 0, ctx = 0, last = -1;
+        while (queue.length) {
+          const i = queue.shift();
+          const p = procs[i];
+          if (last !== -1 && last !== i) ctx++;
+          const run = Math.min(q, p.rem);
+          slices.push({ id: p.id, from: t, to: t + run });
+          t += run;
+          p.rem -= run;
+          if (p.rem > 0) queue.push(i);
+          else p.fin = t;
+          last = i;
+        }
+        rrGantt.innerHTML = slices.map(s => `<div class="g-cell g-${s.id}">${s.id}<br><span style="font-size:0.64rem;font-weight:600;">${s.from}–${s.to}</span></div>`).join('');
+        const waits = procs.map(p => p.fin - p.cpu);
+        const avgFin = (procs.reduce((a, p) => a + p.fin, 0) / 3).toFixed(2);
+        const avgWait = (waits.reduce((a, w) => a + w, 0) / 3).toFixed(2);
+        rrOut.innerHTML =
+          `<span class="hi">Quantum = ${q}</span> · Cambios de contexto: <span class="${ctx > 6 ? 'err' : 'ok'}">${ctx}</span>\n` +
+          procs.map((p, idx) => `  Proceso ${p.id} (CPU ${p.cpu}): finaliza en t=${p.fin} · espera = ${p.fin} − ${p.cpu} = ${waits[idx]}`).join('\n') +
+          `\nMedia finalización: <span class="hi">${avgFin}</span> · Media espera: <span class="ok">${avgWait}</span>` +
+          (q >= 6 ? '\n<span class="mut">Nota: con quantum >= CPU máxima (6), Round Robin degenera en FCFS puro.</span>' : '');
+        rrBtns.forEach(b => b.classList.toggle('primary', Number(b.dataset.rr) === q));
+      }
+      rrBtns.forEach(b => b.addEventListener('click', () => runRR(Number(b.dataset.rr))));
+      runRR(2);
+
+      // ===== SIMULADOR 3: ÁRBOL FORK() =====
+      const fkData = {
+        one: '<span class="hi">Padre (PID 2000, valor=10)</span> llama a fork():\n' +
+             '  ├── fork() devuelve <span class="ok">2001</span> al PADRE → entra en wait(NULL) [BLOQUEADO]\n' +
+             '  └── fork() devuelve <span class="hi">0</span>    al HIJO (PID 2001, PPID 2000): valor=20 → imprime y exit(0)\n' +
+             'Al terminar 2001, el PADRE despierta: valor=110 (memoria separada) → imprime y termina.',
+        two: '<span class="hi">Código: fork(); fork(); printf("hola\\n");</span>  →  2^2 = <span class="ok">4 procesos</span>\n' +
+             '  P0 (original) ──┬── P0 (2º fork) ──┬── P0 imprime "hola"\n' +
+             '                  │                  └── P2 imprime "hola"\n' +
+             '                  └── P1 (1º hijo) ──┬── P1 imprime "hola"\n' +
+             '                                     └── P3 (nieto) imprime "hola"\n' +
+             '<span class="mut">Fórmula general: n llamadas seguidas a fork() sin condicional producen 2^n procesos.</span>',
+        gen3: '<span class="hi">Cadena Abuelo (3159) → Hijo (3160) → Nieto (3161)</span>\n' +
+              '  1. Abuelo (3159) hace fork() → espera con wait(&s1)\n' +
+              '  2. Hijo   (3160) hace fork() → espera con wait(&s2)\n' +
+              '  3. Nieto  (3161) imprime primero (PPID=3160) y termina\n' +
+              '  4. Hijo   (3160) despierta, imprime (PPID=3159) y termina\n' +
+              '  5. Abuelo (3159) despierta, imprime último y termina.\n' +
+              '<span class="ok">Orden garantizado de abajo arriba gracias a los dos wait().</span>',
+        exec: '<span class="hi">Patrón del Shell Unix: fork() + execl() + waitpid()</span>\n' +
+              '  Padre (PID 1527) hace fork() → nace Hijo (PID 1528)\n' +
+              '  Hijo (PID 1528) llama a execl("/bin/ls", "ls", "-l", "/etc/hostname", NULL)\n' +
+              '  → <span class="ok">El PID SIGUE SIENDO 1528</span>, pero el código en RAM ahora es /bin/ls.\n' +
+              '  → El printf("Esto no se ejecuta") de Exec1.c JAMÁS corre (salvo error).\n' +
+              '  → Padre recoge código 0 con WIFEXITED(st) && WEXITSTATUS(st).',
+        zombi: '<span class="err">Padre NO llama a wait()</span> tras fork():\n' +
+               '  Hijo (PID 1521) ejecuta _exit(0) inmediatamente.\n' +
+               '  Padre (PID 1520) sigue vivo en sleep(60) sin llamar a wait().\n' +
+               '  ps muestra: <span class="err">1521  1520  Z  [programa] &lt;defunct&gt;</span>\n' +
+               '  <span class="mut">kill -9 1521 NO hace nada (ya está muerto). Solo desaparece cuando el padre llame a wait() o el padre termine y lo recoja PID 1.</span>'
+      };
+      const fkOut = document.getElementById('fk-out');
+      const fkBtns = Array.from(document.querySelectorAll('#fk-btns .btn'));
+      function showFk(k) { fkOut.innerHTML = fkData[k]; fkBtns.forEach(b => b.classList.toggle('primary', b.dataset.fk === k)); }
+      fkBtns.forEach(b => b.addEventListener('click', () => showFk(b.dataset.fk)));
+      showFk('one');
+
+      // ===== SIMULADOR 4: PIPE() =====
+      const ppData = {
+        ok: '<span class="ok">FLUJO CORRECTO (pipe_basico / c05_pipe_padre_a_hijo):</span>\n' +
+            '  1. pipe(fd) ANTES de fork() → fd[0]=lectura, fd[1]=escritura\n' +
+            '  2. PADRE cierra fd[0], escribe bytes en fd[1] y <span class="hi">cierra fd[1]</span>\n' +
+            '  3. HIJO  cierra fd[1], lee en bucle while((n=read(fd[0],...)) > 0)\n' +
+            '  4. Al estar cerrados TODOS los fd[1], read() devuelve <span class="ok">0 (EOF)</span> y el hijo sale limpio.',
+        noclose: '<span class="err">DEADLOCK · OLVIDAR close(fd[1]):</span>\n' +
+                 '  El padre termina de escribir, pero el padre (o el propio hijo) dejó su copia de fd[1] abierta.\n' +
+                 '  El hijo lee los datos y vuelve a llamar a read(fd[0], ...).\n' +
+                 '  Como aún existe un descriptor de escritura abierto en el kernel, <span class="err">read() NUNCA devuelve 0 (EOF)</span>:\n' +
+                 '  el hijo se queda <span class="err">BLOQUEADO ETERNAMENTE</span> y el padre en wait() también → INTERBLOQUEO.',
+        sigpipe: '<span class="err">SIGPIPE / EPIPE · ESCRIBIR SIN LECTORES:</span>\n' +
+                 '  El proceso lector cerró fd[0] (o murió antes de leer).\n' +
+                 '  El escritor llama a write(fd[1], datos, n).\n' +
+                 '  El kernel envía <span class="err">SIGPIPE</span> (termina al escritor por defecto) o devuelve -1 con errno = <span class="err">EPIPE</span> si SIGPIPE está ignorada.',
+        chain: '<span class="hi">CADENA ABUELO ↔ HIJO ↔ NIETO (pipe_dos_tuberias.c):</span>\n' +
+               '  Dos pipes: t_abajo[2] y t_arriba[2].\n' +
+               '  1. Abuelo → Hijo  por t_abajo[1] → t_abajo[0]\n' +
+               '  2. Hijo   → Nieto por t_arriba[1] → t_arriba[0]\n' +
+               '  3. Nieto  → Hijo  por t_abajo[1] → t_abajo[0] (Hijo espera al Nieto con wait)\n' +
+               '  4. Hijo   → Abuelo por t_arriba[1] → t_arriba[0] (Abuelo espera al Hijo con wait)\n' +
+               '<span class="ok">Cada proceso cierra el extremo opuesto antes de leer o escribir.</span>'
+      };
+      const ppOut = document.getElementById('pp-out');
+      const ppBtns = Array.from(document.querySelectorAll('#pp-btns .btn'));
+      function showPp(k) { ppOut.innerHTML = ppData[k]; ppBtns.forEach(b => b.classList.toggle('primary', b.dataset.pp === k)); }
+      ppBtns.forEach(b => b.addEventListener('click', () => showPp(b.dataset.pp)));
+      showPp('ok');
+
+      // ===== SIMULADOR 5: PROCESSBUILDER =====
+      const pbData = {
+        ok: '<span class="ok">PATRÓN RECOMENDADO (Ejemplo2 + Java 21):</span>\n' +
+            '  Process p = new ProcessBuilder("ls", "-l", "/etc/hostname").start();\n' +
+            '  1. Drenas stdout con p.inputReader() (o p.getInputStream())\n' +
+            '  2. Drenas stderr con p.errorReader() (o activas redirectErrorStream(true))\n' +
+            '  3. Llamas a int exit = p.waitFor(); → <span class="ok">exit == 0</span> (todo correcto).',
+        noclose: '<span class="err">ERROR CLÁSICO (Ejemplo4/5 sin bw.close()):</span>\n' +
+                 '  Lanzas new ProcessBuilder("sort").start() y escribes 4 frutas en p.getOutputStream().\n' +
+                 '  Si haces bw.flush() pero <span class="err">OLVIDAS bw.close()</span>:\n' +
+                 '  sort sigue esperando más líneas antes de ordenar → tu Java se queda colgado en in.readLine().\n' +
+                 '  <span class="ok">Solución:</span> envuelve siempre el OutputStream en try-with-resources.',
+        deadlock: '<span class="err">TRAMPA DEL BUFFER LLENO (BloqueoPorBuffer.java):</span>\n' +
+                  '  Hijo ejecuta: head -c 1000000 /dev/zero (emite 1 MB a stdout).\n' +
+                  '  Buffer del pipe en Linux = <span class="hi">64 KiB</span>.\n' +
+                  '  Padre llama directamente a p.waitFor() SIN leer getInputStream():\n' +
+                  '  → Al byte 65.536 el HIJO se bloquea esperando que el padre lea.\n' +
+                  '  → El PADRE está bloqueado en waitFor() esperando que el hijo acabe.\n' +
+                  '  → <span class="err">DEADLOCK TOTAL</span>. Solución: leer stdout antes de waitFor(), Redirect.DISCARD o fichero.',
+        inherit: '<span class="ok">HERENCIA DE CONSOLA (Ejemplo2InheritIO / Ejemplo5InheritIO):</span>\n' +
+                 '  Process p = new ProcessBuilder("CMD", "/C", "DIR").inheritIO().start();\n' +
+                 '  int exit = p.waitFor();\n' +
+                 '  El hijo usa el teclado y la pantalla del padre directamente: no hace falta leer streams ni hay riesgo de buffer lleno.',
+        redirect: '<span class="hi">REDIRECCIÓN MIXTA (Ejemplo9.java):</span>\n' +
+                  '  pb.redirectInput(ProcessBuilder.Redirect.from(new File("DatosEjemplo9.txt")));\n' +
+                  '  pb.redirectOutput(ProcessBuilder.Redirect.INHERIT); // a consola\n' +
+                  '  pb.redirectError(ProcessBuilder.Redirect.to(new File("FErrorEjemplo9.txt")));\n' +
+                  '<span class="mut">Nota: si rediriges salida a fichero, p.getInputStream() devolverá un flujo vacío (EOF inmediato).</span>'
+      };
+      const pbOut = document.getElementById('pb-out');
+      const pbBtns = Array.from(document.querySelectorAll('#pb-btns .btn'));
+      function showPb(k) { pbOut.innerHTML = pbData[k]; pbBtns.forEach(b => b.classList.toggle('primary', b.dataset.pb === k)); }
+      pbBtns.forEach(b => b.addEventListener('click', () => showPb(b.dataset.pb)));
+      showPb('ok');
+
+      // ===== SIMULADOR 6: BERNSTEIN =====
+      const bS1 = document.getElementById('b-s1'), bS2 = document.getElementById('b-s2'), bOut = document.getElementById('bern-out');
+      function parseAssign(str) {
+        const parts = str.split('=');
+        if (parts.length < 2) return { L: new Set(), E: new Set(), valid: false };
+        const lhs = parts[0].trim();
+        const rhs = parts.slice(1).join('=');
+        const E = new Set((lhs.match(/[A-Za-z_]\w*/g) || []));
+        const L = new Set((rhs.match(/[A-Za-z_]\w*/g) || []));
+        return { L, E, valid: E.size > 0 };
+      }
+      const inter = (a, b) => [...a].filter(x => b.has(x));
+      const fmtSet = (s) => '{' + ([...s].join(', ') || '∅') + '}';
+      function evalBernstein() {
+        const a = parseAssign(bS1.value), b = parseAssign(bS2.value);
+        if (!a.valid || !b.valid) { bOut.innerHTML = '<span class="err">Escribe asignaciones con "=" (ej. a = b + c).</span>'; return; }
+        const i1 = inter(a.L, b.E), i2 = inter(a.E, b.L), i3 = inter(a.E, b.E);
+        const ok1 = i1.length === 0, ok2 = i2.length === 0, ok3 = i3.length === 0;
+        const all = ok1 && ok2 && ok3;
+        bOut.innerHTML =
+          `S1: <span class="hi">${bS1.value}</span>  →  L(S1)=${fmtSet(a.L)}  ·  E(S1)=${fmtSet(a.E)}\n` +
+          `S2: <span class="hi">${bS2.value}</span>  →  L(S2)=${fmtSet(b.L)}  ·  E(S2)=${fmtSet(b.E)}\n` +
+          `──────────────────────────────────────────\n` +
+          `1.ª L(S1) ∩ E(S2) = ${fmtSet(i1)}  →  ${ok1 ? '<span class="ok">✔ CUMPLE</span>' : '<span class="err">✘ FALLA (WAR)</span>'}\n` +
+          `2.ª E(S1) ∩ L(S2) = ${fmtSet(i2)}  →  ${ok2 ? '<span class="ok">✔ CUMPLE</span>' : '<span class="err">✘ FALLA (RAW)</span>'}\n` +
+          `3.ª E(S1) ∩ E(S2) = ${fmtSet(i3)}  →  ${ok3 ? '<span class="ok">✔ CUMPLE</span>' : '<span class="err">✘ FALLA (WAW)</span>'}\n` +
+          `Veredicto: ${all ? '<span class="ok">SÍ PUEDEN EJECUTARSE CONCURRENTEMENTE</span>' : '<span class="err">NO SON CONCURRENTES (hay dependencia de datos)</span>'}`;
+      }
+      bS1.addEventListener('input', evalBernstein);
+      bS2.addEventListener('input', evalBernstein);
+      document.querySelectorAll('[data-bp]').forEach(btn => btn.addEventListener('click', () => {
+        const [x, y] = btn.dataset.bp.split('|');
+        bS1.value = x; bS2.value = y;
+        document.querySelectorAll('[data-bp]').forEach(z => z.classList.toggle('primary', z === btn));
+        evalBernstein();
+      }));
+      evalBernstein();
+
+      // ===== SIMULADOR 7: LEY DE AMDAHL =====
+      const amP = document.getElementById('am-p'), amN = document.getElementById('am-n');
+      const amPVal = document.getElementById('am-p-val'), amNVal = document.getElementById('am-n-val');
+      const amBarPar = document.getElementById('am-bar-par'), amOut = document.getElementById('am-out');
+      function evalAmdahl() {
+        const p = Number(amP.value) / 100;
+        const n = Number(amN.value);
+        const s = 1 / ((1 - p) + p / n);
+        const maxS = 1 / (1 - p);
+        const tPar = 100 / s;
+        amPVal.textContent = `${Math.round(p * 100)}% (${p.toFixed(2)})`;
+        amNVal.textContent = `${n} núcleo${n > 1 ? 's' : ''}`;
+        amBarPar.style.width = Math.max(12, Math.round(tPar)) + '%';
+        amBarPar.textContent = `Paralelo (${n}x): ${tPar.toFixed(1)} s (${s.toFixed(2)}×)`;
+        amOut.innerHTML =
+          `Fórmula: A(${n}) = 1 / ((1 − ${p.toFixed(2)}) + ${p.toFixed(2)} / ${n}) = <span class="ok">${s.toFixed(2)}×</span>\n` +
+          `Tiempo si secuencial = 100 s → con ${n} núcleos = <span class="hi">${tPar.toFixed(2)} s</span>\n` +
+          `Techo teórico (N → ∞): 1 / (1 − ${p.toFixed(2)}) = <span class="err">${maxS.toFixed(2)}×</span> (la parte secuencial del ${Math.round((1 - p) * 100)}% manda).`;
+      }
+      amP.addEventListener('input', evalAmdahl);
+      amN.addEventListener('input', evalAmdahl);
+      evalAmdahl();
+
+      // ===== QUIZZES BALANCEADOS POR MÓDULO + EXAMEN GLOBAL 20 Q =====
+      function renderQuiz(containerId, list, onAnswer) {
+        const el = document.getElementById(containerId);
+        el.innerHTML = list.map((q, qi) => `
+          <div class="q-card" data-qi="${qi}">
+            <p class="q-stem">${qi + 1}. ${q.q}</p>
+            <div class="q-opts">${q.opts.map((o, oi) => `<button class="q-opt" type="button" data-oi="${oi}">${o}</button>`).join('')}</div>
+            <div class="q-fb"></div>
+          </div>`).join('');
+        el.querySelectorAll('.q-card').forEach(card => {
+          const qi = Number(card.dataset.qi), q = list[qi];
+          const btns = Array.from(card.querySelectorAll('.q-opt'));
+          const fb = card.querySelector('.q-fb');
+          btns.forEach(btn => btn.addEventListener('click', () => {
+            if (card.dataset.done) return;
+            card.dataset.done = '1';
+            const oi = Number(btn.dataset.oi), ok = oi === q.ans;
+            btns.forEach((b, idx) => { b.disabled = true; if (idx === q.ans) b.classList.add('ok'); else if (idx === oi) b.classList.add('bad'); });
+            fb.textContent = (ok ? '✓ CORRECTO: ' : '✗ FALLO: ') + q.exp;
+            fb.classList.add('show');
+            if (onAnswer) onAnswer(ok);
+          }));
+        });
+      }
+
+      renderQuiz('quiz-m1', [
+        { q: '¿Qué ocurre en el modelo de 3 estados cuando llega el dato que esperaba un proceso bloqueado?', opts: ['Salta directo a ejecución', 'Pasa primero al estado Listo', 'Se convierte en proceso zombi', 'Termina liberando su tabla BCP'], ans: 1, exp: 'Un proceso bloqueado pasa primero a Listo (④) porque la CPU puede estar ocupada.' },
+        { q: '¿Qué letra de STAT en ps representa un proceso terminado que aún espera wait() de su padre?', opts: ['Letra R (en cola CPU)', 'Letra S (esperando evento)', 'Letra T (detenido señal)', 'Letra Z (proceso zombi)'], ans: 3, exp: 'Z (<defunct>) indica un proceso zombi pendiente de que su padre recoja su estado.' }
+      ]);
+
+      renderQuiz('quiz-m2', [
+        { q: '¿Qué valores distintos devuelve fork() cuando se crea correctamente un proceso hijo?', opts: ['0 al padre y PID al hijo', '0 al hijo y PID al padre', '-1 al hijo y 0 al padre', '1 al padre y 1 al hijo'], ans: 1, exp: 'fork() devuelve 0 en el hijo, el PID del hijo (>0) en el padre y -1 si falla.' },
+        { q: 'Si execl("/bin/ls", "ls", "-l", (char*)NULL) tiene éxito, ¿qué pasa con la línea siguiente?', opts: ['Se ejecuta después de ls', 'Nunca se ejecuta (reemplazada)', 'Crea un proceso nieto nuevo', 'Imprime el PID del padre'], ans: 1, exp: 'exec* reemplaza completamente el código del proceso manteniendo su PID; solo vuelve si falla.' }
+      ]);
+
+      renderQuiz('quiz-m3', [
+        { q: 'En un pipe(fd) entre padre e hijo, ¿qué ocurre si el lector olvida cerrar su copia de fd[1]?', opts: ['Lee los datos más rápido', 'Recibe SIGPIPE al instante', 'Nunca recibe EOF y bloquea', 'Convierte el pipe en FIFO'], ans: 2, exp: 'read() solo devuelve 0 (EOF) cuando TODOS los descriptores de escritura están cerrados.' },
+        { q: '¿Qué dos señales de Linux NO pueden ser capturadas ni ignoradas por un proceso?', opts: ['SIGINT y SIGTERM', 'SIGKILL y SIGSTOP', 'SIGUSR1 y SIGCHLD', 'SIGCONT y SIGTERM'], ans: 1, exp: 'SIGKILL (9) y SIGSTOP (19) las aplica el kernel siempre sin posibilidad de captura.' }
+      ]);
+
+      renderQuiz('quiz-m4', [
+        { q: 'Desde Java, ¿qué método devuelve el flujo por el que el PADRE escribe en la entrada del hijo?', opts: ['p.getInputStream()', 'p.getErrorStream()', 'p.getOutputStream()', 'p.waitFor()'], ans: 2, exp: 'Los nombres están vistos desde el padre: getOutputStream() escribe en la stdin del hijo.' },
+        { q: '¿Por qué falla new ProcessBuilder("ls -l").start() con IOException?', opts: ['Porque ls no admite argumentos', 'Busca un ejecutable llamado "ls -l"', 'Exige activar inheritIO() antes', 'Solo funciona en Windows CMD'], ans: 1, exp: 'Cada argumento debe ser una cadena separada: new ProcessBuilder("ls", "-l").' }
+      ]);
+
+      renderQuiz('quiz-m5', [
+        { q: 'Dadas S1: a = b + c y S2: e = b - 1, ¿pueden ejecutarse concurrentemente según Bernstein?', opts: ['No, porque ambas leen b', 'Sí, cumplen las tres reglas', 'No, fallan la regla WAW', 'Solo en un único núcleo'], ans: 1, exp: 'Dos lecturas simultáneas de b (L ∩ L) no violan ninguna de las 3 condiciones de Bernstein.' },
+        { q: '¿Qué diferencia fundamental hay entre dos hilos de un proceso y dos procesos distintos?', opts: ['Los hilos comparten memoria y PID', 'Los procesos comparten el mismo heap', 'Los hilos requieren pipes para hablar', 'Los procesos no tienen su propio PC'], ans: 0, exp: 'Los hilos comparten espacio de direcciones y PID del proceso, con pila y PC propios.' }
+      ]);
+
+      renderQuiz('quiz-m6', [
+        { q: 'Si un programa tiene p = 0.8 (80 % paralelizable), ¿cuál es su techo teórico según Amdahl?', opts: ['Aceleración máxima de 4×', 'Aceleración máxima de 5×', 'Aceleración máxima de 8×', 'Aceleración infinita siempre'], ans: 1, exp: 'El techo es 1 / (1 − p) = 1 / 0.2 = 5× aunque añadas infinitos procesadores.' },
+        { q: 'En MaestroSuma, ¿por qué se lanzan TODOS los esclavos antes del bucle de waitFor()?', opts: ['Para evitar cerrar OutputStream', 'Para que corran en paralelo real', 'Para compartir la misma memoria', 'Para usar menos núcleos de CPU'], ans: 1, exp: 'Si esperaras tras lanzar cada esclavo, se ejecutarían uno tras otro (secuencial).' }
+      ]);
+
+      const globalExam = [
+        { q: '¿Qué diferencia hay entre multiprogramación y multiproceso real?', opts: ['Multiprogramación alterna 1 CPU; multiproceso usa varias', 'Multiprogramación exige 4 núcleos; multiproceso solo 1', 'Son sinónimos exactos en sistemas de tiempo real', 'Multiproceso solo funciona en Windows sin hilos'], ans: 0, exp: 'Multiprogramación intercala procesos en 1 CPU; multiproceso ejecuta varios a la vez en varios núcleos.' },
+        { q: '¿Qué estructura del kernel de Linux almacena el BCP de cada proceso?', opts: ['pipe_buffer', 'task_struct', 'sigaction_t', 'ProcessHandle'], ans: 1, exp: 'Linux representa cada proceso/tarea en el núcleo con la estructura task_struct.' },
+        { q: '¿Por qué el proceso de tu shell aparece en estado S en ps mientras no tecleas?', opts: ['Está bloqueado esperando entrada', 'Está ejecutando un bucle infinito', 'Se convirtió en proceso zombi', 'Fue pausado con kill -STOP'], ans: 0, exp: 'El shell espera entrada del teclado (E/S), así que está bloqueado (S = sleeping).' },
+        { q: 'Si un proceso tiene estado D en ps, ¿por qué kill -9 no lo mata al instante?', opts: ['Porque D es zombi ya muerto', 'Espera E/S ininterrumpible en kernel', 'Porque tiene activado SIGCONT', 'Porque pertenece a otro usuario'], ans: 1, exp: 'D (TASK_UNINTERRUPTIBLE) espera una operación crítica del kernel y atiende señales al salir.' },
+        { q: '¿Por qué es peligroso pasar datos del usuario a system() en C?', opts: ['Porque siempre devuelve código 127', 'Permite inyección de comandos shell', 'Porque no espera a que termine', 'Porque borra el archivo datos.txt'], ans: 1, exp: 'system() invoca /bin/sh -c, así que un "; rm -rf" inyectado se ejecutaría en el shell.' },
+        { q: 'Si system("no_existe") devuelve 32512, ¿cómo obtienes el código real 127?', opts: ['Dividiendo entre el PID padre', 'Usando la macro WEXITSTATUS(r)', 'Llamando a getppid() dos veces', 'Leyendo el descriptor fd[0]'], ans: 1, exp: 'system() devuelve un wait status codificado (127 * 256 = 32512); WEXITSTATUS(r) extrae 127.' },
+        { q: '¿Por qué conviene llamar a fflush(stdout) antes de fork() en C?', opts: ['Para liberar toda la RAM libre', 'Para evitar imprimir buffers duplicados', 'Para cerrar las tuberías abiertas', 'Para convertir el hijo en huérfano'], ans: 1, exp: 'Si stdout tiene texto en buffer sin vaciar, el hijo hereda esa copia y ambos la imprimen.' },
+        { q: 'Tras fallar execl() dentro del hijo, ¿por qué se recomienda _exit(127) en vez de exit(127)?', opts: ['Evita vaciar buffers heredados dos veces', 'Permite volver al padre sin wait()', 'Cambia el PID del proceso hijo', 'Ignora la señal SIGTERM del padre'], ans: 0, exp: '_exit() termina de inmediato sin ejecutar atexit() ni vaciar los buffers stdio heredados del padre.' },
+        { q: '¿Qué ocurre con un proceso hijo si su padre termina antes que él?', opts: ['Queda zombi para toda la sesión', 'Queda huérfano y lo adopta PID 1', 'El kernel lo mata con SIGKILL', 'Pasa a estado T automáticamente'], ans: 1, exp: 'Los procesos huérfanos son readoptados por PID 1 (systemd) o el subreaper más cercano.' },
+        { q: '¿Cuántos procesos en total existen tras ejecutar tres fork() seguidos sin if?', opts: ['3 procesos en total', '6 procesos en total', '8 procesos en total', '9 procesos en total'], ans: 2, exp: 'Cada fork() duplica los procesos existentes: 2^3 = 8 procesos.' },
+        { q: '¿Cuándo usarías un FIFO (mkfifo) en lugar de un pipe() anónimo?', opts: ['Cuando dos procesos no son parientes', 'Cuando quieres memoria compartida RAM', 'Cuando necesitas capturar SIGKILL', 'Cuando trabajas solo con hilos Java'], ans: 0, exp: 'pipe() exige parentesco (herencia tras fork); un FIFO tiene nombre en FS y une cualquier par de procesos.' },
+        { q: 'Un proceso Linux muere por p.destroy() en Java. ¿Qué código devuelve p.waitFor()?', opts: ['0 (terminación normal)', '127 (comando no encontrado)', '143 (128 + 15 SIGTERM)', '137 (128 + 9 SIGKILL)'], ans: 2, exp: 'destroy() envía SIGTERM (15) → 128 + 15 = 143. destroyForcibly() envía SIGKILL (9) → 137.' },
+        { q: '¿Por qué está desaconsejado (deprecated desde Java 18) Runtime.getRuntime().exec(String)?', opts: ['No funciona en sistemas Linux', 'Trocea por espacios rompiendo rutas', 'No devuelve un objeto Process', 'Impide usar waitFor() después'], ans: 1, exp: 'exec(String) divide con StringTokenizer ignorando comillas y falla con nombres con espacios.' },
+        { q: 'En Ejemplo6.java, ¿por qué se lee java -version con p.getErrorStream()?', opts: ['Porque java -version falla siempre', 'Porque java imprime su versión en stderr', 'Porque getInputStream() está obsoleto', 'Porque se activó Redirect.DISCARD'], ans: 1, exp: 'Por convención histórica de la JVM, java -version escribe su salida en stderr.' },
+        { q: 'Si rediriges la salida con pb.redirectOutput(new File("out.txt")), ¿qué devuelve p.getInputStream()?', opts: ['Las mismas líneas del fichero', 'Un flujo vacío (EOF inmediato)', 'Una excepción IOException directa', 'Los errores de la salida stderr'], ans: 1, exp: 'Al redirigir stdout a disco, el pipe hacia Java ya no recibe nada (flujo vacío).' },
+        { q: '¿Qué evita llamar a pb.redirectErrorStream(true) en Java?', opts: ['Tener que vaciar dos flujos separados', 'Tener que llamar a pb.start()', 'Necesitar -cp al lanzar Java', 'Cerrar el OutputStream tras escribir'], ans: 0, exp: 'Fusiona stderr dentro de stdout, simplificando la lectura y evitando deadlocks en stderr.' },
+        { q: 'En Java 9+, ¿qué método encadena ls /etc | sort -r | head -3 sin lanzar un shell?', opts: ['Runtime.execPipeline()', 'ProcessBuilder.startPipeline()', 'Process.pipeTo()', 'ProcessHandle.chain()'], ans: 1, exp: 'ProcessBuilder.startPipeline(List<ProcessBuilder>) conecta stdout→stdin entre procesos sin shell.' },
+        { q: 'En el código S1: p = q + 1 y S3: q = r - 2, ¿qué condición de Bernstein falla?', opts: ['Solo la 3.ª (WAW)', 'La 1.ª: L(S1) ∩ E(S3) = {q}', 'Ninguna: son concurrentes', 'Las tres condiciones a la vez'], ans: 1, exp: 'S1 lee q y S3 escribe q, violando L(S1) ∩ E(S3) = ∅ (dependencia WAR).' },
+        { q: '¿Por qué BarraCalor usa dos arrays (actual y siguiente) intercambiados al final de cada paso?', opts: ['Para ocupar el doble de RAM', 'Para cumplir Bernstein y paralelizar', 'Para evitar errores de sintaxis', 'Para superar el límite alfa > 0.5'], ans: 1, exp: 'Con doble búfer todas las celdas leen de actual y escriben posiciones disjuntas en siguiente.' },
+        { q: '¿Cuál de estas características es exclusiva de los sistemas distribuidos frente a 1 ordenador?', opts: ['Ausencia de reloj global y fallos parciales', 'Uso de hilos compartiendo el heap', 'Existencia de un único BCP común', 'Cambio de contexto sin planificador'], ans: 0, exp: 'En red cada nodo tiene su reloj y puede fallar independientemente sin que los demás lo sepan.' }
+      ];
+
+      let examOrder = globalExam.map((_, i) => i);
+      let examOk = 0;
+      function mountExam() {
+        examOk = 0;
+        document.getElementById('exam-score').textContent = `0 / ${globalExam.length}`;
+        const ordered = examOrder.map(i => globalExam[i]);
+        renderQuiz('exam-container', ordered, (ok) => {
+          if (ok) examOk++;
+          document.getElementById('exam-score').textContent = `${examOk} / ${globalExam.length}`;
+        });
+      }
+      mountExam();
+      document.getElementById('exam-reset').addEventListener('click', mountExam);
+      document.getElementById('exam-shuffle').addEventListener('click', () => {
+        for (let i = examOrder.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [examOrder[i], examOrder[j]] = [examOrder[j], examOrder[i]];
+        }
+        mountExam();
+      });
+    })();
+  </script>
+</body>
+</html>
