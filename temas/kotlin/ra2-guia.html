@@ -1156,6 +1156,112 @@
       border: 2.5px dashed var(--nb-border); font-family: 'Space Mono', monospace; font-size: 0.72rem; line-height: 1.65;
     }
     .src-box a { color: var(--bridge); font-weight: 700; }
+
+    /* ===== PILOTO VISUALIZADORES ANIMADOS (KOTLIN RA-2) ===== */
+    .viz-lab {
+      margin-top: 1.05rem;
+      background: var(--nb-surface-alt);
+      border: 3px solid var(--nb-border);
+      box-shadow: 6px 6px 0 var(--nb-accent);
+      padding: 1.05rem 1.15rem;
+    }
+    .viz-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap;
+      margin-bottom: 0.7rem; padding-bottom: 0.55rem; border-bottom: 2px dashed var(--nb-border);
+    }
+    .viz-tag {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      background: #111111; color: var(--nb-accent); border: 2px solid var(--nb-border);
+      padding: 0.16rem 0.55rem; font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 800; text-transform: uppercase;
+    }
+    .viz-sub { font-family: 'Space Mono', monospace; font-size: 0.68rem; color: var(--text-muted); font-weight: 700; }
+    .viz-stage {
+      background: #111114; color: #f4f4f5;
+      border: 3px solid var(--nb-border); box-shadow: 4px 4px 0 var(--nb-accent-2);
+      padding: 0.95rem; margin: 0.75rem 0; position: relative; overflow: hidden;
+    }
+    .viz-caption {
+      background: var(--nb-surface); color: var(--nb-ink);
+      border: 2px solid var(--nb-border); padding: 0.62rem 0.85rem;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.77rem; line-height: 1.5; min-height: 2.9em;
+    }
+    .viz-caption strong { color: var(--nb-accent-2); }
+    html[data-dam2-theme="dark"] .viz-caption strong { color: var(--nb-accent); }
+
+    /* Visual 1: UDF SVG animations */
+    .udf-box { transition: fill 220ms ease, stroke-width 220ms ease, opacity 260ms ease; }
+    .udf-pkt { transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease; }
+
+    /* Visual 2: Back Stack Visual Tower */
+    .bs-layout { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 0.9rem; align-items: stretch; }
+    @media (max-width: 720px) { .bs-layout { grid-template-columns: 1fr; } }
+    .bs-tower {
+      min-height: 210px; display: flex; flex-direction: column-reverse; gap: 0.5rem;
+      justify-content: flex-start; padding: 0.7rem; background: #18181f; border: 2px dashed #3f3f46;
+    }
+    .bs-card {
+      padding: 0.62rem 0.8rem; border: 2.5px solid #ffffff; background: #23232c; color: #ffffff;
+      display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; font-weight: 700;
+      animation: bsPopIn 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .bs-card.top { background: #c6ff00; color: #111111; border-color: #ffffff; box-shadow: 4px 4px 0 #ff4d1c; }
+    .bs-card.bg-app { background: #2e2412; color: #ffd60a; border-color: #ffd60a; }
+    .bs-card.pulse { animation: bsPulse 450ms ease; }
+    .bs-badge { font-size: 0.64rem; padding: 0.1rem 0.38rem; background: #111114; color: #c6ff00; border: 1.5px solid #111114; }
+    .bs-card.top .bs-badge { background: #111111; color: #c6ff00; }
+    .bs-log {
+      background: #0b0b0e; border: 2px solid #3f3f46; padding: 0.7rem 0.8rem;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.73rem; color: #d4d4d8;
+      display: flex; flex-direction: column; gap: 0.35rem; max-height: 210px; overflow-y: auto;
+    }
+    .bs-log .hi { color: #c6ff00; font-weight: 700; }
+    .bs-log .warn { color: #ffd60a; font-weight: 700; }
+    .bs-log .err { color: #ff5e5b; font-weight: 700; }
+    @keyframes bsPopIn { from { opacity: 0; transform: translateY(-14px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes bsPulse { 0% { transform: scale(1); } 45% { transform: scale(1.03); background: #38bdf8; color: #111111; } 100% { transform: scale(1); } }
+
+    /* Visual 3: Compose Recomposition Tree */
+    .rc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.85rem; }
+    @media (max-width: 720px) { .rc-grid { grid-template-columns: 1fr; } }
+    .rc-panel { background: #18181f; border: 2px solid #3f3f46; padding: 0.75rem; display: flex; flex-direction: column; gap: 0.5rem; }
+    .rc-panel-hd { display: flex; justify-content: space-between; align-items: center; font-family: 'Space Mono', monospace; font-size: 0.7rem; font-weight: 800; color: #ffd60a; text-transform: uppercase; }
+    .rc-panel-hd.good { color: #c6ff00; }
+    .rc-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;
+      padding: 0.45rem 0.65rem; border: 2px solid #3f3f46; background: #111114;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: #f4f4f5;
+      transition: background 240ms ease, border-color 240ms ease, transform 200ms ease;
+    }
+    .rc-row.recomp { background: rgba(255, 77, 28, 0.28); border-color: #ff4d1c; transform: translateX(3px); }
+    .rc-row.skip { background: rgba(198, 255, 0, 0.14); border-color: #c6ff00; }
+    .rc-cnt { font-size: 0.66rem; padding: 0.08rem 0.38rem; background: #23232c; border: 1.5px solid #52525b; color: #d4d4d8; white-space: nowrap; }
+    .rc-row.recomp .rc-cnt { background: #ff4d1c; color: #ffffff; border-color: #ffffff; font-weight: 800; }
+    .rc-row.skip .rc-cnt { background: #c6ff00; color: #111111; border-color: #111111; font-weight: 800; }
+    .rc-chk { display: inline-block; padding: 0.04rem 0.32rem; margin-right: 0.35rem; font-weight: 800; border: 1.5px solid #a1a1aa; }
+    .rc-chk.on { background: #38bdf8; color: #111111; border-color: #ffffff; }
+
+    /* Visual 4: 60 FPS Main Thread vs ANR & Dispatchers.IO */
+    .th-lanes { display: flex; flex-direction: column; gap: 0.7rem; }
+    .th-lane { background: #18181f; border: 2px solid #3f3f46; padding: 0.7rem 0.8rem; }
+    .th-lane-top { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.45rem; font-family: 'Space Mono', monospace; font-size: 0.7rem; font-weight: 800; }
+    .th-fps-track { height: 22px; background: #09090c; border: 2px solid #52525b; position: relative; overflow: hidden; }
+    .th-glider {
+      position: absolute; top: 2px; left: 0; width: 34px; height: 14px;
+      background: #c6ff00; border: 1.5px solid #111111;
+      transition: background 180ms ease;
+    }
+    .th-glider.frozen { background: #ff4d1c !important; }
+    .th-bar-fill { height: 100%; width: 0%; transition: width 120ms linear; }
+    .th-bar-fill.anr { background: repeating-linear-gradient(45deg, #ff4d1c, #ff4d1c 8px, #b91c1c 8px, #b91c1c 16px); }
+    .th-bar-fill.io { background: linear-gradient(90deg, #38bdf8, #c6ff00); }
+    .th-anr-alert {
+      display: none; margin-top: 0.65rem; padding: 0.6rem 0.8rem;
+      background: #ff4d1c; color: #ffffff; border: 2.5px solid #ffffff;
+      font-family: 'Space Mono', monospace; font-size: 0.75rem; font-weight: 800;
+    }
+    .th-anr-alert.show { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+    .th-anr-alert.ok-banner { background: #c6ff00; color: #111111; border-color: #111111; }
     @media (max-width: 960px) {
       .rail { box-shadow: 8px 0 0 var(--nb-border) !important; z-index: 95 !important; }
     }
@@ -1482,6 +1588,77 @@ public void alPulsarSumar() {
                   <p>Como el <code>ViewModel</code> no depende de Android UI, se testea en JVM puro en milisegundos: inyecta un <code>FakeRepository</code>, usa <code>InstantTaskExecutorRule</code> (para <code>LiveData</code> en Java) o <code>runTest</code> + <code>StandardTestDispatcher</code> (para <code>StateFlow</code>/Corrutinas en Kotlin) y comprueba el <code>UiState</code> resultante.</p>
                 </div>
               </div>
+
+              <!-- VISUAL #1: ANIMACIÓN FLUJO UDF + SAVEDSTATEHANDLE -->
+              <div class="viz-lab" id="viz-udf">
+                <div class="viz-head">
+                  <span class="viz-tag">▶ Visualizador Animado · UDF + Process Death</span>
+                  <span class="viz-sub">Ve cómo viaja un clic y qué sobrevive si Android mata el proceso</span>
+                </div>
+                <div class="btn-row">
+                  <button class="btn primary" id="udf-play" type="button">▶ Reproducir flujo completo</button>
+                  <button class="btn" id="udf-step" type="button">Paso a paso (1–6)</button>
+                  <button class="btn" id="udf-kill" type="button">⚡ Simular Process Death</button>
+                  <button class="btn" id="udf-rst" type="button">Reiniciar</button>
+                </div>
+                <div class="viz-stage">
+                  <svg viewBox="0 0 760 210" style="width:100%;height:auto;display:block;" role="img" aria-label="Animación interactiva del flujo unidireccional MVVM">
+                    <defs>
+                      <marker id="vArrC" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1L10 5L0 9z" fill="#38bdf8"/></marker>
+                      <marker id="vArrL" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1L10 5L0 9z" fill="#c6ff00"/></marker>
+                    </defs>
+                    <!-- Tracks -->
+                    <line x1="158" y1="68" x2="604" y2="68" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#vArrC)"/>
+                    <text x="380" y="20" text-anchor="middle" fill="#38bdf8" font-family="JetBrains Mono,monospace" font-size="11" font-weight="800">EVENTOS SUBEN: onClick() → sumar() → guardar() → INSERT</text>
+                    <line x1="604" y1="138" x2="158" y2="138" stroke="#c6ff00" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#vArrL)"/>
+                    <text x="380" y="196" text-anchor="middle" fill="#c6ff00" font-family="JetBrains Mono,monospace" font-size="11" font-weight="800">ESTADO BAJA: Room Flow/LiveData → UiState → Compose Recompone</text>
+
+                    <!-- 4 Architecture Boxes -->
+                    <g id="udf-n0">
+                      <rect class="udf-box" x="10" y="42" width="146" height="122" fill="#1d1830" stroke="#c084fc" stroke-width="2.5"/>
+                      <text x="83" y="65" text-anchor="middle" fill="#c084fc" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="800">1. UI COMPOSE</text>
+                      <text x="83" y="88" text-anchor="middle" fill="#ffffff" font-family="Space Grotesk,sans-serif" font-size="13" font-weight="700">Pantalla.kt</text>
+                      <rect x="34" y="102" width="98" height="30" fill="#111114" stroke="#c6ff00" stroke-width="2"/>
+                      <text id="udf-ui-val" x="83" y="122" text-anchor="middle" fill="#c6ff00" font-family="JetBrains Mono,monospace" font-size="13" font-weight="800">clics = 0</text>
+                      <text x="83" y="152" text-anchor="middle" fill="#d4d4d8" font-family="JetBrains Mono,monospace" font-size="9.5">solo pinta + avisa</text>
+                    </g>
+
+                    <g id="udf-n1">
+                      <rect class="udf-box" x="206" y="42" width="154" height="122" fill="#261f12" stroke="#ffd60a" stroke-width="2.5"/>
+                      <text x="283" y="65" text-anchor="middle" fill="#ffd60a" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="800">2. VIEWMODEL</text>
+                      <text x="283" y="88" text-anchor="middle" fill="#ffffff" font-family="Space Grotesk,sans-serif" font-size="13" font-weight="700">RAM + UiState</text>
+                      <rect id="udf-ssh-box" x="220" y="102" width="126" height="30" fill="#111114" stroke="#38bdf8" stroke-width="2"/>
+                      <text id="udf-ssh-txt" x="283" y="121" text-anchor="middle" fill="#38bdf8" font-family="JetBrains Mono,monospace" font-size="10" font-weight="700">SavedState: id=0</text>
+                      <text id="udf-vm-sub" x="283" y="152" text-anchor="middle" fill="#d4d4d8" font-family="JetBrains Mono,monospace" font-size="9.5">vive al girar</text>
+                    </g>
+
+                    <g id="udf-n2">
+                      <rect class="udf-box" x="408" y="42" width="146" height="122" fill="#12212c" stroke="#38bdf8" stroke-width="2.5"/>
+                      <text x="481" y="65" text-anchor="middle" fill="#38bdf8" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="800">3. REPOSITORY</text>
+                      <text x="481" y="88" text-anchor="middle" fill="#ffffff" font-family="Space Grotesk,sans-serif" font-size="13" font-weight="700">AppContainer</text>
+                      <text x="481" y="114" text-anchor="middle" fill="#e4e4e7" font-family="JetBrains Mono,monospace" font-size="10">Única fuente</text>
+                      <text x="481" y="130" text-anchor="middle" fill="#e4e4e7" font-family="JetBrains Mono,monospace" font-size="10">de verdad</text>
+                      <text x="481" y="152" text-anchor="middle" fill="#d4d4d8" font-family="JetBrains Mono,monospace" font-size="9.5">Hilos.FONDO / IO</text>
+                    </g>
+
+                    <g id="udf-n3">
+                      <rect class="udf-box" x="604" y="42" width="146" height="122" fill="#162417" stroke="#c6ff00" stroke-width="2.5"/>
+                      <text x="677" y="65" text-anchor="middle" fill="#c6ff00" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="800">4. DISCO (BD)</text>
+                      <text x="677" y="88" text-anchor="middle" fill="#ffffff" font-family="Space Grotesk,sans-serif" font-size="13" font-weight="700">Room / SQLite</text>
+                      <rect x="626" y="102" width="102" height="30" fill="#111114" stroke="#c6ff00" stroke-width="2"/>
+                      <text id="udf-db-val" x="677" y="122" text-anchor="middle" fill="#c6ff00" font-family="JetBrains Mono,monospace" font-size="12" font-weight="800">fila = 0</text>
+                      <text x="677" y="152" text-anchor="middle" fill="#d4d4d8" font-family="JetBrains Mono,monospace" font-size="9.5">sobrevive a todo</text>
+                    </g>
+
+                    <!-- Animated Moving Packet -->
+                    <g id="udf-pkt" class="udf-pkt" style="opacity:0;transform:translate(83px,68px);">
+                      <rect x="-36" y="-14" width="72" height="28" fill="#38bdf8" stroke="#ffffff" stroke-width="2"/>
+                      <text id="udf-pkt-txt" x="0" y="4" text-anchor="middle" fill="#111111" font-family="JetBrains Mono,monospace" font-size="10" font-weight="800">EVENTO</text>
+                    </g>
+                  </svg>
+                </div>
+                <div class="viz-caption" id="udf-cap">Pulsa <strong>▶ Reproducir flujo completo</strong> para ver un clic subir hasta Room y volver como estado observable, o prueba <strong>⚡ Simular Process Death</strong>.</div>
+              </div>
             </article>
 
             <article class="chunk" id="m1-b3" data-block="m1:3" data-keywords="simulador mvc mvvm girar pantalla">
@@ -1711,6 +1888,34 @@ NavHost(navController = nav, startDestination = Inicio) {
     }
 }</code></pre>
               </div>
+
+              <!-- VISUAL #2: TORRE ANIMADA DE BACK STACK & LAUNCHMODE -->
+              <div class="viz-lab" id="viz-backstack">
+                <div class="viz-head">
+                  <span class="viz-tag">▶ Visualizador Animado · Back Stack + launchMode + Android 12+</span>
+                  <span class="viz-sub">Apila pantallas, compara standard vs singleTop y prueba pulsar Atrás en la raíz</span>
+                </div>
+                <div class="btn-row">
+                  <button class="btn primary" id="bs-det" type="button">+ Navegar Detalle(42)</button>
+                  <button class="btn" id="bs-cfg" type="button">+ Navegar Ajustes</button>
+                  <button class="btn" id="bs-mode" type="button">Modo: standard</button>
+                  <button class="btn" id="bs-back" type="button">← Pulsar Atrás (Back)</button>
+                  <button class="btn" id="bs-rst" type="button">Reiniciar pila</button>
+                </div>
+                <div class="viz-stage">
+                  <div class="bs-layout">
+                    <div>
+                      <div style="font-family:'Space Mono',monospace;font-size:0.68rem;font-weight:800;color:#c6ff00;margin-bottom:0.4rem;">PILA DE PANTALLAS (CIMA = VISIBLE EN PANTALLA)</div>
+                      <div class="bs-tower" id="bs-tower"></div>
+                    </div>
+                    <div>
+                      <div style="font-family:'Space Mono',monospace;font-size:0.68rem;font-weight:800;color:#38bdf8;margin-bottom:0.4rem;">EVENTOS DEL SISTEMA (LIFECYCLE / NAVHOST)</div>
+                      <div class="bs-log" id="bs-log"></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="viz-caption" id="bs-cap">Empiezas en <strong>Inicio</strong> (raíz). Prueba a pulsar <strong>+ Navegar Detalle(42)</strong> dos veces con <code>standard</code> y luego cambia a <code>singleTop</code> para ver la diferencia.</div>
+              </div>
             </article>
 
             <article class="chunk" id="m2-b5" data-block="m2:5" data-keywords="quiz actividades ciclo de vida intents launchmode">
@@ -1878,6 +2083,40 @@ NavHost(navController = nav, startDestination = Inicio) {
                 <div class="card-sm c-java"><h4>Formularios M3 y <code>TextFieldState</code></h4><p>Además del clásico <code>OutlinedTextField(value, onValueChange)</code>, Compose moderno ofrece <code>TextField(state = rememberTextFieldState())</code>: usa buffer interno (evita recomponer todo en cada tecla) y sobrevive a rotaciones automáticamente. Para diálogos y barras usa <code>TopAppBar</code>, <code>NavigationBar</code> y <code>AlertDialog</code>.</p></div>
                 <div class="card-sm c-danger"><h4>Rendimiento: <code>derivedStateOf</code> y <code>@Immutable</code></h4><p>Cuando un estado cambia muy rápido (scroll o tecleo) pero el resultado rara vez cambia, envuélvelo en <code>remember { derivedStateOf { state.text.length &gt;= 3 } }</code> (sin pasar el estado como clave de <code>remember</code>). Marca clases de estado como <code>@Immutable</code> y usa listas inmutables para que Compose salte recomposiciones (<em>skipping</em>).</p></div>
                 <div class="card-sm c-bridge"><h4>Testing UI en Compose</h4><p>Con <code>@get:Rule val rule = createComposeRule()</code> pruebas pantallas reales sobre el árbol semántico sin frágiles IDs XML: <code>rule.onNodeWithText("Sumar").performClick()</code> y <code>rule.onNodeWithTag("total").assertIsDisplayed()</code>.</p></div>
+              </div>
+
+              <!-- VISUAL #3: ÁRBOL ANIMADO DE RECOMPOSICIÓN COMPOSE -->
+              <div class="viz-lab" id="viz-recomp">
+                <div class="viz-head">
+                  <span class="viz-tag">▶ Visualizador Animado · Recomposición Inteligente en Compose</span>
+                  <span class="viz-sub">Rojo = recompone (trabajo extra) · Lima = SKIPPED (se lo salta)</span>
+                </div>
+                <div class="btn-row">
+                  <button class="btn primary" id="rc-ins" type="button">+ Insertar "Ruta 0" arriba (comparar key)</button>
+                  <button class="btn" id="rc-type" type="button">⌨ Teclear 1 letra (comparar derivedStateOf)</button>
+                  <button class="btn" id="rc-rst" type="button">Reiniciar contadores</button>
+                </div>
+                <div class="viz-stage">
+                  <div class="rc-grid">
+                    <div class="rc-panel">
+                      <div class="rc-panel-hd">❌ SIN key / SIN derivedStateOf</div>
+                      <div id="rc-bad-list" style="display:flex;flex-direction:column;gap:0.4rem;"></div>
+                      <div class="rc-row" id="rc-bad-btn">
+                        <span>Botón Enviar (<span id="rc-bad-txt">""</span>)</span>
+                        <span class="rc-cnt" id="rc-bad-bc">Recomps: 1</span>
+                      </div>
+                    </div>
+                    <div class="rc-panel">
+                      <div class="rc-panel-hd good">✅ CON key = { it.id } + derivedStateOf</div>
+                      <div id="rc-good-list" style="display:flex;flex-direction:column;gap:0.4rem;"></div>
+                      <div class="rc-row" id="rc-good-btn">
+                        <span>Botón Enviar (<span id="rc-good-txt">""</span>)</span>
+                        <span class="rc-cnt" id="rc-good-bc">Recomps: 1</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="viz-caption" id="rc-cap">Fíjate en el checkbox <strong>[✓]</strong> marcado en <strong>Ruta B</strong>. Pulsa <strong>+ Insertar "Ruta 0" arriba</strong> y mira cómo sin <code>key</code> el check se queda pegado a la posición equivocada y recompone toda la lista.</div>
               </div>
             </article>
 
@@ -2166,6 +2405,45 @@ public void calcular(int n) {
                 <li><strong><code>postValue()</code> vs <code>setValue()</code>:</strong> llamar a <code>setValue()</code> desde otro hilo lanza <code>IllegalStateException</code>.</li>
                 <li><strong>Cancelación cooperativa:</strong> <code>cancel(true)</code> solo marca la interrupción; el bucle debe comprobar <code>isInterrupted()</code>.</li>
               </ul>
+
+              <!-- VISUAL #4: HILO UI 60 FPS vs ANR Y DISPATCHERS.IO -->
+              <div class="viz-lab" id="viz-threads">
+                <div class="viz-head">
+                  <span class="viz-tag">▶ Visualizador Animado · Hilo UI (60 FPS) vs ANR + Dispatchers.IO</span>
+                  <span class="viz-sub">Observa en directo qué le pasa a los 60 FPS según dónde lances la tarea</span>
+                </div>
+                <div class="btn-row">
+                  <button class="btn" id="thv-anr" type="button">❌ Tarea pesada en Main Thread (ANR)</button>
+                  <button class="btn primary" id="thv-io" type="button">✅ Usar Hilos.FONDO / Dispatchers.IO</button>
+                  <button class="btn" id="thv-crash" type="button">💣 Llamar setValue() desde fondo</button>
+                  <button class="btn" id="thv-rst" type="button">Reiniciar</button>
+                </div>
+                <div class="viz-stage">
+                  <div class="th-lanes">
+                    <div class="th-lane">
+                      <div class="th-lane-top">
+                        <span style="color:#c6ff00;">CARRIL 1 · MAIN THREAD (UI · 16 ms / frame)</span>
+                        <span id="thv-fps" style="color:#c6ff00;">60 FPS · FLUIDO</span>
+                      </div>
+                      <div class="th-fps-track">
+                        <div class="th-bar-fill anr" id="thv-main-bar"></div>
+                        <div class="th-glider" id="thv-glider"></div>
+                      </div>
+                    </div>
+                    <div class="th-lane">
+                      <div class="th-lane-top">
+                        <span style="color:#38bdf8;">CARRIL 2 · HILOS.FONDO / Dispatchers.IO</span>
+                        <span id="thv-io-st" style="color:#d4d4d8;">EN ESPERA</span>
+                      </div>
+                      <div class="th-fps-track">
+                        <div class="th-bar-fill io" id="thv-io-bar"></div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="th-anr-alert" id="thv-alert"></div>
+                </div>
+                <div class="viz-caption" id="thv-cap">Pulsa uno de los 3 escenarios: verás cómo el bloque verde del hilo UI se <strong>congela</strong> al bloquear Main Thread (ANR a los 5 s) frente a moverse sin perder ni un frame con <code>Dispatchers.IO</code> + <code>postValue()</code>.</div>
+              </div>
             </article>
 
             <article class="chunk" id="m5-b3" data-block="m5:3" data-keywords="workmanager worker dowork result constraints onetimeworkrequest enqueueuniquework keep workinfo handler looper messagequeue postdelayed removecallbacks defaultlifecycleobserver reloj launchedeffect">
@@ -2986,6 +3264,347 @@ public abstract class BaseDatos extends RoomDatabase {
         toast('Preguntas mezcladas');
       });
       drawExam();
+
+      // ===== PILOTO VISUALIZADOR #1: FLUJO UDF + PROCESS DEATH =====
+      (() => {
+        const pkt = document.getElementById('udf-pkt');
+        const pktTxt = document.getElementById('udf-pkt-txt');
+        const uiVal = document.getElementById('udf-ui-val');
+        const dbVal = document.getElementById('udf-db-val');
+        const sshTxt = document.getElementById('udf-ssh-txt');
+        const vmSub = document.getElementById('udf-vm-sub');
+        const cap = document.getElementById('udf-cap');
+        const nodes = [0, 1, 2, 3].map(i => document.querySelector(`#udf-n${i} .udf-box`));
+        let step = 0, count = 0, timer = null;
+
+        const steps = [
+          { n: 0, x: 83, y: 68, bg: '#38bdf8', lbl: 'onClick()', msg: 'Paso 1/6 (UI): El usuario pulsa el botón. Compose NO modifica datos; solo envía el evento hacia arriba.' },
+          { n: 1, x: 283, y: 68, bg: '#38bdf8', lbl: 'sumar()', msg: 'Paso 2/6 (ViewModel): Recibe la acción, guarda el ID en SavedStateHandle y pide persistir al Repositorio.' },
+          { n: 2, x: 481, y: 68, bg: '#38bdf8', lbl: 'guardar()', msg: 'Paso 3/6 (Repository): Despacha la escritura en Hilos.FONDO / Dispatchers.IO sin bloquear la pantalla.' },
+          { n: 3, x: 677, y: 102, bg: '#c6ff00', lbl: 'INSERT', msg: 'Paso 4/6 (Room / SQLite): Guarda el nuevo valor en disco y dispara automáticamente su LiveData / Flow.' },
+          { n: 1, x: 283, y: 138, bg: '#c6ff00', lbl: 'UiState', msg: 'Paso 5/6 (ViewModel): Recibe el dato actualizado y expone un nuevo UiState inmutable hacia la vista.' },
+          { n: 0, x: 83, y: 138, bg: '#c6ff00', lbl: 'RECOMP', msg: 'Paso 6/6 (UI Compose): observeAsState() / collectAsStateWithLifecycle() recompone solo el marcador.' }
+        ];
+
+        function clearTimer() { if (timer) { clearInterval(timer); timer = null; } }
+        function paintStep(idx) {
+          const s = steps[idx];
+          nodes.forEach((box, i) => {
+            box.style.opacity = '1';
+            box.setAttribute('stroke-width', i === s.n ? '4.5' : '2.5');
+          });
+          pkt.style.opacity = '1';
+          pkt.style.transform = `translate(${s.x}px, ${s.y}px)`;
+          pkt.querySelector('rect').setAttribute('fill', s.bg);
+          pktTxt.textContent = s.lbl;
+          if (idx === 3) {
+            count++;
+            dbVal.textContent = `fila = ${count}`;
+            sshTxt.textContent = `SavedState: id=${count}`;
+          }
+          if (idx === 5) uiVal.textContent = `clics = ${count}`;
+          cap.innerHTML = s.msg;
+        }
+
+        document.getElementById('udf-play').addEventListener('click', () => {
+          clearTimer();
+          step = 0;
+          vmSub.textContent = 'vive al girar';
+          paintStep(0);
+          timer = setInterval(() => {
+            step++;
+            if (step >= steps.length) { clearTimer(); return; }
+            paintStep(step);
+          }, 780);
+        });
+        document.getElementById('udf-step').addEventListener('click', () => {
+          clearTimer();
+          vmSub.textContent = 'vive al girar';
+          paintStep(step % steps.length);
+          step = (step + 1) % steps.length;
+        });
+        document.getElementById('udf-kill').addEventListener('click', () => {
+          clearTimer();
+          pkt.style.opacity = '0';
+          nodes[0].style.opacity = '0.35';
+          nodes[1].style.opacity = '0.55';
+          nodes[2].style.opacity = '0.35';
+          nodes[3].style.opacity = '1';
+          vmSub.textContent = 'RAM BORRADA (recreado)';
+          cap.innerHTML = `<strong>⚡ Process Death:</strong> Android mató el proceso en segundo plano → la RAM del ViewModel murió, pero <strong>SavedStateHandle (id=${count})</strong> y <strong>Room (fila=${count})</strong> sobrevivieron para restaurar la pantalla.`;
+        });
+        document.getElementById('udf-rst').addEventListener('click', () => {
+          clearTimer();
+          step = 0; count = 0;
+          pkt.style.opacity = '0';
+          nodes.forEach(b => { b.style.opacity = '1'; b.setAttribute('stroke-width', '2.5'); });
+          uiVal.textContent = 'clics = 0';
+          dbVal.textContent = 'fila = 0';
+          sshTxt.textContent = 'SavedState: id=0';
+          vmSub.textContent = 'vive al girar';
+          cap.innerHTML = 'Reiniciado. Pulsa <strong>▶ Reproducir flujo completo</strong> para ver el ciclo UDF.';
+        });
+      })();
+
+      // ===== PILOTO VISUALIZADOR #2: BACK STACK & LAUNCHMODE =====
+      (() => {
+        const tower = document.getElementById('bs-tower');
+        const logEl = document.getElementById('bs-log');
+        const cap = document.getElementById('bs-cap');
+        const modeBtn = document.getElementById('bs-mode');
+        let mode = 'standard';
+        let stack = [{ name: 'Inicio', tag: 'RAÍZ' }];
+        let inBg = false;
+        let logs = ['[INIT] startDestination = Inicio (raíz de la tarea)'];
+
+        function render(pulseTop = false) {
+          tower.innerHTML = stack.map((item, idx) => {
+            const isTop = idx === stack.length - 1;
+            const cls = inBg ? 'bs-card bg-app' : (isTop ? 'bs-card top' + (pulseTop ? ' pulse' : '') : 'bs-card');
+            const badge = inBg ? 'ON_STOP (FONDO)' : (isTop ? 'VISIBLE (CIMA)' : `APILADA #${idx}`);
+            return `<div class="${cls}"><span>${item.name}</span><span class="bs-badge">${badge}</span></div>`;
+          }).join('');
+          logEl.innerHTML = logs.slice(-7).map(l => `<div>${l}</div>`).join('');
+          logEl.scrollTop = logEl.scrollHeight;
+        }
+
+        function pushScreen(name) {
+          inBg = false;
+          const top = stack[stack.length - 1];
+          if (mode === 'singleTop' && top.name === name) {
+            logs.push(`<span class="hi">[singleTop]</span> ${name} ya está en la cima → NO duplica, llama a <strong>onNewIntent()</strong>.`);
+            cap.innerHTML = `<strong>singleTop en acción:</strong> como <code>${name}</code> ya era la cima, Android la reutilizó e invocó <code>onNewIntent()</code> en vez de apilar una copia.`;
+            render(true);
+            return;
+          }
+          if (stack.length >= 5) {
+            logs.push('<span class="warn">[LÍMITE DEMO]</span> Pulsa Atrás o Reiniciar para seguir probando.');
+            render();
+            return;
+          }
+          stack.push({ name, tag: mode });
+          logs.push(`<span class="hi">[PUSH · ${mode}]</span> nav.navigate(${name}) → profundidad = ${stack.length}`);
+          cap.innerHTML = `Se apiló <strong>${name}</strong> arriba (modo <code>${mode}</code>). La anterior pasa a <code>onStop()</code> pero sigue viva debajo.`;
+          render();
+        }
+
+        document.getElementById('bs-det').addEventListener('click', () => pushScreen('DetalleRuta(42)'));
+        document.getElementById('bs-cfg').addEventListener('click', () => pushScreen('Ajustes'));
+        modeBtn.addEventListener('click', () => {
+          mode = mode === 'standard' ? 'singleTop' : 'standard';
+          modeBtn.textContent = `Modo: ${mode}`;
+          logs.push(`<span class="warn">[MODE]</span> launchMode cambiado a <strong>${mode}</strong>`);
+          render();
+        });
+        document.getElementById('bs-back').addEventListener('click', () => {
+          if (stack.length > 1) {
+            const popped = stack.pop();
+            inBg = false;
+            logs.push(`<span class="err">[POP]</span> Back → destruye ${popped.name} (onDestroy), vuelve ${stack[stack.length - 1].name}`);
+            cap.innerHTML = `Se desapiló <strong>${popped.name}</strong> y regresa a primer plano <strong>${stack[stack.length - 1].name}</strong>.`;
+          } else {
+            inBg = true;
+            logs.push('<span class="warn">[ANDROID 12+ RAÍZ]</span> Atrás en raíz → mueve a segundo plano (onPause → onStop, NO onDestroy).');
+            cap.innerHTML = '<strong>Regla Android 12+ (API 31+):</strong> pulsar Atrás en la pantalla raíz <strong>NO destruye</strong> la Activity; la manda a segundo plano (<code>onPause → onStop</code>).';
+          }
+          render();
+        });
+        document.getElementById('bs-rst').addEventListener('click', () => {
+          stack = [{ name: 'Inicio', tag: 'RAÍZ' }];
+          inBg = false;
+          logs = ['[RESET] Pila limpia en Inicio (raíz)'];
+          cap.innerHTML = 'Pila reiniciada en <strong>Inicio</strong>.';
+          render();
+        });
+        render();
+      })();
+
+      // ===== PILOTO VISUALIZADOR #3: RECOMPOSICIÓN COMPOSE =====
+      (() => {
+        const badList = document.getElementById('rc-bad-list');
+        const goodList = document.getElementById('rc-good-list');
+        const badBtn = document.getElementById('rc-bad-btn');
+        const goodBtn = document.getElementById('rc-good-btn');
+        const badTxt = document.getElementById('rc-bad-txt');
+        const goodTxt = document.getElementById('rc-good-txt');
+        const badBc = document.getElementById('rc-bad-bc');
+        const goodBc = document.getElementById('rc-good-bc');
+        const cap = document.getElementById('rc-cap');
+
+        let badItems, goodItems, nextId, typed, badBtnC, goodBtnC;
+        const sampleWord = 'RUTAS';
+
+        function init() {
+          nextId = 0;
+          typed = '';
+          badBtnC = 1; goodBtnC = 1;
+          badItems = [
+            { id: 'A', label: 'Ruta A', r: 1, checked: false, st: '' },
+            { id: 'B', label: 'Ruta B', r: 1, checked: true, st: '' },
+            { id: 'C', label: 'Ruta C', r: 1, checked: false, st: '' }
+          ];
+          goodItems = [
+            { id: 'A', label: 'Ruta A', r: 1, checked: false, st: '' },
+            { id: 'B', label: 'Ruta B', r: 1, checked: true, st: '' },
+            { id: 'C', label: 'Ruta C', r: 1, checked: false, st: '' }
+          ];
+          renderLists();
+          renderBtns('', '');
+        }
+
+        function renderLists() {
+          const tpl = (arr) => arr.map(it => {
+            const cls = it.st === 'recomp' ? 'rc-row recomp' : (it.st === 'skip' ? 'rc-row skip' : 'rc-row');
+            const badge = it.st === 'skip' ? `SKIP ✓ (${it.r})` : `Recomps: ${it.r}`;
+            return `<div class="${cls}"><span><span class="rc-chk ${it.checked ? 'on' : ''}">${it.checked ? '✓' : '&nbsp;'}</span>${it.label}</span><span class="rc-cnt">${badge}</span></div>`;
+          }).join('');
+          badList.innerHTML = tpl(badItems);
+          goodList.innerHTML = tpl(goodItems);
+        }
+
+        function renderBtns(badSt, goodSt) {
+          badTxt.textContent = `"${typed}" · ${typed.length >= 3 ? 'ON' : 'OFF'}`;
+          goodTxt.textContent = `"${typed}" · ${typed.length >= 3 ? 'ON' : 'OFF'}`;
+          badBc.textContent = `Recomps: ${badBtnC}`;
+          goodBc.textContent = goodSt === 'skip' ? `SKIP ✓ (${goodBtnC})` : `Recomps: ${goodBtnC}`;
+          badBtn.className = 'rc-row' + (badSt ? ' ' + badSt : '');
+          goodBtn.className = 'rc-row' + (goodSt ? ' ' + goodSt : '');
+        }
+
+        document.getElementById('rc-ins').addEventListener('click', () => {
+          if (badItems.length >= 5) { init(); }
+          const label = `Ruta ${nextId++}`;
+          // Sin key: los índices 0,1,2... se desplazan -> el checkbox que estaba en pos 1 pasa al ítem erróneo y todos recomponen
+          const checkedPos = badItems.findIndex(x => x.checked);
+          badItems.unshift({ id: 'N' + nextId, label, r: 0, checked: false, st: 'recomp' });
+          badItems.forEach((it, i) => { it.r++; it.st = 'recomp'; it.checked = (i === checkedPos); });
+          // Con key: solo el nuevo entra; los demás se saltan (SKIPPED) y Ruta B mantiene su checkbox real
+          goodItems.forEach(it => { it.st = 'skip'; });
+          goodItems.unshift({ id: 'N' + nextId, label, r: 1, checked: false, st: 'recomp' });
+          renderLists();
+          renderBtns('', '');
+          cap.innerHTML = `<strong>Mira el checkbox [✓]:</strong> sin <code>key</code> quedó atrapado en el índice 1 (ahora en <strong>${badItems[checkedPos].label}</strong>) y recompuso TODA la lista. Con <code>key = { it.id }</code>, <strong>Ruta B</strong> conservó su check y las demás filas hicieron <strong>SKIP ✓</strong>.`;
+        });
+
+        document.getElementById('rc-type').addEventListener('click', () => {
+          const prevOk = typed.length >= 3;
+          if (typed.length >= sampleWord.length) typed = '';
+          else typed += sampleWord[typed.length];
+          const nowOk = typed.length >= 3;
+          badBtnC++;
+          let gSt = 'skip';
+          if (prevOk !== nowOk) { goodBtnC++; gSt = 'recomp'; }
+          badItems.forEach(i => i.st = ''); goodItems.forEach(i => i.st = '');
+          renderLists();
+          renderBtns('recomp', gSt);
+          cap.innerHTML = prevOk !== nowOk
+            ? `Texto = <code>"${typed}"</code>: cambió el booleano (<code>length &gt;= 3</code>) → ahora <strong>ambos</strong> recomponen el botón (${badBtnC} vs ${goodBtnC}).`
+            : `Texto = <code>"${typed}"</code>: el resultado de <code>length &gt;= 3</code> NO cambió → sin <code>derivedStateOf</code> recompone igual (${badBtnC}), con <code>derivedStateOf</code> hace <strong>SKIP ✓</strong> (${goodBtnC}).`;
+        });
+
+        document.getElementById('rc-rst').addEventListener('click', () => {
+          init();
+          cap.innerHTML = 'Contadores reiniciados. Prueba a insertar arriba o teclear letras.';
+        });
+        init();
+      })();
+
+      // ===== PILOTO VISUALIZADOR #4: HILO UI 60 FPS vs ANR + DISPATCHERS.IO =====
+      (() => {
+        const glider = document.getElementById('thv-glider');
+        const mainBar = document.getElementById('thv-main-bar');
+        const ioBar = document.getElementById('thv-io-bar');
+        const fpsTxt = document.getElementById('thv-fps');
+        const ioTxt = document.getElementById('thv-io-st');
+        const alertBox = document.getElementById('thv-alert');
+        const cap = document.getElementById('thv-cap');
+
+        let pos = 0, dir = 1, frozen = false, runTimer = null, rafId = null, animActive = false;
+
+        function stepGlider() {
+          if (!animActive) return;
+          if (!frozen) {
+            pos += dir * 2.2;
+            if (pos >= 88) { pos = 88; dir = -1; }
+            if (pos <= 0) { pos = 0; dir = 1; }
+            glider.style.left = pos + '%';
+          }
+          rafId = requestAnimationFrame(stepGlider);
+        }
+        function startGlider() {
+          if (!animActive) { animActive = true; rafId = requestAnimationFrame(stepGlider); }
+        }
+        function stopAll() {
+          if (runTimer) { clearInterval(runTimer); runTimer = null; }
+          frozen = false;
+          glider.classList.remove('frozen');
+          mainBar.style.width = '0%';
+          ioBar.style.width = '0%';
+          alertBox.className = 'th-anr-alert';
+          alertBox.textContent = '';
+          fpsTxt.textContent = '60 FPS · FLUIDO';
+          fpsTxt.style.color = '#c6ff00';
+          ioTxt.textContent = 'EN ESPERA';
+          ioTxt.style.color = '#d4d4d8';
+        }
+
+        document.getElementById('thv-anr').addEventListener('click', () => {
+          stopAll(); startGlider();
+          frozen = true;
+          glider.classList.add('frozen');
+          fpsTxt.textContent = '0 FPS · CONGELADO';
+          fpsTxt.style.color = '#ff5e5b';
+          let pct = 0;
+          cap.innerHTML = 'Bloqueando <strong>Main Thread</strong> con un bucle pesado o <code>future.get()</code>… el usuario no puede tocar nada.';
+          runTimer = setInterval(() => {
+            pct += 10;
+            mainBar.style.width = pct + '%';
+            if (pct >= 100) {
+              clearInterval(runTimer); runTimer = null;
+              alertBox.className = 'th-anr-alert show';
+              alertBox.innerHTML = '<span>⚠ ANR (5 s sin respuesta): «La aplicación no responde»</span><span>[Cerrar app]</span>';
+              cap.innerHTML = '<strong>ANR provocado:</strong> bloquear el hilo principal > 5 s congela todos los fotogramas y Android ofrece cerrar tu app.';
+            }
+          }, 180);
+        });
+
+        document.getElementById('thv-io').addEventListener('click', () => {
+          stopAll(); startGlider();
+          ioTxt.textContent = 'CALCULANDO EN FONDO…';
+          ioTxt.style.color = '#38bdf8';
+          let pct = 0;
+          cap.innerHTML = 'Ejecutando en <code>Hilos.FONDO</code> / <code>withContext(Dispatchers.IO)</code>: mira cómo el bloque verde del hilo UI sigue a <strong>60 FPS</strong> sin congelarse.';
+          runTimer = setInterval(() => {
+            pct += 10;
+            ioBar.style.width = pct + '%';
+            if (pct >= 100) {
+              clearInterval(runTimer); runTimer = null;
+              ioTxt.textContent = 'COMPLETADO → postValue()';
+              ioTxt.style.color = '#c6ff00';
+              alertBox.className = 'th-anr-alert show ok-banner';
+              alertBox.innerHTML = '<span>✓ postValue() / StateFlow.update entregó el resultado al hilo UI sin perder 1 solo frame</span><span>60 FPS</span>';
+              cap.innerHTML = '<strong>Patrón correcto:</strong> trabajo pesado en fondo y actualización segura de la UI mediante <code>postValue()</code> o <code>StateFlow.update</code>.';
+            }
+          }, 170);
+        });
+
+        document.getElementById('thv-crash').addEventListener('click', () => {
+          stopAll(); startGlider();
+          ioBar.style.width = '65%';
+          ioTxt.textContent = 'ERROR EN HILO SECUNDARIO';
+          ioTxt.style.color = '#ff5e5b';
+          alertBox.className = 'th-anr-alert show';
+          alertBox.innerHTML = '<span>💥 IllegalStateException: Cannot invoke setValue on a background thread</span><span>CRASH</span>';
+          cap.innerHTML = '<strong>Trampa clásica de Java/LiveData:</strong> desde un hilo secundario <strong>NUNCA</strong> llames a <code>setValue()</code>; usa <code>postValue()</code> (o <code>StateFlow.update</code> en Kotlin).';
+        });
+
+        document.getElementById('thv-rst').addEventListener('click', () => {
+          stopAll();
+          if (rafId) { cancelAnimationFrame(rafId); rafId = null; animActive = false; }
+          pos = 0; glider.style.left = '0%';
+          cap.innerHTML = 'Reiniciado. Pulsa cualquiera de los 3 escenarios para verlo en directo.';
+        });
+      })();
     })();
   </script>
 </body>
