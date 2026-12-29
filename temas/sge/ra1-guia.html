@@ -1,0 +1,1272 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SGE · RA-1 — Guía Interactiva ERP, CRM, SGBD y Odoo 18/19</title>
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg?v=2" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../dam2-neobrutal.css" />
+  <script src="../dam2-neobrutal.js" data-back="../../asignatura.html?id=sge" data-back-label="← VOLVER A SGE (RA-1)" data-tag="SGE · RA-1 · ERP, CRM Y ODOO"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html { font-size: 16px; scroll-behavior: smooth; }
+    body { margin: 0; line-height: 1.6; min-height: 100vh; }
+    button, input, select { font-family: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 3px solid var(--nb-accent-2); outline-offset: 2px; }
+
+    .app-frame { display: grid; grid-template-columns: 276px minmax(0, 1fr); min-height: calc(100vh - 46px); }
+    body.focus-mode .app-frame { grid-template-columns: minmax(0, 1fr); }
+    body.focus-mode .rail { display: none; }
+    body.focus-mode .stage-inner { max-width: 900px; }
+
+    .rail {
+      position: sticky; top: 46px; height: calc(100vh - 46px); overflow-y: auto;
+      padding: 1.1rem 0.95rem 1.5rem; display: flex; flex-direction: column; gap: 1rem; z-index: 30;
+    }
+    .rail-brand { display: flex; align-items: center; gap: 0.65rem; padding: 0.3rem; }
+    .rail-logo {
+      width: 38px; height: 38px; display: grid; place-items: center;
+      background: var(--nb-accent); color: #111111; border: 2.5px solid var(--nb-border);
+      box-shadow: 3px 3px 0 var(--nb-accent-2); font-family: 'Archivo Black', sans-serif; font-size: 0.88rem;
+    }
+    .rail-title { font-family: 'Archivo Black', sans-serif; font-size: 0.92rem; line-height: 1.1; }
+    .rail-sub { font-family: 'Space Mono', monospace; font-size: 0.67rem; color: var(--text-muted); }
+
+    .xp-card {
+      background: var(--nb-surface-alt); border: 2.5px solid var(--nb-border); box-shadow: 4px 4px 0 var(--nb-border);
+      padding: 0.75rem; display: flex; flex-direction: column; gap: 0.45rem;
+    }
+    .xp-top { display: flex; justify-content: space-between; align-items: baseline; font-family: 'Space Mono', monospace; font-weight: 800; font-size: 0.78rem; }
+    .xp-bar { height: 12px; border: 2px solid var(--nb-border); background: var(--nb-bg); overflow: hidden; }
+    .xp-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--nb-accent-2), var(--nb-accent)); transition: width 260ms ease; }
+    .xp-sub { font-family: 'Space Mono', monospace; font-size: 0.66rem; color: var(--text-muted); }
+
+    .rail-label { font-family: 'Space Mono', monospace; font-size: 0.66rem; font-weight: 800; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.35rem; }
+    .nav-list { display: flex; flex-direction: column; gap: 0.34rem; }
+    .nav-item {
+      width: 100%; display: flex; align-items: center; gap: 0.55rem; padding: 0.48rem 0.6rem;
+      background: transparent; color: var(--text); text-align: left; font-size: 0.82rem; font-weight: 700;
+      transition: transform 90ms ease;
+    }
+    .nav-badge {
+      width: 24px; height: 24px; flex-shrink: 0; display: grid; place-items: center;
+      background: var(--nb-ink); color: var(--nb-accent); font-family: 'Space Mono', monospace; font-size: 0.7rem; font-weight: 800;
+    }
+    .nav-text { flex: 1; min-width: 0; line-height: 1.2; }
+    .nav-stat { font-family: 'Space Mono', monospace; font-size: 0.66rem; opacity: 0.8; }
+
+    .main-col { min-width: 0; display: flex; flex-direction: column; }
+    .topbar {
+      position: sticky; top: 46px; z-index: 25;
+      padding: 0.62rem 1.2rem; display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap;
+    }
+    .search-box { position: relative; flex: 1; min-width: 210px; max-width: 440px; }
+    .search-box input { width: 100%; padding: 0.46rem 0.75rem; font-size: 0.84rem; font-weight: 600; }
+    .search-results {
+      position: absolute; top: calc(100% + 6px); left: 0; right: 0; max-height: 300px; overflow-y: auto;
+      background: var(--nb-surface); border: 2.5px solid var(--nb-border); box-shadow: 6px 6px 0 var(--nb-border);
+      display: none; z-index: 60;
+    }
+    .search-results.open { display: block; }
+    .search-hit {
+      width: 100%; text-align: left; padding: 0.55rem 0.75rem; background: transparent; color: var(--text);
+      border: 0; border-bottom: 1.5px solid var(--nb-border); display: flex; justify-content: space-between; gap: 0.5rem; font-size: 0.8rem;
+    }
+    .search-hit:hover { background: var(--nb-accent); color: #111111; }
+
+    .tb-actions { display: flex; align-items: center; gap: 0.45rem; margin-left: auto; flex-wrap: wrap; }
+    .pill-btn {
+      padding: 0.36rem 0.68rem; font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 800;
+      text-transform: uppercase; background: var(--nb-surface); color: var(--nb-ink);
+    }
+    .pill-btn.running { background: var(--nb-accent-2) !important; color: #ffffff !important; }
+
+    .stage { padding: 1.5rem 1.35rem 4rem; }
+    .stage-inner { max-width: 1020px; margin: 0 auto; }
+    .view { display: none; animation: fadeIn 180ms ease; }
+    .view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .hero-panel { padding: 1.7rem 1.85rem; margin-bottom: 1.4rem; }
+    .hero-panel h1 { margin: 0.45rem 0 0.55rem; font-size: clamp(1.55rem, 3.1vw, 2.3rem); line-height: 1.05; }
+    .hero-panel p { margin: 0; font-size: 0.96rem; max-width: 68ch; }
+    .chips { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+    .chip { padding: 0.18rem 0.55rem; font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 800; }
+
+    .bento { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 1rem; margin-top: 1.2rem; }
+    .bento-card { padding: 1.15rem; display: flex; flex-direction: column; gap: 0.5rem; text-align: left; color: var(--text); }
+    .bento-card h3 { margin: 0; font-family: 'Archivo Black', sans-serif; font-size: 1.02rem; }
+    .bento-card p { margin: 0; font-size: 0.85rem; color: var(--text-soft); flex: 1; }
+    .bento-foot { display: flex; justify-content: space-between; align-items: center; font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 800; margin-top: 0.4rem; }
+
+    .chunk { padding: 1.35rem 1.45rem; margin-bottom: 1.2rem; }
+    .chunk-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.8rem; flex-wrap: wrap; margin-bottom: 0.8rem; }
+    .chunk-kicker { font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 800; text-transform: uppercase; color: var(--text-muted); display: block; }
+    .chunk-title { margin: 0.15rem 0 0; font-size: 1.22rem; line-height: 1.15; }
+    .done-btn {
+      padding: 0.34rem 0.68rem; font-family: 'Space Mono', monospace; font-size: 0.7rem; font-weight: 800;
+      background: var(--nb-surface-alt); color: var(--nb-ink); border: 2px solid var(--nb-border); box-shadow: 2px 2px 0 var(--nb-border);
+    }
+    .done-btn.is-done { background: var(--nb-accent); color: #111111; }
+
+    .g2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 0.9rem; margin: 0.75rem 0; }
+    .g3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.8rem; margin: 0.75rem 0; }
+    .card-sm { padding: 0.95rem 1rem; }
+    .card-sm h4 { margin: 0 0 0.35rem; font-family: 'Archivo Black', sans-serif; font-size: 0.94rem; }
+    .card-sm p, .card-sm li { margin: 0; font-size: 0.86rem; color: var(--text-soft); }
+    .card-sm ul { margin: 0.35rem 0 0; padding-left: 1.1rem; }
+
+    .alert { padding: 0.85rem 1rem; margin: 0.85rem 0; font-size: 0.88rem; }
+    .alert strong { font-weight: 800; }
+
+    .tbl-wrap { overflow-x: auto; margin: 0.85rem 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { padding: 0.58rem 0.72rem; text-align: left; border: 2px solid var(--nb-border); vertical-align: top; }
+
+    .lab { padding: 1.05rem; margin: 0.9rem 0; }
+    .lab-head { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.7rem; }
+    .lab-title { font-family: 'Space Mono', monospace; font-size: 0.74rem; font-weight: 800; text-transform: uppercase; background: #111111; color: var(--nb-accent); padding: 0.2rem 0.55rem; }
+    .lab-btns { display: flex; gap: 0.45rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+    .btn { padding: 0.42rem 0.78rem; font-size: 0.76rem; background: var(--nb-surface); color: var(--nb-ink); }
+    .lab-out {
+      padding: 0.9rem 1rem; background: #111111; color: #f4f4f0; border: 2.5px solid var(--nb-border);
+      font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; line-height: 1.55; white-space: pre-wrap;
+    }
+    .lab-out .hi { color: #c6ff00; font-weight: 700; }
+    .lab-out .err { color: #ff6b4a; font-weight: 700; }
+    .lab-out .ok { color: #4ade80; font-weight: 700; }
+
+    .fm-row { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: flex-end; margin-bottom: 0.75rem; }
+    .fm-field { display: flex; flex-direction: column; gap: 0.25rem; flex: 1; min-width: 155px; }
+    .fm-field label { font-family: 'Space Mono', monospace; font-size: 0.7rem; font-weight: 800; text-transform: uppercase; }
+    .fm-field input, .fm-field select { padding: 0.45rem 0.65rem; border: 2.5px solid var(--nb-border); background: var(--nb-surface); color: var(--nb-ink); font-weight: 700; font-size: 0.84rem; }
+
+    .venn-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; margin-bottom: 0.75rem; }
+    .venn-col { border: 2.5px solid var(--nb-border); padding: 0.75rem; background: var(--nb-surface); }
+    .venn-col h4 { margin: 0 0 0.45rem; font-family: 'Archivo Black', sans-serif; font-size: 0.88rem; text-transform: uppercase; }
+    .venn-col.mid { background: var(--nb-accent); color: #111111; }
+    .venn-col.mid li { color: #111111; font-weight: 700; }
+    .venn-col ul { margin: 0; padding-left: 1.05rem; font-size: 0.82rem; }
+
+    .fc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.85rem; margin: 0.85rem 0; }
+    .fc { perspective: 900px; height: 158px; cursor: pointer; background: transparent; border: 0; padding: 0; text-align: left; }
+    .fc-inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 380ms cubic-bezier(.2,.8,.2,1); }
+    .fc.flipped .fc-inner { transform: rotateY(180deg); }
+    .fc-face {
+      position: absolute; inset: 0; backface-visibility: hidden; padding: 0.9rem;
+      display: flex; flex-direction: column; justify-content: space-between;
+      border: 2.5px solid var(--nb-border); box-shadow: 4px 4px 0 var(--nb-border);
+    }
+    .fc-front { background: var(--nb-surface); color: var(--nb-ink); }
+    .fc-back { background: #111111; color: #f4f4f0; transform: rotateY(180deg); }
+    .fc-tag { font-family: 'Space Mono', monospace; font-size: 0.64rem; font-weight: 800; text-transform: uppercase; opacity: 0.75; }
+    .fc-q { font-weight: 800; font-size: 0.88rem; line-height: 1.3; }
+    .fc-a { font-size: 0.82rem; line-height: 1.38; color: var(--nb-accent); font-weight: 700; }
+
+    .quiz-box { display: flex; flex-direction: column; gap: 0.85rem; margin-top: 0.7rem; }
+    .q-card { padding: 1rem; border: 2.5px solid var(--nb-border); background: var(--nb-surface); box-shadow: 4px 4px 0 var(--nb-border); }
+    .q-stem { font-weight: 800; font-size: 0.92rem; margin: 0 0 0.65rem; }
+    .q-opts { display: grid; gap: 0.45rem; }
+    .q-opt {
+      width: 100%; text-align: left; padding: 0.55rem 0.75rem; font-size: 0.84rem; font-weight: 600;
+      background: var(--nb-surface-alt); color: var(--nb-ink); border: 2px solid var(--nb-border);
+    }
+    .q-opt:hover:not(:disabled) { background: var(--nb-accent); color: #111111; }
+    .q-opt.ok { background: #c6ff00 !important; color: #111111 !important; font-weight: 800; }
+    .q-opt.bad { background: #ff4500 !important; color: #ffffff !important; }
+    .q-fb { margin-top: 0.55rem; font-size: 0.82rem; font-weight: 700; display: none; padding: 0.48rem 0.65rem; border-left: 4px solid var(--nb-border); background: var(--nb-surface-alt); }
+    .q-fb.show { display: block; }
+
+    .mod-footer { display: flex; justify-content: space-between; align-items: center; gap: 0.7rem; flex-wrap: wrap; margin-top: 1.4rem; padding-top: 1rem; border-top: 2.5px solid var(--nb-border); }
+    .mob-menu-btn { display: none; }
+    .sr-ref { font-size: 0.76rem; color: var(--text-muted); margin-top: 0.75rem; border-top: 1.5px dashed var(--nb-border); padding-top: 0.55rem; }
+    .sr-ref a { color: inherit; font-weight: 700; }
+
+    @media (max-width: 900px) {
+      .app-frame { grid-template-columns: 1fr; }
+      .rail { position: fixed; left: 0; top: 46px; bottom: 0; width: 280px; transform: translateX(-105%); transition: transform 180ms ease; z-index: 60; }
+      .rail.open { transform: translateX(0); }
+      .mob-menu-btn { display: inline-flex; }
+      .stage { padding: 1rem 0.85rem 3.5rem; }
+      .hero-panel { padding: 1.2rem; }
+      .chunk { padding: 1.05rem; }
+      .venn-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-frame">
+    <aside class="rail" id="rail" aria-label="Navegación de módulos SGE RA-1">
+      <div class="rail-brand">
+        <div class="rail-logo">SGE</div>
+        <div>
+          <div class="rail-title">SGE · RA-1</div>
+          <div class="rail-sub">ERP · CRM · ODOO 18/19</div>
+        </div>
+      </div>
+
+      <div class="xp-card">
+        <div class="xp-top"><span>PROGRESO RA-1</span><span id="xp-val">0 XP</span></div>
+        <div class="xp-bar"><div class="xp-fill" id="xp-fill"></div></div>
+        <div class="xp-sub" id="xp-sub">0 de 24 bloques dominados</div>
+      </div>
+
+      <div>
+        <div class="rail-label">Mapa de Módulos (0–7)</div>
+        <div class="nav-list">
+          <button class="nav-item active" data-view="home" type="button"><span class="nav-badge">0</span><span class="nav-text">Panel Bento RA-1</span></button>
+          <button class="nav-item" data-view="m1" type="button"><span class="nav-badge">1</span><span class="nav-text">Empresa, Finanzas y TPS–BSC</span><span class="nav-stat" data-stat="m1">0/4</span></button>
+          <button class="nav-item" data-view="m2" type="button"><span class="nav-badge">2</span><span class="nav-text">ERPs del Mercado y Veri*Factu</span><span class="nav-stat" data-stat="m2">0/4</span></button>
+          <button class="nav-item" data-view="m3" type="button"><span class="nav-badge">3</span><span class="nav-text">CRMs y Diagrama ERP ∩ CRM</span><span class="nav-stat" data-stat="m3">0/4</span></button>
+          <button class="nav-item" data-view="m4" type="button"><span class="nav-badge">4</span><span class="nav-text">SGBD, Plataforma y Auditoría</span><span class="nav-stat" data-stat="m4">0/4</span></button>
+          <button class="nav-item" data-view="m5" type="button"><span class="nav-badge">5</span><span class="nav-text">Odoo 18/19: Stack y Precios</span><span class="nav-stat" data-stat="m5">0/4</span></button>
+          <button class="nav-item" data-view="m6" type="button"><span class="nav-badge">6</span><span class="nav-text">Odoo Práctico: BBDD e Import</span><span class="nav-stat" data-stat="m6">0/4</span></button>
+          <button class="nav-item" data-view="m7" type="button"><span class="nav-badge">7</span><span class="nav-text">Chuleta + Examen 20 Q</span></button>
+        </div>
+      </div>
+
+      <div style="margin-top:auto;">
+        <a class="btn primary" href="./ra1-ejercicios.html" style="display:block;text-align:center;text-decoration:none;width:100%;">IR A 20 EJERCICIOS →</a>
+      </div>
+    </aside>
+
+    <div class="main-col">
+      <header class="topbar">
+        <button class="pill-btn mob-menu-btn" id="btn-menu" type="button">☰ TEMAS</button>
+        <div class="search-box">
+          <input id="search-input" type="search" placeholder="Buscar en SGE RA-1 (atajo /): TPS, BSC, Fondo Maniobra, SAP HANA, Odoo, res.partner, VeriFactu..." autocomplete="off" />
+          <div class="search-results" id="search-results"></div>
+        </div>
+        <div class="tb-actions">
+          <button class="pill-btn" id="btn-pomo" type="button" title="Sprint TDAH 10 min (doble clic reinicia)">⏱ <span id="pomo-txt">10:00</span></button>
+          <button class="pill-btn" id="btn-focus" type="button">MODO FOCO</button>
+          <button class="pill-btn" id="btn-resume" type="button">REANUDAR</button>
+        </div>
+      </header>
+
+      <main class="stage">
+        <div class="stage-inner">
+
+          <!-- ==================== HOME ==================== -->
+          <section class="view active" id="view-home">
+            <div class="hero-panel">
+              <div class="chips">
+                <span class="chip">SGE · RA-1 · IDENTIFICACIÓN ERP/CRM</span>
+                <span class="chip">UD1 + ODOO INSTALACIÓN + ACTIVIDAD INVESTIGACIÓN</span>
+                <span class="chip">ACTUALIZADO ODOO 18/19 · SAP HANA · VERI*FACTU</span>
+              </div>
+              <h1>Sistemas de Gestión Empresarial: ERP, CRM y Odoo sin rodeos</h1>
+              <p>Las <strong>43 diapositivas de clase</strong> y la <strong>Actividad de Investigación ERP/CRM</strong> unificadas y actualizadas con fuentes oficiales vigentes (corrigiendo datos antiguos de 2020 como Odoo 13 o «SAP S/4HANA sobre Oracle»). Incluye <strong>6 simuladores interactivos</strong> y examen de 20 preguntas.</p>
+              <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:1rem;">
+                <button class="btn primary" data-goto="m1" type="button">EMPEZAR POR MÓDULO 01 →</button>
+                <a class="btn" href="./ra1-ejercicios.html" style="text-decoration:none;">20 EJERCICIOS + PLANTILLA INFORME</a>
+                <button class="btn" data-goto="m7" type="button">CHULETA + EXAMEN 20 Q</button>
+              </div>
+            </div>
+
+            <div class="bento">
+              <button class="bento-card" data-goto="m1" type="button">
+                <span class="chip">MÓDULO 01 · EMPRESA Y SISTEMAS</span>
+                <h3>Gestión Empresarial, Finanzas y los 7 Sistemas (TPS → BSC)</h3>
+                <p>Misión/Visión/Valores, 6 herramientas contables (<strong>Fondo de Maniobra</strong>, Balance, PyG, Tesorería), pirámide TPS/BPM/MIS/ERP/DSS/EIS/BSC + <strong>Calculadora FM</strong>.</p>
+                <div class="bento-foot"><span>4 bloques · 1 sim</span><span data-stat="m1">0/4</span></div>
+              </button>
+              <button class="bento-card" data-goto="m2" type="button">
+                <span class="chip">MÓDULO 02 · ERP Y MERCADO</span>
+                <h3>Los 5 ERPs del Mercado, Precios y Normativa Veri*Factu</h3>
+                <p><strong>SAP S/4HANA</strong> (solo SAP HANA!), <strong>Dynamics 365</strong>, <strong>Odoo</strong>, <strong>Sage 200</strong> e <strong>Infor CloudSuite</strong>, marco español Veri*Factu/Crea y Crece + <strong>Recomendador ERP</strong>.</p>
+                <div class="bento-foot"><span>4 bloques · 1 sim</span><span data-stat="m2">0/4</span></div>
+              </button>
+              <button class="bento-card" data-goto="m3" type="button">
+                <span class="chip">MÓDULO 03 · CRM vs ERP</span>
+                <h3>Los 5 CRMs con IA y Diagrama Venn ERP ∩ CRM</h3>
+                <p><strong>Salesforce</strong> (Agentforce), <strong>HubSpot</strong> (Breeze), <strong>Zoho</strong> (Zia), <strong>Dynamics Sales</strong> (Copilot), <strong>Odoo CRM</strong> e <strong>Inspector Venn Interactivo</strong>.</p>
+                <div class="bento-foot"><span>4 bloques · 1 sim</span><span data-stat="m3">0/4</span></div>
+              </button>
+              <button class="bento-card" data-goto="m4" type="button">
+                <span class="chip">MÓDULO 04 · SGBD Y VERIFICACIÓN</span>
+                <h3>Motores de BD, Arquitectura, Backups 3-2-1 y RGPD</h3>
+                <p>Qué SGBD usa cada ERP/CRM, requisitos HW/SO/integraciones, checklist de verificación post-instalación, RBAC y <strong>Auditor de Fallos de Implantación</strong>.</p>
+                <div class="bento-foot"><span>4 bloques · 1 sim</span><span data-stat="m4">0/4</span></div>
+              </button>
+              <button class="bento-card" data-goto="m5" type="button">
+                <span class="chip">MÓDULO 05 · ODOO 18/19</span>
+                <h3>Arquitectura Python/PostgreSQL/Owl, Licencias y Hosting</h3>
+                <p>Regla de 3 versiones, <strong>Community (LGPL v3) vs Enterprise</strong>, Online vs Odoo.sh vs On-Premise, precios EUR, programa <strong><code>edu-</code> 24 meses</strong> + <strong>Calculadora Odoo</strong>.</p>
+                <div class="bento-foot"><span>4 bloques · 1 sim</span><span data-stat="m5">0/4</span></div>
+              </button>
+              <button class="bento-card" data-goto="m6" type="button">
+                <span class="chip">MÓDULO 06 · ODOO PRÁCTICO</span>
+                <h3>Alta, My Databases, <code>res.users</code> vs <code>res.partner</code> e Import CSV</h3>
+                <p>Activación (2 h), gestión multi-BD, usuarios internos vs portal/contactos, <strong>External IDs</strong> para actualizar sin duplicar + <strong>Simulador Botón TEST</strong> y flashcards.</p>
+                <div class="bento-foot"><span>4 bloques · 1 sim</span><span data-stat="m6">0/4</span></div>
+              </button>
+              <button class="bento-card" data-goto="m7" type="button">
+                <span class="chip">MÓDULO 07 · REPASO GLOBAL</span>
+                <h3>Top 12 Trampas de Examen + Simulacro SGE RA-1 (20 Q)</h3>
+                <p>Las 12 correcciones y trampas clave de SGE RA-1 + test interactivo mezclable de 20 preguntas con explicación inmediata.</p>
+                <div class="bento-foot"><span>Chuleta + Test 20 Q</span><span>ABRIR →</span></div>
+              </button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 1: EMPRESA, FINANZAS Y 7 SISTEMAS ==================== -->
+          <section class="view" id="view-m1">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 01 · UD1 DIAP. 3–9</span><span class="chip">ESTRATEGIA · CONTABILIDAD · TPS–BSC</span><span class="chip">~7 MIN</span></div>
+              <h1>Gestión Empresarial, Herramientas Financieras y los 7 Sistemas</h1>
+              <p>Antes de elegir un ERP/CRM hay que entender qué áreas mueve una empresa, qué miden sus informes financieros básicos y en qué peldaño encaja cada sistema de información (desde la caja registradora <strong>TPS</strong> hasta el <strong>Balanced Scorecard</strong>).</p>
+            </div>
+
+            <article class="chunk" data-block="m1:1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 1.1 · Pilares de la empresa</span><h2 class="chunk-title">6 Áreas Funcionales, Estrategia (Misión/Visión/Valores) y Cliente</h2></div>
+                <button class="done-btn" data-done="m1:1" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4>Las 6 Áreas y 4 Elementos Básicos</h4>
+                  <ul>
+                    <li><strong>6 áreas:</strong> Administración general, Financiera, Mercados (marketing), Producción, Recursos Humanos y Digitalización.</li>
+                    <li><strong>4 elementos clave:</strong> proyecto y evolución estratégica, tamaño adecuado (crecer sin sobredimensionar), herramientas de análisis para anticiparse al mercado, y el <strong>cliente</strong> como objeto principal.</li>
+                  </ul>
+                </div>
+                <div class="card-sm">
+                  <h4>Estrategia, Personal y Finanzas</h4>
+                  <ul>
+                    <li><strong>Misión:</strong> propósito por el que existe la empresa hoy.</li>
+                    <li><strong>Visión:</strong> imagen futura a la que aspiramos llegar.</li>
+                    <li><strong>Valores:</strong> reglas éticas que guían el comportamiento.</li>
+                    <li><strong>Gestión de personal:</strong> alinear metas de empresa y carrera profesional · <strong>Finanzas:</strong> optimizar flujos de capital con indicadores objetivos.</li>
+                  </ul>
+                </div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m1:2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 1.2 · Contabilidad esencial (PGC RD 1514/2007)</span><h2 class="chunk-title">Las 6 Herramientas Financieras (PyG vs Tesorería y Fondo de Maniobra)</h2></div>
+                <button class="done-btn" data-done="m1:2" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Herramienta</th><th>Qué mide exactamente</th><th>Dato clave para examen</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>Cuenta de explotación (PyG)</strong></td><td>Ingresos y gastos <em>devengados</em> en un periodo (rentabilidad por área).</td><td>Mide beneficio contable, <strong>no</strong> dinero cobrado en banco.</td></tr>
+                    <tr><td><strong>Cuadro de tesorería (Cash Flow)</strong></td><td>Entradas y salidas <em>reales</em> de dinero (liquidez, plazos de cobro/pago).</td><td>Una empresa puede dar beneficio en PyG y quebrar sin tesorería.</td></tr>
+                    <tr><td><strong>Balance contable</strong></td><td>Fotografía estática del patrimonio en una fecha concreta.</td><td>Ecuación obligatoria: <code>Activo = Patrimonio Neto + Pasivo</code>.</td></tr>
+                    <tr><td><strong>Fondo de maniobra</strong></td><td>Capacidad de afrontar deudas a corto plazo con activos líquidos.</td><td>Fórmula: <strong><code>Activo Corriente − Pasivo Corriente</code></strong>.</td></tr>
+                    <tr><td><strong>Cuadro de mando</strong></td><td>Evolución de la empresa y cumplimiento de objetivos mediante KPIs.</td><td>Resume desviaciones en tiempo real para dirección.</td></tr>
+                    <tr><td><strong>Presupuesto</strong></td><td>Planificación anticipada de ingresos, gastos e inversiones.</td><td>El ERP compara presupuesto previsto vs ejecución real.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m1:3">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 1.3 · Clasificación oficial A–G (y BI / IA)</span><h2 class="chunk-title">Los 7 Sistemas de Gestión Empresarial (TPS → BSC) + Simulador</h2></div>
+                <button class="done-btn" data-done="m1:3" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Siglas</th><th>Nivel</th><th>Función diferencial (y siglas internas)</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>A) TPS</strong></td><td>Operativo</td><td>Rutina diaria de alto volumen (TPV, facturas, nóminas) asegurando integridad y consistencia. Base de todos los demás.</td></tr>
+                    <tr><td><strong>B) BPM</strong></td><td>Operativo / Táctico</td><td>Modela, coordina y monitoriza procesos de negocio/producción (personas, máquinas, sensores · estándar <code>BPMN 2.0</code>).</td></tr>
+                    <tr><td><strong>C) MIS</strong></td><td>Táctico (Gerencia)</td><td>Agrega datos de los TPS para generar <strong>informes, estadísticas y proyecciones</strong> de un área.</td></tr>
+                    <tr><td><strong>D) ERP</strong></td><td>Transversal</td><td>MIS integrado en <strong>una única base de datos</strong>: producción, ventas, logística, RRHH, proyectos, contabilidad y finanzas.</td></tr>
+                    <tr><td><strong>E) DSS</strong></td><td>Táctico / Estratégico</td><td>Sistemas interactivos de <strong>simulación y modelado</strong> (<em>what-if</em>) apoyados en BI: <strong>Data Warehouse</strong>, <strong>OLAP</strong> y <strong>Data Mining</strong>.</td></tr>
+                    <tr><td><strong>F) EIS</strong></td><td>Alta Dirección</td><td>Acceso gráfico e intuitivo consolidando <strong>información interna + fuentes externas</strong> del mercado.</td></tr>
+                    <tr><td><strong>G) BSC</strong></td><td>Estratégico</td><td><em>Balanced Scorecard</em> (Kaplan &amp; Norton, 1992): monitoriza <strong>KPIs en 4 perspectivas</strong> (Financiera, Cliente, Procesos internos, Aprendizaje y crecimiento).</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="alert">
+                <strong>Extra de clase:</strong> también existen los <strong>Sistemas Expertos (IA)</strong> (reglas/modelos para diagnóstico o automatización) y los <strong>GDSS</strong> (<em>Group Decision Support Systems</em>, apoyo a decisiones en grupo).
+              </div>
+              <div class="lab">
+                <div class="lab-head"><span class="lab-title">SIMULADOR 1 · CLASIFICADOR TPS–BSC + CALCULADORA FONDO DE MANIOBRA</span></div>
+                <div class="lab-btns" id="si-btns">
+                  <button class="btn primary" data-si="tps" type="button">Cobro en caja TPV</button>
+                  <button class="btn" data-si="bpm" type="button">Sensores línea montaje</button>
+                  <button class="btn" data-si="mis" type="button">Informe mensual ventas</button>
+                  <button class="btn" data-si="dss" type="button">Simular crédito (OLAP)</button>
+                  <button class="btn" data-si="eis" type="button">Panel CEO interno+externo</button>
+                  <button class="btn" data-si="bsc" type="button">4 perspectivas KPIs</button>
+                </div>
+                <div class="lab-out" id="si-out" style="margin-bottom:0.85rem;"></div>
+                <div class="fm-row">
+                  <div class="fm-field">
+                    <label for="fm-ac">Activo Corriente (€)</label>
+                    <input id="fm-ac" type="number" value="180000" step="5000" />
+                  </div>
+                  <div class="fm-field">
+                    <label for="fm-pc">Pasivo Corriente (€)</label>
+                    <input id="fm-pc" type="number" value="120000" step="5000" />
+                  </div>
+                  <button class="btn primary" id="fm-calc" type="button">CALCULAR FONDO DE MANIOBRA</button>
+                </div>
+                <div class="lab-out" id="fm-out"></div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m1:4">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 1.4 · Mini-Quiz M1</span><h2 class="chunk-title">Comprobación de gestión empresarial y sistemas de información</h2></div>
+                <button class="done-btn" data-done="m1:4" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="quiz-box" id="quiz-m1"></div>
+              <p class="sr-ref">Fuentes verificadas: <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2007-19884" target="_blank" rel="noopener">RD 1514/2007 (Plan General de Contabilidad)</a> · <a href="https://hbr.org/1992/01/the-balanced-scorecard-measures-that-drive-performance-2" target="_blank" rel="noopener">Kaplan &amp; Norton (HBR 1992, BSC)</a></p>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-goto="home" type="button">← PANEL BENTO</button>
+              <button class="btn primary" data-goto="m2" type="button">MÓDULO 02: ERPs Y VERI*FACTU →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 2: ERP Y MERCADO ACTUAL ==================== -->
+          <section class="view" id="view-m2">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 02 · UD1 DIAP. 10–11</span><span class="chip">5 ERPs · PRECIOS · VERI*FACTU</span><span class="chip">~8 MIN</span></div>
+              <h1>Sistemas ERP del Mercado, Precios y Criterio Legal Veri*Factu</h1>
+              <p>Un <strong>ERP (Enterprise Resource Planning)</strong> centraliza en una <strong>única base de datos</strong> las operaciones internas de la empresa (Finanzas, RRHH, Compras, Ventas, Logística y Producción), eliminando silos de Excel y dando datos en tiempo real.</p>
+            </div>
+
+            <article class="chunk" data-block="m2:1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 2.1 · Comparativa verificada de los 5 ERPs</span><h2 class="chunk-title">SAP S/4HANA, Dynamics 365, Odoo, Sage 200 e Infor CloudSuite</h2></div>
+                <button class="done-btn" data-done="m2:1" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>ERP</th><th>Perfil ideal</th><th>SGBD oficial</th><th>Despliegue</th><th>Precios orientativos</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>SAP S/4HANA</strong></td><td>Grandes corporaciones y multinacionales</td><td><strong>Exclusivamente SAP HANA</strong> <em>(in-memory)</em></td><td>Cloud Public/Private (GROW/RISE), On-Prem</td><td>Suscripción anual por FUE (a medida)</td></tr>
+                    <tr><td><strong>Microsoft Dynamics 365</strong></td><td><strong>Business Central</strong> (pymes) · <strong>F&amp;SCM</strong> (grandes)</td><td>Azure SQL / SQL Server + <strong>Dataverse</strong></td><td>Cloud Azure SaaS (BC también On-Prem)</td><td>BC Essentials ~65–69 € · Premium ~93–95 € /u/mes</td></tr>
+                    <tr><td><strong>Odoo ERP</strong></td><td>Micropymes, pymes y medianas (modular)</td><td><strong>Exclusivamente PostgreSQL</strong></td><td>Odoo Online, Odoo.sh, On-Premise</td><td>1 App <strong>0 €</strong> · Standard ~19,90–24,90 € · Custom ~35,90–44,90 €+</td></tr>
+                    <tr><td><strong>Sage 200</strong></td><td>Pymes españolas (fuerte fiscal/laboral)</td><td>Microsoft SQL Server</td><td>On-Premise / Partner Cloud</td><td>Modular por packs vía partners (~50–235 €/mes+)</td></tr>
+                    <tr><td><strong>Infor CloudSuite</strong></td><td>Industria vertical (automoción, aero, distrib.)</td><td>Cloud gestionado en <strong>AWS</strong></td><td>Cloud multi-tenant nativo AWS</td><td>Suscripción empresarial por vertical (a medida)</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="alert">
+                <strong>Corrección clave sobre las diapositivas de 2020:</strong> en clase aparecía «SAP → SAP HANA / Oracle». ¡Ojo en examen y entrevistas! <strong>SAP S/4HANA funciona EXCLUSIVAMENTE sobre SAP HANA</strong>. Oracle, SQL Server y DB2 solo eran compatibles con el antiguo <strong>SAP ECC</strong> (cuyo soporte estándar termina el <strong>31/12/2027</strong>; S/4HANA está garantizado hasta 2040).
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m2:2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 2.2 · Nuevo criterio obligatorio en España</span><h2 class="chunk-title">Ley Antifraude, Reglamento Veri*Factu (RD 1007/2023) y Crea y Crece</h2></div>
+                <button class="done-btn" data-done="m2:2" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="g3">
+                <div class="card-sm">
+                  <h4>Ley Antifraude 11/2021</h4>
+                  <p>Prohíbe el «software de doble uso». Todo ERP que facture en España debe garantizar <strong>integridad, trazabilidad e inalterabilidad</strong> de los registros (sin borrar facturas en silencio).</p>
+                </div>
+                <div class="card-sm">
+                  <h4>Veri*Factu (RD 1007/2023)</h4>
+                  <p>Exige registros encadenados con <strong>hash criptográfico</strong>, <strong>código QR</strong> verificable y declaración responsable del fabricante (obligatorio para fabricantes desde julio 2025; armonizado con RD 238/2026 para empresas antes del <strong>6/10/2028</strong>).</p>
+                </div>
+                <div class="card-sm">
+                  <h4>Crea y Crece + SII / TicketBAI</h4>
+                  <p>Ley 18/2022 generaliza la <strong>factura electrónica B2B</strong>. Además, grandes empresas (&gt;6 M€) usan <strong>SII</strong> y el País Vasco exige <strong>TicketBAI</strong>. Comprueba siempre la localización española del ERP.</p>
+                </div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m2:3">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 2.3 · Simulador 2 (Ideal para la Actividad de Investigación)</span><h2 class="chunk-title">Recomendador de ERP + CRM según el Perfil de Empresa</h2></div>
+                <button class="done-btn" data-done="m2:3" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="lab">
+                <div class="lab-head"><span class="lab-title">SIMULADOR 2 · ARQUITECTO DE SELECCIÓN ERP / CRM</span></div>
+                <div class="lab-btns" id="rec-btns">
+                  <button class="btn primary" data-rec="micro" type="button">Micropyme 5 emp. (presup. bajo)</button>
+                  <button class="btn" data-rec="pyme_es" type="button">Pyme española 35 emp. (fiscalidad)</button>
+                  <button class="btn" data-rec="ms" type="button">Consultora 25 emp. (Microsoft 365)</button>
+                  <button class="btn" data-rec="ind" type="button">Fábrica automoción 300 emp.</button>
+                  <button class="btn" data-rec="corp" type="button">Multinacional 5.000 emp.</button>
+                </div>
+                <div class="lab-out" id="rec-out"></div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m2:4">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 2.4 · Mini-Quiz M2</span><h2 class="chunk-title">Comprobación de mercado ERP y normativa española</h2></div>
+                <button class="done-btn" data-done="m2:4" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="quiz-box" id="quiz-m2"></div>
+              <p class="sr-ref">Fuentes verificadas: <a href="https://www.sap.com/products/erp/s4hana.html" target="_blank" rel="noopener">SAP S/4HANA</a> · <a href="https://www.microsoft.com/es-es/dynamics-365/products/business-central" target="_blank" rel="noopener">Dynamics 365 BC</a> · <a href="https://www.sage.com/es-es/productos/sage-200/" target="_blank" rel="noopener">Sage 200</a> · <a href="https://sede.agenciatributaria.gob.es/Sede/iva/sistemas-informaticos-facturacion-verifactu.html" target="_blank" rel="noopener">AEAT Veri*Factu</a></p>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-goto="m1" type="button">← MÓDULO 01</button>
+              <button class="btn primary" data-goto="m3" type="button">MÓDULO 03: CRM vs ERP →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 3: CRM Y DIAGRAMA VENN ==================== -->
+          <section class="view" id="view-m3">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 03 · UD1 DIAP. 12–14</span><span class="chip">5 CRMs · IA · DIAGRAMA VENN</span><span class="chip">~7 MIN</span></div>
+              <h1>Sistemas CRM con IA y Diferencia Real Frente al ERP</h1>
+              <p>Si el <strong>ERP</strong> mira <em>hacia dentro</em> (recursos, costes, stock, contabilidad), el <strong>CRM (Customer Relationship Management)</strong> mira <em>hacia fuera</em>: captar oportunidades (leads), cerrar ventas, automatizar marketing y fidelizar en postventa.</p>
+            </div>
+
+            <article class="chunk" data-block="m3:1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 3.1 · Comparativa de los 5 CRMs actuales</span><h2 class="chunk-title">Salesforce, HubSpot, Zoho CRM, Dynamics 365 Sales y Odoo CRM</h2></div>
+                <button class="done-btn" data-done="m3:1" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>CRM</th><th>Arquitectura</th><th>IA oficial actual</th><th>Precios orientativos (u/mes anual)</th><th>Punto fuerte</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>Salesforce Sales Cloud</strong></td><td>SaaS multi-tenant propietario</td><td><strong>Einstein AI</strong> + <strong>Agentforce</strong></td><td>Free 0 € (2 u.) · Starter 25 € · Pro 100 € · Core 195 €+</td><td>Líder enterprise, AppExchange, personalización extrema</td></tr>
+                    <tr><td><strong>HubSpot CRM</strong></td><td>SaaS cloud por <em>Hubs</em></td><td><strong>Breeze AI</strong> (Assistant + Agents)</td><td>Free 0 € · Starter ~7–20 € · Pro desde ~50 €</td><td>Entrada freemium, inbound marketing y usabilidad</td></tr>
+                    <tr><td><strong>Zoho CRM</strong></td><td>SaaS ecosistema Zoho (45+ apps)</td><td><strong>Zia AI</strong> (predicción, anomalías)</td><td>Free (≤3 u.) · Standard 14 € · Pro 23 € · Ent 40 €</td><td>Mejor relación calidad-precio para pymes y <em>Blueprint</em></td></tr>
+                    <tr><td><strong>Dynamics 365 Sales</strong></td><td>SaaS sobre <strong>Dataverse</strong> (Azure)</td><td><strong>Copilot</strong> + Sales Insights</td><td>Pro ~65 USD · Enterprise ~105 USD · Premium ~150 USD</td><td>Integración total con Teams, Outlook y Microsoft 365</td></tr>
+                    <tr><td><strong>Odoo CRM</strong></td><td>Python + PostgreSQL (SaaS/On-Prem)</td><td>Asistentes/automatización IA</td><td><strong>0 €</strong> (One App Free) · incluido en Standard/Custom</td><td>Integración nativa sin conectores con Ventas y Facturación</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m3:2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 3.2 · Diagrama Venn (Diapositiva 14)</span><h2 class="chunk-title">ERP Puro vs Zona en Común vs CRM Puro</h2></div>
+                <button class="done-btn" data-done="m3:2" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="venn-grid">
+                <div class="venn-col">
+                  <h4>ERP (Gestión interna)</h4>
+                  <ul>
+                    <li>Contabilidad y finanzas</li>
+                    <li>Fabricación (MRP / PLM)</li>
+                    <li>Cadena de suministros / almacén</li>
+                    <li>Gestión de proyectos y nóminas</li>
+                  </ul>
+                </div>
+                <div class="venn-col mid">
+                  <h4>EN COMÚN (ERP ∩ CRM)</h4>
+                  <ul>
+                    <li>Automatización de la fuerza de ventas (presupuestos, pipeline)</li>
+                    <li>Automatización de marketing (campañas, leads)</li>
+                  </ul>
+                </div>
+                <div class="venn-col">
+                  <h4>CRM (Relación cliente)</h4>
+                  <ul>
+                    <li>Centro de llamadas (Call Center)</li>
+                    <li>Servicio al cliente y postventa</li>
+                    <li>Gestión de la comunidad</li>
+                    <li>Gestión de redes sociales y fidelización</li>
+                  </ul>
+                </div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m3:3">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 3.3 · Simulador 3</span><h2 class="chunk-title">Inspector Interactivo ERP ∩ CRM (¿Dónde cae cada proceso?)</h2></div>
+                <button class="done-btn" data-done="m3:3" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="lab">
+                <div class="lab-head"><span class="lab-title">SIMULADOR 3 · CLASIFICA EL PROCESO EMPRESARIAL</span></div>
+                <div class="lab-btns" id="venn-btns">
+                  <button class="btn primary" data-v="cont" type="button">Asientos contables / IVA</button>
+                  <button class="btn" data-v="mrp" type="button">Lista de materiales (MRP)</button>
+                  <button class="btn" data-v="ventas" type="button">Automatización fuerza ventas</button>
+                  <button class="btn" data-v="mkt" type="button">Campañas email marketing</button>
+                  <button class="btn" data-v="call" type="button">Call center y tickets</button>
+                  <button class="btn" data-v="rrss" type="button">Gestión redes sociales</button>
+                </div>
+                <div class="lab-out" id="venn-out"></div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m3:4">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 3.4 · Mini-Quiz M3</span><h2 class="chunk-title">Comprobación de CRMs y fronteras ERP/CRM</h2></div>
+                <button class="done-btn" data-done="m3:4" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="quiz-box" id="quiz-m3"></div>
+              <p class="sr-ref">Fuentes verificadas: <a href="https://www.salesforce.com/es/editions-pricing/sales-cloud/" target="_blank" rel="noopener">Salesforce Sales Cloud</a> · <a href="https://www.hubspot.com/pricing" target="_blank" rel="noopener">HubSpot Pricing</a> · <a href="https://www.zoho.com/crm/zohocrm-pricing.html" target="_blank" rel="noopener">Zoho CRM</a> · <a href="https://www.odoo.com/app/crm" target="_blank" rel="noopener">Odoo CRM</a></p>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-goto="m2" type="button">← MÓDULO 02</button>
+              <button class="btn primary" data-goto="m4" type="button">MÓDULO 04: SGBD Y AUDITORÍA →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 4: SGBD, PLATAFORMA Y VERIFICACIÓN ==================== -->
+          <section class="view" id="view-m4">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 04 · UD1 DIAP. 15–18</span><span class="chip">SGBD · DESPLIEGUE · BACKUPS 3-2-1 · RGPD</span><span class="chip">~7 MIN</span></div>
+              <h1>SGBD Compatibles, Configuración de Plataforma y Verificación</h1>
+              <p>Un ERP/CRM es tan sólido como la base de datos que guarda sus transacciones y la disciplina de su despliegue: <strong>entornos separados, permisos RBAC, backups verificados y cumplimiento RGPD</strong>.</p>
+            </div>
+
+            <article class="chunk" data-block="m4:1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 4.1 · Motores de datos y criterios de elección</span><h2 class="chunk-title">Mapa exacto SGBD ↔ ERP/CRM (y por qué importa en DAM)</h2></div>
+                <button class="done-btn" data-done="m4:1" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4>Correspondencia oficial verificada</h4>
+                  <ul>
+                    <li><strong>Odoo → PostgreSQL</strong> (único SGBD soportado; puerto <code>5432</code>, v12+ en Odoo 18 / v13+ en Odoo 19).</li>
+                    <li><strong>SAP S/4HANA → SAP HANA</strong> (en memoria, columnar; Oracle solo existía en SAP ECC antiguo).</li>
+                    <li><strong>Dynamics 365 → Azure SQL / SQL Server + Dataverse</strong>.</li>
+                    <li><strong>Sage 200 → Microsoft SQL Server</strong>.</li>
+                    <li><strong>Salesforce / HubSpot → Cloud multi-tenant propietarias</strong> (el cliente accede por API/UI, no al motor SQL).</li>
+                  </ul>
+                </div>
+                <div class="card-sm">
+                  <h4>3 Criterios técnicos + 4 Integraciones clave</h4>
+                  <ul>
+                    <li><strong>Criterios SGBD:</strong> 1) Escalabilidad (vertical/horizontal), 2) Seguridad (cifrado en tránsito TLS y en reposo, auditoría) y 3) Soporte/licencias.</li>
+                    <li><strong>Integraciones habituales del ERP:</strong> correo electrónico (SMTP/IMAP), web corporativa, tienda <em>e-commerce</em>, apps móviles y pasarelas/bancos.</li>
+                  </ul>
+                </div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m4:2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 4.2 · Puesta en marcha y Checklist de Verificación</span><h2 class="chunk-title">Instalación, Regla 3-2-1 (INCIBE), RBAC y RGPD/LOPDGDD</h2></div>
+                <button class="done-btn" data-done="m4:2" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="g3">
+                <div class="card-sm">
+                  <h4>1. Entornos y Conectividad</h4>
+                  <p>Separar <strong>Desarrollo, Staging (pruebas) y Producción</strong>. Verificar HW/SO/SGBD, puertos cerrados al exterior (PostgreSQL solo en red privada) y prueba de acceso HTTPS.</p>
+                </div>
+                <div class="card-sm">
+                  <h4>2. Seguridad RBAC y RGPD</h4>
+                  <p>Roles de <strong>mínimo privilegio</strong> (no dar Admin a todos). Cifrado, registro de actividad y protocolo ante brechas de datos personales (notificación a la <strong>AEPD en ≤ 72 h</strong>).</p>
+                </div>
+                <div class="card-sm">
+                  <h4>3. Backups 3-2-1 y Piloto</h4>
+                  <p>Regla <strong>3-2-1</strong> (INCIBE): <strong>3</strong> copias, en <strong>2</strong> soportes distintos, <strong>1</strong> fuera de la oficina (offsite/cloud) — <em>y probar la restauración</em>! Documentar pasos y formar usuarios con piloto.</p>
+                </div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m4:3">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 4.3 · Simulador 4</span><h2 class="chunk-title">Auditor de Implantación ERP (Detecta el fallo antes de producción)</h2></div>
+                <button class="done-btn" data-done="m4:3" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="lab">
+                <div class="lab-head"><span class="lab-title">SIMULADOR 4 · AUDITORÍA DE PUESTA EN MARCHA</span></div>
+                <div class="lab-btns" id="aud-btns">
+                  <button class="btn primary" data-aud="pg" type="button">Puerto 5432 abierto a Internet</button>
+                  <button class="btn" data-aud="bak" type="button">Backup solo en mismo disco</button>
+                  <button class="btn" data-aud="adm" type="button">Todos con rol Administrador</button>
+                  <button class="btn" data-aud="piloto" type="button">Migrar sin pruebas piloto</button>
+                  <button class="btn" data-aud="ok" type="button">Checklist aprobado (Producción)</button>
+                </div>
+                <div class="lab-out" id="aud-out"></div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m4:4">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 4.4 · Mini-Quiz M4</span><h2 class="chunk-title">Comprobación de SGBD y verificación de plataforma</h2></div>
+                <button class="done-btn" data-done="m4:4" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="quiz-box" id="quiz-m4"></div>
+              <p class="sr-ref">Fuentes verificadas: <a href="https://www.odoo.com/documentation/18.0/administration/on_premise.html" target="_blank" rel="noopener">Odoo 18 On-Premise Docs</a> · <a href="https://www.incibe.es/" target="_blank" rel="noopener">INCIBE (Backups 3-2-1)</a> · <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2018-16673" target="_blank" rel="noopener">LOPDGDD / RGPD</a></p>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-goto="m3" type="button">← MÓDULO 03</button>
+              <button class="btn primary" data-goto="m5" type="button">MÓDULO 05: ODOO 18/19 STACK Y PRECIOS →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 5: ODOO ARQUITECTURA, LICENCIAS Y HOSTING ==================== -->
+          <section class="view" id="view-m5">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 05 · ODOO UT1 DIAP. 1–7</span><span class="chip">PYTHON · POSTGRESQL · OWL · COMMUNITY vs ENTERPRISE</span><span class="chip">~7 MIN</span></div>
+              <h1>Odoo 18/19: Arquitectura Open-Core, Ediciones, Hosting y Precios</h1>
+              <p>Odoo sigue la filosofía <strong>«una necesidad, una aplicación»</strong>: empiezas solo con CRM o Facturación y vas activando módulos integrados en la misma base de datos sin conectores frágiles.</p>
+            </div>
+
+            <article class="chunk" data-block="m5:1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 5.1 · Stack de 3 capas y ciclo de versiones</span><h2 class="chunk-title">Python + PostgreSQL + Owl y la Regla de las 3 Versiones</h2></div>
+                <button class="done-btn" data-done="m5:1" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="g3">
+                <div class="card-sm">
+                  <h4>Frontend · Owl (JS)</h4>
+                  <p>HTML5 + CSS + <strong>Owl (Odoo Web Library)</strong>, framework reactivo propio basado en componentes que sustituyó a los widgets antiguos de jQuery.</p>
+                </div>
+                <div class="card-sm">
+                  <h4>Backend · Python + ORM</h4>
+                  <p>Escrito en <strong>Python (3.10+ en v18)</strong> con ORM propio y APIs RPC/JSON. En producción se activa modo multiproceso (<code>--workers &gt; 0</code>) para aprovechar múltiples núcleos.</p>
+                </div>
+                <div class="card-sm">
+                  <h4>Datos · Solo PostgreSQL</h4>
+                  <p><strong>PostgreSQL</strong> es el único SGBD oficial. Versiones anuales en otoño (18, 19, 20): Odoo soporta siempre las <strong>3 últimas versiones mayores</strong> (3 años cada una; Odoo 13 está obsoleto).</p>
+                </div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m5:2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 5.2 · Community vs Enterprise y 3 Hostings</span><h2 class="chunk-title">Licencias, Planes EUR y Programa Educativo (24 meses)</h2></div>
+                <button class="done-btn" data-done="m5:2" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Opción / Plan</th><th>Licencia y Coste orientativo</th><th>Hosting permitido</th><th>Qué incluye / Qué NO incluye</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>Odoo Community</strong></td><td>Open Source <strong>LGPL v3 (0 €)</strong></td><td>Solo <strong>On-Premise</strong></td><td>Core básico (CRM, Ventas, Compras, Inventario). <strong>Sin</strong> Studio, sin app móvil oficial, sin Contabilidad completa ni soporte Odoo S.A.</td></tr>
+                    <tr><td><strong>One App Free</strong></td><td>Enterprise SaaS · <strong>0 €</strong></td><td>Odoo Online</td><td><strong>Usuarios ilimitados gratis para 1 sola app</strong> (+ dependencias técnicas). Al instalar una 2.ª app independiente pasa a ser de pago.</td></tr>
+                    <tr><td><strong>Enterprise Standard</strong></td><td>~<strong>19,90–24,90 €</strong> /u/mes (anual)</td><td>Solo Odoo Online</td><td>Todas las apps oficiales + soporte + upgrades. <strong>Sin</strong> Odoo Studio, sin multi-compañía, sin API externa ni módulos Python propios.</td></tr>
+                    <tr><td><strong>Enterprise Custom</strong></td><td>~<strong>35,90–44,90 €+</strong> /u/mes (anual)</td><td>Online, <strong>Odoo.sh</strong> u On-Prem</td><td>Todo lo anterior + <strong>Odoo Studio</strong>, <strong>multi-compañía</strong>, <strong>API externa</strong> y módulos personalizados (en Odoo.sh con GitHub/staging o en On-Prem).</td></tr>
+                    <tr><td><strong>Odoo Education (<code>edu-</code>)</strong></td><td><strong>0 € durante 24 meses</strong></td><td>Odoo Online</td><td>Usuarios ilimitados + apps Enterprise + Studio usando prefijo <code>edu-</code> (actualizado desde los antiguos 10 meses). Requiere login al menos cada <strong>3 meses</strong>.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m5:3">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 5.3 · Simulador 5</span><h2 class="chunk-title">Calculadora de Licencias y Hosting Odoo (18/19)</h2></div>
+                <button class="done-btn" data-done="m5:3" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="lab">
+                <div class="lab-head"><span class="lab-title">SIMULADOR 5 · ¿QUÉ PLAN Y HOSTING DE ODOO NECESITO?</span></div>
+                <div class="fm-row">
+                  <div class="fm-field">
+                    <label for="od-users">Usuarios internos</label>
+                    <input id="od-users" type="number" min="1" max="500" value="8" />
+                  </div>
+                  <div class="fm-field">
+                    <label for="od-apps">Número de apps</label>
+                    <select id="od-apps">
+                      <option value="1">Solo 1 app (ej. CRM)</option>
+                      <option value="multi" selected>Varias apps (CRM + Ventas + Facturación)</option>
+                    </select>
+                  </div>
+                  <div class="fm-field">
+                    <label for="od-custom">¿Studio / API / Código Python?</label>
+                    <select id="od-custom">
+                      <option value="no">No, solo apps estándar</option>
+                      <option value="studio">Sí, Odoo Studio / Multi-compañía / API</option>
+                      <option value="py">Sí, módulos Python propios + Git</option>
+                      <option value="edu">Uso educativo en clase (DAM)</option>
+                    </select>
+                  </div>
+                  <button class="btn primary" id="od-calc" type="button">CALCULAR PLAN</button>
+                </div>
+                <div class="lab-out" id="od-out"></div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m5:4">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 5.4 · Mini-Quiz M5</span><h2 class="chunk-title">Comprobación de arquitectura, ediciones y precios Odoo</h2></div>
+                <button class="done-btn" data-done="m5:4" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="quiz-box" id="quiz-m5"></div>
+              <p class="sr-ref">Fuentes verificadas: <a href="https://www.odoo.com/es_ES/pricing" target="_blank" rel="noopener">Odoo Precios España</a> · <a href="https://www.odoo.com/page/editions" target="_blank" rel="noopener">Community vs Enterprise</a> · <a href="https://www.odoo.com/education" target="_blank" rel="noopener">Odoo Education</a> · <a href="https://www.odoo.com/documentation/18.0/administration/supported_versions.html" target="_blank" rel="noopener">Versiones Soportadas</a></p>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-goto="m4" type="button">← MÓDULO 04</button>
+              <button class="btn primary" data-goto="m6" type="button">MÓDULO 06: ODOO PRÁCTICO →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 6: ODOO PRÁCTICO (ALTA, USUARIOS, IMPORTACIÓN) ==================== -->
+          <section class="view" id="view-m6">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 06 · ODOO UT1 DIAP. 8–24</span><span class="chip">MY DATABASES · RES.USERS vs RES.PARTNER · IMPORT CSV/XLSX</span><span class="chip">~7 MIN</span></div>
+              <h1>Odoo Práctico: Alta de BD, Usuarios vs Contactos e Importación</h1>
+              <p>Domina las tareas reales de administración del primer día en Odoo: activar la base de datos antes de que caduque, gestionar múltiples instancias, diferenciar <strong>usuarios internos de contactos</strong> e importar hojas Excel sin duplicar datos.</p>
+            </div>
+
+            <article class="chunk" data-block="m6:1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 6.1 · Alta, Activación y My Databases</span><h2 class="chunk-title">Del registro en <code>odoo.com</code> a la gestión multi-base de datos</h2></div>
+                <button class="done-btn" data-done="m6:1" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4>Flujo de alta y activación (¡aviso 2 horas!)</h4>
+                  <ul>
+                    <li>Entrar en <code>odoo.com</code> → <em>Pruébalo gratis</em> → elegir 1 app (p. ej. <strong>CRM</strong>) → crear cuenta de <strong>administrador</strong> con <strong>email real</strong> (nunca inventado).</li>
+                    <li>En entorno educativo, usar el prefijo <strong><code>edu-</code></strong> en el nombre de la empresa/BD (p. ej. <code>edu-dam2-david</code>) para obtener 24 meses gratis.</li>
+                    <li><strong>¡CRÍTICO!</strong> Al entrar aparece <em>Pending Activation</em>: si no confirmas el correo en <strong>2 horas</strong>, la base de datos expira y se borra.</li>
+                  </ul>
+                </div>
+                <div class="card-sm">
+                  <h4>Gestión desde «Mi cuenta Odoo.com → My Databases»</h4>
+                  <ul>
+                    <li>Desde el menú del usuario puedes administrar varias bases de datos a la vez: <strong><code>+ New database</code></strong>, <strong>Duplicate</strong> (clonar antes de pruebas), <strong>Rename</strong>, <strong>Download</strong> (copia de seguridad), <strong>Domains</strong> y <strong>Delete</strong>.</li>
+                    <li>En <em>Ajustes → Opciones Generales</em>: gestionar <strong>Idiomas</strong> (<code>Spanish / Español</code> · <code>es_ES</code>), datos de compañía, formato de documentos (A4) y usuarios.</li>
+                  </ul>
+                </div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m6:2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 6.2 · Diferencia técnica clave en Odoo</span><h2 class="chunk-title"><code>res.users</code> (Usuarios) vs <code>res.partner</code> (Contactos)</h2></div>
+                <button class="done-btn" data-done="m6:2" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4><code>res.users</code> (Usuarios del sistema)</h4>
+                  <ul>
+                    <li>Quienes tienen <strong>login, contraseña y permisos RBAC</strong> por aplicación (Ventas, Administración, etc.).</li>
+                    <li>3 tipos: <strong>Usuario Interno</strong> (empleados — <strong>únicos que consumen licencia de pago</strong>), <strong>Usuario de Portal</strong> (clientes viendo facturas/tickets — <em>0 € licencia</em>) y <strong>Usuario Público</strong> (web anónima).</li>
+                  </ul>
+                </div>
+                <div class="card-sm">
+                  <h4><code>res.partner</code> (Contactos) y herencia <code>_inherits</code></h4>
+                  <ul>
+                    <li>Agenda global de personas/empresas (clientes, proveedores, direcciones, NIF). <strong>No implica acceso al ERP.</strong></li>
+                    <li>Al crear un <code>res.users</code>, Odoo crea automáticamente su <code>res.partner</code> asociado (por eso el usuario nuevo aparece luego en la app <strong>Contactos</strong>!). Puede haber miles de contactos sin usuario, pero jamás un usuario sin contacto.</li>
+                  </ul>
+                </div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m6:3">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 6.3 · Exportar / Importar XLSX y CSV + Simulador 6</span><h2 class="chunk-title">External IDs para actualizar sin duplicar y Botón TEST</h2></div>
+                <button class="done-btn" data-done="m6:3" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="alert">
+                <strong>Truco profesional de Odoo para migraciones:</strong> al exportar desde la vista de lista marca <strong>«Quiero actualizar datos (exportación compatible con importación)»</strong> para incluir la columna <strong><code>External ID</code> (<code>id</code>)</strong>. Al reimportar un `.xlsx` o `.csv`, si el `External ID` ya existe, Odoo <strong>actualiza</strong> el registro en lugar de duplicarlo; y siempre pulsa <strong>TEST</strong> (<em>dry-run</em>) antes de pulsar <strong>IMPORTAR</strong>.
+              </div>
+              <div class="lab">
+                <div class="lab-head"><span class="lab-title">SIMULADOR 6 · IMPORTACIÓN EXCEL/CSV EN ODOO (BOTÓN TEST)</span></div>
+                <div class="lab-btns" id="imp-btns">
+                  <button class="btn primary" data-imp="ok" type="button">1. XLSX limpio + External ID</button>
+                  <button class="btn" data-imp="dup" type="button">2. Reimportar SIN External ID</button>
+                  <button class="btn" data-imp="col" type="button">3. Columna sin mapear</button>
+                  <button class="btn" data-imp="lang" type="button">4. Código idioma erróneo ("ESP")</button>
+                </div>
+                <div class="lab-out" id="imp-out"></div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m6:4">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Bloque 6.4 · Flashcards + Mini-Quiz M6</span><h2 class="chunk-title">6 Tarjetas Flash de SGE RA-1 y comprobación rápida</h2></div>
+                <button class="done-btn" data-done="m6:4" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="fc-grid">
+                <button class="fc" type="button"><div class="fc-inner"><div class="fc-face fc-front"><span class="fc-tag">FINANZAS</span><div class="fc-q">¿Cuál es la fórmula del Fondo de Maniobra y qué indica si es negativo?</div><span class="fc-tag">TOCA PARA VER ↻</span></div><div class="fc-face fc-back"><span class="fc-tag">RESPUESTA</span><div class="fc-a">Activo Corriente − Pasivo Corriente. Si es negativo indica tensión de liquidez a corto plazo (salvo gran distribución al contado).</div></div></div></button>
+                <button class="fc" type="button"><div class="fc-inner"><div class="fc-face fc-front"><span class="fc-tag">SAP S/4HANA</span><div class="fc-q">¿Puede instalarse SAP S/4HANA sobre Oracle Database o SQL Server?</div><span class="fc-tag">TOCA PARA VER ↻</span></div><div class="fc-face fc-back"><span class="fc-tag">RESPUESTA</span><div class="fc-a">NO. SAP S/4HANA corre EXCLUSIVAMENTE sobre SAP HANA. Oracle/SQL Server eran del antiguo SAP ECC (fin soporte 2027).</div></div></div></button>
+                <button class="fc" type="button"><div class="fc-inner"><div class="fc-face fc-front"><span class="fc-tag">ODOO MODELOS</span><div class="fc-q">¿Por qué al crear un usuario en Ajustes aparece automáticamente en la app Contactos?</div><span class="fc-tag">TOCA PARA VER ↻</span></div><div class="fc-face fc-back"><span class="fc-tag">RESPUESTA</span><div class="fc-a">Por herencia de delegación (_inherits): cada res.users crea un res.partner asociado. Pero solo los Usuarios Internos consumen licencia.</div></div></div></button>
+                <button class="fc" type="button"><div class="fc-inner"><div class="fc-face fc-front"><span class="fc-tag">ODOO PRECIOS</span><div class="fc-q">Estás en «One App Free» con CRM y 20 empleados. Instalas la app Ventas. ¿Sigue siendo gratis?</div><span class="fc-tag">TOCA PARA VER ↻</span></div><div class="fc-face fc-back"><span class="fc-tag">RESPUESTA</span><div class="fc-a">NO. One App Free cubre 1 sola app (+ dependencias obligatorias). Al instalar una 2.ª app independiente pasa a plan de pago por usuario.</div></div></div></button>
+                <button class="fc" type="button"><div class="fc-inner"><div class="fc-face fc-front"><span class="fc-tag">ODOO IMPORT</span><div class="fc-q">¿Para qué sirve incluir la columna External ID al exportar e importar Excel/CSV en Odoo?</div><span class="fc-tag">TOCA PARA VER ↻</span></div><div class="fc-face fc-back"><span class="fc-tag">RESPUESTA</span><div class="fc-a">Permite actualizar registros existentes sin crear duplicados y vincular campos relacionales (p. ej. parent_id/id).</div></div></div></button>
+                <button class="fc" type="button"><div class="fc-inner"><div class="fc-face fc-front"><span class="fc-tag">NORMATIVA ES</span><div class="fc-q">¿Qué exige el Reglamento Veri*Factu (RD 1007/2023) a cualquier ERP que facture en España?</div><span class="fc-tag">TOCA PARA VER ↻</span></div><div class="fc-face fc-back"><span class="fc-tag">RESPUESTA</span><div class="fc-a">Registros de facturación inalterables encadenados por hash, código QR verificable y declaración responsable del fabricante.</div></div></div></button>
+              </div>
+              <div class="quiz-box" id="quiz-m6"></div>
+              <p class="sr-ref">Fuentes verificadas: <a href="https://www.odoo.com/documentation/18.0/applications/general/users.html" target="_blank" rel="noopener">Odoo Users &amp; Partners</a> · <a href="https://www.odoo.com/documentation/18.0/applications/essentials/export_import_data.html" target="_blank" rel="noopener">Odoo Export &amp; Import Data</a></p>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-goto="m5" type="button">← MÓDULO 05</button>
+              <button class="btn primary" data-goto="m7" type="button">MÓDULO 07: CHULETA + EXAMEN 20 Q →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 7: TOP 12 TRAMPAS + EXAMEN 20 Q ==================== -->
+          <section class="view" id="view-m7">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 07 · REPASO GLOBAL</span><span class="chip">TOP 12 TRAMPAS · EXAMEN 20 Q</span><span class="chip">MODO EXAMEN</span></div>
+              <h1>Chuleta Maestra SGE RA-1 + Simulacro Global (20 Preguntas)</h1>
+              <p>Las 12 trampas clásicas de SGE RA-1 (incluyendo las correcciones verificadas sobre las diapositivas antiguas) y simulacro mezclable de 20 preguntas con explicación inmediata.</p>
+            </div>
+
+            <article class="chunk">
+              <div class="chunk-head"><div><span class="chunk-kicker">Top 12 Trampas de Examen SGE RA-1</span><h2 class="chunk-title">Repásalas 2 minutos antes del examen o de entregar tu informe</h2></div></div>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4>Empresa, Sistemas y Mercado (1–6)</h4>
+                  <ul>
+                    <li><strong>1.</strong> PyG (beneficio devengado) ≠ Tesorería (cobros/pagos reales en caja/banco).</li>
+                    <li><strong>2.</strong> Fondo de Maniobra = <code>Activo Corriente − Pasivo Corriente</code>.</li>
+                    <li><strong>3.</strong> <strong>DSS</strong> usa OLAP/Data Warehouse/Data Mining para simular escenarios; <strong>BSC</strong> monitoriza 4 perspectivas KPI (Kaplan &amp; Norton).</li>
+                    <li><strong>4.</strong> En el Venn ERP ∩ CRM, lo <strong>común</strong> es automatización de fuerza de ventas y de marketing.</li>
+                    <li><strong>5.</strong> <strong>SAP S/4HANA</strong> usa <strong>exclusivamente SAP HANA</strong> (Oracle solo era en el viejo SAP ECC).</li>
+                    <li><strong>6.</strong> En España todo ERP de facturación debe cumplir <strong>Veri*Factu</strong> (RD 1007/2023) y <strong>Crea y Crece</strong>.</li>
+                  </ul>
+                </div>
+                <div class="card-sm">
+                  <h4>Odoo 18/19 y Despliegue (7–12)</h4>
+                  <ul>
+                    <li><strong>7.</strong> Odoo usa <strong>exclusivamente PostgreSQL</strong> + Python + Owl; soporta las <strong>3 últimas versiones mayores</strong>.</li>
+                    <li><strong>8.</strong> <strong>Community (LGPL v3)</strong> solo se instala On-Premise y no incluye Studio ni app móvil oficial.</li>
+                    <li><strong>9.</strong> <strong>One App Free</strong> es gratis ilimitado para 1 app; instalar una 2.ª app independiente pasa a pago.</li>
+                    <li><strong>10.</strong> <strong>Odoo Education (<code>edu-</code>)</strong> dura <strong>24 meses</strong> (requiere login cada 3 meses) y hay que activar el email antes de <strong>2 h</strong>.</li>
+                    <li><strong>11.</strong> Solo los <strong>Usuarios Internos</strong> (<code>res.users</code>) consumen licencia; Portal y Contactos (<code>res.partner</code>) no.</li>
+                    <li><strong>12.</strong> Al importar CSV/XLSX usa <strong>External IDs</strong> para no duplicar y pulsa siempre <strong>TEST</strong> antes de importar.</li>
+                  </ul>
+                </div>
+              </div>
+            </article>
+
+            <article class="chunk">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">Simulacro Interactivo</span><h2 class="chunk-title">Examen Global SGE RA-1 (20 Preguntas)</h2></div>
+                <div style="display:flex;gap:0.45rem;align-items:center;flex-wrap:wrap;">
+                  <span class="chip" id="exam-score">0 / 20</span>
+                  <button class="btn" id="exam-shuffle" type="button">MEZCLAR ORDEN</button>
+                  <button class="btn primary" id="exam-reset" type="button">REINICIAR</button>
+                </div>
+              </div>
+              <div class="quiz-box" id="exam-container"></div>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-goto="m6" type="button">← MÓDULO 06</button>
+              <a class="btn primary" href="./ra1-ejercicios.html" style="text-decoration:none;">IR A 20 EJERCICIOS + PLANTILLA ACTIVIDAD →</a>
+            </div>
+          </section>
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const STORE = 'dam2_sge_ra1_v1';
+      const loadState = () => { try { return JSON.parse(localStorage.getItem(STORE)) || { done: {}, last: 'home' }; } catch { return { done: {}, last: 'home' }; } };
+      const saveState = (s) => { try { localStorage.setItem(STORE, JSON.stringify(s)); } catch {} };
+      const state = loadState();
+
+      const views = Array.from(document.querySelectorAll('.view'));
+      const navItems = Array.from(document.querySelectorAll('.nav-item[data-view]'));
+      const rail = document.getElementById('rail');
+
+      function showView(id, pushUrl = true) {
+        const target = document.getElementById('view-' + id) ? id : 'home';
+        views.forEach(v => v.classList.toggle('active', v.id === 'view-' + target));
+        navItems.forEach(n => n.classList.toggle('active', n.dataset.view === target));
+        rail.classList.remove('open');
+        state.last = target;
+        saveState(state);
+        if (pushUrl && history.replaceState) {
+          const u = new URL(location.href);
+          if (target === 'home') u.searchParams.delete('view'); else u.searchParams.set('view', target);
+          history.replaceState(null, '', u);
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      document.querySelectorAll('[data-view]').forEach(el => el.addEventListener('click', () => showView(el.dataset.view)));
+      document.querySelectorAll('[data-goto]').forEach(el => el.addEventListener('click', () => showView(el.dataset.goto)));
+      document.getElementById('btn-menu').addEventListener('click', () => rail.classList.toggle('open'));
+      document.getElementById('btn-focus').addEventListener('click', () => document.body.classList.toggle('focus-mode'));
+      document.getElementById('btn-resume').addEventListener('click', () => showView(state.last || 'm1'));
+
+      const initView = new URLSearchParams(location.search).get('view');
+      if (initView && document.getElementById('view-' + initView)) showView(initView, false);
+
+      // ===== XP Y PROGRESO =====
+      const blocks = Array.from(document.querySelectorAll('.chunk[data-block]'));
+      function syncProgress() {
+        let total = 0;
+        const perMod = { m1: 0, m2: 0, m3: 0, m4: 0, m5: 0, m6: 0 };
+        blocks.forEach(b => {
+          const key = b.dataset.block;
+          const ok = Boolean(state.done[key]);
+          const btn = b.querySelector('.done-btn');
+          if (btn) { btn.classList.toggle('is-done', ok); btn.textContent = ok ? '[✓] DOMINADO' : '[ ] MARCAR DOMINADO'; }
+          if (ok) { total++; const m = key.split(':')[0]; if (perMod[m] !== undefined) perMod[m]++; }
+        });
+        const pct = Math.round((total / blocks.length) * 100);
+        document.getElementById('xp-val').textContent = (total * 50) + ' XP';
+        document.getElementById('xp-fill').style.width = pct + '%';
+        document.getElementById('xp-sub').textContent = `${total} de ${blocks.length} bloques dominados (${pct}%)`;
+        Object.keys(perMod).forEach(m => {
+          document.querySelectorAll(`[data-stat="${m}"]`).forEach(el => { el.textContent = `${perMod[m]}/4`; });
+        });
+      }
+      document.querySelectorAll('.done-btn[data-done]').forEach(btn => btn.addEventListener('click', () => {
+        state.done[btn.dataset.done] = !state.done[btn.dataset.done];
+        saveState(state); syncProgress();
+      }));
+      syncProgress();
+
+      // ===== POMODORO 10 MIN =====
+      let pomoSec = 600, pomoTimer = null;
+      const pomoBtn = document.getElementById('btn-pomo'), pomoTxt = document.getElementById('pomo-txt');
+      const paintPomo = () => {
+        pomoTxt.textContent = `${String(Math.floor(pomoSec / 60)).padStart(2, '0')}:${String(pomoSec % 60).padStart(2, '0')}`;
+      };
+      pomoBtn.addEventListener('click', () => {
+        if (pomoTimer) { clearInterval(pomoTimer); pomoTimer = null; pomoBtn.classList.remove('running'); return; }
+        pomoBtn.classList.add('running');
+        pomoTimer = setInterval(() => {
+          if (pomoSec > 0) { pomoSec--; paintPomo(); }
+          else { clearInterval(pomoTimer); pomoTimer = null; pomoBtn.classList.remove('running'); pomoTxt.textContent = '¡SPRINT!'; }
+        }, 1000);
+      });
+      pomoBtn.addEventListener('dblclick', () => { clearInterval(pomoTimer); pomoTimer = null; pomoBtn.classList.remove('running'); pomoSec = 600; paintPomo(); });
+
+      // ===== BUSCADOR INSTANTÁNEO (/) =====
+      const searchIn = document.getElementById('search-input'), searchRes = document.getElementById('search-results');
+      const index = [
+        { t: 'Estrategia (Misión, Visión, Valores), 6 áreas y finanzas', v: 'm1', k: 'mision vision valores empresa finanzas personal' },
+        { t: 'Fondo de Maniobra, Balance, PyG y Tesorería', v: 'm1', k: 'fondo maniobra balance pyg explotacion tesoreria presupuesto activo pasivo' },
+        { t: '7 Sistemas: TPS, BPM, MIS, ERP, DSS (OLAP/DM), EIS y BSC', v: 'm1', k: 'tps bpm mis erp dss olap data warehouse mining eis bsc kaplan norton kpi gdss' },
+        { t: '5 ERPs: SAP S/4HANA, Dynamics 365, Odoo, Sage 200, Infor', v: 'm2', k: 'sap s4hana hana oracle ecc dynamics business central odoo sage 200 infor aws' },
+        { t: 'Normativa España: Ley Antifraude, Veri*Factu y Crea y Crece', v: 'm2', k: 'verifactu antifraude 1007/2023 crea crece sii ticketbai qr hash' },
+        { t: '5 CRMs: Salesforce, HubSpot, Zoho, Dynamics Sales, Odoo CRM', v: 'm3', k: 'crm salesforce agentforce einstein hubspot breeze zoho zia copilot' },
+        { t: 'Diagrama Venn ERP vs CRM (zona en común)', v: 'm3', k: 'venn comun fuerza ventas marketing call center redes sociales contabilidad' },
+        { t: 'SGBD compatibles (PostgreSQL, SAP HANA, SQL Server, Dataverse)', v: 'm4', k: 'sgbd postgresql hana sql server dataverse cloud multi-tenant' },
+        { t: 'Verificación de instalación, Backups 3-2-1, RBAC y RGPD', v: 'm4', k: 'verificacion checklist backups 3-2-1 incibe rbac rgpd aepd 72 horas piloto' },
+        { t: 'Odoo 18/19: Python, Owl, PostgreSQL, Community vs Enterprise', v: 'm5', k: 'odoo 18 19 python owl lgpl community enterprise studio online odoo.sh on-premise' },
+        { t: 'Precios Odoo (One App Free, Standard, Custom) y edu- 24 meses', v: 'm5', k: 'precios tarifas one app free standard custom edu- educacion 24 meses' },
+        { t: 'Alta Odoo (2 h), My Databases, res.users vs res.partner', v: 'm6', k: 'pending activation my databases res.users res.partner portal internos inherits' },
+        { t: 'Importar/Exportar Excel y CSV, External IDs y Botón TEST', v: 'm6', k: 'importar exportar xlsx csv external id duplicados boton test' },
+        { t: 'Top 12 Trampas + Examen Global SGE RA-1 (20 Q)', v: 'm7', k: 'trampas examen 20 preguntas repaso chuleta' }
+      ];
+      searchIn.addEventListener('input', () => {
+        const q = searchIn.value.trim().toLowerCase();
+        if (!q) { searchRes.classList.remove('open'); return; }
+        const hits = index.filter(it => (it.t + ' ' + it.k).toLowerCase().includes(q));
+        searchRes.innerHTML = hits.length
+          ? hits.map(h => `<button class="search-hit" type="button" data-go="${h.v}"><span>${h.t}</span><strong>${h.v.toUpperCase()}</strong></button>`).join('')
+          : '<div class="search-hit"><span>Sin resultados en SGE RA-1</span></div>';
+        searchRes.classList.add('open');
+        searchRes.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => {
+          showView(b.dataset.go); searchRes.classList.remove('open'); searchIn.value = '';
+        }));
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === '/' && document.activeElement !== searchIn && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) {
+          e.preventDefault(); searchIn.focus();
+        } else if (e.key === 'Escape') { searchRes.classList.remove('open'); searchIn.blur(); }
+      });
+
+      document.querySelectorAll('.fc').forEach(fc => fc.addEventListener('click', () => fc.classList.toggle('flipped')));
+
+      // ===== SIM 1: CLASIFICADOR TPS-BSC + FONDO DE MANIOBRA =====
+      const siData = {
+        tps: '<span class="hi">A) TPS (Transaction Processing System) · Nivel Operativo</span>\nRegistra cobros, tickets TPV, pedidos y nóminas a diario priorizando integridad y consistencia (ACID). Alimenta a todas las capas superiores.',
+        bpm: '<span class="hi">B) BPM (Business Process Management) · Procesos</span>\nCoordina y monitoriza flujos ordenados de personas, máquinas y sensores electrónicos en planta/oficina (estándar BPMN 2.0).',
+        mis: '<span class="hi">C) MIS (Management Information System) · Gerencia</span>\nProcesa datos internos de los TPS para producir informes periódicos, estadísticas y proyecciones para mandos intermedios.',
+        dss: '<span class="ok">E) DSS (Decision Support System) · Business Intelligence</span>\nCombina Data Warehouse, OLAP y Data Mining para simular escenarios ("¿qué pasa si...?") antes de aprobar créditos o cambios de precios.',
+        eis: '<span class="ok">F) EIS (Executive Information System) · Alta Dirección</span>\nConsolida de forma gráfica e intuitiva datos internos + fuentes externas del mercado con capacidad de profundizar (drill-down).',
+        bsc: '<span class="ok">G) BSC (Balanced Scorecard / Cuadro de Mando Integral)</span>\nMonitoriza KPIs estratégicos en 4 perspectivas (Kaplan & Norton): Financiera, Clientes, Procesos internos y Aprendizaje/crecimiento.'
+      };
+      const siOut = document.getElementById('si-out'), siBtns = Array.from(document.querySelectorAll('#si-btns .btn'));
+      function showSi(k) { siOut.innerHTML = siData[k]; siBtns.forEach(b => b.classList.toggle('primary', b.dataset.si === k)); }
+      siBtns.forEach(b => b.addEventListener('click', () => showSi(b.dataset.si)));
+      showSi('tps');
+
+      function calcFM() {
+        const ac = Number(document.getElementById('fm-ac').value) || 0;
+        const pc = Number(document.getElementById('fm-pc').value) || 0;
+        const fm = ac - pc;
+        const ratio = pc > 0 ? (ac / pc).toFixed(2) : '∞';
+        const fmt = (n) => n.toLocaleString('es-ES') + ' €';
+        let diag = fm > 0
+          ? `<span class="ok">EQUILIBRIO FINANCIERO POSITIVO:</span> La empresa cubre sus deudas a corto plazo y mantiene un colchón operativo de ${fmt(fm)} (ratio liquidez = ${ratio}).`
+          : fm === 0
+            ? `<span class="hi">EQUILIBRIO JUSTO (0 €):</span> Cualquier retraso en el cobro de un cliente generará tensión de tesorería inmediata.`
+            : `<span class="err">ALERTA DE LIQUIDEZ (${fmt(fm)}):</span> Las deudas a corto plazo superan al activo corriente. Riesgo de impago (salvo modelos tipo supermercado que cobran al contado y pagan a 90 días).`;
+        document.getElementById('fm-out').innerHTML = `Fondo de Maniobra = Activo Corriente (${fmt(ac)}) − Pasivo Corriente (${fmt(pc)}) = <span class="hi">${fmt(fm)}</span>\n${diag}`;
+      }
+      document.getElementById('fm-calc').addEventListener('click', calcFM);
+      calcFM();
+
+      // ===== SIM 2: RECOMENDADOR ERP/CRM =====
+      const recData = {
+        micro: '<span class="ok">RECOMENDACIÓN: Odoo (One App Free o Standard) + HubSpot/Zoho Free</span>\n• Si solo necesitas CRM o Facturación: <strong>Odoo One App Free = 0 €</strong> (usuarios ilimitados).\n• Si necesitas varias apps (Ventas + Facturación Veri*Factu + Stock): Odoo Standard (~20–25 €/u/mes) sobre PostgreSQL en Odoo Online.',
+        pyme_es: '<span class="ok">RECOMENDACIÓN: Odoo Enterprise (con localización española) o Sage 200</span>\n• <strong>Sage 200</strong> (SQL Server): referencia en España para cumplimiento nativo SII, TicketBAI, Veri*Factu y nóminas locales.\n• <strong>Odoo Standard/Custom</strong> (PostgreSQL): más modular e incluye CRM, Inventario, Web y Fabricación ligera integrados.',
+        ms: '<span class="ok">RECOMENDACIÓN: Microsoft Dynamics 365 Business Central + Dynamics Sales</span>\n• Integración nativa total con Outlook, Teams, Excel, Power BI y <strong>Copilot</strong> sobre Azure SQL y Dataverse.\n• Coste orientativo BC Essentials: ~65–69 €/u/mes (Premium ~93–95 € si añade fabricación/SAT).',
+        ind: '<span class="hi">RECOMENDACIÓN: Infor CloudSuite Industrial / Automotive (o SAP S/4HANA)</span>\n• Infor ofrece micro-verticales industriales listas de serie sobre <strong>AWS</strong> (JIT/JIS, trazabilidad estricta) evitando años de programación a medida.',
+        corp: '<span class="hi">RECOMENDACIÓN: SAP S/4HANA (Cloud/RISE) + Salesforce Sales Cloud</span>\n• <strong>SAP S/4HANA</strong> sobre <strong>SAP HANA in-memory</strong> gestiona consolidación global, logística compleja y alto volumen.\n• <strong>Salesforce</strong> (Einstein + Agentforce) cubre fuerza comercial global multi-país.'
+      };
+      const recOut = document.getElementById('rec-out'), recBtns = Array.from(document.querySelectorAll('#rec-btns .btn'));
+      function showRec(k) { recOut.innerHTML = recData[k]; recBtns.forEach(b => b.classList.toggle('primary', b.dataset.rec === k)); }
+      recBtns.forEach(b => b.addEventListener('click', () => showRec(b.dataset.rec)));
+      showRec('micro');
+
+      // ===== SIM 3: VENN ERP ∩ CRM =====
+      const vennData = {
+        cont: '<span class="hi">ZONA: ERP PURO</span> — La contabilidad general, impuestos (IVA, Veri*Factu) y balance pertenecen al núcleo financiero del ERP.',
+        mrp: '<span class="hi">ZONA: ERP PURO</span> — Fabricación (MRP), órdenes de producción y cadena de suministro gestionan recursos internos.',
+        ventas: '<span class="ok">ZONA EN COMÚN (ERP ∩ CRM)</span> — La automatización de fuerza de ventas (presupuestos, pedidos, seguimiento comercial) conecta directamente el CRM con el ERP.',
+        mkt: '<span class="ok">ZONA EN COMÚN (ERP ∩ CRM)</span> — La automatización de marketing (campañas, segmentación, leads) aparece en la intersección de ambos sistemas.',
+        call: '<span class="hi">ZONA: CRM PURO</span> — Centro de llamadas, tickets de soporte y atención postventa se centran en la satisfacción y fidelización del cliente.',
+        rrss: '<span class="hi">ZONA: CRM PURO</span> — Gestión de comunidad, redes sociales e historial de interacciones comerciales pertenecen al CRM.'
+      };
+      const vennOut = document.getElementById('venn-out'), vennBtns = Array.from(document.querySelectorAll('#venn-btns .btn'));
+      function showVenn(k) { vennOut.innerHTML = vennData[k]; vennBtns.forEach(b => b.classList.toggle('primary', b.dataset.v === k)); }
+      vennBtns.forEach(b => b.addEventListener('click', () => showVenn(b.dataset.v)));
+      showVenn('cont');
+
+      // ===== SIM 4: AUDITOR DE IMPLANTACIÓN =====
+      const audData = {
+        pg: '<span class="err">FALLO CRÍTICO DE SEGURIDAD:</span> Nunca expongas el puerto 5432 (PostgreSQL) ni 1433 (SQL Server) a Internet.\nSolución: aislar el SGBD en red privada/localhost y servir solo HTTPS (443) mediante proxy inverso (Nginx/Caddy).',
+        bak: '<span class="err">FALLO DE CONTINUIDAD:</span> Guardar el backup en el mismo disco del servidor no protege ante ransomware ni fallo de hardware.\nSolución: aplicar regla <strong>3-2-1 (INCIBE)</strong> (3 copias, 2 soportes, 1 offsite) y hacer pruebas periódicas de restauración.',
+        adm: '<span class="err">FALLO RBAC / RGPD:</span> Dar permisos de Administrador a toda la plantilla permite borrar facturas o filtrar nóminas.\nSolución: principio de <strong>mínimo privilegio</strong> (grupos Ventas, Almacén, Contabilidad) + trazabilidad de auditoría.',
+        piloto: '<span class="err">FALLO DE IMPLANTACIÓN:</span> Pasar a producción sin entorno Staging ni prueba piloto provoca paradas en facturación y rechazo del equipo.\nSolución: validar checklist completo (acceso, BBDD, permisos, rendimiento, formación) con un grupo piloto.',
+        ok: '<span class="ok">CHECKLIST APROBADO PARA PRODUCCIÓN:</span>\n✓ Entornos Dev/Staging/Prod separados · ✓ SGBD aislado + TLS · ✓ Roles RBAC + RGPD\n✓ Backups 3-2-1 restaurados con éxito · ✓ Compatibilidad Veri*Factu verificada · ✓ Usuarios formados.'
+      };
+      const audOut = document.getElementById('aud-out'), audBtns = Array.from(document.querySelectorAll('#aud-btns .btn'));
+      function showAud(k) { audOut.innerHTML = audData[k]; audBtns.forEach(b => b.classList.toggle('primary', b.dataset.aud === k)); }
+      audBtns.forEach(b => b.addEventListener('click', () => showAud(b.dataset.aud)));
+      showAud('pg');
+
+      // ===== SIM 5: CALCULADORA ODOO =====
+      function calcOdoo() {
+        const u = Math.max(1, Number(document.getElementById('od-users').value) || 1);
+        const apps = document.getElementById('od-apps').value;
+        const custom = document.getElementById('od-custom').value;
+        let out = '';
+        if (custom === 'edu') {
+          out = `<span class="ok">PLAN RECOMENDADO: Odoo Education (prefijo edu-) · 0 € durante 24 meses</span>\nUsuarios ilimitados (${u} en clase) + todas las apps Enterprise + Odoo Studio en Odoo Online.\nRecuerda: activa el correo en &lt;2 h e inicia sesión al menos cada 3 meses.`;
+        } else if (apps === '1' && custom === 'no') {
+          out = `<span class="ok">PLAN RECOMENDADO: One App Free (Odoo Online) · 0 €/mes</span>\nGratis indefinidamente para tus ${u} usuarios internos usando 1 sola app (y sus dependencias técnicas).\n<span class="hi">Aviso:</span> en cuanto instales una 2.ª app independiente pasarás automáticamente a Standard/Custom.`;
+        } else if (custom === 'no') {
+          out = `<span class="hi">PLAN RECOMENDADO: Odoo Enterprise Standard (Odoo Online SaaS)</span>\nCoste anual orientativo (${u} u.): ~${(u * 19.9).toFixed(0)} € – ${(u * 24.9).toFixed(0)} €/mes (sin IVA).\nIncluye todas las apps oficiales + soporte + upgrades. (No incluye Studio, multi-compañía ni código Python).`;
+        } else if (custom === 'studio') {
+          out = `<span class="hi">PLAN RECOMENDADO: Odoo Enterprise Custom (Odoo Online)</span>\nCoste anual orientativo (${u} u.): ~${(u * 35.9).toFixed(0)} € – ${(u * 44.9).toFixed(0)} €/mes (sin IVA).\nDesbloquea Odoo Studio (no-code), multi-compañía y API externa.`;
+        } else {
+          out = `<span class="hi">PLAN RECOMENDADO: Odoo Custom en Odoo.sh (PaaS) o On-Premise (o Community 0 €)</span>\n• Si necesitas apps Enterprise + módulos Python propios con Git/staging: <strong>Custom + Odoo.sh</strong> (coste PaaS aparte).\n• Si tu presupuesto de licencias es 0 € y tienes servidor propio: <strong>Odoo Community (LGPL v3) On-Premise</strong> sobre PostgreSQL.`;
+        }
+        document.getElementById('od-out').innerHTML = out;
+      }
+      document.getElementById('od-calc').addEventListener('click', calcOdoo);
+      calcOdoo();
+
+      // ===== SIM 6: IMPORTACIÓN CSV/XLSX ODOO =====
+      const impData = {
+        ok: '<span class="ok">[BOTÓN TEST] → ¡Todo parece correcto! (0 errores · 25 registros listos)</span>\nColumna "id" (External ID) detectada: 18 clientes existentes se ACTUALIZARÁN y 7 nuevos se CREARÁN sin duplicar nada.\n✓ Puedes pulsar IMPORTAR con seguridad.',
+        dup: '<span class="hi">[BOTÓN TEST] → Válido sintácticamente, ¡PERO RIESGO DE DUPLICADOS!</span>\nEl Excel NO incluye columna External ID ("id"): si "Alumno1" o "Empresa X" ya existían en Odoo, se crearán registros duplicados.\nSolución: exporta marcando "Quiero actualizar datos (exportación compatible con importación)".',
+        col: '<span class="err">[BOTÓN TEST] → Aviso: columna "Teléfono móvil" marcada como "No importar"</span>\nOdoo no reconoció la cabecera automáticamente. Asigna manualmente el campo destino en el desplegable antes de importar.',
+        lang: '<span class="err">[BOTÓN TEST] → ERROR en fila 2, columna "Idioma": no se encuentra "ESP"</span>\nOdoo espera el código/nombre exacto de idioma instalado (ej. "es_ES" o "Spanish / Español").\nComo pulsaste TEST (dry-run), la BD sigue limpia: corrige el Excel y vuelve a probar.'
+      };
+      const impOut = document.getElementById('imp-out'), impBtns = Array.from(document.querySelectorAll('#imp-btns .btn'));
+      function showImp(k) { impOut.innerHTML = impData[k]; impBtns.forEach(b => b.classList.toggle('primary', b.dataset.imp === k)); }
+      impBtns.forEach(b => b.addEventListener('click', () => showImp(b.dataset.imp)));
+      showImp('ok');
+
+      // ===== MINI-QUIZZES + EXAMEN GLOBAL 20 Q =====
+      function renderQuiz(containerId, list, onAnswer) {
+        const el = document.getElementById(containerId);
+        el.innerHTML = list.map((q, qi) => `
+          <div class="q-card" data-qi="${qi}">
+            <p class="q-stem">${qi + 1}. ${q.q}</p>
+            <div class="q-opts">${q.opts.map((o, oi) => `<button class="q-opt" type="button" data-oi="${oi}">${o}</button>`).join('')}</div>
+            <div class="q-fb"></div>
+          </div>`).join('');
+        el.querySelectorAll('.q-card').forEach(card => {
+          const qi = Number(card.dataset.qi), q = list[qi];
+          const btns = Array.from(card.querySelectorAll('.q-opt'));
+          const fb = card.querySelector('.q-fb');
+          btns.forEach(btn => btn.addEventListener('click', () => {
+            if (card.dataset.done) return;
+            card.dataset.done = '1';
+            const oi = Number(btn.dataset.oi), ok = oi === q.ans;
+            btns.forEach((b, idx) => { b.disabled = true; if (idx === q.ans) b.classList.add('ok'); else if (idx === oi) b.classList.add('bad'); });
+            fb.textContent = (ok ? '✓ CORRECTO: ' : '✗ FALLO: ') + q.exp;
+            fb.classList.add('show');
+            if (onAnswer) onAnswer(ok);
+          }));
+        });
+      }
+
+      renderQuiz('quiz-m1', [
+        { q: '¿Qué sistema de información utiliza Data Warehouse, OLAP y Data Mining para simular escenarios de decisión?', opts: ['TPS operativo diario', 'DSS de apoyo a decisiones', 'BPM de sensores planta', 'Solo cuadro tesorería'], ans: 1, exp: 'Los DSS (Decision Support Systems) combinan OLAP, Data Warehouse y Data Mining para modelar y simular opciones.' },
+        { q: 'Una empresa tiene 200.000 € de Activo Corriente y 240.000 € de Pasivo Corriente. ¿Cuánto vale su Fondo de Maniobra?', opts: ['Positivo: +40.000 €', 'Negativo: −40.000 €', 'Equilibrado: 0 €', 'Positivo: +440.000 €'], ans: 1, exp: 'Fondo de Maniobra = Activo Corriente (200.000) − Pasivo Corriente (240.000) = −40.000 €.' }
+      ]);
+
+      renderQuiz('quiz-m2', [
+        { q: '¿Qué base de datos soporta actualmente SAP S/4HANA en sus despliegues oficiales?', opts: ['SAP HANA u Oracle indistintamente', 'Exclusivamente SAP HANA in-memory', 'Exclusivamente PostgreSQL 16', 'Microsoft SQL Server o MySQL'], ans: 1, exp: 'SAP S/4HANA corre exclusivamente sobre SAP HANA; Oracle solo se soportaba en el antiguo SAP ECC (fin mantenimiento 2027).' },
+        { q: '¿Qué exige el Reglamento Veri*Factu (RD 1007/2023) a un ERP que emite facturas en España?', opts: ['Permitir borrar facturas sin rastro', 'Registros con hash encadenado y QR', 'Usar únicamente licencias LGPL v3', 'Alojarse solo en servidores de EE. UU.'], ans: 1, exp: 'Veri*Factu exige inalterabilidad mediante huella hash encadenada, código QR verificable y declaración responsable del fabricante.' }
+      ]);
+
+      renderQuiz('quiz-m3', [
+        { q: 'En el diagrama Venn ERP vs CRM visto en clase, ¿qué dos funciones aparecen en la zona en común?', opts: ['Contabilidad y fabricación MRP', 'Fuerza de ventas y marketing', 'Call center y redes sociales', 'Nóminas y gestión de almacén'], ans: 1, exp: 'La automatización de fuerza de ventas y la automatización de marketing forman la intersección natural entre ERP y CRM.' },
+        { q: '¿Qué ventaja estructural diferencia a Odoo CRM frente a implantar un CRM aislado con otro ERP?', opts: ['No utiliza base de datos relacional', 'Comparte la misma BD sin conectores', 'Es el único con IA del mercado', 'Solo funciona en Microsoft Azure'], ans: 1, exp: 'Al vivir en la misma BD PostgreSQL que Ventas, Inventario y Facturación, evita duplicar clientes y mantener conectores externos.' }
+      ]);
+
+      renderQuiz('quiz-m4', [
+        { q: 'Según la regla de backups 3-2-1 recomendada por INCIBE, ¿qué significa el «1» final?', opts: ['1 copia anual en formato Excel', '1 copia almacenada fuera de la oficina', '1 solo usuario con rol administrador', '1 servidor para pruebas y producción'], ans: 1, exp: '3 copias en total, en 2 tipos de soporte distintos y al menos 1 copia externa/offsite (y restaurada en pruebas).' },
+        { q: '¿Qué plazo máximo establece el RGPD para notificar una brecha grave de datos personales a la AEPD?', opts: ['Hasta 30 días naturales', 'Un máximo de 72 horas', 'Hasta el cierre contable anual', 'No es obligatorio notificarla'], ans: 1, exp: 'El art. 33 del RGPD fija un plazo máximo de 72 horas desde que se tiene constancia de la brecha.' }
+      ]);
+
+      renderQuiz('quiz-m5', [
+        { q: '¿Cuál es el único SGBD soportado oficialmente por Odoo (tanto Community como Enterprise)?', opts: ['MySQL / MariaDB', 'PostgreSQL exclusivamente', 'Microsoft SQL Server', 'MongoDB sin esquema'], ans: 1, exp: 'Odoo utiliza exclusivamente PostgreSQL en su capa de datos (v12+ en Odoo 18, v13+ en Odoo 19).' },
+        { q: '¿Qué plan oficial de Odoo necesitas si quieres usar Odoo Studio, multi-compañía o módulos Python en Odoo.sh?', opts: ['Plan One App Free (0 €)', 'Plan Enterprise Standard', 'Plan Enterprise Custom', 'Odoo Community en Odoo Online'], ans: 2, exp: 'Odoo Studio, multi-compañía, API externa y el hosting en Odoo.sh/On-Premise Enterprise requieren el plan Custom.' }
+      ]);
+
+      renderQuiz('quiz-m6', [
+        { q: 'En Odoo Enterprise, ¿qué tipo de registro consume licencia mensual de pago?', opts: ['Cada contacto en res.partner', 'Solo los Usuarios Internos (res.users)', 'Los Usuarios de Portal externos', 'Cada cliente importado por CSV'], ans: 1, exp: 'Solo los Usuarios Internos consumen licencia; los Contactos (res.partner) y Usuarios de Portal son ilimitados.' },
+        { q: 'Al crear una base de datos nueva en Odoo Online, ¿qué ocurre si no confirmas el correo de activación?', opts: ['Se convierte en Community gratis', 'Expira y se elimina en 2 horas', 'Cambia el idioma a inglés', 'Bloquea solo el botón Importar'], ans: 1, exp: 'El estado Pending Activation caduca en 2 horas si no se confirma el enlace enviado al correo real.' }
+      ]);
+
+      const globalExam = [
+        { q: '¿Qué diferencia a la Misión de la Visión en la estrategia empresarial?', opts: ['Misión es el propósito actual; Visión la imagen futura', 'Visión son las reglas éticas; Misión el presupuesto', 'Ambas miden la liquidez a corto plazo', 'Misión es solo para grandes empresas'], ans: 0, exp: 'Misión = propósito por el que se creó la empresa hoy; Visión = imagen futura deseada; Valores = reglas de comportamiento.' },
+        { q: '¿Por qué una empresa puede presentar beneficio en la Cuenta de Explotación (PyG) y sufrir problemas de liquidez?', opts: ['Porque el Balance no cuadra nunca', 'PyG registra ingresos devengados, no cobros reales', 'Porque el ERP no tiene módulo CRM', 'Porque los impuestos se restan dos veces'], ans: 1, exp: 'La PyG refleja facturación devengada; el Cuadro de Tesorería refleja el dinero realmente cobrado y pagado.' },
+        { q: '¿Cuál de los siguientes sistemas corresponde al nivel operativo más bajo que registra la rutina diaria (TPV, pedidos)?', opts: ['EIS', 'BSC', 'TPS', 'DSS'], ans: 2, exp: 'TPS (Transaction Processing System) soporta las transacciones operativas diarias y alimenta a MIS/DSS/EIS.' },
+        { q: '¿Cuáles son las 4 perspectivas del Balanced Scorecard (BSC) definido por Kaplan y Norton?', opts: ['TCP, IP, Ethernet y Aplicación', 'Financiera, Cliente, Procesos internos y Aprendizaje/crecimiento', 'Compras, Ventas, Almacén y Nóminas', 'Hardware, SO, SGBD y Red'], ans: 1, exp: 'El Cuadro de Mando Integral equilibra KPIs financieros con cliente, procesos internos y aprendizaje/crecimiento.' },
+        { q: '¿Qué característica define a un ERP frente a varios programas departamentales sueltos?', opts: ['Funciona únicamente sin Internet', 'Integra todas las áreas en una única base de datos', 'Solo gestiona llamadas de clientes', 'Sustituye al sistema operativo'], ans: 1, exp: 'La base de datos única evita duplicar información y ofrece visión integrada en tiempo real.' },
+        { q: '¿Qué ERP del temario destaca en España por su adaptación fiscal nativa (SII, TicketBAI, Veri*Factu) sobre SQL Server?', opts: ['Infor CloudSuite', 'Sage 200', 'Odoo Community', 'Salesforce Sales Cloud'], ans: 1, exp: 'Sage 200 está muy extendido en pymes españolas por su fuerte adaptación fiscal y laboral sobre SQL Server.' },
+        { q: 'Dentro de Microsoft Dynamics 365, ¿qué familia ERP se orienta específicamente a pymes?', opts: ['Dynamics 365 Business Central', 'Dynamics 365 Finance & SCM', 'SAP Business Suite 7', 'Salesforce Core Suite'], ans: 0, exp: 'Business Central (sucesor de NAV) cubre pymes; Finance & SCM (sucesor de AX) cubre grandes corporaciones.' },
+        { q: '¿En qué sector destaca especialmente Infor CloudSuite (desplegado sobre AWS)?', opts: ['Micropymes de 1 empleado gratis', 'Verticales industriales (automoción, aero, fabricación)', 'Redes sociales y blogs personales', 'Solo contabilidad de autónomos'], ans: 1, exp: 'Infor se diferencia por sus soluciones micro-verticales industriales sobre AWS con menos desarrollo a medida.' },
+        { q: '¿Cuál es el nombre de la plataforma de IA y agentes autónomos actual de Salesforce?', opts: ['Zia AI', 'Breeze AI', 'Einstein AI + Agentforce', 'Owl Studio'], ans: 2, exp: 'Salesforce combina Einstein AI con Agentforce; HubSpot usa Breeze, Zoho usa Zia y Microsoft usa Copilot.' },
+        { q: '¿Qué CRM del temario ofrece plan gratuito hasta 3 usuarios y tarifas económicas con asistente Zia AI?', opts: ['Zoho CRM', 'SAP S/4HANA', 'Dynamics 365 Premium', 'Infor LN'], ans: 0, exp: 'Zoho CRM ofrece capa Free hasta 3 usuarios, planes desde ~14 €/u/mes y el asistente predictivo Zia.' },
+        { q: '¿Qué proceso pertenece claramente al ámbito del CRM puro y NO al ERP financiero?', opts: ['Cálculo del Fondo de Maniobra', 'Gestión de comunidad, call center y postventa', 'Lista de materiales de fábrica (MRP)', 'Balance de situación anual'], ans: 1, exp: 'Call center, servicio postventa, comunidad y redes sociales son núcleo del CRM.' },
+        { q: '¿Cuándo finaliza el mantenimiento estándar del antiguo SAP ECC (que aún admitía Oracle/SQL Server)?', opts: ['Ya terminó en 2018', 'El 31 de diciembre de 2027', 'En el año 2050', 'Nunca tiene fecha de fin'], ans: 1, exp: 'SAP Business Suite 7 / ECC finaliza mantenimiento estándar el 31/12/2027 (S/4HANA garantizado hasta 2040).' },
+        { q: '¿Qué framework JavaScript propio utiliza la capa frontend de Odoo 18/19?', opts: ['AngularJS 1.x', 'Owl (Odoo Web Library)', 'SwiftUI', 'WPF XAML'], ans: 1, exp: 'Odoo construye su interfaz reactiva con Owl (Odoo Web Library) sobre backend Python y datos PostgreSQL.' },
+        { q: '¿Cuántas versiones mayores mantiene Odoo con soporte estándar simultáneamente?', opts: ['Solo la última versión', 'Las 3 últimas versiones mayores', 'Las 10 últimas versiones', 'Solo versiones pares LTS'], ans: 1, exp: 'Odoo lanza 1 versión anual y soporta las 3 últimas versiones mayores (3 años cada una, sin etiqueta LTS aparte).' },
+        { q: '¿Bajo qué licencia Open Source se distribuye Odoo Community?', opts: ['Propietaria comercial', 'LGPL v3 (gratuita, solo On-Premise)', 'BSD sin código fuente', 'Creative Commons NC'], ans: 1, exp: 'Odoo Community es Open Source bajo licencia LGPL v3 y se despliega On-Premise (Enterprise es propietaria).' },
+        { q: '¿Cuál es la diferencia clave entre Odoo Online (SaaS) y Odoo.sh (PaaS)?', opts: ['Odoo.sh permite módulos Python propios + Git/staging', 'Odoo Online usa MySQL y Odoo.sh usa Oracle', 'Odoo.sh es gratuito para siempre', 'Odoo Online no tiene copias de seguridad'], ans: 0, exp: 'Odoo Online no permite código Python a medida; Odoo.sh integra GitHub, CI y ramas de pruebas/producción.' },
+        { q: 'En el programa educativo oficial de Odoo (prefijo `edu-`), ¿cuánto dura actualmente la base de datos gratuita?', opts: ['Solo 15 días de prueba', '10 meses sin renovación', '24 meses (iniciando sesión cada 3 meses)', 'Ilimitada sin iniciar sesión'], ans: 2, exp: 'Actualmente Odoo Education otorga 24 meses gratis con apps Enterprise (los 10 meses eran de la política antigua).' },
+        { q: 'En Odoo, ¿cuál es la relación técnica entre `res.users` y `res.partner`?', opts: ['Son tablas totalmente independientes', 'Cada res.users crea automáticamente un res.partner (_inherits)', 'Cada res.partner crea una licencia de pago', 'res.partner solo guarda contraseñas'], ans: 1, exp: 'Mediante herencia de delegación (_inherits), todo usuario tiene un contacto asociado, pero no todo contacto tiene usuario.' },
+        { q: 'Antes de pulsar «Importar» en Odoo con un fichero Excel de 500 clientes, ¿qué dos buenas prácticas evitan desastres?', opts: ['Borrar el usuario administrador primero', 'Usar External IDs y ejecutar el botón TEST', 'Cambiar el SGBD a SQLite temporalmente', 'Desactivar el idioma español'], ans: 1, exp: 'Los External IDs evitan duplicados al actualizar y el botón TEST simula (dry-run) la importación sin tocar la BD.' },
+        { q: '¿Qué ley española de 2022 impulsa la factura electrónica obligatoria B2B complementando a Veri*Factu?', opts: ['Ley 18/2022 (Crea y Crece)', 'RFC 9293 (TCP)', 'Plan General de 1990', 'Licencia LGPL v3'], ans: 0, exp: 'La Ley 18/2022 (Crea y Crece), junto al RD 1007/2023 (Veri*Factu) y RD 238/2026, marca los requisitos legales actuales de facturación.' }
+      ];
+
+      let examOrder = globalExam.map((_, i) => i), examOk = 0;
+      function mountExam() {
+        examOk = 0;
+        document.getElementById('exam-score').textContent = `0 / ${globalExam.length}`;
+        renderQuiz('exam-container', examOrder.map(i => globalExam[i]), (ok) => {
+          if (ok) examOk++;
+          document.getElementById('exam-score').textContent = `${examOk} / ${globalExam.length}`;
+        });
+      }
+      mountExam();
+      document.getElementById('exam-reset').addEventListener('click', mountExam);
+      document.getElementById('exam-shuffle').addEventListener('click', () => {
+        for (let i = examOrder.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [examOrder[i], examOrder[j]] = [examOrder[j], examOrder[i]];
+        }
+        mountExam();
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SGE · RA-1 — 20 Ejercicios Progresivos + Guía Actividad ERP/CRM y Labs Odoo</title>
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg?v=2" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../dam2-neobrutal.css" />
+  <script src="../dam2-neobrutal.js" data-back="../../asignatura.html?id=sge" data-back-label="← VOLVER A SGE (RA-1)" data-tag="SGE · RA-1 · 20 EJERCICIOS"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; line-height: 1.58; min-height: 100vh; }
+    button, input, select { font-family: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 3px solid var(--nb-accent-2); outline-offset: 2px; }
+
+    .topbar {
+      position: sticky; top: 46px; z-index: 30;
+      padding: 0.65rem 1.25rem; display: flex; justify-content: space-between; align-items: center; gap: 0.7rem; flex-wrap: wrap;
+    }
+    .tb-brand { font-family: 'Archivo Black', sans-serif; font-size: 0.96rem; }
+    .tb-stats { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; font-family: 'Space Mono', monospace; font-size: 0.74rem; font-weight: 800; }
+    .stat-pill { padding: 0.3rem 0.65rem; background: var(--nb-surface-alt); border: 2.5px solid var(--nb-border); }
+    .prog-track { height: 5px; background: #27272a; }
+    .prog-fill { height: 100%; width: 0%; transition: width 260ms ease; }
+
+    .wrap { max-width: 1060px; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
+    .hero { padding: 1.65rem 1.8rem; margin-bottom: 1.35rem; }
+    .hero h1 { margin: 0.45rem 0 0.5rem; font-size: clamp(1.5rem, 3vw, 2.2rem); line-height: 1.06; }
+    .hero p { margin: 0; max-width: 68ch; font-size: 0.95rem; }
+    .chips { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+    .chip { padding: 0.18rem 0.55rem; font-family: 'Space Mono', monospace; font-size: 0.67rem; font-weight: 800; }
+
+    .filters { display: flex; gap: 0.45rem; flex-wrap: wrap; margin-bottom: 1.3rem; }
+    .filter-btn { padding: 0.38rem 0.72rem; background: var(--nb-surface); color: var(--nb-ink); font-size: 0.72rem; }
+
+    .level-banner {
+      padding: 0.85rem 1.15rem; margin: 1.6rem 0 0.9rem;
+      background: #111111; color: #ffffff;
+      display: flex; justify-content: space-between; align-items: center; gap: 0.7rem; flex-wrap: wrap;
+    }
+    .level-banner h2 { margin: 0; font-size: 1.12rem; color: var(--nb-accent); text-transform: uppercase; }
+    .level-banner span { font-family: 'Space Mono', monospace; font-size: 0.7rem; color: #d4d4d8; }
+
+    .ex-card { padding: 1.25rem 1.35rem; margin-bottom: 1rem; transition: transform 110ms ease; }
+    .ex-card.hidden { display: none; }
+    .ex-top { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 0.55rem; }
+    .ex-badge {
+      padding: 0.16rem 0.55rem; background: var(--nb-accent); color: #111111;
+      border: 2px solid var(--nb-border); font-family: 'Space Mono', monospace; font-size: 0.67rem; font-weight: 800;
+    }
+    .ex-status { font-family: 'Space Mono', monospace; font-size: 0.7rem; font-weight: 800; padding: 0.16rem 0.5rem; border: 2px solid var(--nb-border); background: var(--nb-surface-alt); }
+    .ex-status.ok { background: var(--nb-accent); color: #111111; }
+    .ex-card h3 { margin: 0.2rem 0 0.45rem; font-family: 'Archivo Black', sans-serif; font-size: 1.08rem; }
+    .ex-prompt { margin: 0 0 0.75rem; font-size: 0.89rem; color: var(--text-soft); }
+
+    .bug-code { border: 2.5px solid var(--nb-border); background: #111111; padding: 0.5rem 0; margin: 0.6rem 0; }
+    .bug-line {
+      width: 100%; text-align: left; display: flex; gap: 0.75rem; align-items: baseline;
+      padding: 0.34rem 0.85rem; background: transparent; border: 0; color: #f4f4f0;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.8rem;
+    }
+    .bug-line:hover { background: rgba(198,255,0,0.14); }
+    .bug-line.ok { background: #c6ff00 !important; color: #111111 !important; font-weight: 800; }
+    .bug-line.bad { background: #ff4500 !important; color: #ffffff !important; }
+    .ln { opacity: 0.45; min-width: 18px; user-select: none; }
+
+    .fill-box {
+      padding: 0.9rem 1rem; background: #111111; color: #f4f4f0; border: 2.5px solid var(--nb-border);
+      font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; line-height: 1.75; overflow-x: auto; white-space: pre-wrap;
+    }
+    .fill-in {
+      width: 175px; padding: 0.16rem 0.42rem; border: 2px solid var(--nb-accent); background: #1c1c20; color: #c6ff00;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; font-weight: 700;
+    }
+
+    .opts { display: grid; gap: 0.45rem; margin: 0.6rem 0; }
+    .opt-btn {
+      width: 100%; text-align: left; padding: 0.55rem 0.75rem; font-size: 0.84rem; font-weight: 600;
+      background: var(--nb-surface-alt); color: var(--nb-ink); border: 2px solid var(--nb-border);
+    }
+    .opt-btn:hover:not(:disabled) { background: var(--nb-accent); color: #111111; }
+    .opt-btn.ok { background: #c6ff00 !important; color: #111111 !important; font-weight: 800; }
+    .opt-btn.bad { background: #ff4500 !important; color: #ffffff !important; }
+
+    .ex-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.75rem; }
+    .btn { padding: 0.42rem 0.78rem; font-size: 0.75rem; background: var(--nb-surface); color: var(--nb-ink); }
+    .fb { margin-top: 0.65rem; padding: 0.6rem 0.8rem; font-size: 0.84rem; font-weight: 700; display: none; border-left: 4px solid var(--nb-border); background: var(--nb-surface-alt); }
+    .fb.show { display: block; }
+
+    .sol-box { display: none; margin-top: 0.75rem; border: 2.5px solid var(--nb-border); background: #111111; color: #f4f4f0; }
+    .sol-box.open { display: block; }
+    .sol-bar { padding: 0.42rem 0.8rem; background: #1c1c20; display: flex; justify-content: space-between; align-items: center; font-family: 'Space Mono', monospace; font-size: 0.7rem; color: var(--nb-accent); font-weight: 800; }
+    .sol-box pre { margin: 0; padding: 0.85rem 1rem; overflow-x: auto; font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; line-height: 1.5; white-space: pre-wrap; }
+    .copy-sol { padding: 0.18rem 0.5rem; background: var(--nb-accent); color: #111; border: 2px solid #000; font-family: 'Space Mono', monospace; font-size: 0.66rem; font-weight: 800; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="tb-brand">SGE · RA-1 · DOJO 20 EJERCICIOS</div>
+    <div class="tb-stats">
+      <span class="stat-pill" id="stat-done">0 / 20 RESUELTOS</span>
+      <span class="stat-pill" id="stat-xp">0 XP</span>
+      <a class="btn" href="./ra1-guia.html" style="text-decoration:none;">← VOLVER A GUÍA RA-1</a>
+    </div>
+  </header>
+  <div class="prog-track"><div class="prog-fill" id="prog-fill"></div></div>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="chips">
+        <span class="chip">5 NIVELES PROGRESIVOS</span>
+        <span class="chip">TPS–BSC · ERP · CRM · VERI*FACTU</span>
+        <span class="chip">ODOO 18/19 + PLANTILLA ACTIVIDAD</span>
+      </div>
+      <h1>20 Ejercicios Progresivos SGE RA-1 (ERP, CRM y Odoo 18/19)</h1>
+      <p>Pon a prueba todos los conceptos de la <strong>UD1</strong>, las trampas técnicas de <strong>SAP S/4HANA y Odoo</strong>, los cálculos financieros y la estructura completa para clavar tu <strong>Actividad de Investigación ERP/CRM</strong>.</p>
+    </section>
+
+    <div class="filters" role="group" aria-label="Filtrar ejercicios por nivel">
+      <button class="filter-btn active" data-lvl="all" type="button">TODOS (20)</button>
+      <button class="filter-btn" data-lvl="1" type="button">N1 · CAZA EL ERROR (4)</button>
+      <button class="filter-btn" data-lvl="2" type="button">N2 · COMPLETA DATOS (4)</button>
+      <button class="filter-btn" data-lvl="3" type="button">N3 · CLASIFICACIÓN Y MERCADO (4)</button>
+      <button class="filter-btn" data-lvl="4" type="button">N4 · CASOS + GUÍA INFORME (5)</button>
+      <button class="filter-btn" data-lvl="5" type="button">N5 · LABS REALES ODOO (3)</button>
+    </div>
+
+    <!-- ==================== NIVEL 1 ==================== -->
+    <div class="level-banner" data-banner="1"><h2>Nivel 1 · Caza la afirmación o configuración errónea</h2><span>Toca la línea falsa en estas propuestas técnicas (+50 XP c/u)</span></div>
+
+    <article class="ex-card" data-ex="e01" data-lvl="1">
+      <div class="ex-top"><span class="ex-badge">E01 · PROPUESTA ARQUITECTURA ERP</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Un consultor propone instalar SAP S/4HANA reutilizando licencias antiguas de Oracle</h3>
+      <p class="ex-prompt">Revisa las 4 líneas del borrador técnico y toca la afirmación que contiene un error grave.</p>
+      <div class="bug-code" data-bug="2" data-ok="Exacto: SAP S/4HANA corre EXCLUSIVAMENTE sobre SAP HANA in-memory. Oracle solo era compatible con el antiguo SAP ECC (fin mantenimiento estándar 31/12/2027)." data-bad="Esa afirmación es correcta; busca el error en la compatibilidad del SGBD de SAP S/4HANA.">
+        <button class="bug-line" data-i="1" type="button"><span class="ln">1</span>Odoo ERP utiliza exclusivamente PostgreSQL como SGBD.</button>
+        <button class="bug-line" data-i="2" type="button"><span class="ln">2</span>SAP S/4HANA se instalará sobre nuestra base de datos Oracle Database existente.</button>
+        <button class="bug-line" data-i="3" type="button"><span class="ln">3</span>Sage 200 utiliza Microsoft SQL Server y cumple con Veri*Factu y SII.</button>
+        <button class="bug-line" data-i="4" type="button"><span class="ln">4</span>Dynamics 365 Business Central se integra nativamente con Microsoft 365 y Dataverse.</button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e02" data-lvl="1">
+      <div class="ex-top"><span class="ex-badge">E02 · PRESUPUESTO ODOO</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Una pyme diseña su plan de Odoo pensando que todo saldrá gratis en Odoo Online</h3>
+      <p class="ex-prompt">Toca la línea que viola las condiciones reales de licenciamiento y hosting de Odoo.</p>
+      <div class="bug-code" data-bug="3" data-ok="¡Bingo! One App Free solo es gratis para 1 única app (+ dependencias obligatorias). Al instalar 3 apps independientes (CRM, Inventario y Facturación) pasa automáticamente a plan de pago Standard o Custom." data-bad="Esa afirmación es cierta; fíjate en cuántas aplicaciones independientes se instalan en One App Free.">
+        <button class="bug-line" data-i="1" type="button"><span class="ln">1</span>Odoo Community (LGPL v3) no tiene coste de licencia y se despliega On-Premise.</button>
+        <button class="bug-line" data-i="2" type="button"><span class="ln">2</span>El plan Custom permite usar Odoo Studio, multi-compañía y API externa.</button>
+        <button class="bug-line" data-i="3" type="button"><span class="ln">3</span>Con el plan One App Free tendremos CRM, Inventario y Facturación gratis para 15 usuarios.</button>
+        <button class="bug-line" data-i="4" type="button"><span class="ln">4</span>Los clientes con acceso al Portal de Odoo no consumen licencia de Usuario Interno.</button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e03" data-lvl="1">
+      <div class="ex-top"><span class="ex-badge">E03 · IMPORTACIÓN EXCEL ODOO</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Al actualizar los teléfonos de 200 clientes en Odoo mediante Excel, aparecen 400 clientes duplicados</h3>
+      <p class="ex-prompt">Toca el paso erróneo del procedimiento que causó la duplicación masiva.</p>
+      <div class="bug-code" data-bug="2" data-ok="¡Exacto! Sin la columna External ID (activando 'Quiero actualizar datos / Updatable fields only' al exportar), Odoo interpreta cada fila como un registro nuevo y duplica los 200 clientes." data-bad="Ese paso es correcto; fíjate en qué faltó al exportar el Excel para poder actualizar sin duplicar.">
+        <button class="bug-line" data-i="1" type="button"><span class="ln">1</span>1. Seleccionar los 200 registros en la vista de lista de Contactos.</button>
+        <button class="bug-line" data-i="2" type="button"><span class="ln">2</span>2. Exportar solo Nombre y Teléfono sin marcar «exportación compatible con importación» (sin External ID).</button>
+        <button class="bug-line" data-i="3" type="button"><span class="ln">3</span>3. Editar los teléfonos en Excel guardando en formato .xlsx UTF-8.</button>
+        <button class="bug-line" data-i="4" type="button"><span class="ln">4</span>4. Subir el fichero en Importar registros, mapear columnas y pulsar TEST antes de Importar.</button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e04" data-lvl="1">
+      <div class="ex-top"><span class="ex-badge">E04 · CHECKLIST DE SEGURIDAD</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Checklist de puesta en producción de un ERP On-Premise en una pyme</h3>
+      <p class="ex-prompt">Hay una decisión gravemente insegura que incumple las buenas prácticas de implantación. Tócala.</p>
+      <div class="bug-code" data-bug="3" data-ok="¡Correcto! Exponer PostgreSQL (5432) directamente a Internet es un fallo crítico. El SGBD debe quedar en red privada/localhost y solo exponer HTTPS (443) tras proxy inverso." data-bad="Esa práctica es buena y recomendada; busca el error grave de seguridad de red.">
+        <button class="bug-line" data-i="1" type="button"><span class="ln">1</span>Separar entornos de Desarrollo, Staging y Producción.</button>
+        <button class="bug-line" data-i="2" type="button"><span class="ln">2</span>Aplicar copias de seguridad 3-2-1 verificando la restauración.</button>
+        <button class="bug-line" data-i="3" type="button"><span class="ln">3</span>Abrir el puerto 5432 de PostgreSQL a Internet (0.0.0.0/0) para consultas rápidas desde casa.</button>
+        <button class="bug-line" data-i="4" type="button"><span class="ln">4</span>Configurar permisos RBAC de mínimo privilegio por departamento.</button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <!-- ==================== NIVEL 2 ==================== -->
+    <div class="level-banner" data-banner="2"><h2>Nivel 2 · Completa términos, fórmulas y modelos clave</h2><span>Escribe el valor exacto en cada hueco (+60 XP c/u)</span></div>
+
+    <article class="ex-card" data-ex="e05" data-lvl="2">
+      <div class="ex-top"><span class="ex-badge">E05 · CONTABILIDAD Y LIQUIDEZ</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Completa la fórmula del Fondo de Maniobra y la ecuación del Balance</h3>
+      <div class="fill-box">Fondo de Maniobra = Activo <input class="fill-in" data-ans="Corriente" placeholder="tipo activo" /> - Pasivo <input class="fill-in" data-ans="Corriente" placeholder="tipo pasivo" />
+Ecuación del Balance: Activo = Patrimonio Neto + <input class="fill-in" data-ans="Pasivo" placeholder="masa patrimonial" /></div>
+      <div class="ex-actions"><button class="btn primary check-fill" type="button">COMPROBAR HUECOS</button></div>
+      <div class="fb" data-ok="Exacto: Fondo de Maniobra = Activo Corriente − Pasivo Corriente, y Activo = Patrimonio Neto + Pasivo."></div>
+    </article>
+
+    <article class="ex-card" data-ex="e06" data-lvl="2">
+      <div class="ex-top"><span class="ex-badge">E06 · ARQUITECTURA ODOO 18/19</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Completa las 3 capas del stack oficial de Odoo y su licencia Community</h3>
+      <div class="fill-box">Frontend JS reactivo: <input class="fill-in" data-ans="Owl" placeholder="framework JS" />
+Backend + ORM: <input class="fill-in" data-ans="Python" placeholder="lenguaje" />
+Único SGBD oficial: <input class="fill-in" data-ans="PostgreSQL" placeholder="SGBD" /></div>
+      <div class="ex-actions"><button class="btn primary check-fill" type="button">COMPROBAR HUECOS</button></div>
+      <div class="fb" data-ok="Perfecto: Owl en frontend, Python en backend y exclusivamente PostgreSQL en la capa de datos."></div>
+    </article>
+
+    <article class="ex-card" data-ex="e07" data-lvl="2">
+      <div class="ex-top"><span class="ex-badge">E07 · MODELOS INTERNOS ODOO</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Completa el nombre técnico de los dos modelos que diferencian Usuarios de Contactos</h3>
+      <div class="fill-box">Modelo de Usuarios con login/permisos: <input class="fill-in" data-ans="res.users" placeholder="modelo usuarios" />
+Modelo de Contactos (clientes/proveedores): <input class="fill-in" data-ans="res.partner" placeholder="modelo contactos" />
+Prefijo para BD educativa gratuita (24 meses): <input class="fill-in" data-ans="edu-" placeholder="prefijo" /></div>
+      <div class="ex-actions"><button class="btn primary check-fill" type="button">COMPROBAR HUECOS</button></div>
+      <div class="fb" data-ok="¡Genial! res.users delega en res.partner (_inherits), y el prefijo edu- otorga 24 meses en Odoo Education."></div>
+    </article>
+
+    <article class="ex-card" data-ex="e08" data-lvl="2">
+      <div class="ex-top"><span class="ex-badge">E08 · SIGLAS SISTEMAS DE INFORMACIÓN</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Asocia cada descripción con sus siglas exactas (3 letras)</h3>
+      <div class="fill-box">Procesamiento de transacciones diarias (TPV, nóminas): <input class="fill-in" data-ans="TPS" placeholder="3 letras" />
+Simulación what-if con OLAP, Data Warehouse y Data Mining: <input class="fill-in" data-ans="DSS" placeholder="3 letras" />
+Cuadro de Mando Integral con 4 perspectivas KPI (Kaplan &amp; Norton): <input class="fill-in" data-ans="BSC" placeholder="3 letras" /></div>
+      <div class="ex-actions"><button class="btn primary check-fill" type="button">COMPROBAR HUECOS</button></div>
+      <div class="fb" data-ok="¡Clavado! TPS (operativo), DSS (simulación/BI) y BSC (Balanced Scorecard)."></div>
+    </article>
+
+    <!-- ==================== NIVEL 3 ==================== -->
+    <div class="level-banner" data-banner="3"><h2>Nivel 3 · Clasificación de Sistemas, Mercado y Normativa</h2><span>Elige la respuesta correcta razonando como consultor (+70 XP c/u)</span></div>
+
+    <article class="ex-card" data-ex="e09" data-lvl="3">
+      <div class="ex-top"><span class="ex-badge">E09 · DECISIÓN DE HOSTING ODOO</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Una empresa de 25 empleados quiere Odoo Enterprise, pero necesita desarrollar 2 módulos propios en Python conectados a GitHub con entorno de Staging</h3>
+      <p class="ex-prompt">¿Qué plan y hosting oficial de Odoo debe contratar?</p>
+      <div class="opts" data-ans="2" data-ok="Odoo Online no admite código Python a medida. Para módulos propios con GitHub, CI y ramas Staging/Prod hace falta plan Custom + hosting Odoo.sh (o Custom On-Premise).">
+        <button class="opt-btn" data-i="0" type="button">A) Plan Standard en Odoo Online (SaaS)</button>
+        <button class="opt-btn" data-i="1" type="button">B) Plan One App Free en Odoo Online</button>
+        <button class="opt-btn" data-i="2" type="button">C) Plan Custom en Odoo.sh (PaaS) o On-Premise</button>
+        <button class="opt-btn" data-i="3" type="button">D) Odoo Community en Odoo Online</button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e10" data-lvl="3">
+      <div class="ex-top"><span class="ex-badge">E10 · PYG vs TESORERÍA</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Tu pyme facturó 120.000 € en enero con costes de 70.000 € (+50.000 € en PyG), pero los clientes pagan a 90 días y hoy solo hay 4.000 € en banco</h3>
+      <p class="ex-prompt">¿Qué herramienta financiera te alerta de que no podrás pagar las nóminas a fin de mes aunque la Cuenta de Explotación salga positiva?</p>
+      <div class="opts" data-ans="1" data-ok="El Cuadro de Tesorería (Cash Flow) controla los cobros y pagos efectivos de dinero en caja/banco, detectando tensiones de liquidez invisibles en la PyG.">
+        <button class="opt-btn" data-i="0" type="button">A) El módulo de Call Center del CRM</button>
+        <button class="opt-btn" data-i="1" type="button">B) El Cuadro de Tesorería (flujo de caja real)</button>
+        <button class="opt-btn" data-i="2" type="button">C) La declaración de Misión y Valores</button>
+        <button class="opt-btn" data-i="3" type="button">D) La lista de materiales MRP</button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e11" data-lvl="3">
+      <div class="ex-top"><span class="ex-badge">E11 · CRMs E IA</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>¿Qué emparejamiento CRM ↔ Plataforma oficial de IA es completamente correcto?</h3>
+      <div class="opts" data-ans="0" data-ok="Exacto: Salesforce → Einstein/Agentforce, HubSpot → Breeze AI, Zoho CRM → Zia AI y Dynamics 365 Sales → Copilot.">
+        <button class="opt-btn" data-i="0" type="button">A) Salesforce (Einstein/Agentforce) · HubSpot (Breeze) · Zoho (Zia) · Dynamics (Copilot)</button>
+        <button class="opt-btn" data-i="1" type="button">B) Salesforce (Zia) · HubSpot (Copilot) · Zoho (Einstein) · Dynamics (Breeze)</button>
+        <button class="opt-btn" data-i="2" type="button">C) Salesforce (Owl) · HubSpot (HANA) · Zoho (Dataverse) · Dynamics (PostgreSQL)</button>
+        <button class="opt-btn" data-i="3" type="button">D) Ningún CRM actual incorpora asistentes de IA en la nube</button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e12" data-lvl="3">
+      <div class="ex-top"><span class="ex-badge">E12 · NORMATIVA ESPAÑOLA</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Una empresa española quiere implantar un nuevo ERP en 2026–2027. ¿Qué requisito legal es imprescindible validar en el software de facturación?</h3>
+      <div class="opts" data-ans="3" data-ok="La Ley Antifraude 11/2021, el Reglamento Veri*Factu (RD 1007/2023) y la Ley Crea y Crece / RD 238/2026 exigen registros encadenados por hash, QR verificable, declaración responsable y factura electrónica B2B.">
+        <button class="opt-btn" data-i="0" type="button">A) Que permita editar o borrar facturas emitidas sin dejar rastro</button>
+        <button class="opt-btn" data-i="1" type="button">B) Que utilice obligatoriamente Oracle Database como SGBD</button>
+        <button class="opt-btn" data-i="2" type="button">C) Que solo exporte las facturas en formato .txt sin código QR</button>
+        <button class="opt-btn" data-i="3" type="button">D) Declaración responsable Veri*Factu (hash + QR) y compatibilidad factura electrónica B2B</button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <!-- ==================== NIVEL 4 ==================== -->
+    <div class="level-banner" data-banner="4"><h2>Nivel 4 · Casos Prácticos + Plantilla Actividad de Investigación</h2><span>Prepara el informe PDF RA1_SGE_Actividad_nombre_apellido.pdf (+100 XP c/u)</span></div>
+
+    <article class="ex-card" data-ex="e13" data-lvl="4">
+      <div class="ex-top"><span class="ex-badge">E13 · ACTIVIDAD RA1 (PARTE 1)</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Define el perfil de tu empresa ficticia y sus requisitos (para el informe PDF)</h3>
+      <p class="ex-prompt">El enunciado pide definir nº de empleados, negocio y facturación para justificar qué ERP y CRM encajan. Revisa una plantilla modelo lista para adaptar.</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER PLANTILLA MODELO</button>
+        <button class="btn primary mark-lab" type="button">MARCAR HECHO (+100 XP)</button>
+      </div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>Sección 1 del Informe · Perfil de Empresa (Ejemplo adaptable)</span><button class="copy-sol" type="button">Copiar</button></div>
+        <pre>EMPRESA MODELO: "IberTech Componentes S.L." (Madrid, España)
+- Sector: Distribución B2B y ensamblaje ligero de componentes electrónicos + tienda online.
+- Plantilla: 28 empleados (10 usuarios internos de oficina/ventas/almacén + 18 operarios).
+- Facturación anual: 2,4 M€ · Clientes activos: 420 empresas.
+- Dolores actuales: hojas Excel desincronizadas, roturas de stock, sin trazabilidad comercial
+  y necesidad obligatoria de cumplir Veri*Factu (RD 1007/2023) y factura electrónica B2B.
+- Presupuesto software anual objetivo: 4.000 € – 9.000 €/año en licencias SaaS.</pre>
+      </div>
+    </article>
+
+    <article class="ex-card" data-ex="e14" data-lvl="4">
+      <div class="ex-top"><span class="ex-badge">E14 · ACTIVIDAD RA1 (PARTE 2)</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Tabla comparativa ERP lista para incluir en tu informe (módulos, SGBD y precios)</h3>
+      <p class="ex-prompt">Estructura comparativa verificada de 5 ERPs reales justificando por qué descartas unos y eliges el ganador para tu pyme.</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER TABLA COMPARATIVA ERP</button>
+        <button class="btn primary mark-lab" type="button">MARCAR HECHO (+100 XP)</button>
+      </div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>Sección 2 del Informe · Comparativa de ERPs y Decisión</span><button class="copy-sol" type="button">Copiar</button></div>
+        <pre>1. Odoo Enterprise (Standard ~19,90–24,90 € / Custom ~35,90–44,90 € u/mes · PostgreSQL):
+   Módulos: Ventas, Inventario, Compras, Contabilidad, MRP, Web, CRM.
+   Veredicto: GANADOR para pyme de 28 emp. (10 u. internos ≈ 2.400–4.500 €/año + CRM integrado).
+2. Microsoft Dynamics 365 Business Central (Essentials ~65–69 € / Premium ~93–95 € u/mes · Azure SQL):
+   Muy sólido si toda la empresa ya vive en Microsoft 365/Teams, pero 3× más caro en licencias.
+3. Sage 200 (~50–235 €/mes según módulos · SQL Server):
+   Excelente fiscalidad española (SII/Veri*Factu), menos flexible en e-commerce/CRM integrado.
+4. SAP S/4HANA (solo SAP HANA · suscripción FUE a medida):
+   Sobredimensionado en coste e implantación para una pyme de 2,4 M€.
+5. Infor CloudSuite (AWS · presupuesto a medida):
+   Óptimo para grandes fábricas verticales (automoción/aero), excesivo para distribución ligera.</pre>
+      </div>
+    </article>
+
+    <article class="ex-card" data-ex="e15" data-lvl="4">
+      <div class="ex-top"><span class="ex-badge">E15 · ACTIVIDAD RA1 (PARTE 3)</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Tabla comparativa CRM + Recomendación final integrada para tu informe</h3>
+      <p class="ex-prompt">Compara Salesforce, HubSpot, Zoho CRM, Dynamics 365 Sales y Odoo CRM incluyendo precios orientativos, IA y decisión justificada.</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER TABLA COMPARATIVA CRM</button>
+        <button class="btn primary mark-lab" type="button">MARCAR HECHO (+100 XP)</button>
+      </div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>Sección 3 del Informe · Comparativa CRMs y Conclusión</span><button class="copy-sol" type="button">Copiar</button></div>
+        <pre>1. Odoo CRM (0 € en One App Free / incluido en Standard-Custom):
+   Ventaja decisiva: comparte PostgreSQL con Ventas, Stock y Facturación (cero conectores).
+2. Zoho CRM (Free ≤3 u. · Standard 14 € · Pro 23 € · Ent 40 € · Zia AI):
+   Mejor CRM independiente económico si el ERP fuera Sage 200.
+3. HubSpot CRM (Free 0 € base · Starter ~7–20 € · Pro desde ~50 € · Breeze AI):
+   Imbatible en inbound marketing, pero escala en precio al añadir Hubs Pro.
+4. Salesforce Sales Cloud (Starter 25 € · Pro 100 € · Core 195 €+ · Einstein/Agentforce):
+   Estándar enterprise; sobredimensionado para 10 usuarios de pyme.
+5. Microsoft Dynamics 365 Sales (Pro ~65 USD · Ent ~105 USD · Copilot):
+   Recomendable solo si se adopta el ecosistema Microsoft completo.
+
+RECOMENDACIÓN FINAL: Odoo Enterprise (10 usuarios internos) unificando ERP + CRM en una
+única base de datos PostgreSQL + diagrama Venn ERP/CRM + cálculo de ROI y cumplimiento Veri*Factu.</pre>
+      </div>
+    </article>
+
+    <article class="ex-card" data-ex="e16" data-lvl="4">
+      <div class="ex-top"><span class="ex-badge">E16 · CASO FINANCIERO</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Calcula el Fondo de Maniobra y redacta el diagnóstico financiero</h3>
+      <p class="ex-prompt">Una empresa tiene: Existencias 45.000 €, Clientes por cobrar 60.000 €, Bancos 15.000 € (Activo Corriente), y Proveedores a 60 días 95.000 € + Préstamo a corto plazo 40.000 € (Pasivo Corriente). Calcula su FM y explica el riesgo.</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER SOLUCIÓN COMENTADA</button>
+        <button class="btn primary mark-lab" type="button">MARCAR HECHO (+100 XP)</button>
+      </div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>Cálculo y Diagnóstico Financiero</span><button class="copy-sol" type="button">Copiar</button></div>
+        <pre>Activo Corriente = 45.000 + 60.000 + 15.000 = 120.000 €
+Pasivo Corriente = 95.000 + 40.000 = 135.000 €
+Fondo de Maniobra = 120.000 − 135.000 = -15.000 € (NEGATIVO)
+
+Diagnóstico:
+Las deudas exigibles a corto plazo superan a los activos líquidos en 15.000 €.
+Acción recomendada en el ERP: revisar el Cuadro de Tesorería, acortar plazos de cobro
+a clientes, renegociar deuda a largo plazo o reducir inventario inmovilizado.</pre>
+      </div>
+    </article>
+
+    <article class="ex-card" data-ex="e17" data-lvl="4">
+      <div class="ex-top"><span class="ex-badge">E17 · PRESUPUESTO LICENCIAS ODOO</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Estima el coste anual de Odoo para 12 empleados internos + 300 clientes en Portal</h3>
+      <p class="ex-prompt">La empresa necesita CRM, Ventas, Facturación, Inventario y Odoo Studio (para personalizar vistas sin programar Python). ¿Cuántas licencias paga y qué plan necesita?</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER SOLUCIÓN COMENTADA</button>
+        <button class="btn primary mark-lab" type="button">MARCAR HECHO (+100 XP)</button>
+      </div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>Cálculo de Licencias Odoo Enterprise</span><button class="copy-sol" type="button">Copiar</button></div>
+        <pre>1. Usuarios facturables: SOLO los 12 Usuarios Internos (res.users).
+   Los 300 clientes de Portal (res.partner / Portal User) cuestan 0 € en licencias.
+2. Plan obligatorio: Enterprise Custom (único plan que incluye Odoo Studio).
+3. Coste orientativo anual (sin IVA, tomando tarifa anual ~35,90–44,90 €/u/mes):
+   12 usuarios × 35,90 € × 12 meses ≈ 5.170 €/año (o ~6.465 €/año a tarifa lista 44,90 €).
+   Alojamiento incluido en Odoo Online SaaS (no necesita Odoo.sh si no hay código Python).</pre>
+      </div>
+    </article>
+
+    <!-- ==================== NIVEL 5 ==================== -->
+    <div class="level-banner" data-banner="5"><h2>Nivel 5 · Laboratorios Reales en Odoo Online</h2><span>Haz los pasos de la presentación UT1 en tu propia instancia (+120 XP c/u)</span></div>
+
+    <article class="ex-card" data-ex="e18" data-lvl="5">
+      <div class="ex-top"><span class="ex-badge">E18 · LAB ALTA + ACTIVACIÓN + MY DATABASES</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Crea tu base de datos educativa `edu-`, actívala antes de 2 h y clónala en My Databases</h3>
+      <p class="ex-prompt">Practica el alta completa en `odoo.com` y verifica que puedes duplicar y descargar un backup desde *Mi cuenta Odoo.com → My Databases*.</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER PASOS DEL LAB</button>
+        <button class="btn primary mark-lab" type="button">MARCAR HECHO (+120 XP)</button>
+      </div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>Checklist Lab 1 · Odoo Online (edu-)</span><button class="copy-sol" type="button">Copiar</button></div>
+        <pre>1. Entra en https://www.odoo.com → "Pruébalo gratis" → selecciona CRM → Continuar.
+2. Rellena Nombre, tu email REAL y Nombre de empresa empezando por "edu-" (ej. edu-dam2-tunombre).
+3. Abre tu bandeja de entrada y confirma la activación ANTES de 2 horas (desaparece "Pending Activation").
+4. Menú usuario (arriba derecha) → "Mi cuenta Odoo.com" → "My Databases":
+   - Localiza tu BD y prueba la rueda dentada: Duplicate (crear clon de pruebas) y Download (backup).
+5. En Ajustes → Idiomas comprueba que tienes activo "Spanish / Español (es_ES)".</pre>
+      </div>
+    </article>
+
+    <article class="ex-card" data-ex="e19" data-lvl="5">
+      <div class="ex-top"><span class="ex-badge">E19 · LAB RES.USERS vs RES.PARTNER</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Crea 2 usuarios en Ajustes y comprueba cómo se reflejan automáticamente en Contactos</h3>
+      <p class="ex-prompt">Verifica en vivo la herencia de delegación (`_inherits`) entre `res.users` y `res.partner` y la asignación de permisos RBAC por app.</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER PASOS DEL LAB</button>
+        <button class="btn primary mark-lab" type="button">MARCAR HECHO (+120 XP)</button>
+      </div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>Checklist Lab 2 · Usuarios y Contactos</span><button class="copy-sol" type="button">Copiar</button></div>
+        <pre>1. Ajustes → Administrar Usuarios → Crear:
+   - Crea "Alumno1" (alumno1@ejemplo.com) con rol Ventas = Usuario y sin permisos de Administración.
+   - Crea "Alumno2" (alumno2@ejemplo.com) con permisos de Ventas = Administrador.
+2. Sal al panel principal y abre la app "Contactos":
+   - Comprueba que Alumno1 y Alumno2 ya existen como fichas de contacto (res.partner).
+3. Crea un contacto nuevo "Cliente Prueba S.L." directamente en Contactos:
+   - Vuelve a Ajustes → Usuarios y comprueba que NO aparece como usuario (no consume licencia).</pre>
+      </div>
+    </article>
+
+    <article class="ex-card" data-ex="e20" data-lvl="5">
+      <div class="ex-top"><span class="ex-badge">E20 · LAB EXPORT / IMPORT XLSX + EXTERNAL ID + TEST</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Exporta tus contactos con External ID, modifícalos en Excel, valida con TEST y reimporta sin duplicar</h3>
+      <p class="ex-prompt">Completa el flujo profesional de migración de datos de las diapositivas 18–24 evitando el error clásico de duplicados.</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER PASOS DEL LAB</button>
+        <button class="btn primary mark-lab" type="button">MARCAR HECHO (+120 XP)</button>
+      </div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>Checklist Lab 3 · Importación Segura con External ID</span><button class="copy-sol" type="button">Copiar</button></div>
+        <pre>1. En Contactos (vista lista), selecciona 3 contactos → Acciones (⚙) → Exportar.
+2. ACTIVA la casilla "Quiero actualizar datos (exportación compatible con importación)" → Exportar .xlsx.
+3. Abre el Excel: verás la columna "External ID" (id).
+   - Modifica el teléfono de un contacto existente (conservando su External ID).
+   - Añade 2 filas nuevas al final (dejando External ID vacío o inventando uno único como ext_cli_01).
+4. En Odoo → Favoritos / ⚙ → Importar registros → sube el .xlsx:
+   - Pulsa primero "TEST" y verifica el mensaje verde "¡Todo parece correcto!".
+   - Pulsa "IMPORTAR" y comprueba que el contacto editado se ACTUALIZÓ sin duplicarse y se crearon los 2 nuevos.</pre>
+      </div>
+    </article>
+  </main>
+
+  <script>
+    (() => {
+      const STORE = 'dam2_sge_ra1_ex_v1';
+      const load = () => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch { return {}; } };
+      const save = (s) => { try { localStorage.setItem(STORE, JSON.stringify(s)); } catch {} };
+      const done = load();
+      const cards = Array.from(document.querySelectorAll('.ex-card[data-ex]'));
+      const xpByLvl = { 1: 50, 2: 60, 3: 70, 4: 100, 5: 120 };
+
+      function sync() {
+        let n = 0, xp = 0;
+        cards.forEach(c => {
+          const ok = Boolean(done[c.dataset.ex]);
+          const st = c.querySelector('.ex-status');
+          if (st) { st.textContent = ok ? '✓ RESUELTO' : 'PENDIENTE'; st.classList.toggle('ok', ok); }
+          if (ok) { n++; xp += xpByLvl[Number(c.dataset.lvl)] || 50; }
+        });
+        document.getElementById('stat-done').textContent = `${n} / ${cards.length} RESUELTOS`;
+        document.getElementById('stat-xp').textContent = `${xp} XP`;
+        document.getElementById('prog-fill').style.width = Math.round((n / cards.length) * 100) + '%';
+      }
+      function markDone(card) { done[card.dataset.ex] = true; save(done); sync(); }
+
+      const fBtns = Array.from(document.querySelectorAll('.filter-btn'));
+      const banners = Array.from(document.querySelectorAll('.level-banner'));
+      fBtns.forEach(b => b.addEventListener('click', () => {
+        const lvl = b.dataset.lvl;
+        fBtns.forEach(x => x.classList.toggle('active', x === b));
+        cards.forEach(c => c.classList.toggle('hidden', lvl !== 'all' && c.dataset.lvl !== lvl));
+        banners.forEach(bn => { bn.style.display = (lvl === 'all' || bn.dataset.banner === lvl) ? '' : 'none'; });
+      }));
+
+      document.querySelectorAll('.bug-code').forEach(box => {
+        const card = box.closest('.ex-card'), fb = card.querySelector('.fb');
+        const target = box.dataset.bug;
+        const lines = Array.from(box.querySelectorAll('.bug-line'));
+        lines.forEach(ln => ln.addEventListener('click', () => {
+          lines.forEach(l => l.classList.remove('ok', 'bad'));
+          const ok = ln.dataset.i === target;
+          ln.classList.add(ok ? 'ok' : 'bad');
+          fb.textContent = (ok ? '✓ ' + box.dataset.ok : '✗ ' + box.dataset.bad);
+          fb.classList.add('show');
+          if (ok) markDone(card);
+        }));
+      });
+
+      document.querySelectorAll('.check-fill').forEach(btn => btn.addEventListener('click', () => {
+        const card = btn.closest('.ex-card'), fb = card.querySelector('.fb');
+        const inputs = Array.from(card.querySelectorAll('.fill-in'));
+        let okAll = true;
+        inputs.forEach(inp => {
+          const good = inp.value.trim().toLowerCase() === inp.dataset.ans.toLowerCase();
+          inp.style.borderColor = good ? '#c6ff00' : '#ff4500';
+          if (!good) okAll = false;
+        });
+        fb.textContent = okAll ? '✓ ' + fb.dataset.ok : '✗ Algún hueco no coincide (revisa ortografía exacta).';
+        fb.classList.add('show');
+        if (okAll) markDone(card);
+      }));
+
+      document.querySelectorAll('.opts').forEach(box => {
+        const card = box.closest('.ex-card'), fb = card.querySelector('.fb');
+        const ans = Number(box.dataset.ans);
+        const btns = Array.from(box.querySelectorAll('.opt-btn'));
+        btns.forEach(btn => btn.addEventListener('click', () => {
+          if (box.dataset.locked) return;
+          box.dataset.locked = '1';
+          const i = Number(btn.dataset.i), ok = i === ans;
+          btns.forEach((b, idx) => { b.disabled = true; if (idx === ans) b.classList.add('ok'); else if (idx === i) b.classList.add('bad'); });
+          fb.textContent = (ok ? '✓ CORRECTO: ' : '✗ OJO: ') + box.dataset.ok;
+          fb.classList.add('show');
+          if (ok) markDone(card);
+        }));
+      });
+
+      document.querySelectorAll('.toggle-sol').forEach(btn => btn.addEventListener('click', () => {
+        const sol = btn.closest('.ex-card').querySelector('.sol-box');
+        sol.classList.toggle('open');
+        btn.textContent = sol.classList.contains('open') ? 'OCULTAR SOLUCIÓN' : 'VER SOLUCIÓN / PLANTILLA';
+      }));
+      document.querySelectorAll('.mark-lab').forEach(btn => btn.addEventListener('click', () => markDone(btn.closest('.ex-card'))));
+      document.querySelectorAll('.copy-sol').forEach(btn => btn.addEventListener('click', () => {
+        const pre = btn.closest('.sol-box').querySelector('pre');
+        if (pre && navigator.clipboard) navigator.clipboard.writeText(pre.textContent).catch(() => {});
+        const old = btn.textContent; btn.textContent = '¡Copiado!';
+        setTimeout(() => { btn.textContent = old; }, 1200);
+      }));
+
+      sync();
+    })();
+  </script>
+</body>
+</html>

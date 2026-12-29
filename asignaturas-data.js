@@ -442,6 +442,78 @@ window.DAM2_ASIGNATURAS = {
     badgeBg: '#2dd4bf',
     badgeInk: '#111111',
     description: 'Implantación, configuración y desarrollo de módulos en sistemas ERP/CRM empresariales (Odoo): flujos de almacén, ventas, facturación, informes y defensa práctica.',
-    ras: []
+    ras: [
+      {
+        id: 'RA-1',
+        title: 'Identificación de Sistemas ERP y CRM + Presentación e Instalación de Odoo 18/19',
+        summary: 'Unificación de las 43 diapositivas (UD1 + Odoo UT1) y la Actividad de Investigación ERP/CRM, actualizada contra fuentes oficiales (Odoo 18/19, SAP S/4HANA vs ECC, Dynamics 365, Sage 200, Salesforce/HubSpot/Zoho y Veri*Factu).',
+        topics: [
+          {
+            id: 'sge-ra1-t1',
+            tag: 'TEMA 01 · EMPRESA Y SISTEMAS',
+            title: 'Gestión Empresarial, Finanzas y los 7 Sistemas (TPS → BSC)',
+            summary: '6 áreas funcionales, Misión/Visión/Valores, 6 herramientas contables (Fondo de Maniobra, PyG vs Tesorería, Balance), clasificación TPS/BPM/MIS/ERP/DSS/EIS/BSC y calculadora interactiva de liquidez.',
+            keywords: ['TPS → BSC', 'Fondo Maniobra', 'PyG vs Tesorería', 'OLAP / KPI'],
+            href: './temas/sge/ra1-guia.html?view=m1'
+          },
+          {
+            id: 'sge-ra1-t2',
+            tag: 'TEMA 02 · ERPs Y NORMATIVA',
+            title: 'Los 5 ERPs del Mercado, Precios y Reglamento Veri*Factu',
+            summary: 'SAP S/4HANA (solo SAP HANA!), Dynamics 365 (Business Central vs F&SCM), Odoo, Sage 200 e Infor CloudSuite; Ley Antifraude/Veri*Factu/Crea y Crece y recomendador interactivo de ERP.',
+            keywords: ['SAP S/4HANA', 'Dynamics 365', 'Sage 200', 'Veri*Factu'],
+            href: './temas/sge/ra1-guia.html?view=m2'
+          },
+          {
+            id: 'sge-ra1-t3',
+            tag: 'TEMA 03 · CRM vs ERP',
+            title: 'Los 5 CRMs con IA y Diagrama Venn ERP ∩ CRM',
+            summary: 'Salesforce (Einstein/Agentforce), HubSpot (Breeze), Zoho (Zia), Dynamics 365 Sales (Copilot), Odoo CRM integrado e inspector interactivo del diagrama Venn ERP vs CRM.',
+            keywords: ['Salesforce', 'HubSpot', 'Zoho CRM', 'Venn ERP ∩ CRM'],
+            href: './temas/sge/ra1-guia.html?view=m3'
+          },
+          {
+            id: 'sge-ra1-t4',
+            tag: 'TEMA 04 · SGBD Y AUDITORÍA',
+            title: 'SGBD Compatibles, Verificación, Backups 3-2-1 y RGPD',
+            summary: 'Mapa de motores (PostgreSQL, SAP HANA, SQL Server, Dataverse), requisitos HW/SO/integraciones, checklist de puesta en marcha, RBAC, backups 3-2-1 INCIBE, AEPD 72 h y auditor interactivo.',
+            keywords: ['PostgreSQL', 'Backups 3-2-1', 'RBAC', 'RGPD 72 h'],
+            href: './temas/sge/ra1-guia.html?view=m4'
+          },
+          {
+            id: 'sge-ra1-t5',
+            tag: 'TEMA 05 · ODOO 18/19',
+            title: 'Odoo: Stack Python/Owl/PostgreSQL, Ediciones y Precios',
+            summary: 'Regla de las 3 versiones, Community (LGPL v3) vs Enterprise, 3 hostings (Online, Odoo.sh, On-Premise), One App Free/Standard/Custom, programa edu- 24 meses y calculadora de licencias.',
+            keywords: ['Odoo 18/19', 'Community vs Ent', 'Odoo.sh', 'edu- 24 meses'],
+            href: './temas/sge/ra1-guia.html?view=m5'
+          },
+          {
+            id: 'sge-ra1-t6',
+            tag: 'TEMA 06 · ODOO PRÁCTICO',
+            title: 'Alta (2 h), My Databases, res.users vs res.partner e Import CSV',
+            summary: 'Activación por correo, gestión multi-BD, herencia _inherits (Usuarios Internos vs Portal y Contactos), External IDs para actualizar sin duplicar, simulador Botón TEST y flashcards.',
+            keywords: ['My Databases', 'res.users/partner', 'External ID', 'Botón TEST'],
+            href: './temas/sge/ra1-guia.html?view=m6'
+          },
+          {
+            id: 'sge-ra1-t7',
+            tag: 'TEMA 07 · REPASO GLOBAL',
+            title: 'Top 12 Trampas de SGE RA-1 + Examen Global (20 Q)',
+            summary: 'Las 12 correcciones y trampas clásicas de examen en ERP/CRM/Odoo y simulacro interactivo de 20 preguntas mezclables con explicación inmediata.',
+            keywords: ['Top 12 Trampas', 'Odoo 18/19', 'Examen 20 Q'],
+            href: './temas/sge/ra1-guia.html?view=m7'
+          },
+          {
+            id: 'sge-ra1-t8',
+            tag: 'TEMA 08 · PRÁCTICA + INFORME',
+            title: '20 Ejercicios Progresivos + Plantilla Actividad ERP/CRM',
+            summary: '5 niveles: caza el error, completa fórmulas/modelos, decisiones de hosting y mercado, plantilla guiada para la Actividad de Investigación PDF y 3 labs reales en Odoo Online.',
+            keywords: ['20 Ejercicios', 'Actividad PDF', 'Labs Odoo'],
+            href: './temas/sge/ra1-ejercicios.html'
+          }
+        ]
+      }
+    ]
   }
 };
