@@ -105,6 +105,7 @@
     @keyframes blinkDot { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
     @keyframes packetFly { 0% { transform: translateX(0); opacity: 1; } 90% { transform: translateX(155px); opacity: 1; } 100% { transform: translateX(155px); opacity: 0; } }
     @keyframes popFlash { 0% { transform: scale(1); } 45% { transform: scale(1.07); } 100% { transform: scale(1); } }
+    @keyframes popFloat { 0% { transform: translate(-50%, -40%) scale(0.85); opacity: 1; } 100% { transform: translate(-50%, -135%) scale(1); opacity: 0; } }
     @keyframes targetIn { 0% { transform: translate(-50%, -50%) scale(0.35); opacity: 0; } 100% { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
     @keyframes rippleOut { 0% { transform: translate(-50%, -50%) scale(0.6); opacity: 0.9; } 100% { transform: translate(-50%, -50%) scale(1.9); opacity: 0; } }
     @keyframes wordDrop { 0% { opacity: 0; transform: translateY(-22px) rotate(-4deg) scale(0.92); } 100% { opacity: 1; transform: translateY(0) rotate(var(--rot, 0deg)) scale(1); } }
@@ -673,6 +674,14 @@
       transform: translate(-50%, -50%) rotate(45deg);
       animation: rippleOut 280ms ease forwards;
     }
+    .aim-pop {
+      position: absolute; pointer-events: none; z-index: 4;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.76rem; font-weight: 800;
+      color: var(--accent); text-shadow: 2px 2px 0 #000000;
+      animation: popFloat 420ms ease-out forwards;
+    }
+    .aim-pop.bonus { color: #ffd60a; font-size: 0.84rem; }
+    .aim-pop.miss { color: #ff4d1c; }
 
     /* Aim Lab End-Game Save Bar & Top 10 Global Scoreboard */
     .aim-save-bar {
@@ -1417,9 +1426,9 @@ public class Maraton {
           </div>
 
           <div class="aim-hud">
-            <div class="aim-stat"><span>PUNTOS</span><strong id="aim-score">0</strong></div>
+            <div class="aim-stat"><span>PUNTOS · <em id="aim-streak" style="font-style:normal;color:var(--accent);">×1.00</em></span><strong id="aim-score">0</strong></div>
             <div class="aim-stat"><span>PRECISIÓN</span><strong id="aim-acc">100%</strong></div>
-            <div class="aim-stat"><span>REACCIÓN MEDIA</span><strong id="aim-ms">— ms</strong></div>
+            <div class="aim-stat"><span>REACCIÓN (TTK)</span><strong id="aim-ms">— ms</strong></div>
             <div class="aim-stat"><span>TIEMPO</span><strong id="aim-time">30.0s</strong></div>
             <div class="aim-stat"><span>RÉCORD</span><strong id="aim-best">0</strong></div>
           </div>
@@ -1427,7 +1436,7 @@ public class Maraton {
           <div class="aim-arena" id="aim-arena">
             <div class="aim-overlay" id="aim-overlay">
               <h3 id="aim-ov-title">LISTO PARA ENTRENAR AIM</h3>
-              <p id="aim-ov-desc">Haz clic en los objetivos luminosos lo más rápido posible sin fallar. Los objetivos rojos valen <strong>x2 puntos</strong>. Elige modo arriba y pulsa iniciar.</p>
+              <p id="aim-ov-desc">Puntuación real por <strong>velocidad + racha (hasta ×1.36) + precisión</strong>. Los objetivos rojos suman <strong>+50% base</strong>; fallar resta <strong>-45</strong> y rompe la racha. Elige modo y pulsa iniciar.</p>
               <form class="aim-save-bar" id="aim-save-form">
                 <input class="aim-nick" id="aim-nick" type="text" maxlength="16" placeholder="Tu nickname..." required />
                 <button class="btn-brutal" id="aim-save-btn" style="padding:0.56rem 0.95rem;" type="submit">GUARDAR TOP 10</button>
@@ -2044,11 +2053,12 @@ public class Maraton {
       syncAimBestUI();
 
       const aimCfg = {
-        gridshot:  { dur: 30, count: 3, size: 54, label: 'GRIDSHOT', col: 'aim_gridshot' },
-        precision: { dur: 20, count: 2, size: 32, label: 'PRECISIÓN', col: 'aim_precision' },
-        flick:     { dur: 25, count: 1, size: 42, label: 'FLICK', col: 'aim_flick' }
+        gridshot:  { dur: 30, count: 3, size: 54, label: 'GRIDSHOT', col: 'aim_gridshot', ranks: [2500, 5000, 8000] },
+        precision: { dur: 20, count: 2, size: 32, label: 'PRECISIÓN', col: 'aim_precision', ranks: [1500, 3000, 4800] },
+        flick:     { dur: 25, count: 1, size: 42, label: 'FLICK', col: 'aim_flick', ranks: [1800, 3600, 5600] }
       };
-      let aimMode = 'gridshot', aimRunning = false, aimScore = 0, aimHits = 0, aimClicks = 0, aimRts = [], aimEnd = 0, aimRaf = null;
+      let aimMode = 'gridshot', aimRunning = false, aimScore = 0, aimRawScore = 0, aimHits = 0, aimClicks = 0;
+      let aimRts = [], aimStreak = 0, aimMaxStreak = 0, aimLastHitAt = 0, aimEnd = 0, aimRaf = null;
       let lastRound = null;
       const arena = document.getElementById('aim-arena');
       const overlay = document.getElementById('aim-overlay');
@@ -2288,12 +2298,44 @@ public class Maraton {
         saveMsg.textContent = '¡Reto copiado! Pégalo en el grupo de WhatsApp de clase.';
       });
 
-      function spawnTarget() {
+      function calcLiveAimScore() {
+        const accRatio = aimClicks ? (aimHits / aimClicks) : 1;
+        return Math.min(15000, Math.max(0, Math.round(aimRawScore * (0.55 + 0.45 * accRatio))));
+      }
+
+      function showAimPop(x, y, text, cls) {
+        const pop = document.createElement('div');
+        pop.className = 'aim-pop' + (cls ? ' ' + cls : '');
+        pop.style.left = x + 'px';
+        pop.style.top = y + 'px';
+        pop.textContent = text;
+        arena.appendChild(pop);
+        setTimeout(() => pop.remove(), 430);
+      }
+
+      function spawnTarget(avoidPos) {
         const cfg = aimCfg[aimMode];
         const rect = arena.getBoundingClientRect();
-        const pad = cfg.size + 14;
-        const x = pad + Math.random() * Math.max(40, rect.width - pad * 2);
-        const y = pad + Math.random() * Math.max(40, rect.height - pad * 2);
+        const pad = Math.round(cfg.size * 0.65) + 12;
+        const maxX = Math.max(40, rect.width - pad * 2);
+        const maxY = Math.max(40, rect.height - pad * 2);
+        const existing = Array.from(arena.querySelectorAll('.aim-target')).map(el => ({
+          x: Number(el.dataset.x || 0),
+          y: Number(el.dataset.y || 0)
+        }));
+        const minTargetDist = cfg.size * 1.45;
+        const minAvoidDist = cfg.size * 1.25;
+
+        let x = pad + Math.random() * maxX;
+        let y = pad + Math.random() * maxY;
+        for (let tries = 0; tries < 24; tries++) {
+          const cx = pad + Math.random() * maxX;
+          const cy = pad + Math.random() * maxY;
+          const clashExisting = existing.some(p => Math.hypot(cx - p.x, cy - p.y) < minTargetDist);
+          const clashAvoid = avoidPos && Math.hypot(cx - avoidPos.x, cy - avoidPos.y) < minAvoidDist;
+          if (!clashExisting && !clashAvoid) { x = cx; y = cy; break; }
+        }
+
         const btn = document.createElement('button');
         const isBonus = Math.random() < 0.16;
         btn.type = 'button';
@@ -2302,21 +2344,45 @@ public class Maraton {
         btn.style.height = cfg.size + 'px';
         btn.style.left = x + 'px';
         btn.style.top = y + 'px';
+        btn.dataset.x = String(x);
+        btn.dataset.y = String(y);
         btn.dataset.born = String(performance.now());
+        requestAnimationFrame(() => {
+          if (!btn.dataset.hit) btn.dataset.born = String(performance.now());
+        });
         btn.setAttribute('aria-label', 'Objetivo Aim Lab');
         btn.addEventListener('pointerdown', (e) => {
           e.stopPropagation();
-          if (!aimRunning) return;
-          aimClicks++; aimHits++;
-          const rt = Math.round(performance.now() - Number(btn.dataset.born));
+          if (!aimRunning || btn.dataset.hit) return;
+          btn.dataset.hit = '1';
+          const hitNow = performance.now();
+          aimClicks++; aimHits++; aimStreak++;
+          if (aimStreak > aimMaxStreak) aimMaxStreak = aimStreak;
+
+          // FLICK (1 objetivo): reacción real desde que el objetivo se pinta en pantalla.
+          // GRIDSHOT / PRECISIÓN (múltiples objetivos): TTK real entre aciertos consecutivos.
+          const rawRt = cfg.count === 1
+            ? (hitNow - Number(btn.dataset.born))
+            : (hitNow - aimLastHitAt);
+          const rt = Math.max(40, Math.min(4000, Math.round(rawRt)));
+          aimLastHitAt = hitNow;
           aimRts.push(rt);
-          aimScore += isBonus ? 200 : 100;
+
+          // Fórmula de puntaje: base + bonus por velocidad (hasta +35) × racha (hasta ×1.36)
+          const base = isBonus ? 90 : 60;
+          const speedBonus = Math.round(Math.max(0, Math.min(35, (650 - rt) / 13)));
+          const streakMult = 1 + Math.min(aimStreak - 1, 12) * 0.03;
+          const hitPts = Math.round((base + speedBonus) * streakMult);
+          aimRawScore += hitPts;
+          aimScore = calcLiveAimScore();
+
           const rip = document.createElement('div');
           rip.className = 'aim-ripple'; rip.style.left = x + 'px'; rip.style.top = y + 'px';
           arena.appendChild(rip); setTimeout(() => rip.remove(), 300);
+          showAimPop(x, y, `+${hitPts}`, isBonus ? 'bonus' : '');
           btn.remove();
           updateAimHud();
-          spawnTarget();
+          spawnTarget({ x, y });
         });
         arena.appendChild(btn);
       }
@@ -2324,16 +2390,26 @@ public class Maraton {
       arena.addEventListener('pointerdown', (e) => {
         if (!aimRunning || e.target !== arena) return;
         aimClicks++;
-        aimScore = Math.max(0, aimScore - 25);
+        aimStreak = 0;
+        aimRawScore = Math.max(0, aimRawScore - 45);
+        aimScore = calcLiveAimScore();
         const rect = arena.getBoundingClientRect();
+        const mx = e.clientX - rect.left;
+        const my = e.clientY - rect.top;
         const m = document.createElement('div');
-        m.className = 'aim-miss'; m.style.left = (e.clientX - rect.left) + 'px'; m.style.top = (e.clientY - rect.top) + 'px';
+        m.className = 'aim-miss'; m.style.left = mx + 'px'; m.style.top = my + 'px';
         arena.appendChild(m); setTimeout(() => m.remove(), 300);
+        showAimPop(mx, my, '-45', 'miss');
         updateAimHud();
       });
 
       function updateAimHud() {
         document.getElementById('aim-score').textContent = aimScore;
+        const streakEl = document.getElementById('aim-streak');
+        if (streakEl) {
+          const mult = 1 + Math.min(Math.max(0, aimStreak - 1), 12) * 0.03;
+          streakEl.textContent = aimStreak >= 2 ? `×${mult.toFixed(2)} (${aimStreak})` : '×1.00';
+        }
         const acc = aimClicks ? Math.round((aimHits / aimClicks) * 100) : 100;
         document.getElementById('aim-acc').textContent = acc + '%';
         const avg = aimRts.length ? Math.round(aimRts.reduce((a, b) => a + b, 0) / aimRts.length) : 0;
@@ -2346,14 +2422,16 @@ public class Maraton {
         cancelAnimationFrame(aimRaf);
         clearTargets();
         const cfg = aimCfg[aimMode];
-        aimRunning = true; aimScore = 0; aimHits = 0; aimClicks = 0; aimRts = []; lastRound = null;
-        aimEnd = performance.now() + cfg.dur * 1000;
+        const startNow = performance.now();
+        aimRunning = true; aimScore = 0; aimRawScore = 0; aimHits = 0; aimClicks = 0;
+        aimRts = []; aimStreak = 0; aimMaxStreak = 0; aimLastHitAt = startNow; lastRound = null;
+        aimEnd = startNow + cfg.dur * 1000;
         saveForm.classList.remove('show');
         saveMsg.textContent = '';
         saveBtn.disabled = false;
         overlay.classList.add('hide');
         updateAimHud();
-        for (let i = 0; i < cfg.count; i++) spawnTarget();
+        for (let i = 0; i < cfg.count; i++) spawnTarget(null);
 
         function tick(now) {
           const left = Math.max(0, (aimEnd - now) / 1000);
@@ -2362,9 +2440,12 @@ public class Maraton {
             aimRaf = requestAnimationFrame(tick);
           } else {
             aimRunning = false; clearTargets();
+            aimScore = calcLiveAimScore();
             const acc = aimClicks ? Math.round((aimHits / aimClicks) * 100) : 0;
             const avg = aimRts.length ? Math.round(aimRts.reduce((a, b) => a + b, 0) / aimRts.length) : 0;
-            const rank = aimScore >= 3800 ? 'RADIANT DEV' : aimScore >= 2400 ? 'DIAMANTE' : aimScore >= 1300 ? 'PLATINO' : 'BRONCE';
+            const bestShot = aimRts.length ? Math.min(...aimRts) : 0;
+            const [rPlat, rDiam, rRad] = cfg.ranks;
+            const rank = aimScore >= rRad ? 'RADIANT DEV' : aimScore >= rDiam ? 'DIAMANTE' : aimScore >= rPlat ? 'PLATINO' : 'BRONCE';
             if (aimScore > aimBest) {
               aimBest = aimScore;
               try { localStorage.setItem(LS_AIM, String(aimBest)); } catch {}
@@ -2375,7 +2456,7 @@ public class Maraton {
             saveBtn.disabled = false;
             saveMsg.textContent = aimScore >= 100 ? 'Pon tu nickname y guárdalo en el ranking de clase:' : 'Saca al menos 100 pts para guardar tu marca.';
             document.getElementById('aim-ov-title').textContent = `${aimScore} PTS · RANGO ${rank}`;
-            document.getElementById('aim-ov-desc').innerHTML = `Aciertos: <strong>${aimHits}</strong> · Precisión: <strong>${acc}%</strong> · Reacción media: <strong>${avg || '—'} ms</strong>.`;
+            document.getElementById('aim-ov-desc').innerHTML = `Aciertos: <strong>${aimHits}</strong> · Precisión: <strong>${acc}%</strong> · Reacción: <strong>${avg || '—'} ms</strong> (mejor: <strong>${bestShot || '—'} ms</strong>) · Racha máx: <strong>${aimMaxStreak}</strong>.`;
             document.getElementById('aim-go-ov').textContent = '▶ JUGAR OTRA VEZ';
             overlay.classList.remove('hide');
           }
