@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#c6ff00" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=2" />
+  <title>Asignatura · Cuaderno DAM2</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <script src="./asignaturas-data.js"></script>
+  <style>
+    :root {
+      --bg: #f3efe4;
+      --dot: rgba(17, 17, 17, 0.11);
+      --surface: #ffffff;
+      --surface-alt: #fbf9f3;
+      --ink: #111111;
+      --ink-muted: #3a3a40;
+      --border: #111111;
+      --accent: #c6ff00;
+      --accent-ink: #111111;
+      --accent-2: #ff4d1c;
+      --accent-2-ink: #ffffff;
+      --accent-3: #ffd60a;
+      --accent-4: #a78bfa;
+      --accent-5: #2dd4bf;
+      --dark-band: #111111;
+      --dark-card: #1b1b1f;
+      --shadow-sm: 4px 4px 0 var(--border);
+      --shadow-md: 7px 7px 0 var(--border);
+      --shadow-lg: 10px 10px 0 var(--border);
+    }
+
+    body[data-theme="editorial"] {
+      --bg: #f8f5ee;
+      --dot: rgba(17, 17, 17, 0.09);
+      --surface: #ffffff;
+      --surface-alt: #fffdf8;
+      --ink: #111111;
+      --ink-muted: #3f3f46;
+      --border: #111111;
+      --accent: #f5c518;
+      --accent-ink: #111111;
+      --accent-2: #e63b2e;
+      --accent-2-ink: #ffffff;
+      --accent-3: #10b981;
+      --accent-4: #fb923c;
+      --accent-5: #f472b6;
+      --dark-band: #161412;
+      --dark-card: #221f1c;
+    }
+
+    body[data-theme="dark"] {
+      --bg: #111113;
+      --dot: rgba(255, 255, 255, 0.09);
+      --surface: #1b1b1f;
+      --surface-alt: #222228;
+      --ink: #f7f7f7;
+      --ink-muted: #c4c4cc;
+      --border: #ffffff;
+      --accent: #d4ff00;
+      --accent-ink: #111111;
+      --accent-2: #ff5e5b;
+      --accent-2-ink: #111111;
+      --accent-3: #ffd60a;
+      --accent-4: #c084fc;
+      --accent-5: #2dd4bf;
+      --dark-band: #08080a;
+      --dark-card: #16161a;
+      --shadow-sm: 4px 4px 0 #d4ff00;
+      --shadow-md: 7px 7px 0 #d4ff00;
+      --shadow-lg: 10px 10px 0 #ff5e5b;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; scrollbar-width: none; -ms-overflow-style: none; }
+    *::-webkit-scrollbar { display: none; width: 0; height: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg);
+      background-image: radial-gradient(var(--dot) 1.35px, transparent 1.35px);
+      background-size: 20px 20px;
+      color: var(--ink);
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+      line-height: 1.5;
+      overflow-x: clip;
+      display: flex;
+      flex-direction: column;
+    }
+    button, input { font-family: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, a:focus-visible, input:focus-visible {
+      outline: 3px solid var(--accent-2); outline-offset: 2px;
+    }
+
+    .container { max-width: 1180px; margin: 0 auto; padding: 0 1.4rem; width: 100%; }
+
+    /* TOP NAVBAR */
+    .nav-wrap {
+      position: sticky; top: 0; z-index: 100;
+      border-bottom: 3px solid var(--border);
+      background: var(--surface);
+    }
+    .nav-in {
+      max-width: 1180px; margin: 0 auto; padding: 0.78rem 1.4rem;
+      display: flex; align-items: center; justify-content: space-between; gap: 0.85rem; flex-wrap: wrap;
+    }
+    .nav-left { display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap; }
+    .back-btn {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      background: var(--accent); color: var(--accent-ink);
+      border: 2.5px solid var(--border); box-shadow: 3px 3px 0 var(--border);
+      padding: 0.36rem 0.72rem; font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 800;
+      text-decoration: none; transition: transform 90ms ease;
+    }
+    .back-btn:hover { background: var(--accent-2); color: var(--accent-2-ink); transform: translate(-1px, -1px); }
+
+    .sub-switcher { display: flex; align-items: center; gap: 0.38rem; flex-wrap: wrap; }
+    .sw-pill {
+      background: var(--surface-alt); color: var(--ink);
+      border: 2.5px solid var(--border); box-shadow: 3px 3px 0 var(--border);
+      padding: 0.32rem 0.62rem; font-family: 'Space Mono', monospace; font-size: 0.69rem; font-weight: 700;
+      text-decoration: none; transition: transform 90ms ease, background 110ms ease;
+    }
+    .sw-pill:hover { background: var(--accent); color: var(--accent-ink); transform: translate(-1px, -1px); }
+    .sw-pill.active { background: var(--ink); color: var(--accent); }
+
+    .theme-switch { display: flex; align-items: center; gap: 0.25rem; background: var(--bg); border: 2.5px solid var(--border); padding: 0.16rem; }
+    .th-btn {
+      border: 2px solid transparent; background: transparent; color: var(--ink);
+      padding: 0.22rem 0.46rem; font-family: 'Space Mono', monospace; font-size: 0.64rem; font-weight: 700;
+    }
+    .th-btn.active { background: var(--ink); color: var(--bg); border-color: var(--border); }
+
+    /* SUBJECT HERO */
+    .sub-hero {
+      padding: 2.4rem 0 2rem;
+      border-bottom: 3px solid var(--border);
+      background: var(--dark-band);
+      color: #ffffff;
+    }
+    .hero-grid {
+      display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 1.6rem; align-items: center;
+    }
+    @media (max-width: 860px) { .hero-grid { grid-template-columns: 1fr; } }
+
+    .sub-kicker {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      padding: 0.25rem 0.72rem; border: 2.5px solid #ffffff;
+      box-shadow: 4px 4px 0 var(--accent-2);
+      font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 800;
+      margin-bottom: 0.85rem;
+    }
+    .sub-hero h1 {
+      font-family: 'Archivo Black', 'Syne', sans-serif;
+      font-size: clamp(2.1rem, 5vw, 3.6rem);
+      line-height: 1.02; letter-spacing: -0.03em; text-transform: uppercase;
+      margin: 0 0 0.75rem;
+    }
+    .sub-hero-desc {
+      margin: 0 0 1rem; max-width: 62ch; color: #d4d4d8; font-size: 0.98rem;
+    }
+    .sub-tagline {
+      display: inline-block; font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; font-weight: 700;
+      color: var(--accent); border: 2px dashed #52525b; padding: 0.28rem 0.65rem;
+    }
+
+    .hero-prog-card {
+      background: var(--dark-card); border: 3px solid #ffffff; box-shadow: 8px 8px 0 var(--accent);
+      padding: 1.25rem; display: flex; flex-direction: column; gap: 0.85rem;
+    }
+    .prog-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.55rem; }
+    .p-stat {
+      background: #0d0d11; border: 2px solid #52525b; padding: 0.55rem 0.45rem; text-align: center;
+    }
+    .p-stat strong { display: block; font-family: 'Archivo Black', sans-serif; font-size: 1.45rem; color: var(--accent); line-height: 1.05; }
+    .p-stat span { font-family: 'Space Mono', monospace; font-size: 0.62rem; font-weight: 700; color: #d4d4d8; }
+    .prog-bar-wrap { height: 18px; border: 2.5px solid #ffffff; background: #0d0d11; overflow: hidden; }
+    .prog-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent-2), var(--accent)); transition: width 240ms ease; }
+    .prog-note { font-family: 'Space Mono', monospace; font-size: 0.68rem; color: #a1a1aa; display: flex; justify-content: space-between; gap: 0.5rem; }
+
+    /* FILTER & SEARCH TOOLBAR */
+    .ra-toolbar-wrap { padding: 1.5rem 0 0.5rem; }
+    .ra-toolbar {
+      background: var(--surface); border: 3px solid var(--border); box-shadow: var(--shadow-sm);
+      padding: 0.85rem 1rem; display: flex; justify-content: space-between; align-items: center; gap: 0.85rem; flex-wrap: wrap;
+    }
+    .ra-pills { display: flex; gap: 0.4rem; flex-wrap: wrap; align-items: center; }
+    .ra-fbtn {
+      background: var(--bg); color: var(--ink); border: 2.5px solid var(--border);
+      padding: 0.36rem 0.72rem; font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 700;
+      transition: transform 90ms ease, background 110ms ease;
+    }
+    .ra-fbtn:hover { background: var(--accent); color: var(--accent-ink); transform: translate(-1px, -1px); }
+    .ra-fbtn.active { background: var(--ink); color: var(--accent); }
+
+    .ra-search {
+      flex: 0 1 290px; min-width: 210px;
+      background: var(--bg); color: var(--ink); border: 2.5px solid var(--border);
+      padding: 0.42rem 0.72rem; font-family: 'Space Mono', monospace; font-size: 0.76rem; font-weight: 700;
+    }
+    @media (max-width: 640px) { .ra-search { width: 100%; flex: 1 1 100%; font-size: 16px; } }
+
+    /* RA SECTIONS & TOPIC CARDS */
+    main { flex: 1; padding: 1.2rem 0 3.5rem; }
+    .ra-list { display: flex; flex-direction: column; gap: 2rem; }
+
+    .ra-block {
+      background: var(--surface); border: 3px solid var(--border); box-shadow: var(--shadow-lg);
+      padding: 1.5rem;
+    }
+    .ra-head {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap;
+      padding-bottom: 1rem; margin-bottom: 1.25rem; border-bottom: 3px solid var(--border);
+    }
+    .ra-badge-row { display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap; margin-bottom: 0.4rem; }
+    .ra-id {
+      background: var(--accent); color: var(--accent-ink);
+      border: 2.5px solid var(--border); box-shadow: 3px 3px 0 var(--border);
+      padding: 0.22rem 0.7rem; font-family: 'Archivo Black', sans-serif; font-size: 0.92rem; letter-spacing: 0.02em;
+    }
+    .ra-count {
+      font-family: 'Space Mono', monospace; font-size: 0.7rem; font-weight: 700;
+      padding: 0.2rem 0.55rem; border: 2px solid var(--border); background: var(--bg);
+    }
+    .ra-head h2 {
+      font-family: 'Archivo Black', 'Syne', sans-serif; font-size: clamp(1.25rem, 2.4vw, 1.75rem);
+      margin: 0 0 0.3rem; line-height: 1.1; text-transform: uppercase;
+    }
+    .ra-summary { margin: 0; color: var(--ink-muted); font-size: 0.9rem; max-width: 72ch; }
+
+    .topics-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem;
+    }
+    @media (max-width: 780px) { .topics-grid { grid-template-columns: 1fr; } }
+
+    .topic-card {
+      background: var(--surface-alt); border: 3px solid var(--border); box-shadow: 5px 5px 0 var(--border);
+      padding: 1.2rem; display: flex; flex-direction: column; justify-content: space-between; gap: 0.9rem;
+      transition: transform 110ms ease, box-shadow 110ms ease;
+    }
+    .topic-card:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--border); }
+    .topic-card.done { border-color: var(--border); background: var(--bg); }
+    .topic-card.done .tc-title { text-decoration: line-through; opacity: 0.72; }
+
+    .tc-top { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+    .tc-tag {
+      font-family: 'Space Mono', monospace; font-size: 0.67rem; font-weight: 800;
+      background: var(--ink); color: var(--accent); padding: 0.16rem 0.5rem;
+    }
+    .tc-check {
+      background: var(--surface); color: var(--ink); border: 2px solid var(--border);
+      padding: 0.2rem 0.55rem; font-family: 'Space Mono', monospace; font-size: 0.66rem; font-weight: 700;
+    }
+    .tc-check.checked { background: var(--accent); color: var(--accent-ink); }
+
+    .tc-title {
+      font-family: 'Archivo Black', 'Syne', sans-serif; font-size: 1.14rem; line-height: 1.15;
+      margin: 0.45rem 0 0.4rem;
+    }
+    .tc-desc { margin: 0; font-size: 0.89rem; color: var(--ink-muted); }
+
+    .tc-kws { display: flex; gap: 0.35rem; flex-wrap: wrap; margin-top: 0.65rem; }
+    .tc-kw {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.66rem; font-weight: 700;
+      background: var(--surface); border: 2px solid var(--border); padding: 0.12rem 0.45rem;
+    }
+
+    .tc-foot {
+      display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; flex-wrap: wrap;
+      padding-top: 0.75rem; border-top: 2px dashed var(--border);
+    }
+    .tc-open {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      background: var(--accent-2); color: var(--accent-2-ink);
+      border: 2.5px solid var(--border); box-shadow: 3px 3px 0 var(--border);
+      padding: 0.44rem 0.85rem; font-family: 'Space Mono', monospace; font-size: 0.73rem; font-weight: 800;
+      text-decoration: none; transition: transform 90ms ease, background 110ms ease;
+    }
+    .tc-open:hover { background: var(--accent); color: var(--accent-ink); transform: translate(-1px, -1px); }
+    .tc-open.pending {
+      background: var(--bg); color: var(--ink-muted); box-shadow: none; border-style: dashed;
+      pointer-events: none;
+    }
+
+    /* EMPTY STATE */
+    .empty-box {
+      background: var(--surface); border: 3px dashed var(--border); box-shadow: var(--shadow-md);
+      padding: 2.2rem 1.5rem; text-align: center;
+    }
+    .empty-pill {
+      display: inline-block; background: var(--accent); color: var(--accent-ink);
+      border: 2.5px solid var(--border); padding: 0.25rem 0.7rem;
+      font-family: 'Space Mono', monospace; font-size: 0.74rem; font-weight: 800; margin-bottom: 0.8rem;
+    }
+    .empty-box h2 {
+      font-family: 'Archivo Black', sans-serif; font-size: clamp(1.3rem, 3vw, 1.9rem);
+      margin: 0 0 0.55rem; text-transform: uppercase;
+    }
+    .empty-box p { margin: 0 auto 1.25rem; max-width: 58ch; color: var(--ink-muted); font-size: 0.94rem; }
+    .empty-preview {
+      max-width: 660px; margin: 0 auto; text-align: left;
+      background: var(--bg); border: 2.5px solid var(--border); padding: 1rem 1.15rem;
+      font-family: 'Space Mono', monospace; font-size: 0.75rem;
+    }
+    .empty-preview strong { color: var(--ink); }
+
+    /* FOOTER BAR */
+    .mini-foot {
+      background: #0c0c0f; color: #d4d4d8; border-top: 3px solid var(--border);
+      padding: 0.65rem 1.4rem; font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; font-weight: 700;
+      display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap;
+    }
+    .mini-foot a { color: var(--accent); text-decoration: none; }
+    .mini-foot a:hover { text-decoration: underline; }
+
+    @media (max-width: 640px) {
+      .container { padding: 0 0.95rem; }
+      .nav-in { padding: 0.62rem 0.95rem; }
+      .sub-hero { padding: 1.65rem 0 1.45rem; }
+      .ra-block { padding: 1.05rem; }
+      .topic-card { padding: 1rem; }
+    }
+  </style>
+</head>
+<body data-theme="acid">
+  <header class="nav-wrap">
+    <div class="nav-in">
+      <div class="nav-left">
+        <a class="back-btn" href="./index.html">← INICIO DAM2</a>
+        <nav class="sub-switcher" id="sub-switcher" aria-label="Cambiar de asignatura"></nav>
+      </div>
+      <div class="theme-switch" role="group" aria-label="Cambiar paleta">
+        <button class="th-btn active" data-th="acid" type="button">ÁCIDO</button>
+        <button class="th-btn" data-th="editorial" type="button">EDITORIAL</button>
+        <button class="th-btn" data-th="dark" type="button">DARK</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="sub-hero">
+    <div class="container">
+      <div class="hero-grid">
+        <div>
+          <span class="sub-kicker" id="sub-kicker">01 · ASIGNATURA</span>
+          <h1 id="sub-title">CARGANDO...</h1>
+          <p class="sub-hero-desc" id="sub-desc"></p>
+          <span class="sub-tagline" id="sub-tagline"></span>
+        </div>
+
+        <div class="hero-prog-card">
+          <div class="prog-stats">
+            <div class="p-stat"><strong id="st-ras">0</strong><span>RAs</span></div>
+            <div class="p-stat"><strong id="st-topics">0</strong><span>TEMAS</span></div>
+            <div class="p-stat"><strong id="st-pct">0%</strong><span>DOMINADO</span></div>
+          </div>
+          <div class="prog-bar-wrap"><div class="prog-bar-fill" id="st-bar"></div></div>
+          <div class="prog-note">
+            <span>PROGRESO EN ESTA CLASE</span>
+            <span id="st-done-lbl">0 / 0 temas</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="ra-toolbar-wrap">
+    <div class="container">
+      <div class="ra-toolbar">
+        <div class="ra-pills" id="ra-pills">
+          <button class="ra-fbtn active" data-ra="all" type="button">TODOS LOS RA</button>
+        </div>
+        <input class="ra-search" id="ra-search" type="search" placeholder="Buscar RA, tema o concepto..." aria-label="Buscar tema" />
+      </div>
+    </div>
+  </div>
+
+  <main>
+    <div class="container">
+      <div class="ra-list" id="ra-list"></div>
+    </div>
+  </main>
+
+  <footer class="mini-foot">
+    <span>CUADERNO DAM2 // TEMARIO ORGANIZADO POR RAs</span>
+    <a href="./index.html">← VOLVER A LA PORTADA</a>
+  </footer>
+
+  <script>
+    (() => {
+      // 1. Tema sincronizado con la portada (localStorage)
+      const LS_THEME = 'dam2_theme_v1';
+      const thBtns = Array.from(document.querySelectorAll('.th-btn'));
+      function setTheme(t) {
+        document.body.dataset.theme = t;
+        thBtns.forEach(b => b.classList.toggle('active', b.dataset.th === t));
+        try { localStorage.setItem(LS_THEME, t); } catch {}
+      }
+      setTheme(localStorage.getItem(LS_THEME) || 'acid');
+      thBtns.forEach(b => b.addEventListener('click', () => setTheme(b.dataset.th)));
+
+      // 2. Resolver asignatura desde ?id=...
+      const catalog = window.DAM2_ASIGNATURAS || {};
+      const keys = Object.keys(catalog);
+      const params = new URLSearchParams(window.location.search);
+      const rawId = (params.get('id') || 'ad').toLowerCase();
+      const sub = catalog[rawId] || catalog[keys[0]];
+      if (!sub) return;
+
+      document.title = `${sub.name} · RAs y Temario — Cuaderno DAM2`;
+
+      // Switcher superior entre las 5 clases
+      const swEl = document.getElementById('sub-switcher');
+      swEl.innerHTML = keys.map(k => {
+        const s = catalog[k];
+        const act = k === sub.id ? ' active' : '';
+        return `<a class="sw-pill${act}" href="./asignatura.html?id=${encodeURIComponent(k)}">${s.name.toUpperCase()}</a>`;
+      }).join('');
+
+      // Cabecera Hero
+      const kicker = document.getElementById('sub-kicker');
+      kicker.textContent = `${sub.order} · ${sub.short} · TEMARIO POR RAs`;
+      kicker.style.background = sub.badgeBg;
+      kicker.style.color = sub.badgeInk;
+      document.getElementById('sub-title').textContent = sub.name;
+      document.getElementById('sub-desc').textContent = sub.description;
+      document.getElementById('sub-tagline').textContent = sub.tagline;
+
+      // Progreso guardado en localStorage por tema
+      const LS_RA_DONE = 'dam2_ra_topics_done_v1';
+      let doneMap = {};
+      try { doneMap = JSON.parse(localStorage.getItem(LS_RA_DONE) || '{}'); } catch { doneMap = {}; }
+
+      function esc(s) {
+        return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      }
+
+      const ras = Array.isArray(sub.ras) ? sub.ras : [];
+      let activeRa = 'all';
+      let searchTerm = '';
+
+      function updateProgress() {
+        const allTopics = ras.flatMap(r => r.topics || []);
+        const total = allTopics.length;
+        const done = allTopics.filter(t => Boolean(doneMap[t.id])).length;
+        const pct = total ? Math.round((done / total) * 100) : 0;
+        document.getElementById('st-ras').textContent = String(ras.length);
+        document.getElementById('st-topics').textContent = String(total);
+        document.getElementById('st-pct').textContent = pct + '%';
+        document.getElementById('st-bar').style.width = pct + '%';
+        document.getElementById('st-done-lbl').textContent = `${done} / ${total} temas`;
+      }
+
+      function renderRaPills() {
+        const pillsEl = document.getElementById('ra-pills');
+        pillsEl.innerHTML = `<button class="ra-fbtn${activeRa === 'all' ? ' active' : ''}" data-ra="all" type="button">TODOS (${ras.length})</button>` +
+          ras.map(r => `<button class="ra-fbtn${activeRa === r.id ? ' active' : ''}" data-ra="${esc(r.id)}" type="button">${esc(r.id)}</button>`).join('');
+        pillsEl.querySelectorAll('.ra-fbtn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            activeRa = btn.dataset.ra;
+            renderRaPills();
+            renderContent();
+          });
+        });
+      }
+
+      function renderContent() {
+        const listEl = document.getElementById('ra-list');
+        updateProgress();
+
+        if (!ras.length) {
+          listEl.innerHTML = `
+            <div class="empty-box">
+              <span class="empty-pill">${esc(sub.name.toUpperCase())} · LISTO PARA SUBIR RAs</span>
+              <h2>AÚN NO HAY RAs PUBLICADOS EN ESTA ASIGNATURA</h2>
+              <p>Esta página ya está preparada para mostrar todos los temas de <strong>${esc(sub.name)}</strong> ordenados por bloques (<strong>RA-1, RA-2, RA-3...</strong>), con su explicación breve y acceso directo al temario interactivo.</p>
+              <div class="empty-preview">
+                <strong>Estructura preparada:</strong><br/>
+                RA-1 → Temas con explicación rápida + palabras clave + botón de estudio<br/>
+                RA-2 → Temas con explicación rápida + seguimiento de progreso guardado
+              </div>
+            </div>`;
+          return;
+        }
+
+        const q = searchTerm.trim().toLowerCase();
+        const filteredRas = ras
+          .filter(r => activeRa === 'all' || r.id === activeRa)
+          .map(r => {
+            const topics = (r.topics || []).filter(t => {
+              if (!q) return true;
+              const hay = `${r.id} ${r.title} ${t.tag || ''} ${t.title} ${t.summary || ''} ${(t.keywords || []).join(' ')}`.toLowerCase();
+              return hay.includes(q);
+            });
+            return { ...r, topics };
+          })
+          .filter(r => r.topics.length > 0 || !q);
+
+        if (!filteredRas.length) {
+          listEl.innerHTML = `
+            <div class="empty-box">
+              <span class="empty-pill">SIN RESULTADOS</span>
+              <h2>NO HAY TEMAS QUE COINCIDAN CON "${esc(searchTerm)}"</h2>
+              <p>Prueba con otra palabra clave o selecciona <strong>TODOS</strong> en la barra de filtros.</p>
+            </div>`;
+          return;
+        }
+
+        listEl.innerHTML = filteredRas.map(ra => {
+          const tList = ra.topics || [];
+          const raDone = tList.filter(t => Boolean(doneMap[t.id])).length;
+          const cardsHtml = tList.length
+            ? tList.map((t, idx) => {
+                const isDone = Boolean(doneMap[t.id]);
+                const kws = Array.isArray(t.keywords) && t.keywords.length
+                  ? `<div class="tc-kws">${t.keywords.map(k => `<span class="tc-kw">${esc(k)}</span>`).join('')}</div>`
+                  : '';
+                const actionHtml = t.href
+                  ? `<a class="tc-open" href="${esc(t.href)}" target="_blank" rel="noopener noreferrer">ESTUDIAR TEMA →</a>`
+                  : `<span class="tc-open pending">CONTENIDO EN PREPARACIÓN</span>`;
+                return `
+                  <article class="topic-card${isDone ? ' done' : ''}">
+                    <div>
+                      <div class="tc-top">
+                        <span class="tc-tag">${esc(t.tag || ('TEMA ' + String(idx + 1).padStart(2, '0')))}</span>
+                        <button class="tc-check${isDone ? ' checked' : ''}" data-tid="${esc(t.id)}" type="button">${isDone ? '[✓] DOMINADO' : '[ ] PENDIENTE'}</button>
+                      </div>
+                      <h3 class="tc-title">${esc(t.title)}</h3>
+                      <p class="tc-desc">${esc(t.summary || 'Explicación breve del contenido del tema.')}</p>
+                      ${kws}
+                    </div>
+                    <div class="tc-foot">
+                      <span style="font-family:'Space Mono',monospace;font-size:0.68rem;font-weight:700;opacity:0.75;">${esc(ra.id)}</span>
+                      ${actionHtml}
+                    </div>
+                  </article>`;
+              }).join('')
+            : `<div style="grid-column:1 / -1;padding:1rem;border:2px dashed var(--border);font-family:'Space Mono',monospace;font-size:0.78rem;">Este RA aún no tiene temas cargados.</div>`;
+
+          return `
+            <section class="ra-block" id="${esc(ra.id)}">
+              <div class="ra-head">
+                <div>
+                  <div class="ra-badge-row">
+                    <span class="ra-id">${esc(ra.id)}</span>
+                    <span class="ra-count">${raDone} / ${tList.length} TEMAS DOMINADOS</span>
+                  </div>
+                  <h2>${esc(ra.title)}</h2>
+                  ${ra.summary ? `<p class="ra-summary">${esc(ra.summary)}</p>` : ''}
+                </div>
+              </div>
+              <div class="topics-grid">${cardsHtml}</div>
+            </section>`;
+        }).join('');
+
+        listEl.querySelectorAll('.tc-check').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const tid = btn.dataset.tid;
+            doneMap[tid] = !doneMap[tid];
+            try { localStorage.setItem(LS_RA_DONE, JSON.stringify(doneMap)); } catch {}
+            renderContent();
+          });
+        });
+      }
+
+      document.getElementById('ra-search').addEventListener('input', e => {
+        searchTerm = e.target.value;
+        renderContent();
+      });
+
+      renderRaPills();
+      renderContent();
+    })();
+  </script>
+</body>
+</html>

@@ -7,6 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=2" />
   <title>Cuaderno DAM2 // Multiplataforma — Apuntes, Agenda y Zona Geek</title>
   <script defer src="./firebase-config.js"></script>
+  <script src="./asignaturas-data.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
@@ -567,7 +568,7 @@
     .sub-bar-fill { height: 100%; background: var(--accent); border-right: 2px solid var(--border); transition: width 200ms ease; }
 
     .bento-12 { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1.25rem; }
-    .b-card { background: var(--surface); border: 3px solid var(--border); box-shadow: var(--shadow-md); padding: 1.4rem; display: flex; flex-direction: column; justify-content: space-between; gap: 0.95rem; transition: transform 120ms ease, box-shadow 120ms ease; }
+    .b-card { background: var(--surface); border: 3px solid var(--border); box-shadow: var(--shadow-md); padding: 1.4rem; display: flex; flex-direction: column; justify-content: space-between; gap: 0.95rem; transition: transform 120ms ease, box-shadow 120ms ease; cursor: pointer; }
     .b-card:hover { transform: translate(-3px, -3px); box-shadow: var(--shadow-lg); }
     .b-card.hidden-card { display: none; }
     .span-7 { grid-column: span 7; }
@@ -605,7 +606,7 @@
     .tcp-pkt.go { animation: packetFly 650ms ease forwards; }
 
     .b-foot { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; flex-wrap: wrap; border-top: 2.5px solid currentColor; padding-top: 0.75rem; font-family: 'Space Mono', monospace; font-size: 0.74rem; font-weight: 700; }
-    .open-sub-btn { background: #111111; color: #ffffff; border: 2px solid currentColor; padding: 0.38rem 0.75rem; font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 700; }
+    .open-sub-btn { background: #111111; color: #ffffff; border: 2px solid currentColor; padding: 0.38rem 0.75rem; font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; }
     .b-card.inverted .open-sub-btn { background: var(--accent); color: #111111; border-color: #111111; }
 
     /* ================= 7. ZONA GEEK & BREAK: AIM LAB + DEV TOOLBOX + RADAR TECH/IA/GAMING ================= */
@@ -1113,7 +1114,7 @@
                   <p>Pantallas declarativas con Jetpack Compose conectadas a ViewModel mediante StateFlow, hilos en segundo plano y persistencia con Room.</p>
                 </div>
                 <div class="arch-pills">
-                  <button class="arch-pill open-sub-btn" data-modal="kotlin" type="button">VER MÓDULO KOTLIN →</button>
+                  <a class="arch-pill" href="./asignatura.html?id=kotlin" target="_blank" rel="noopener noreferrer">VER TEMARIO KOTLIN →</a>
                 </div>
               </div>
               <pre class="arch-code">@Composable
@@ -1133,7 +1134,7 @@ fun PantallaRutas(vm: RutasViewModel) {
                   <p>Apps de escritorio reactivas con XAML, propiedades automáticas en C# y Data Binding bidireccional frente a Java.</p>
                 </div>
                 <div class="arch-pills">
-                  <button class="arch-pill open-sub-btn" data-modal="di" type="button">VER MÓDULO DI →</button>
+                  <a class="arch-pill" href="./asignatura.html?id=di" target="_blank" rel="noopener noreferrer">VER TEMARIO INTERFACES →</a>
                 </div>
               </div>
               <pre class="arch-code">&lt;StackPanel Margin="16"&gt;
@@ -1151,7 +1152,7 @@ fun PantallaRutas(vm: RutasViewModel) {
                   <p>Servidores multihilo en Java con ServerSocket y ExecutorService atendiendo clientes en red sin bloquear el hilo principal.</p>
                 </div>
                 <div class="arch-pills">
-                  <button class="arch-pill open-sub-btn" data-modal="psp" type="button">VER MÓDULO PSP →</button>
+                  <a class="arch-pill" href="./asignatura.html?id=psp" target="_blank" rel="noopener noreferrer">VER TEMARIO PSP →</a>
                 </div>
               </div>
               <pre class="arch-code">try (ServerSocket srv = new ServerSocket(5000)) {
@@ -1170,8 +1171,8 @@ fun PantallaRutas(vm: RutasViewModel) {
                   <p>Persistencia relacional segura con JDBC y Hibernate ORM / Jakarta Persistence junto a módulos empresariales en Sistemas de Gestión (Odoo).</p>
                 </div>
                 <div class="arch-pills">
-                  <button class="arch-pill open-sub-btn" data-modal="ad" type="button">VER ACCESO A DATOS →</button>
-                  <button class="arch-pill open-sub-btn" data-modal="sge" type="button">VER SISTEMAS DE GESTIÓN →</button>
+                  <a class="arch-pill" href="./asignatura.html?id=ad" target="_blank" rel="noopener noreferrer">VER ACCESO A DATOS →</a>
+                  <a class="arch-pill" href="./asignatura.html?id=sge" target="_blank" rel="noopener noreferrer">VER SISTEMAS DE GESTIÓN →</a>
                 </div>
               </div>
               <pre class="arch-code">@Entity @Table(name = "maratones")
@@ -1267,7 +1268,7 @@ public class Maraton {
         </div>
 
         <div class="bento-12" id="sub-bento">
-          <article class="b-card inverted span-7" data-cat="data" data-reveal style="--d:0ms;">
+          <article class="b-card inverted span-7" data-cat="data" data-sub="ad" data-reveal style="--d:0ms;">
             <div>
               <div class="b-top"><span class="b-badge">01 · ACCESO A DATOS</span><span style="font-family:'Space Mono',monospace;font-size:0.72rem;color:#c6ff00;">SQL + JDBC + ORM</span></div>
               <h3>ACCESO A DATOS</h3>
@@ -1282,10 +1283,10 @@ public class Maraton {
                 <div class="toy-code" id="ad-code">PreparedStatement ps = cn.prepareStatement("SELECT * FROM rutas WHERE id=?");</div>
               </div>
             </div>
-            <div class="b-foot"><span>PRÓXIMAMENTE</span><button class="open-sub-btn" data-modal="ad" type="button">ABRIR ACCESO A DATOS →</button></div>
+            <div class="b-foot"><span data-sub-count="ad">DIVIDIDO POR RAs</span><a class="open-sub-btn" href="./asignatura.html?id=ad" target="_blank" rel="noopener noreferrer">ABRIR ACCESO A DATOS →</a></div>
           </article>
 
-          <article class="b-card warm span-5" data-cat="desktop" data-reveal style="--d:80ms;">
+          <article class="b-card warm span-5" data-cat="desktop" data-sub="di" data-reveal style="--d:80ms;">
             <div>
               <div class="b-top"><span class="b-badge">02 · INTERFACES</span><span style="font-family:'Space Mono',monospace;font-size:0.72rem;font-weight:700;">C# &amp; WPF</span></div>
               <h3>DESARROLLO DE INTERFACES</h3>
@@ -1300,10 +1301,10 @@ public class Maraton {
                 <div class="toy-code" id="di-code">Java: private String nombre; public String getNombre() { return nombre; }</div>
               </div>
             </div>
-            <div class="b-foot"><span>PRÓXIMAMENTE</span><button class="open-sub-btn" data-modal="di" type="button">ABRIR INTERFACES →</button></div>
+            <div class="b-foot"><span data-sub-count="di">DIVIDIDO POR RAs</span><a class="open-sub-btn" href="./asignatura.html?id=di" target="_blank" rel="noopener noreferrer">ABRIR INTERFACES →</a></div>
           </article>
 
-          <article class="b-card span-5" data-cat="net" data-reveal style="--d:60ms;">
+          <article class="b-card span-5" data-cat="net" data-sub="psp" data-reveal style="--d:60ms;">
             <div>
               <div class="b-top"><span class="b-badge" style="background:var(--accent-4);color:#111111;">03 · PSP</span><span style="font-family:'Space Mono',monospace;font-size:0.72rem;font-weight:700;">HILOS &amp; SOCKETS</span></div>
               <h3>PSP</h3>
@@ -1318,10 +1319,10 @@ public class Maraton {
                 <div class="tcp-lane"><span>CLIENTE</span><div class="tcp-pkt" id="tcp-pkt"></div><span id="tcp-ack">SERVIDOR (IDLE)</span></div>
               </div>
             </div>
-            <div class="b-foot"><span>PRÓXIMAMENTE</span><button class="open-sub-btn" data-modal="psp" type="button">ABRIR PSP →</button></div>
+            <div class="b-foot"><span data-sub-count="psp">DIVIDIDO POR RAs</span><a class="open-sub-btn" href="./asignatura.html?id=psp" target="_blank" rel="noopener noreferrer">ABRIR PSP →</a></div>
           </article>
 
-          <article class="b-card featured span-7" data-cat="mobile" data-reveal style="--d:120ms;">
+          <article class="b-card featured span-7" data-cat="mobile" data-sub="kotlin" data-reveal style="--d:120ms;">
             <div>
               <div class="b-top"><span class="b-badge">04 · KOTLIN · MÓVIL</span><span style="font-family:'Space Mono',monospace;font-size:0.73rem;font-weight:700;">ANDROID + COMPOSE</span></div>
               <h3>KOTLIN</h3>
@@ -1336,10 +1337,10 @@ public class Maraton {
                 <div class="toy-code" id="mod-code">Modifier.padding(16.dp).background(Verde) → Fondo SOLO dentro del margen</div>
               </div>
             </div>
-            <div class="b-foot"><span>PRÓXIMAMENTE</span><button class="open-sub-btn" data-modal="kotlin" type="button">ABRIR KOTLIN →</button></div>
+            <div class="b-foot"><span data-sub-count="kotlin">DIVIDIDO POR RAs</span><a class="open-sub-btn" href="./asignatura.html?id=kotlin" target="_blank" rel="noopener noreferrer">ABRIR KOTLIN →</a></div>
           </article>
 
-          <article class="b-card span-12" data-cat="net" data-reveal style="--d:80ms;">
+          <article class="b-card span-12" data-cat="net" data-sub="sge" data-reveal style="--d:80ms;">
             <div>
               <div class="b-top"><span class="b-badge" style="background:var(--accent-5);color:#111111;">05 · SISTEMAS DE GESTIÓN</span><span style="font-family:'Space Mono',monospace;font-size:0.72rem;font-weight:700;">ERP · ODOO</span></div>
               <h3>SISTEMAS DE GESTIÓN</h3>
@@ -1350,7 +1351,7 @@ public class Maraton {
                 <button class="t-chip" data-tid="sge-3" type="button">[ ] Informes &amp; Defensa</button>
               </div>
             </div>
-            <div class="b-foot"><span>PRÓXIMAMENTE</span><button class="open-sub-btn" data-modal="sge" type="button">ABRIR SISTEMAS DE GESTIÓN →</button></div>
+            <div class="b-foot"><span data-sub-count="sge">DIVIDIDO POR RAs</span><a class="open-sub-btn" href="./asignatura.html?id=sge" target="_blank" rel="noopener noreferrer">ABRIR SISTEMAS DE GESTIÓN →</a></div>
           </article>
         </div>
       </div>
@@ -1571,18 +1572,6 @@ public class Maraton {
       </div>
     </section>
   </main>
-
-  <!-- MODAL DE RECURSOS DE ASIGNATURA -->
-  <div class="modal-bg" id="sub-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-    <div class="modal-box">
-      <div class="modal-top">
-        <div><span class="b-badge" id="modal-tag" style="margin-bottom:0.4rem;">ASIGNATURA</span><h3 id="modal-title">Recursos</h3></div>
-        <button class="modal-x" id="modal-close" type="button">X</button>
-      </div>
-      <p id="modal-desc" style="margin:0 0 1rem;font-size:0.9rem;color:var(--ink-muted);"></p>
-      <div class="modal-res-list" id="modal-list"></div>
-    </div>
-  </div>
 
   <!-- 8. MINI-TERMINAL INTERACTIVA + BARRA DE ESTADO ESTILO VS CODE -->
   <footer class="term-band" id="terminal">
@@ -1905,29 +1894,37 @@ public class Maraton {
         setTimeout(() => { ack.textContent = '200 ACK #' + tcpCount; }, 560);
       });
 
+      const subCatalog = window.DAM2_ASIGNATURAS || {};
       const subResources = {
-        ad:     { tag: '01 · AD', title: 'Acceso a Datos', desc: 'Espacio reservado para los apuntes, guías y tests de Acceso a Datos.', items: [] },
-        di:     { tag: '02 · DI', title: 'Desarrollo de Interfaces', desc: 'Espacio reservado para el temario y prácticas de Desarrollo de Interfaces.', items: [] },
-        psp:    { tag: '03 · PSP', title: 'PSP (Servicios y Procesos)', desc: 'Espacio reservado para las prácticas y teoría de PSP.', items: [] },
-        kotlin: { tag: '04 · KOTLIN', title: 'Kotlin (Android & Compose)', desc: 'Espacio reservado para los apuntes, esquemas y ejercicios de Kotlin.', items: [] },
-        sge:    { tag: '05 · SGE', title: 'Sistemas de Gestión', desc: 'Espacio reservado para los apuntes y prácticas de Sistemas de Gestión.', items: [] }
+        ad:     { tag: '01 · AD', title: 'Acceso a Datos' },
+        di:     { tag: '02 · DI', title: 'Desarrollo de Interfaces' },
+        psp:    { tag: '03 · PSP', title: 'PSP' },
+        kotlin: { tag: '04 · KOTLIN', title: 'Kotlin' },
+        sge:    { tag: '05 · SGE', title: 'Sistemas de Gestión' }
       };
-      const subModal = document.getElementById('sub-modal');
-      function openSubModal(key) {
-        const d = subResources[key];
-        if (!d) return;
-        document.getElementById('modal-tag').textContent = d.tag;
-        document.getElementById('modal-title').textContent = d.title;
-        document.getElementById('modal-desc').textContent = d.desc;
-        document.getElementById('modal-list').innerHTML = d.items.length
-          ? d.items.map(it => `<a class="modal-res" href="${it[2]}" target="_blank" rel="noopener noreferrer"><span>${it[0]}</span><span class="ev-sub">${it[1]} →</span></a>`).join('')
-          : `<div class="modal-res" style="justify-content:center;text-align:center;border-style:dashed;"><span>CONTENIDOS EN CONSTRUCCIÓN · PRÓXIMAMENTE AQUÍ LOS TEMAS DE CLASE</span></div>`;
-        subModal.classList.add('open');
+      function getSubjectStats(key) {
+        const entry = subCatalog[key];
+        const ras = entry && Array.isArray(entry.ras) ? entry.ras : [];
+        const topics = ras.reduce((acc, r) => acc + ((r.topics || []).length), 0);
+        return { ras: ras.length, topics };
       }
-      document.querySelectorAll('.open-sub-btn').forEach(btn => btn.addEventListener('click', () => openSubModal(btn.dataset.modal)));
-      document.getElementById('modal-close').addEventListener('click', () => subModal.classList.remove('open'));
-      subModal.addEventListener('click', e => { if (e.target === subModal) subModal.classList.remove('open'); });
-      window.addEventListener('keydown', e => { if (e.key === 'Escape' && subModal.classList.contains('open')) subModal.classList.remove('open'); });
+      document.querySelectorAll('[data-sub-count]').forEach(el => {
+        const st = getSubjectStats(el.dataset.subCount);
+        el.textContent = st.ras
+          ? `${st.ras} ${st.ras === 1 ? 'RA' : 'RAs'} · ${st.topics} TEMAS`
+          : 'PRÓXIMAMENTE · POR RAs';
+      });
+      function openSubjectTab(key) {
+        if (!subResources[key]) return;
+        window.open(`./asignatura.html?id=${encodeURIComponent(key)}`, '_blank', 'noopener,noreferrer');
+      }
+      // Al hacer clic en cualquier tarjeta de asignatura (fuera de chips/mini-labs/enlaces), abre su pestaña de RAs
+      document.querySelectorAll('#sub-bento .b-card[data-sub]').forEach(card => {
+        card.addEventListener('click', (e) => {
+          if (e.target.closest('a, button, .mini-toy, .topic-chips')) return;
+          openSubjectTab(card.dataset.sub);
+        });
+      });
 
       // ===== 5B. CUENTA ATRÁS EN VIVO CONECTADA AL TEMARIO =====
       const subToKey = {
@@ -1965,24 +1962,25 @@ public class Maraton {
         nextEvTarget = new Date(parts[0], parts[1] - 1, parts[2], 9, 0, 0);
         if (nextEvTarget <= now) nextEvTarget = new Date(parts[0], parts[1] - 1, parts[2], 23, 59, 59);
         nextEvSubKey = subToKey[(ev.sub || '').toUpperCase()] || 'kotlin';
-        const res = subResources[nextEvSubKey];
+        const subEntry = subCatalog[nextEvSubKey];
+        const st = getSubjectStats(nextEvSubKey);
 
         document.getElementById('cd-type').textContent = 'PRÓXIMO · ' + (typeLabel[ev.type] || 'EVENTO');
         document.getElementById('cd-sub').textContent = ev.sub;
         document.getElementById('cd-date').textContent = `${ev.date} · ${dueText(ev.date)}`;
         if (vsN) vsN.textContent = `PRÓXIMO: ${ev.sub} (${dueText(ev.date)})`;
         document.getElementById('cd-title').textContent = ev.title;
-        document.getElementById('cd-desc').textContent = `Pulsa esta tarjeta para abrir todos los apuntes de ${ev.sub}, o entra directo a los archivos clave abajo:`;
-        document.getElementById('cd-cta-txt').textContent = res && res.items.length
-          ? `→ PULSA PARA ESTUDIAR ${ev.sub} (${res.items.length} RECURSOS)`
-          : `→ PULSA PARA VER EL MÓDULO ${ev.sub} (PRÓXIMAMENTE)`;
-        if (res && res.items.length) {
-          document.getElementById('cd-quick').innerHTML = res.items.slice(0, 3).map(it =>
-            `<a class="cd-qlink" href="${it[2]}" target="_blank" rel="noopener noreferrer">${it[0].split('(')[0].trim()} →</a>`
+        document.getElementById('cd-desc').textContent = `Pulsa esta tarjeta para abrir en una nueva pestaña el temario por RAs de ${ev.sub}:`;
+        document.getElementById('cd-cta-txt').textContent = st.ras
+          ? `→ ABRIR TEMARIO ${ev.sub} (${st.ras} RAs · ${st.topics} TEMAS)`
+          : `→ ABRIR PÁGINA DE ${ev.sub} (POR RAs)`;
+        if (subEntry && Array.isArray(subEntry.ras) && subEntry.ras.length) {
+          document.getElementById('cd-quick').innerHTML = subEntry.ras.slice(0, 3).map(ra =>
+            `<a class="cd-qlink" href="./asignatura.html?id=${encodeURIComponent(nextEvSubKey)}#${encodeURIComponent(ra.id)}" target="_blank" rel="noopener noreferrer">${ra.id} →</a>`
           ).join('');
           document.querySelectorAll('#cd-quick .cd-qlink').forEach(a => a.addEventListener('click', e => e.stopPropagation()));
         } else {
-          document.getElementById('cd-quick').innerHTML = `<span class="cd-qlink" style="pointer-events:none;">TEMARIO EN CONSTRUCCIÓN</span>`;
+          document.getElementById('cd-quick').innerHTML = `<span class="cd-qlink" style="pointer-events:none;">TEMARIO POR RAs EN CONSTRUCCIÓN</span>`;
         }
         tickCountdown();
       }
@@ -2002,7 +2000,7 @@ public class Maraton {
 
       const cdCard = document.getElementById('cd-card');
       const activateCountdown = () => {
-        if (nextEvSubKey) openSubModal(nextEvSubKey);
+        if (nextEvSubKey) openSubjectTab(nextEvSubKey);
         else {
           const targetEl = document.getElementById('asignaturas');
           if (lenisInst && targetEl) lenisInst.scrollTo(targetEl, { offset: -54 });
@@ -3132,8 +3130,8 @@ public class Maraton {
           };
           const target = aliasMap[rawTarget] || rawTarget;
           if (subResources[target]) {
-            tPrint('hi', `Abriendo recursos de ${subResources[target].title}...`);
-            openSubModal(target);
+            tPrint('hi', `Abriendo temario por RAs de ${subResources[target].title} en una nueva pestaña...`);
+            openSubjectTab(target);
           } else {
             tPrint('err', `bash: "${raw}": comando no encontrado. Escribe "help".`);
           }
