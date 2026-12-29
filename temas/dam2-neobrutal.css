@@ -393,7 +393,7 @@ a.btn.primary {
 }
 
 /* Bloques de código unificados en TODOS los RAs */
-.code-block, .code-win, .code-wrap, .ide-box, pre, .phone-mock, .compose-stage, .arr-stage {
+.code-block, .code-win, .code-wrap, .ide-box, .sol-box, pre, .phone-mock, .compose-stage, .arr-stage {
   background: #111114 !important;
   color: #f4f4f5 !important;
   border: 3px solid var(--nb-border) !important;
@@ -406,7 +406,7 @@ a.btn.primary {
   background: transparent !important;
   margin: 0 !important;
 }
-.code-bar, .code-head, .ide-bar {
+.code-bar, .code-head, .ide-bar, .sol-bar {
   background: #1c1c22 !important;
   color: var(--nb-accent) !important;
   border-bottom: 2px solid #3f3f46 !important;
@@ -435,7 +435,7 @@ a.btn.primary {
   padding: 0.06rem 0.4rem !important;
   border-radius: 0 !important;
 }
-.copy-btn, .copy-mini {
+.copy-btn, .copy-mini, .copy-sol {
   border-radius: 0 !important;
   background: var(--nb-accent) !important;
   color: #111111 !important;
@@ -447,7 +447,7 @@ a.btn.primary {
   padding: 0.18rem 0.52rem !important;
   cursor: pointer;
 }
-.copy-btn:hover, .copy-mini:hover {
+.copy-btn:hover, .copy-mini:hover, .copy-sol:hover {
   background: #ffffff !important;
   color: #111111 !important;
 }

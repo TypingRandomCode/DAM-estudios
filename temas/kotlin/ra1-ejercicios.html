@@ -525,7 +525,10 @@ fun Cabecera(titulo: String, subtitulo: String, modifier: Modifier = Modifier) {
                 <button class="btn" data-sol="${ex.id}" type="button">VER SOLUCIÓN COMENTADA</button>
                 <button class="btn primary" data-done-lab="${ex.id}" type="button">MARCAR HECHO EN IDE ✓</button>
               </div>
-              <div class="sol-box" id="sol-${ex.id}"><pre>${esc(ex.sol)}</pre></div>`;
+              <div class="sol-box" id="sol-${ex.id}">
+                <div class="sol-bar"><span>SOLUCIÓN COMENTADA · KOTLIN</span><button class="copy-sol" data-copy-sol="${ex.id}" type="button">COPIAR</button></div>
+                <pre>${esc(ex.sol)}</pre>
+              </div>`;
           }
           html += `
             <article class="ex-card" id="card-${ex.id}" data-lvl="${ex.lvl}">
@@ -541,6 +544,16 @@ fun Cabecera(titulo: String, subtitulo: String, modifier: Modifier = Modifier) {
         });
       });
       root.innerHTML = html;
+
+      // Copiar solución de Labs
+      root.querySelectorAll('[data-copy-sol]').forEach(btn => btn.addEventListener('click', () => {
+        const pre = document.querySelector(`#sol-${btn.dataset.copySol} pre`);
+        if (!pre) return;
+        navigator.clipboard.writeText(pre.textContent || '').then(() => {
+          btn.textContent = '¡COPIADO!';
+          setTimeout(() => { btn.textContent = 'COPIAR'; }, 1200);
+        }).catch(() => {});
+      }));
 
       // Eventos Nivel 1 (bugline)
       root.querySelectorAll('.c-line').forEach(btn => btn.addEventListener('click', () => {
