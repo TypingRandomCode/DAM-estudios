@@ -369,6 +369,26 @@ grupos = env['account.move']._read_group(
     aggregates=['amount_total:sum'],
 )</code></pre>
               </div>
+
+              <!-- VISUAL ANIMADO: PIPELINE ETL -> DATA WAREHOUSE -> BI -->
+              <div class="viz-lab" id="viz-s3-etl">
+                <div class="viz-head">
+                  <span class="viz-tag">▶ Visualizador Animado · Pipeline ETL → Data Warehouse → BI</span>
+                  <span class="viz-sub">Ve cómo se limpian y agregan datos crudos en KPIs para dirección</span>
+                </div>
+                <div class="viz-btns">
+                  <button class="btn primary" id="vet-play" type="button">▶ Ejecutar pipeline ETL</button>
+                  <button class="btn" id="vet-rst" type="button">Reiniciar</button>
+                </div>
+                <div class="viz-stage">
+                  <div class="viz-grid-3">
+                    <div class="viz-box" id="vet-0"><strong style="color:#38bdf8;">1. EXTRACT (Fuentes)</strong><div id="vet-t0" style="margin-top:0.35rem;">CSV + SQL + API</div></div>
+                    <div class="viz-box" id="vet-1"><strong style="color:#ffd60a;">2. TRANSFORM (Limpieza)</strong><div id="vet-t1" style="margin-top:0.35rem;">esperando…</div></div>
+                    <div class="viz-box" id="vet-2"><strong style="color:#c6ff00;">3. LOAD → DASHBOARD BI</strong><div id="vet-t2" style="margin-top:0.35rem;">esperando…</div></div>
+                  </div>
+                </div>
+                <div class="viz-caption" id="vet-cap">Pulsa <strong>▶ Ejecutar pipeline ETL</strong> para seguir los datos desde ficheros sucios hasta métricas limpias en BI.</div>
+              </div>
             </article>
 
             <article class="chunk" data-block="m1:2">
@@ -639,6 +659,26 @@ grupos = env['account.move']._read_group(
                   </ul>
                 </div>
               </div>
+
+              <!-- VISUAL ANIMADO: TPV OFFLINE INDEXEDDB -> RECONEXIÓN -->
+              <div class="viz-lab" id="viz-s3-pos">
+                <div class="viz-head">
+                  <span class="viz-tag">▶ Visualizador Animado · TPV Offline (IndexedDB) y Sincronización</span>
+                  <span class="viz-sub">Corta el Wi-Fi, cobra ventas en local y vuelve a conectar para ver el volcado</span>
+                </div>
+                <div class="viz-btns">
+                  <button class="btn" id="vpos-net" type="button">📶 Red: ONLINE (cortar Wi-Fi)</button>
+                  <button class="btn primary" id="vpos-sell" type="button">+ Cobrar ticket en TPV (25 €)</button>
+                  <button class="btn" id="vpos-rst" type="button">Reiniciar</button>
+                </div>
+                <div class="viz-stage">
+                  <div class="viz-grid-2">
+                    <div class="viz-box" id="vpos-loc"><strong style="color:#ffd60a;">NAVEGADOR (IndexedDB local)</strong><div id="vpos-q" style="margin-top:0.4rem;">Cola pendiente: 0 tickets</div></div>
+                    <div class="viz-box" id="vpos-srv"><strong style="color:#c6ff00;">SERVIDOR ODOO (pos.order + Stock)</strong><div id="vpos-s" style="margin-top:0.4rem;">Sincronizados: 0 tickets (0 €)</div></div>
+                  </div>
+                </div>
+                <div class="viz-caption" id="vpos-cap">Prueba a <strong>cortar el Wi-Fi</strong>, cobrar 2–3 tickets (quedan en <code>IndexedDB</code> sin parar la caja) y luego <strong>recuperar el Wi-Fi</strong> para verlos sincronizar solos.</div>
+              </div>
             </article>
 
             <article class="chunk" data-block="m4:2">
@@ -725,6 +765,27 @@ grupos = env['account.move']._read_group(
                     <li><strong>Ruta MTO (archivada por defecto en 18/19):</strong> ignora el stock libre y pide las <strong>10 uds completas</strong> reservadas y enlazadas directamente al pedido de venta.</li>
                   </ul>
                 </div>
+              </div>
+
+              <!-- VISUAL ANIMADO: REGLA 0/0/1 vs MTO EN ALMACÉN -->
+              <div class="viz-lab" id="viz-s3-stk">
+                <div class="viz-head">
+                  <span class="viz-tag">▶ Visualizador Animado · Abastecimiento: Regla 0/0/1 vs Ruta MTO</span>
+                  <span class="viz-sub">Tienes 3 uds en almacén y entra un pedido de 10 uds: compara cuántas compra Odoo</span>
+                </div>
+                <div class="viz-btns">
+                  <button class="btn primary" id="vst-001" type="button">▶ Aplicar Regla 0/0/1 (usa stock)</button>
+                  <button class="btn" id="vst-mto" type="button">⚡ Aplicar Ruta MTO (ignora stock)</button>
+                  <button class="btn" id="vst-rst" type="button">Reiniciar</button>
+                </div>
+                <div class="viz-stage">
+                  <div class="viz-grid-3">
+                    <div class="viz-box" id="vst-b0"><strong style="color:#38bdf8;">STOCK EN ALMACÉN</strong><div id="vst-t0" style="font-size:1.25rem;font-weight:800;margin-top:0.25rem;">3 uds libres</div></div>
+                    <div class="viz-box" id="vst-b1"><strong style="color:#ffd60a;">PEDIDO CLIENTE</strong><div id="vst-t1" style="font-size:1.25rem;font-weight:800;margin-top:0.25rem;">10 uds</div></div>
+                    <div class="viz-box" id="vst-b2"><strong style="color:#c6ff00;">RFQ PROVEEDOR</strong><div id="vst-t2" style="font-size:1.25rem;font-weight:800;margin-top:0.25rem;">0 uds</div></div>
+                  </div>
+                </div>
+                <div class="viz-caption" id="vst-cap">Pulsa ambos botones para ver al instante por qué <strong>0/0/1 compra 7 uds</strong> y <strong>MTO compra 10 uds</strong>.</div>
               </div>
             </article>
 
@@ -1228,6 +1289,76 @@ grupos = env['account.move']._read_group(
         }
         mountExam();
       });
+
+      // ===== VISUALIZADOR 1 (SGE RA-3): PIPELINE ETL + BI =====
+      (() => {
+        const b = [0, 1, 2].map(i => document.getElementById('vet-' + i));
+        const t = [0, 1, 2].map(i => document.getElementById('vet-t' + i));
+        const cap = document.getElementById('vet-cap');
+        let tms = [];
+        const clr = () => { tms.forEach(clearTimeout); tms = []; };
+        function reset() { clr(); b.forEach(x => x.className = 'viz-box'); t[0].textContent = 'CSV + SQL + API'; t[1].textContent = 'esperando…'; t[2].textContent = 'esperando…'; }
+        document.getElementById('vet-play').addEventListener('click', () => {
+          reset();
+          b[0].classList.add('lit'); t[0].innerHTML = '<span class="viz-pill">null</span><span class="viz-pill">12/05</span><span class="viz-pill">duplicado</span>';
+          cap.innerHTML = 'Paso 1/3 (Extract): Se ingieren registros crudos con nulos, fechas inconsistentes y duplicados.';
+          tms.push(setTimeout(() => { b[1].classList.add('warn'); t[1].innerHTML = '<span class="viz-pill drop">null</span><span class="viz-pill hi">2025-05-12</span><span class="viz-pill ok">único ✓</span>'; cap.innerHTML = 'Paso 2/3 (Transform): Se limpian nulos, se unifica formato ISO y se deduplican filas.'; }, 850));
+          tms.push(setTimeout(() => { b[2].classList.add('lit'); t[2].innerHTML = '<span class="viz-pill ok">KPI Ventas +18% ✓</span>'; cap.innerHTML = 'Paso 3/3 (Load → BI): Los datos limpios cargan en el Data Warehouse y alimentan cuadros de mando fiables.'; }, 1700));
+        });
+        document.getElementById('vet-rst').addEventListener('click', () => { reset(); cap.innerHTML = 'Reiniciado.'; });
+      })();
+
+      // ===== VISUALIZADOR 2 (SGE RA-3): TPV OFFLINE INDEXEDDB =====
+      (() => {
+        const netBtn = document.getElementById('vpos-net'), loc = document.getElementById('vpos-loc'), srv = document.getElementById('vpos-srv');
+        const qEl = document.getElementById('vpos-q'), sEl = document.getElementById('vpos-s'), cap = document.getElementById('vpos-cap');
+        let online = true, queued = 0, synced = 0;
+        function draw() {
+          netBtn.textContent = online ? '📶 Red: ONLINE (cortar Wi-Fi)' : '✂ Red: OFFLINE (recuperar Wi-Fi)';
+          loc.className = queued > 0 ? 'viz-box warn' : 'viz-box';
+          srv.className = online ? 'viz-box lit' : 'viz-box err';
+          qEl.innerHTML = queued > 0 ? `Cola IndexedDB: <span class="viz-pill hi">${queued} tickets (${queued * 25} €)</span>` : 'Cola pendiente: 0 tickets';
+          sEl.innerHTML = `Sincronizados en Odoo: <span class="viz-pill ok">${synced} tickets (${synced * 25} €)</span>`;
+        }
+        netBtn.addEventListener('click', () => {
+          online = !online;
+          if (!online) {
+            cap.innerHTML = '<strong>Wi-Fi cortado:</strong> el TPV sigue vendiendo en local (NO recargues la pestaña con F5 ni cierres sesión). Cobra tickets para verlos entrar en IndexedDB.';
+          } else if (queued > 0) {
+            const flushed = queued; synced += queued; queued = 0;
+            cap.innerHTML = `<strong>📶 Conexión recuperada:</strong> los <strong>${flushed} tickets</strong> guardados en <code>IndexedDB</code> se volcaron automáticamente al servidor Odoo (stock y contabilidad al día).`;
+          } else {
+            cap.innerHTML = '<strong>📶 Conexión online:</strong> las ventas van directas al servidor Odoo.';
+          }
+          draw();
+        });
+        document.getElementById('vpos-sell').addEventListener('click', () => {
+          if (online) { synced++; cap.innerHTML = 'Venta cobrada ONLINE → registrada al instante en <code>pos.order</code>.'; }
+          else { queued++; cap.innerHTML = `Venta #${queued} guardada en <strong>IndexedDB local</strong> (la caja no se detiene sin Internet).`; }
+          draw();
+        });
+        document.getElementById('vpos-rst').addEventListener('click', () => { online = true; queued = 0; synced = 0; cap.innerHTML = 'TPV reiniciado.'; draw(); });
+        draw();
+      })();
+
+      // ===== VISUALIZADOR 3 (SGE RA-3): REGLA 0/0/1 vs MTO =====
+      (() => {
+        const b = [0, 1, 2].map(i => document.getElementById('vst-b' + i));
+        const t = [0, 1, 2].map(i => document.getElementById('vst-t' + i));
+        const cap = document.getElementById('vst-cap');
+        function reset() { b.forEach(x => x.className = 'viz-box'); t[0].textContent = '3 uds libres'; t[1].textContent = '10 uds'; t[2].textContent = '0 uds'; }
+        document.getElementById('vst-001').addEventListener('click', () => {
+          reset(); b[0].classList.add('warn'); b[2].classList.add('lit');
+          t[0].textContent = '0 uds (usa las 3)'; t[2].textContent = 'Compra 7 uds ✓';
+          cap.innerHTML = '<strong>Regla 0/0/1 (Min=0, Max=0, Mult=1):</strong> aprovecha las 3 uds del almacén y lanza RFQ solo por el <strong>déficit exacto (7 uds)</strong>.';
+        });
+        document.getElementById('vst-mto').addEventListener('click', () => {
+          reset(); b[0].classList.add('lit'); b[2].classList.add('warn');
+          t[0].textContent = '3 uds intactas'; t[2].textContent = 'Compra 10 uds (vinculadas)';
+          cap.innerHTML = '<strong>Ruta MTO (Make To Order):</strong> ignora el stock libre y pide las <strong>10 uds completas</strong> reservadas directamente para ese cliente.';
+        });
+        document.getElementById('vst-rst').addEventListener('click', () => { reset(); cap.innerHTML = 'Almacén reiniciado con 3 uds.'; });
+      })();
     })();
   </script>
 </body>

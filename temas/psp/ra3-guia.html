@@ -538,6 +538,40 @@ public class ServidorEcoTCP {
     }
 }</code></pre>
               </div>
+
+              <!-- VISUAL ANIMADO: 3-WAY HANDSHAKE TCP -->
+              <div class="viz-lab" id="viz-p3-hs">
+                <div class="viz-head">
+                  <span class="viz-tag">▶ Visualizador Animado · 3-Way Handshake TCP (SYN → SYN-ACK → ACK)</span>
+                  <span class="viz-sub">Ve cómo negocian conexión Cliente y Servidor (o qué pasa si el puerto está cerrado)</span>
+                </div>
+                <div class="viz-btns">
+                  <button class="btn primary" id="vhs-ok" type="button">▶ Handshake TCP completo</button>
+                  <button class="btn" id="vhs-rst" type="button">❌ Puerto cerrado (RST)</button>
+                  <button class="btn" id="vhs-clr" type="button">Reiniciar</button>
+                </div>
+                <div class="viz-stage">
+                  <svg viewBox="0 0 700 150" style="width:100%;height:auto;display:block;" role="img" aria-label="Animación 3-Way Handshake TCP">
+                    <rect x="16" y="24" width="150" height="102" fill="#18181f" stroke="#38bdf8" stroke-width="2.5"/>
+                    <text x="91" y="54" text-anchor="middle" fill="#38bdf8" font-family="JetBrains Mono,monospace" font-size="11" font-weight="800">CLIENTE</text>
+                    <text id="vhs-cst" x="91" y="82" text-anchor="middle" fill="#ffffff" font-family="JetBrains Mono,monospace" font-size="11.5" font-weight="700">CLOSED</text>
+                    <text x="91" y="106" text-anchor="middle" fill="#a1a1aa" font-family="JetBrains Mono,monospace" font-size="9.5">new Socket()</text>
+
+                    <rect x="534" y="24" width="150" height="102" fill="#18181f" stroke="#c6ff00" stroke-width="2.5"/>
+                    <text x="609" y="54" text-anchor="middle" fill="#c6ff00" font-family="JetBrains Mono,monospace" font-size="11" font-weight="800">SERVIDOR :50000</text>
+                    <text id="vhs-sst" x="609" y="82" text-anchor="middle" fill="#ffffff" font-family="JetBrains Mono,monospace" font-size="11.5" font-weight="700">LISTEN</text>
+                    <text x="609" y="106" text-anchor="middle" fill="#a1a1aa" font-family="JetBrains Mono,monospace" font-size="9.5">accept()</text>
+
+                    <line x1="168" y1="56" x2="532" y2="56" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5 4"/>
+                    <line x1="532" y1="96" x2="168" y2="96" stroke="#c6ff00" stroke-width="2" stroke-dasharray="5 4"/>
+                    <g id="vhs-pkt" class="viz-pkt" style="opacity:0;transform:translate(168px,56px);">
+                      <rect x="-46" y="-13" width="92" height="26" fill="#38bdf8" stroke="#ffffff" stroke-width="2"/>
+                      <text id="vhs-ptxt" x="0" y="4" text-anchor="middle" fill="#111111" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="800">SYN</text>
+                    </g>
+                  </svg>
+                </div>
+                <div class="viz-caption" id="vhs-cap">Pulsa <strong>▶ Handshake TCP completo</strong> para ver los 3 saludos antes de que salga el primer byte de datos.</div>
+              </div>
             </article>
 
             <article class="chunk" data-block="m2:2">
@@ -664,6 +698,27 @@ class Trabajador implements Runnable {
         }
     }
 }</code></pre>
+              </div>
+
+              <!-- VISUAL ANIMADO: SERVERSOCKET MONOHILO vs MULTIHILO -->
+              <div class="viz-lab" id="viz-p3-srv">
+                <div class="viz-head">
+                  <span class="viz-tag">▶ Visualizador Animado · ServerSocket Monohilo vs Multihilo</span>
+                  <span class="viz-sub">Llegan 3 clientes a la vez: compara quedarse bloqueado vs despachar hilos</span>
+                </div>
+                <div class="viz-btns">
+                  <button class="btn" id="vsrv-mono" type="button">❌ Monohilo (C2 y C3 congelados)</button>
+                  <button class="btn primary" id="vsrv-multi" type="button">✅ Multihilo (accept() + HiloCliente)</button>
+                  <button class="btn" id="vsrv-rst" type="button">Reiniciar</button>
+                </div>
+                <div class="viz-stage">
+                  <div class="viz-grid-3">
+                    <div class="viz-box" id="vsrv-c1"><strong style="color:#38bdf8;">CLIENTE 1</strong><div id="vsrv-s1" style="margin-top:0.35rem;">esperando…</div></div>
+                    <div class="viz-box" id="vsrv-c2"><strong style="color:#c084fc;">CLIENTE 2</strong><div id="vsrv-s2" style="margin-top:0.35rem;">esperando…</div></div>
+                    <div class="viz-box" id="vsrv-c3"><strong style="color:#ffd60a;">CLIENTE 3</strong><div id="vsrv-s3" style="margin-top:0.35rem;">esperando…</div></div>
+                  </div>
+                </div>
+                <div class="viz-caption" id="vsrv-cap">Compara cómo un servidor monohilo deja colgados a C2 y C3 frente al bucle <code>while (true) { Socket s = ss.accept(); pool.submit(...); }</code>.</div>
               </div>
             </article>
 
@@ -806,6 +861,26 @@ try (DatagramSocket socket = new DatagramSocket()) { // puerto efímero automát
         System.out.println("Sin respuesta en 2 s (paquete perdido o servidor apagado). El socket sigue vivo!");
     }
 }</code></pre>
+              </div>
+
+              <!-- VISUAL ANIMADO: CARRERA TCP (RETRANSMITE) vs UDP (PIERDE PAQUETE #2) -->
+              <div class="viz-lab" id="viz-p3-tu">
+                <div class="viz-head">
+                  <span class="viz-tag">▶ Visualizador Animado · Red con Pérdida: TCP vs UDP</span>
+                  <span class="viz-sub">El paquete #2 se pierde por el camino: observa cómo reacciona cada protocolo</span>
+                </div>
+                <div class="viz-btns">
+                  <button class="btn primary" id="vtu-tcp" type="button">▶ Enviar 4 paquetes por TCP</button>
+                  <button class="btn" id="vtu-udp" type="button">⚡ Enviar 4 datagramas por UDP</button>
+                  <button class="btn" id="vtu-rst" type="button">Reiniciar</button>
+                </div>
+                <div class="viz-stage">
+                  <div class="viz-grid-2">
+                    <div class="viz-box"><strong style="color:#38bdf8;">ENVIADOS POR EL EMISOR</strong><div id="vtu-tx" style="margin-top:0.4rem;">—</div></div>
+                    <div class="viz-box"><strong style="color:#c6ff00;">RECIBIDOS EN EL RECEPTOR</strong><div id="vtu-rx" style="margin-top:0.4rem;">—</div></div>
+                  </div>
+                </div>
+                <div class="viz-caption" id="vtu-cap">Simula la pérdida del <strong>paquete #2</strong> en red para ver la diferencia real entre fiabilidad TCP (retransmisión + orden) y velocidad UDP (sin ACK).</div>
               </div>
             </article>
 
@@ -1462,6 +1537,90 @@ if ("FIN".equals(cmd)) break;</code></pre>
         }
         mountExam();
       });
+
+      // ===== VISUALIZADOR 1 (PSP RA-3): 3-WAY HANDSHAKE TCP =====
+      (() => {
+        const pkt = document.getElementById('vhs-pkt'), ptxt = document.getElementById('vhs-ptxt');
+        const cst = document.getElementById('vhs-cst'), sst = document.getElementById('vhs-sst'), cap = document.getElementById('vhs-cap');
+        let tms = [];
+        const clr = () => { tms.forEach(clearTimeout); tms = []; };
+        function reset() { clr(); pkt.style.opacity = '0'; cst.textContent = 'CLOSED'; sst.textContent = 'LISTEN'; }
+        document.getElementById('vhs-ok').addEventListener('click', () => {
+          reset();
+          pkt.style.opacity = '1'; pkt.style.transform = 'translate(168px,56px)'; ptxt.textContent = '1. SYN'; pkt.querySelector('rect').setAttribute('fill', '#38bdf8');
+          cst.textContent = 'SYN_SENT'; cap.innerHTML = 'Paso 1/3: Cliente envía <strong>SYN</strong> para pedir conexión al puerto 50000.';
+          tms.push(setTimeout(() => { pkt.style.transform = 'translate(532px,56px)'; }, 80));
+          tms.push(setTimeout(() => { sst.textContent = 'SYN_RCVD'; ptxt.textContent = '2. SYN-ACK'; pkt.querySelector('rect').setAttribute('fill', '#ffd60a'); pkt.style.transform = 'translate(532px,96px)'; cap.innerHTML = 'Paso 2/3: Servidor responde <strong>SYN-ACK</strong> confirmando que escucha.'; }, 750));
+          tms.push(setTimeout(() => { pkt.style.transform = 'translate(168px,96px)'; }, 850));
+          tms.push(setTimeout(() => { cst.textContent = 'ESTABLISHED'; ptxt.textContent = '3. ACK'; pkt.querySelector('rect').setAttribute('fill', '#c6ff00'); pkt.style.transform = 'translate(168px,56px)'; cap.innerHTML = 'Paso 3/3: Cliente envía <strong>ACK</strong> final…'; }, 1550));
+          tms.push(setTimeout(() => { pkt.style.transform = 'translate(532px,56px)'; }, 1650));
+          tms.push(setTimeout(() => { sst.textContent = 'ESTABLISHED'; cap.innerHTML = '<strong>✅ CONEXIÓN ESTABLISHED:</strong> <code>accept()</code> se desbloquea y ya pueden intercambiar datos fiables en orden.'; }, 2250));
+        });
+        document.getElementById('vhs-rst').addEventListener('click', () => {
+          reset(); sst.textContent = 'CERRADO';
+          pkt.style.opacity = '1'; pkt.style.transform = 'translate(168px,56px)'; ptxt.textContent = 'SYN'; pkt.querySelector('rect').setAttribute('fill', '#38bdf8');
+          tms.push(setTimeout(() => { pkt.style.transform = 'translate(532px,56px)'; }, 80));
+          tms.push(setTimeout(() => { ptxt.textContent = 'RST ❌'; pkt.querySelector('rect').setAttribute('fill', '#ff4d1c'); pkt.style.transform = 'translate(532px,96px)'; }, 700));
+          tms.push(setTimeout(() => { pkt.style.transform = 'translate(168px,96px)'; }, 800));
+          tms.push(setTimeout(() => { cst.textContent = 'REFUSED'; cap.innerHTML = '<strong>Connection refused (RST):</strong> no hay ningún proceso haciendo <code>listen()</code> en ese puerto → Java lanza <code>ConnectException</code>.'; }, 1400));
+        });
+        document.getElementById('vhs-clr').addEventListener('click', () => { reset(); cap.innerHTML = 'Reiniciado.'; });
+      })();
+
+      // ===== VISUALIZADOR 2 (PSP RA-3): SERVERSOCKET MONOHILO vs MULTIHILO =====
+      (() => {
+        const c = [1, 2, 3].map(i => document.getElementById('vsrv-c' + i));
+        const s = [1, 2, 3].map(i => document.getElementById('vsrv-s' + i));
+        const cap = document.getElementById('vsrv-cap');
+        let tms = [];
+        const clr = () => { tms.forEach(clearTimeout); tms = []; };
+        function reset() { clr(); c.forEach(x => x.className = 'viz-box'); s.forEach(x => x.textContent = 'esperando…'); }
+        document.getElementById('vsrv-mono').addEventListener('click', () => {
+          reset();
+          c[0].classList.add('lit'); s[0].textContent = 'Atendido por main()…';
+          c[1].classList.add('err'); s[1].textContent = '⏳ CONGELADO esperando';
+          c[2].classList.add('err'); s[2].textContent = '⏳ CONGELADO esperando';
+          cap.innerHTML = '<strong>Monohilo:</strong> mientras <code>main()</code> lee del Cliente 1, nadie vuelve a llamar a <code>accept()</code> → C2 y C3 se bloquean.';
+          tms.push(setTimeout(() => {
+            c[0].className = 'viz-box'; s[0].textContent = 'Terminó ✓';
+            c[1].className = 'viz-box lit'; s[1].textContent = 'Por fin entra C2…';
+            cap.innerHTML = 'Solo cuando C1 se desconecta puede entrar C2 (C3 sigue congelado). ¡Imposible para un chat!';
+          }, 1450));
+        });
+        document.getElementById('vsrv-multi').addEventListener('click', () => {
+          reset();
+          c[0].classList.add('lit'); s[0].textContent = 'Hilo-1 activo ✓';
+          tms.push(setTimeout(() => { c[1].classList.add('lit'); s[1].textContent = 'Hilo-2 activo ✓'; }, 300));
+          tms.push(setTimeout(() => { c[2].classList.add('lit'); s[2].textContent = 'Hilo-3 activo ✓'; cap.innerHTML = '<strong>Multihilo (pool / Virtual Threads):</strong> <code>accept()</code> delega el <code>Socket</code> en milisegundos y vuelve a escuchar → los 3 clientes hablan a la vez.'; }, 600));
+        });
+        document.getElementById('vsrv-rst').addEventListener('click', () => { reset(); cap.innerHTML = 'Reiniciado.'; });
+      })();
+
+      // ===== VISUALIZADOR 3 (PSP RA-3): TCP vs UDP CON PÉRDIDA =====
+      (() => {
+        const tx = document.getElementById('vtu-tx'), rx = document.getElementById('vtu-rx'), cap = document.getElementById('vtu-cap');
+        let tms = [];
+        const clr = () => { tms.forEach(clearTimeout); tms = []; };
+        function reset() { clr(); tx.innerHTML = '—'; rx.innerHTML = '—'; }
+        document.getElementById('vtu-tcp').addEventListener('click', () => {
+          reset();
+          tx.innerHTML = '<span class="viz-pill hi">#1</span><span class="viz-pill err">#2 (PERDIDO)</span><span class="viz-pill hi">#3</span><span class="viz-pill hi">#4</span>';
+          rx.innerHTML = '<span class="viz-pill ok">#1 ✓</span><span class="viz-pill">esperando #2…</span>';
+          cap.innerHTML = '<strong>TCP:</strong> el paquete #2 se perdió en red → el receptor retiene #3 y #4 sin entregarlos desordenados y pide retransmisión.';
+          tms.push(setTimeout(() => {
+            tx.innerHTML = '<span class="viz-pill ok">#1</span><span class="viz-pill ok">#2 (REENVIADO)</span><span class="viz-pill ok">#3</span><span class="viz-pill ok">#4</span>';
+            rx.innerHTML = '<span class="viz-pill ok">#1 ✓</span><span class="viz-pill ok">#2 ✓</span><span class="viz-pill ok">#3 ✓</span><span class="viz-pill ok">#4 ✓</span>';
+            cap.innerHTML = '<strong>TCP completado:</strong> tras retransmitir #2, la app recibe exactamente <strong>#1 → #2 → #3 → #4</strong> en orden perfecto.';
+          }, 1250));
+        });
+        document.getElementById('vtu-udp').addEventListener('click', () => {
+          reset();
+          tx.innerHTML = '<span class="viz-pill hi">#1</span><span class="viz-pill drop">#2 (PERDIDO)</span><span class="viz-pill hi">#3</span><span class="viz-pill hi">#4</span>';
+          rx.innerHTML = '<span class="viz-pill ok">#1</span><span class="viz-pill ok">#3</span><span class="viz-pill ok">#4</span>';
+          cap.innerHTML = '<strong>UDP (sin ACK ni reintento):</strong> #2 desapareció silenciosamente; el receptor entrega <strong>#1, #3, #4</strong> al instante (ideal para voz/juegos en tiempo real, nunca para bancos).';
+        });
+        document.getElementById('vtu-rst').addEventListener('click', () => { reset(); cap.innerHTML = 'Reiniciado.'; });
+      })();
     })();
   </script>
 </body>

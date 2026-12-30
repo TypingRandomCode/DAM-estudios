@@ -557,6 +557,24 @@ else if (WIFSIGNALED(estado))
                 <div class="alert"><strong>Copy-On-Write (COW) + memorias separadas:</strong> Linux no copia toda la RAM al instante al hacer <code>fork()</code>; comparte páginas en solo lectura y duplica la página solo cuando padre o hijo escriben en ella. Resultado: cambiar una variable en el hijo <strong>nunca afecta al padre</strong>.</div>
                 <div class="alert"><strong>Huérfano vs Zombi:</strong> Si el <strong>padre muere antes</strong> → el hijo queda <strong>huérfano</strong> y lo adopta PID 1 (<code>systemd</code> / subreaper). Si el <strong>hijo muere y el padre NO llama a <code>wait()</code></strong> → queda <strong>Zombi (<code>Z</code> / <code>&lt;defunct&gt;</code>)</strong> ocupando una entrada en la tabla de procesos (ni <code>kill -9</code> lo borra; solo <code>wait()</code> del padre o matar al padre).</div>
               </div>
+
+              <!-- VISUAL ANIMADO: ÁRBOL FORK() + ZOMBI -->
+              <div class="viz-lab" id="viz-psp-fork">
+                <div class="viz-head">
+                  <span class="viz-tag">▶ Visualizador Animado · Árbol fork() + Zombi &lt;defunct&gt;</span>
+                  <span class="viz-sub">Clona procesos con fork(), mata un hijo sin wait() y límpialo con waitpid()</span>
+                </div>
+                <div class="viz-btns">
+                  <button class="btn primary" id="vfk-fork" type="button">+ Ejecutar fork() (×2 procesos)</button>
+                  <button class="btn" id="vfk-die" type="button">💀 Hijo termina sin wait() (Zombi)</button>
+                  <button class="btn" id="vfk-wait" type="button">✅ Padre llama a waitpid()</button>
+                  <button class="btn" id="vfk-rst" type="button">Reiniciar</button>
+                </div>
+                <div class="viz-stage">
+                  <div id="vfk-tree" style="display:flex;flex-wrap:wrap;gap:0.55rem;align-items:center;"></div>
+                </div>
+                <div class="viz-caption" id="vfk-cap">Arrancas con <strong>P0 (PID 1000)</strong>. Cada <code>fork()</code> duplica todos los procesos vivos (2ⁿ).</div>
+              </div>
             </article>
 
             <article class="chunk" data-block="m2:3">
@@ -628,6 +646,29 @@ else if (WIFSIGNALED(estado))
                     <tr><td><strong>Señales</strong></td><td>Cualquiera (con permisos)</td><td>PID + nº de señal</td><td>Avisos asíncronos (no envían datos arbitrarios).</td></tr>
                   </tbody>
                 </table>
+              </div>
+
+              <!-- VISUAL ANIMADO: BUFFER PIPE 64 KiB + DEADLOCK -->
+              <div class="viz-lab" id="viz-psp-pipe">
+                <div class="viz-head">
+                  <span class="viz-tag">▶ Visualizador Animado · Tubería Pipe (64 KiB) y Deadlock</span>
+                  <span class="viz-sub">Llena el buffer escribiendo desde el hijo y prueba a drenarlo o bloquearlo</span>
+                </div>
+                <div class="viz-btns">
+                  <button class="btn primary" id="vpp-write" type="button">+ Escribir 16 KiB en fd[1]</button>
+                  <button class="btn" id="vpp-read" type="button">← Leer 16 KiB desde fd[0]</button>
+                  <button class="btn" id="vpp-eof" type="button">🔒 Cerrar fd[1] (Enviar EOF)</button>
+                  <button class="btn" id="vpp-rst" type="button">Reiniciar</button>
+                </div>
+                <div class="viz-stage">
+                  <div style="display:flex;justify-content:space-between;font-family:'Space Mono',monospace;font-size:0.72rem;font-weight:800;margin-bottom:0.45rem;">
+                    <span style="color:#38bdf8;">ESCRITOR (fd[1])</span>
+                    <span id="vpp-stat" style="color:#c6ff00;">BUFFER KERNEL: 0 / 64 KiB</span>
+                    <span style="color:#c6ff00;">LECTOR (fd[0])</span>
+                  </div>
+                  <div class="viz-bar-track"><div class="viz-bar-fill" id="vpp-bar" style="width:0%;background:#38bdf8;"></div></div>
+                </div>
+                <div class="viz-caption" id="vpp-cap">Pulsa <strong>+ Escribir 16 KiB</strong> 4 veces sin leer para provocar un <strong>Deadlock por buffer lleno (64 KiB)</strong> (típico error con <code>Process.waitFor()</code>).</div>
               </div>
             </article>
 
@@ -915,6 +956,24 @@ if (!p.waitFor(5, TimeUnit.SECONDS)) {
                 <div class="lab-out" id="am-out" style="margin-top:0.7rem;"></div>
               </div>
               <div class="alert"><strong>Nota de ampliación (Ley de Gustafson, 1988):</strong> Amdahl asume un tamaño de problema <em>fijo</em> (<em>strong scaling</em>). En supercomputación, cuando añades núcleos sueles aumentar también el tamaño del problema (<em>weak scaling</em>), donde la aceleración crece casi linealmente: <code>S<sub>scaled</sub>(N) = α + N·(1 − α)</code>.</div>
+
+              <!-- VISUAL ANIMADO: CARRILES PARALELOS LEY DE AMDAHL -->
+              <div class="viz-lab" id="viz-psp-amdahl">
+                <div class="viz-head">
+                  <span class="viz-tag">▶ Visualizador Animado · Carriles de Núcleos (Ley de Amdahl)</span>
+                  <span class="viz-sub">Rojo = parte secuencial (1 núcleo obligatorio) · Lima = parte paralela (se reparte)</span>
+                </div>
+                <div class="viz-btns" id="vam-btns">
+                  <button class="btn primary" data-cores="1" type="button">1 núcleo</button>
+                  <button class="btn" data-cores="2" type="button">2 núcleos</button>
+                  <button class="btn" data-cores="4" type="button">4 núcleos</button>
+                  <button class="btn" data-cores="8" type="button">8 núcleos</button>
+                </div>
+                <div class="viz-stage">
+                  <div id="vam-lanes" style="display:flex;flex-direction:column;gap:0.45rem;"></div>
+                </div>
+                <div class="viz-caption" id="vam-cap">Con <strong>25% secuencial</strong> (rojo), aunque añadas infinitos núcleos nunca pasarás de <strong>4× de speedup</strong> porque la barra roja no se puede dividir.</div>
+              </div>
             </article>
 
             <article class="chunk" data-block="m6:2">
@@ -1504,6 +1563,121 @@ if (!p.waitFor(5, TimeUnit.SECONDS)) {
         }
         mountExam();
       });
+
+      // ===== VISUALIZADOR 1 (PSP RA-1): ÁRBOL FORK() + ZOMBI =====
+      (() => {
+        const tree = document.getElementById('vfk-tree');
+        const cap = document.getElementById('vfk-cap');
+        let procs = [{ pid: 1000, name: 'P0 (Padre)', state: 'alive' }];
+        let nextPid = 1001;
+        function render() {
+          tree.innerHTML = procs.map(p => {
+            const cls = p.state === 'zombie' ? 'viz-box err' : 'viz-box lit';
+            const badge = p.state === 'zombie' ? '<span style="color:#ff5e5b;font-weight:800;">Z &lt;defunct&gt;</span>' : '<span style="color:#c6ff00;font-weight:800;">RUNNING</span>';
+            return `<div class="${cls}" style="min-width:138px;"><div><strong>${p.name}</strong></div><div>PID ${p.pid} · ${badge}</div></div>`;
+          }).join('');
+        }
+        document.getElementById('vfk-fork').addEventListener('click', () => {
+          const alive = procs.filter(p => p.state === 'alive');
+          if (procs.length >= 8) { cap.innerHTML = 'Límite visual (8 procesos = 2³ tras 3 <code>fork()</code>). Pulsa Reiniciar.'; return; }
+          const born = alive.map((p, i) => ({ pid: nextPid++, name: `Hijo de ${p.pid}`, state: 'alive' }));
+          procs = procs.concat(born);
+          cap.innerHTML = `<strong>fork() ejecutado:</strong> los ${alive.length} procesos vivos se clonaron → total ahora = <strong>${procs.length} procesos</strong> (fórmula <code>2ⁿ</code>).`;
+          render();
+        });
+        document.getElementById('vfk-die').addEventListener('click', () => {
+          const target = procs.find(p => p.pid !== 1000 && p.state === 'alive');
+          if (!target) { cap.innerHTML = 'Primero pulsa <strong>+ Ejecutar fork()</strong> para tener un hijo vivo.'; return; }
+          target.state = 'zombie';
+          cap.innerHTML = `<strong>Proceso Zombi (PID ${target.pid}):</strong> el hijo terminó con <code>exit()</code>, pero su padre NO ha llamado a <code>waitpid()</code>. Queda en estado <code>Z &lt;defunct&gt;</code> ocupando entrada en la tabla de procesos.`;
+          render();
+        });
+        document.getElementById('vfk-wait').addEventListener('click', () => {
+          const hadZ = procs.some(p => p.state === 'zombie');
+          procs = procs.filter(p => p.state !== 'zombie');
+          cap.innerHTML = hadZ
+            ? '<strong>waitpid() ejecutado:</strong> el padre leyó el código de salida (<code>WEXITSTATUS</code>) y Linux liberó las entradas zombi de la tabla de procesos.'
+            : 'No había procesos zombi pendientes que recoger.';
+          render();
+        });
+        document.getElementById('vfk-rst').addEventListener('click', () => {
+          procs = [{ pid: 1000, name: 'P0 (Padre)', state: 'alive' }]; nextPid = 1001;
+          cap.innerHTML = 'Reiniciado en <strong>P0 (PID 1000)</strong>.'; render();
+        });
+        render();
+      })();
+
+      // ===== VISUALIZADOR 2 (PSP RA-1): PIPE 64 KiB + DEADLOCK =====
+      (() => {
+        const bar = document.getElementById('vpp-bar');
+        const st = document.getElementById('vpp-stat');
+        const cap = document.getElementById('vpp-cap');
+        let kb = 0, closed = false;
+        function sync() {
+          const pct = Math.min(100, Math.round((kb / 64) * 100));
+          bar.style.width = pct + '%';
+          bar.style.background = kb >= 64 ? '#ff4d1c' : (closed ? '#c6ff00' : '#38bdf8');
+          st.textContent = closed ? `fd[1] CERRADO (EOF) · ${kb} / 64 KiB` : `BUFFER KERNEL: ${kb} / 64 KiB (${pct}%)`;
+          st.style.color = kb >= 64 ? '#ff5e5b' : '#c6ff00';
+        }
+        document.getElementById('vpp-write').addEventListener('click', () => {
+          if (closed) { cap.innerHTML = '<strong>fd[1] ya está cerrado:</strong> no puedes escribir tras cerrar el extremo de escritura.'; return; }
+          if (kb >= 64) { cap.innerHTML = '<strong>⚠ DEADLOCK (BLOQUEADO):</strong> el buffer del kernel (64 KiB) está lleno al 100%. El escritor se congela esperando a que alguien lea de <code>fd[0]</code>.'; return; }
+          kb = Math.min(64, kb + 16);
+          sync();
+          cap.innerHTML = kb >= 64
+            ? '<strong>¡BUFFER LLENO (64 KiB)!</strong> Si el padre hizo <code>waitFor()</code> antes de leer <code>getInputStream()</code>, ambos procesos quedan en <strong>DEADLOCK eterno</strong>.'
+            : `Escritos +16 KiB en la tubería (${kb}/64 KiB en RAM del kernel).`;
+        });
+        document.getElementById('vpp-read').addEventListener('click', () => {
+          if (kb === 0) {
+            cap.innerHTML = closed
+              ? '<strong>EOF recibido (read() == 0 / null):</strong> buffer vacío y <code>fd[1]</code> cerrado → el lector termina limpiamente.'
+              : '<strong>Lector bloqueado esperando datos:</strong> buffer vacío pero <code>fd[1]</code> sigue abierto (¡por eso hay que cerrar siempre el extremo no usado!).';
+            return;
+          }
+          kb = Math.max(0, kb - 16);
+          sync();
+          cap.innerHTML = `Leídos 16 KiB desde <code>fd[0]</code> → se libera hueco en el kernel (${kb}/64 KiB).`;
+        });
+        document.getElementById('vpp-eof').addEventListener('click', () => {
+          closed = true; sync();
+          cap.innerHTML = '<strong>close(fd[1]) ejecutado:</strong> cuando el lector vacíe lo que queda, recibirá <strong>EOF (0 bytes)</strong> y saldrá del bucle.';
+        });
+        document.getElementById('vpp-rst').addEventListener('click', () => { kb = 0; closed = false; sync(); cap.innerHTML = 'Tubería vacía y reiniciada.'; });
+        sync();
+      })();
+
+      // ===== VISUALIZADOR 3 (PSP RA-1): CARRILES LEY DE AMDAHL =====
+      (() => {
+        const lanes = document.getElementById('vam-lanes');
+        const cap = document.getElementById('vam-cap');
+        const btns = Array.from(document.querySelectorAll('#vam-btns .btn'));
+        function draw(N) {
+          btns.forEach(b => b.classList.toggle('primary', Number(b.dataset.cores) === N));
+          const seqPct = 25;
+          const parPct = 75 / N;
+          const totalPct = seqPct + parPct;
+          const speedup = (100 / totalPct).toFixed(2);
+          let html = '';
+          for (let i = 1; i <= N; i++) {
+            const seqBlock = i === 1
+              ? `<div style="width:${seqPct}%;background:#ff4d1c;color:#ffffff;font-size:0.68rem;font-weight:800;display:flex;align-items:center;justify-content:center;">25% SEQ</div>`
+              : `<div style="width:${seqPct}%;background:#18181f;color:#71717a;font-size:0.65rem;display:flex;align-items:center;justify-content:center;border-right:1px dashed #52525b;">espera…</div>`;
+            html += `<div style="display:flex;align-items:center;gap:0.5rem;">
+              <span style="min-width:66px;font-family:'Space Mono',monospace;font-size:0.68rem;color:#d4d4d8;">CPU #${i}</span>
+              <div style="flex:1;height:22px;background:#09090c;border:2px solid #52525b;display:flex;">
+                ${seqBlock}
+                <div style="width:${parPct}%;background:#c6ff00;color:#111111;font-size:0.68rem;font-weight:800;display:flex;align-items:center;justify-content:center;">${parPct.toFixed(1)}%</div>
+              </div>
+            </div>`;
+          }
+          lanes.innerHTML = html;
+          cap.innerHTML = `Con <strong>${N} núcleo(s)</strong>: tiempo total = 25% + 75%/${N} = <strong>${totalPct.toFixed(1)}%</strong> → aceleración real = <strong>${speedup}×</strong> (techo teórico máximo con ∞ núcleos = <strong>4.00×</strong>).`;
+        }
+        btns.forEach(b => b.addEventListener('click', () => draw(Number(b.dataset.cores))));
+        draw(4);
+      })();
     })();
   </script>
 </body>

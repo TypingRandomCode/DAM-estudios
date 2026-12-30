@@ -345,6 +345,27 @@
                   </ul>
                 </div>
               </div>
+
+              <!-- VISUAL ANIMADO: SILOS vs ERP CENTRALIZADO -->
+              <div class="viz-lab" id="viz-s1-erp">
+                <div class="viz-head">
+                  <span class="viz-tag">▶ Visualizador Animado · Silos en Excel vs ERP Centralizado</span>
+                  <span class="viz-sub">Registra un pedido de 50 uds y mira qué ocurre en cada modelo</span>
+                </div>
+                <div class="viz-btns">
+                  <button class="btn" id="vs1-silo" type="button">❌ Empresa en Silos (Excels separados)</button>
+                  <button class="btn primary" id="vs1-erp" type="button">✅ Con ERP (Odoo + BD única)</button>
+                  <button class="btn" id="vs1-rst" type="button">Reiniciar</button>
+                </div>
+                <div class="viz-stage">
+                  <div class="viz-grid-3">
+                    <div class="viz-box" id="vs1-b0"><strong style="color:#38bdf8;">VENTAS</strong><div id="vs1-t0" style="margin-top:0.35rem;">Pedido: 0 uds</div></div>
+                    <div class="viz-box" id="vs1-b1"><strong style="color:#ffd60a;">ALMACÉN</strong><div id="vs1-t1" style="margin-top:0.35rem;">Stock: 100 uds</div></div>
+                    <div class="viz-box" id="vs1-b2"><strong style="color:#c6ff00;">CONTABILIDAD</strong><div id="vs1-t2" style="margin-top:0.35rem;">Facturado: 0 €</div></div>
+                  </div>
+                </div>
+                <div class="viz-caption" id="vs1-cap">Compara cómo un dato introducido una sola vez en el ERP propaga en tiempo real a Almacén y Contabilidad sin duplicidades.</div>
+              </div>
             </article>
 
             <article class="chunk" data-block="m1:2">
@@ -640,6 +661,32 @@
                     <li><strong>Integraciones habituales del ERP:</strong> correo electrónico (SMTP/IMAP), web corporativa, tienda <em>e-commerce</em>, apps móviles y pasarelas/bancos.</li>
                   </ul>
                 </div>
+              </div>
+
+              <!-- VISUAL ANIMADO: ARQUITECTURA 3 CAPAS ODOO + VERI*FACTU -->
+              <div class="viz-lab" id="viz-s1-arch">
+                <div class="viz-head">
+                  <span class="viz-tag">▶ Visualizador Animado · 3 Capas Odoo + Cadena Veri*Factu</span>
+                  <span class="viz-sub">Sigue una factura desde el navegador hasta PostgreSQL y el hash AEAT</span>
+                </div>
+                <div class="viz-btns">
+                  <button class="btn primary" id="vs1a-play" type="button">▶ Emitir factura en Odoo</button>
+                  <button class="btn" id="vs1a-rst" type="button">Reiniciar</button>
+                </div>
+                <div class="viz-stage">
+                  <svg viewBox="0 0 740 124" style="width:100%;height:auto;display:block;" role="img" aria-label="Arquitectura 3 capas de Odoo y VeriFactu">
+                    <line x1="90" y1="56" x2="650" y2="56" stroke="#c6ff00" stroke-width="2.5" stroke-dasharray="6 4"/>
+                    <g id="vs1a-0"><rect x="12" y="20" width="160" height="72" fill="#1d1830" stroke="#c084fc" stroke-width="2.5"/><text x="92" y="47" text-anchor="middle" fill="#c084fc" font-family="JetBrains Mono,monospace" font-size="10" font-weight="800">1. PRESENTACIÓN</text><text x="92" y="69" text-anchor="middle" fill="#ffffff" font-family="JetBrains Mono,monospace" font-size="11" font-weight="700">Web OWL / HTTPS</text></g>
+                    <g id="vs1a-1"><rect x="196" y="20" width="166" height="72" fill="#12212c" stroke="#38bdf8" stroke-width="2.5"/><text x="279" y="47" text-anchor="middle" fill="#38bdf8" font-family="JetBrains Mono,monospace" font-size="10" font-weight="800">2. LÓGICA ODOO</text><text x="279" y="69" text-anchor="middle" fill="#ffffff" font-family="JetBrains Mono,monospace" font-size="11" font-weight="700">Python ORM :8069</text></g>
+                    <g id="vs1a-2"><rect x="386" y="20" width="160" height="72" fill="#261f12" stroke="#ffd60a" stroke-width="2.5"/><text x="466" y="47" text-anchor="middle" fill="#ffd60a" font-family="JetBrains Mono,monospace" font-size="10" font-weight="800">3. DATOS</text><text x="466" y="69" text-anchor="middle" fill="#ffffff" font-family="JetBrains Mono,monospace" font-size="11" font-weight="700">PostgreSQL :5432</text></g>
+                    <g id="vs1a-3"><rect x="570" y="20" width="158" height="72" fill="#162417" stroke="#c6ff00" stroke-width="2.5"/><text x="649" y="47" text-anchor="middle" fill="#c6ff00" font-family="JetBrains Mono,monospace" font-size="10" font-weight="800">4. VERI*FACTU</text><text x="649" y="69" text-anchor="middle" fill="#ffffff" font-family="JetBrains Mono,monospace" font-size="11" font-weight="700">SHA-256 + QR</text></g>
+                    <g id="vs1a-pkt" class="viz-pkt" style="opacity:0;transform:translate(92px,106px);">
+                      <rect x="-34" y="-11" width="68" height="22" fill="#c6ff00" stroke="#ffffff" stroke-width="2"/>
+                      <text id="vs1a-pt" x="0" y="4" text-anchor="middle" fill="#111111" font-family="JetBrains Mono,monospace" font-size="9.5" font-weight="800">FACTURA</text>
+                    </g>
+                  </svg>
+                </div>
+                <div class="viz-caption" id="vs1a-cap">Pulsa <strong>▶ Emitir factura en Odoo</strong> para ver las 3 capas del ERP y el sellado inalterable Veri*Factu.</div>
               </div>
             </article>
 
@@ -1266,6 +1313,53 @@
         }
         mountExam();
       });
+
+      // ===== VISUALIZADOR 1 (SGE RA-1): SILOS vs ERP =====
+      (() => {
+        const b = [0, 1, 2].map(i => document.getElementById('vs1-b' + i));
+        const t = [0, 1, 2].map(i => document.getElementById('vs1-t' + i));
+        const cap = document.getElementById('vs1-cap');
+        let tms = [];
+        const clr = () => { tms.forEach(clearTimeout); tms = []; };
+        function reset() { clr(); b.forEach(x => x.className = 'viz-box'); t[0].textContent = 'Pedido: 0 uds'; t[1].textContent = 'Stock: 100 uds'; t[2].textContent = 'Facturado: 0 €'; }
+        document.getElementById('vs1-silo').addEventListener('click', () => {
+          reset();
+          b[0].classList.add('lit'); t[0].textContent = 'Excel Ventas: 50 uds ✓';
+          tms.push(setTimeout(() => { b[1].classList.add('err'); t[1].textContent = 'Excel Almacén: 100 uds ❌ (no enterado)'; b[2].classList.add('err'); t[2].textContent = 'Contab.: 0 € ❌ (esperando email)'; cap.innerHTML = '<strong>Silos aislados:</strong> los datos se teclean 3 veces en programas distintos → desfase de stock, roturas y errores humanos.'; }, 550));
+        });
+        document.getElementById('vs1-erp').addEventListener('click', () => {
+          reset();
+          b[0].classList.add('lit'); t[0].textContent = 'Pedido #101: 50 uds ✓';
+          tms.push(setTimeout(() => { b[1].classList.add('lit'); t[1].textContent = 'Stock reservado: 50 uds ✓'; }, 420));
+          tms.push(setTimeout(() => { b[2].classList.add('lit'); t[2].textContent = 'Asiento + Factura: 1.500 € ✓'; cap.innerHTML = '<strong>ERP Centralizado (Odoo):</strong> una única BD PostgreSQL actualiza Ventas, Inventario y Contabilidad al instante (dato único).'; }, 840));
+        });
+        document.getElementById('vs1-rst').addEventListener('click', () => { reset(); cap.innerHTML = 'Reiniciado.'; });
+      })();
+
+      // ===== VISUALIZADOR 2 (SGE RA-1): 3 CAPAS ODOO + VERI*FACTU =====
+      (() => {
+        const pkt = document.getElementById('vs1a-pkt'), pt = document.getElementById('vs1a-pt'), cap = document.getElementById('vs1a-cap');
+        const rects = [0, 1, 2, 3].map(i => document.querySelector(`#vs1a-${i} rect`));
+        const xs = [92, 279, 466, 649];
+        const steps = [
+          { t: 'HTTPS', m: 'Paso 1/4 (Presentación): El usuario confirma la factura en el navegador web (interfaz OWL).' },
+          { t: 'ORM', m: 'Paso 2/4 (Lógica Python): Odoo Server (:8069) valida permisos, impuestos IVA y crea el asiento contable.' },
+          { t: 'SQL', m: 'Paso 3/4 (Datos): PostgreSQL (:5432, solo en red privada) guarda la transacción ACID en disco.' },
+          { t: 'QR ✓', m: 'Paso 4/4 (Veri*Factu): Se encadena el hash SHA-256 con la factura anterior y se genera el código QR verificable.' }
+        ];
+        let tm = null, i = 0;
+        const paint = (k) => {
+          rects.forEach((r, j) => r.setAttribute('stroke-width', j === k ? '4.5' : '2.5'));
+          pkt.style.opacity = '1'; pkt.style.transform = `translate(${xs[k]}px,106px)`; pt.textContent = steps[k].t; cap.innerHTML = steps[k].m;
+        };
+        document.getElementById('vs1a-play').addEventListener('click', () => {
+          if (tm) clearInterval(tm); i = 0; paint(0);
+          tm = setInterval(() => { i++; if (i >= steps.length) { clearInterval(tm); tm = null; return; } paint(i); }, 820);
+        });
+        document.getElementById('vs1a-rst').addEventListener('click', () => {
+          if (tm) { clearInterval(tm); tm = null; } pkt.style.opacity = '0'; rects.forEach(r => r.setAttribute('stroke-width', '2.5')); cap.innerHTML = 'Reiniciado.';
+        });
+      })();
     })();
   </script>
 </body>

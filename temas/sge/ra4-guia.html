@@ -525,6 +525,33 @@
                   </ul>
                 </div>
               </div>
+
+              <!-- VISUAL ANIMADO: DEUDA TÉCNICA ~25%/AÑO (CASO MECATIS) -->
+              <div class="viz-lab" id="viz-s4-debt">
+                <div class="viz-head">
+                  <span class="viz-tag">▶ Visualizador Animado · Deuda Técnica ~25%/año (Caso Mecatis)</span>
+                  <span class="viz-sub">Avanza del Año 1 al Año 4 y compara coste acumulado: Estándar vs A medida</span>
+                </div>
+                <div class="viz-btns" id="vdb-btns">
+                  <button class="btn primary" data-yr="1" type="button">Año 1 (Go-Live)</button>
+                  <button class="btn" data-yr="2" type="button">Año 2 (+25%)</button>
+                  <button class="btn" data-yr="3" type="button">Año 3 (+50%)</button>
+                  <button class="btn" data-yr="4" type="button">Año 4 (+75% acumulado)</button>
+                </div>
+                <div class="viz-stage">
+                  <div style="display:flex;flex-direction:column;gap:0.65rem;">
+                    <div>
+                      <div style="display:flex;justify-content:space-between;font-family:'Space Mono',monospace;font-size:0.7rem;font-weight:800;margin-bottom:0.25rem;"><span style="color:#c6ff00;">ODOO ESTÁNDAR (0% custom)</span><span id="vdb-std-v" style="color:#c6ff00;">10.000 €</span></div>
+                      <div class="viz-bar-track"><div class="viz-bar-fill" id="vdb-std-b" style="width:20%;background:#c6ff00;"></div></div>
+                    </div>
+                    <div>
+                      <div style="display:flex;justify-content:space-between;font-family:'Space Mono',monospace;font-size:0.7rem;font-weight:800;margin-bottom:0.25rem;"><span style="color:#ff5e5b;">ERP A MEDIDA (100% custom · +17% mant. +8% migr.)</span><span id="vdb-cus-v" style="color:#ff5e5b;">20.000 €</span></div>
+                      <div class="viz-bar-track"><div class="viz-bar-fill" id="vdb-cus-b" style="width:40%;background:#ff4d1c;"></div></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="viz-caption" id="vdb-cap">Cada año de desarrollo a medida añade ~<strong>25% anual</strong> (17% mantenimiento + 8% migraciones). En 4 años pagas el doble por mantener el código.</div>
+              </div>
             </article>
 
             <article class="chunk" data-block="m3:2">
@@ -610,6 +637,26 @@
         &lt;p&gt;Factura: &lt;t t-out="o.name"/&gt;&lt;/p&gt;
     &lt;/t&gt;
 &lt;/template&gt;</code></pre>
+              </div>
+
+              <!-- VISUAL ANIMADO: HERENCIA XML <list>+xpath vs EDICIÓN DIRECTA -->
+              <div class="viz-lab" id="viz-s4-xml">
+                <div class="viz-head">
+                  <span class="viz-tag">▶ Visualizador Animado · Actualización odoo -u: Herencia XML vs Edición Directa</span>
+                  <span class="viz-sub">Lanza una actualización del módulo base y mira qué cambio sobrevive</span>
+                </div>
+                <div class="viz-btns">
+                  <button class="btn" id="vxm-dir" type="button">❌ Editar vista base + ejecutar odoo -u</button>
+                  <button class="btn primary" id="vxm-inh" type="button">✅ Herencia (inherit_id + xpath) + odoo -u</button>
+                  <button class="btn" id="vxm-rst" type="button">Reiniciar</button>
+                </div>
+                <div class="viz-stage">
+                  <div class="viz-grid-2">
+                    <div class="viz-box" id="vxm-base"><strong style="color:#38bdf8;">VISTA BASE (odoo/addons)</strong><div id="vxm-bt" style="margin-top:0.35rem;">&lt;list&gt; original v18</div></div>
+                    <div class="viz-box" id="vxm-cust"><strong style="color:#c6ff00;">TU CAMPO x_mascota</strong><div id="vxm-ct" style="margin-top:0.35rem;">Listo para aplicar</div></div>
+                  </div>
+                </div>
+                <div class="viz-caption" id="vxm-cap">Prueba ambos botones para ver por qué <strong>NUNCA</strong> se edita el núcleo directamente (<code>noupdate="0"</code> lo machaca).</div>
               </div>
             </article>
 
@@ -773,6 +820,28 @@
                     <tr><td><strong>7.</strong> Informes y gráficos del mes de diciembre</td><td><strong>1,0 pt</strong></td><td>Gráficos filtrados a <strong>diciembre</strong> (finanzas, pedidos, gastos, fichajes, estado proyectos) + claridad (1 pt).</td></tr>
                   </tbody>
                 </table>
+              </div>
+
+              <!-- VISUAL ANIMADO: PEDIDO DE VENTA SIN STOCK (PREGUNTA #17 ORAL) -->
+              <div class="viz-lab" id="viz-s4-p17">
+                <div class="viz-head">
+                  <span class="viz-tag">▶ Visualizador Animado · Confirmar Venta SIN Stock (Pregunta #17 Oral)</span>
+                  <span class="viz-sub">Confirma un pedido de 5 uds con Stock = 0 y prueba forzar entrega vs regla 0/0/1</span>
+                </div>
+                <div class="viz-btns">
+                  <button class="btn primary" id="vp17-conf" type="button">1. Confirmar Pedido (Stock = 0)</button>
+                  <button class="btn" id="vp17-force" type="button">2A. Forzar Validar Albarán</button>
+                  <button class="btn" id="vp17-rfq" type="button">2B. Con Regla 0/0/1 activa</button>
+                  <button class="btn" id="vp17-rst" type="button">Reiniciar</button>
+                </div>
+                <div class="viz-stage">
+                  <div class="viz-grid-3">
+                    <div class="viz-box" id="vp17-0"><strong style="color:#38bdf8;">PEDIDO (sale.order)</strong><div id="vp17-t0" style="margin-top:0.35rem;">Presupuesto (5 uds)</div></div>
+                    <div class="viz-box" id="vp17-1"><strong style="color:#ffd60a;">ALBARÁN (WH/OUT)</strong><div id="vp17-t1" style="margin-top:0.35rem;">Aún no creado</div></div>
+                    <div class="viz-box" id="vp17-2"><strong style="color:#c6ff00;">STOCK / COMPRAS</strong><div id="vp17-t2" style="margin-top:0.35rem;">Stock: 0 uds</div></div>
+                  </div>
+                </div>
+                <div class="viz-caption" id="vp17-cap">Pregunta trampa estrella de la defensa oral: <strong>¿Odoo bloquea confirmar una venta si no hay stock?</strong> Pulsa el paso 1 para verlo.</div>
               </div>
             </article>
 
@@ -1184,6 +1253,70 @@
         }
         mountExam();
       });
+
+      // ===== VISUALIZADOR 1 (SGE RA-4): DEUDA TÉCNICA ~25%/AÑO =====
+      (() => {
+        const btns = Array.from(document.querySelectorAll('#vdb-btns .btn'));
+        const stdB = document.getElementById('vdb-std-b'), stdV = document.getElementById('vdb-std-v');
+        const cusB = document.getElementById('vdb-cus-b'), cusV = document.getElementById('vdb-cus-v'), cap = document.getElementById('vdb-cap');
+        const data = {
+          1: { s: 10000, c: 20000, m: 'Año 1 (Go-Live): el proyecto a medida ya cuesta el doble por horas extra de desarrollo.' },
+          2: { s: 10500, c: 25000, m: 'Año 2 (+25% deuda técnica): aparecen bugs de parches y primer mantenimiento anual (+5.000 €).' },
+          3: { s: 11000, c: 30000, m: 'Año 3 (+50% acumulado): al subir a nueva versión de Odoo hay que reescribir vistas/métodos rotos.' },
+          4: { s: 11500, c: 35000, m: 'Año 4 (+75% acumulado — Caso Mecatis): has pagado <strong>3× más</strong> que con Odoo estándar y estás atrapado en tu versión vieja.' }
+        };
+        function show(yr) {
+          btns.forEach(b => b.classList.toggle('primary', Number(b.dataset.yr) === yr));
+          const d = data[yr];
+          stdB.style.width = Math.round((d.s / 36000) * 100) + '%'; stdV.textContent = d.s.toLocaleString('es-ES') + ' €';
+          cusB.style.width = Math.round((d.c / 36000) * 100) + '%'; cusV.textContent = d.c.toLocaleString('es-ES') + ' €';
+          cap.innerHTML = d.m;
+        }
+        btns.forEach(b => b.addEventListener('click', () => show(Number(b.dataset.yr))));
+        show(1);
+      })();
+
+      // ===== VISUALIZADOR 2 (SGE RA-4): HERENCIA XML vs EDICIÓN DIRECTA =====
+      (() => {
+        const base = document.getElementById('vxm-base'), cust = document.getElementById('vxm-cust');
+        const bt = document.getElementById('vxm-bt'), ct = document.getElementById('vxm-ct'), cap = document.getElementById('vxm-cap');
+        function reset() { base.className = 'viz-box'; cust.className = 'viz-box'; bt.textContent = '<list> original v18'; ct.textContent = 'Listo para aplicar'; }
+        document.getElementById('vxm-dir').addEventListener('click', () => {
+          reset(); base.classList.add('warn'); cust.classList.add('err');
+          bt.textContent = 'odoo -u actualiza a v19 (noupdate="0")'; ct.textContent = '💥 BORRADO POR LA ACTUALIZACIÓN';
+          cap.innerHTML = '<strong>Edición directa:</strong> al ejecutar <code>odoo -u</code>, los registros XML con <code>noupdate="0"</code> se sobrescriben y pierdes toda tu adaptación.';
+        });
+        document.getElementById('vxm-inh').addEventListener('click', () => {
+          reset(); base.classList.add('lit'); cust.classList.add('lit');
+          bt.textContent = '<list> actualizado a v19 ✓'; ct.textContent = 'inherit_id + xpath="//list" re-aplicado ✓';
+          cap.innerHTML = '<strong>Herencia limpia:</strong> tu módulo propio añade <code>x_mascota</code> mediante <code>inherit_id</code> + <code>&lt;xpath&gt;</code>; el núcleo se actualiza intacto y tu campo sobrevive.';
+        });
+        document.getElementById('vxm-rst').addEventListener('click', () => { reset(); cap.innerHTML = 'Reiniciado.'; });
+      })();
+
+      // ===== VISUALIZADOR 3 (SGE RA-4): VENTA SIN STOCK (PREGUNTA #17) =====
+      (() => {
+        const b = [0, 1, 2].map(i => document.getElementById('vp17-' + i));
+        const t = [0, 1, 2].map(i => document.getElementById('vp17-t' + i));
+        const cap = document.getElementById('vp17-cap');
+        function reset() { b.forEach(x => x.className = 'viz-box'); t[0].textContent = 'Presupuesto (5 uds)'; t[1].textContent = 'Aún no creado'; t[2].textContent = 'Stock: 0 uds'; }
+        document.getElementById('vp17-conf').addEventListener('click', () => {
+          reset(); b[0].classList.add('lit'); b[1].classList.add('warn'); b[2].classList.add('err');
+          t[0].textContent = 'CONFIRMADO ✓ (icono rojo previsión)'; t[1].textContent = 'WH/OUT en ESPERANDO (0/5)'; t[2].textContent = 'Stock: 0 (Previsto: -5)';
+          cap.innerHTML = '<strong>Respuesta oral #17:</strong> Odoo <strong>NO bloquea</strong> la confirmación; muestra icono rojo de previsión y deja el albarán en <em>Esperando</em>.';
+        });
+        document.getElementById('vp17-force').addEventListener('click', () => {
+          reset(); b[0].classList.add('lit'); b[1].classList.add('warn'); b[2].classList.add('err');
+          t[0].textContent = 'CONFIRMADO ✓'; t[1].textContent = 'WH/OUT VALIDADO (forzado)'; t[2].textContent = '⚠ STOCK NEGATIVO: -5 uds';
+          cap.innerHTML = '<strong>Forzar validación sin stock:</strong> Odoo permite entregar igualmente y genera <strong>stock negativo (-5 uds)</strong> hasta que entre mercancía.';
+        });
+        document.getElementById('vp17-rfq').addEventListener('click', () => {
+          reset(); b[0].classList.add('lit'); b[1].classList.add('warn'); b[2].classList.add('lit');
+          t[0].textContent = 'CONFIRMADO ✓'; t[1].textContent = 'WH/OUT esperando compra'; t[2].textContent = 'RFQ automática: Comprar 5 uds ✓';
+          cap.innerHTML = '<strong>Con regla de abastecimiento 0/0/1:</strong> al confirmar sin stock, Odoo crea automáticamente una <strong>Solicitud de Presupuesto (RFQ)</strong> al proveedor por las 5 uds que faltan.';
+        });
+        document.getElementById('vp17-rst').addEventListener('click', () => { reset(); cap.innerHTML = 'Reiniciado.'; });
+      })();
     })();
   </script>
 </body>

@@ -361,6 +361,27 @@ WantedBy=multi-user.target
 # sudo systemctl enable --now odoo
 # sudo systemctl status odoo   |   sudo journalctl -u odoo -f</code></pre>
               </div>
+
+              <!-- VISUAL ANIMADO: CICLO SYSTEMD ODOO -->
+              <div class="viz-lab" id="viz-s2-sys">
+                <div class="viz-head">
+                  <span class="viz-tag">▶ Visualizador Animado · Ciclo de Servicio Linux systemd (odoo.service)</span>
+                  <span class="viz-sub">Prueba arrancar el daemon, recargar tras editar .service o simular caída de PostgreSQL</span>
+                </div>
+                <div class="viz-btns">
+                  <button class="btn primary" id="vsy-start" type="button">▶ systemctl enable --now odoo</button>
+                  <button class="btn" id="vsy-fail" type="button">💣 Caída de PostgreSQL (failed)</button>
+                  <button class="btn" id="vsy-fix" type="button">🔄 Restart=on-failure + journalctl</button>
+                </div>
+                <div class="viz-stage">
+                  <div class="viz-grid-3">
+                    <div class="viz-box" id="vsy-pg"><strong style="color:#38bdf8;">postgresql.service</strong><div id="vsy-pgt" style="margin-top:0.35rem;">active (running)</div></div>
+                    <div class="viz-box" id="vsy-od"><strong style="color:#c6ff00;">odoo.service</strong><div id="vsy-odt" style="margin-top:0.35rem;">inactive (dead)</div></div>
+                    <div class="viz-box" id="vsy-pt"><strong style="color:#ffd60a;">PUERTOS / CONF</strong><div id="vsy-ptt" style="margin-top:0.35rem;">:8069 cerrado</div></div>
+                  </div>
+                </div>
+                <div class="viz-caption" id="vsy-cap">Pulsa <strong>▶ systemctl enable --now odoo</strong> para levantar Odoo leyendo <code>/etc/odoo/odoo.conf</code> tras comprobar <code>After=postgresql.service</code>.</div>
+              </div>
             </article>
 
             <article class="chunk" data-block="m1:2">
@@ -531,6 +552,26 @@ WantedBy=multi-user.target
                     <li><strong>Informes:</strong> vista Gráfico y tabla dinámica <strong>Pivot</strong> exportable directamente a Excel (<code>.xlsx</code>).</li>
                   </ul>
                 </div>
+              </div>
+
+              <!-- VISUAL ANIMADO: CIRCUITO RRHH AUSENCIAS -> BASE.AUTOMATION -> NÓMINA PGC -->
+              <div class="viz-lab" id="viz-s2-rrhh">
+                <div class="viz-head">
+                  <span class="viz-tag">▶ Visualizador Animado · Flujo RRHH: Ausencia → QWeb → Nómina PGC</span>
+                  <span class="viz-sub">Observa cómo se encadena la solicitud del empleado hasta las cuentas contables</span>
+                </div>
+                <div class="viz-btns">
+                  <button class="btn primary" id="vrr-play" type="button">▶ Reproducir circuito RRHH</button>
+                  <button class="btn" id="vrr-rst" type="button">Reiniciar</button>
+                </div>
+                <div class="viz-stage">
+                  <div class="viz-grid-3">
+                    <div class="viz-box" id="vrr-0"><strong style="color:#38bdf8;">1. SOLICITUD (hr.leave)</strong><div id="vrr-t0" style="margin-top:0.35rem;">En espera</div></div>
+                    <div class="viz-box" id="vrr-1"><strong style="color:#c084fc;">2. BASE.AUTOMATION</strong><div id="vrr-t1" style="margin-top:0.35rem;">Esperando trigger…</div></div>
+                    <div class="viz-box" id="vrr-2"><strong style="color:#c6ff00;">3. NÓMINA PGC (640/476)</strong><div id="vrr-t2" style="margin-top:0.35rem;">Pendiente de cierre</div></div>
+                  </div>
+                </div>
+                <div class="viz-caption" id="vrr-cap">Pulsa <strong>▶ Reproducir circuito RRHH</strong> para ver cómo la ausencia aprobada dispara la plantilla QWeb moderna <code>{{ object... }}</code> y pasa a nómina.</div>
               </div>
             </article>
 
@@ -1225,6 +1266,49 @@ curl -X POST "https://tu-odoo.com/json/2/hr.payslip/search_read" \
         }
         mountExam();
       });
+
+      // ===== VISUALIZADOR 1 (SGE RA-2): SYSTEMD ODOO =====
+      (() => {
+        const pg = document.getElementById('vsy-pg'), od = document.getElementById('vsy-od'), pt = document.getElementById('vsy-pt');
+        const pgt = document.getElementById('vsy-pgt'), odt = document.getElementById('vsy-odt'), ptt = document.getElementById('vsy-ptt'), cap = document.getElementById('vsy-cap');
+        document.getElementById('vsy-start').addEventListener('click', () => {
+          pg.className = 'viz-box lit'; od.className = 'viz-box lit'; pt.className = 'viz-box lit';
+          pgt.textContent = 'active (running) ✓'; odt.textContent = 'active (running) ✓'; ptt.textContent = ':8069 + gevent :8072';
+          cap.innerHTML = '<strong>Servicio activo:</strong> <code>systemd</code> levantó <code>odoo-bin</code> como usuario sin privilegios <code>odoo</code> y lo dejó habilitado al arranque (<code>enable</code>).';
+        });
+        document.getElementById('vsy-fail').addEventListener('click', () => {
+          pg.className = 'viz-box err'; od.className = 'viz-box err'; pt.className = 'viz-box err';
+          pgt.textContent = 'failed (caído) ❌'; odt.textContent = 'failed (exit-code 1) ❌'; ptt.textContent = ':8069 sin conexión BD';
+          cap.innerHTML = '<strong>Fallo encadenado:</strong> sin PostgreSQL, Odoo falla al arrancar. Diagnostica siempre con <code>sudo journalctl -u odoo -n 50 --no-pager</code>.';
+        });
+        document.getElementById('vsy-fix').addEventListener('click', () => {
+          pg.className = 'viz-box lit'; od.className = 'viz-box warn'; pt.className = 'viz-box warn';
+          pgt.textContent = 'active (recuperado) ✓'; odt.textContent = 'activating (auto-restart)…'; ptt.textContent = 'reconectando…';
+          setTimeout(() => {
+            od.className = 'viz-box lit'; pt.className = 'viz-box lit';
+            odt.textContent = 'active (running) ✓'; ptt.textContent = ':8069 + gevent :8072 ✓';
+            cap.innerHTML = '<strong>Auto-recuperación:</strong> gracias a <code>Restart=on-failure</code> en el archivo <code>.service</code>, systemd levanta Odoo solo al volver PostgreSQL.';
+          }, 700);
+        });
+      })();
+
+      // ===== VISUALIZADOR 2 (SGE RA-2): CIRCUITO RRHH =====
+      (() => {
+        const b = [0, 1, 2].map(i => document.getElementById('vrr-' + i));
+        const t = [0, 1, 2].map(i => document.getElementById('vrr-t' + i));
+        const cap = document.getElementById('vrr-cap');
+        let tms = [];
+        const clr = () => { tms.forEach(clearTimeout); tms = []; };
+        function reset() { clr(); b.forEach(x => x.className = 'viz-box'); t[0].textContent = 'En espera'; t[1].textContent = 'Esperando trigger…'; t[2].textContent = 'Pendiente de cierre'; }
+        document.getElementById('vrr-play').addEventListener('click', () => {
+          reset();
+          b[0].classList.add('lit'); t[0].textContent = '3 días vacaciones → Aprobada ✓';
+          cap.innerHTML = 'Paso 1/3: El empleado solicita 3 días en <code>hr.leave</code> y su responsable valida (doble aprobación si aplica).';
+          tms.push(setTimeout(() => { b[1].classList.add('lit'); t[1].textContent = 'Mail QWeb {{ object.email }} ✓'; cap.innerHTML = 'Paso 2/3: <code>base.automation</code> dispara el correo usando <code>{{ ... }}</code> (nunca el antiguo Jinja2 <code>${...}</code>).'; }, 850));
+          tms.push(setTimeout(() => { b[2].classList.add('lit'); t[2].textContent = '640 Bruto · 476 SS · 4751 IRPF · 465 Neto ✓'; cap.innerHTML = 'Paso 3/3: Nómina registra las entradas de tiempo y genera el asiento PGC equilibrado (Debe = Haber).'; }, 1700));
+        });
+        document.getElementById('vrr-rst').addEventListener('click', () => { reset(); cap.innerHTML = 'Reiniciado.'; });
+      })();
     })();
   </script>
 </body>
