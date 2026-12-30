@@ -1125,15 +1125,35 @@
     }
     .b-step.lit code { background: #111111 !important; color: var(--nb-accent) !important; border-color: #111111 !important; }
 
-    /* 3D Flip Flashcards */
-    .flip-card, .flip-inner { min-height: 178px !important; }
+    /* 3D Flip Flashcards — idénticas a RA-1, PSP y SGE */
+    .flip-card, .flip-inner { min-height: 172px !important; }
     .flip-front, .flip-back {
       border-radius: 0 !important; border: 3px solid var(--nb-border) !important;
-      box-shadow: 5px 5px 0 var(--nb-border) !important;
+      box-shadow: var(--nb-shadow-md) !important;
+      padding: 0.95rem 1rem !important;
     }
-    .flip-front { background: var(--nb-surface-alt) !important; }
-    .flip-back { background: var(--accent-soft) !important; box-shadow: 5px 5px 0 var(--nb-accent-2) !important; }
-    .fc-tip { color: var(--text-soft) !important; font-weight: 700 !important; }
+    .flip-front { background: var(--nb-surface) !important; color: var(--nb-ink) !important; }
+    .flip-front .fc-tag {
+      display: inline-block; align-self: flex-start;
+      background: var(--nb-accent) !important; color: #111111 !important;
+      border: 2px solid var(--nb-border) !important; padding: 0.1rem 0.45rem !important;
+      font-family: 'Space Mono', monospace !important; font-size: 0.65rem !important; font-weight: 800 !important;
+    }
+    .flip-front .fc-q { color: var(--nb-ink) !important; font-weight: 800 !important; font-size: 0.92rem !important; }
+    .flip-front .fc-tip { color: var(--text-muted) !important; font-weight: 700 !important; font-size: 0.72rem !important; }
+
+    .flip-back {
+      background: #111114 !important; color: #ffffff !important;
+      box-shadow: 6px 6px 0 var(--nb-accent) !important;
+    }
+    .flip-back .fc-tag {
+      display: inline-block; align-self: flex-start;
+      background: #1c1c22 !important; color: var(--nb-accent) !important;
+      border: 2px solid var(--nb-accent) !important; padding: 0.1rem 0.45rem !important;
+      font-family: 'Space Mono', monospace !important; font-size: 0.65rem !important; font-weight: 800 !important;
+    }
+    .flip-back .fc-a { color: #f4f4f5 !important; font-size: 0.86rem !important; font-weight: 500 !important; }
+    .flip-back .fc-tip { color: var(--nb-accent) !important; font-weight: 700 !important; font-size: 0.72rem !important; }
 
     /* Quizzes & Toast */
     .q-card, .q-bar {
