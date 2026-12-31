@@ -154,6 +154,22 @@ html[data-dam2-theme="dark"] {
 *, *::before, *::after { scrollbar-width: none !important; -ms-overflow-style: none !important; }
 *::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
 
+html, body {
+  max-width: 100% !important;
+  overflow-x: clip !important;
+}
+
+/* Contención universal de Grids/Flex para que cajas de código y tablas NUNCA desborden la pantalla */
+.app-frame, .main-col, .stage, .stage-inner, .wrap, .view, .chunk, .ex-card,
+.hero, .hero-panel, .lab, .viz-lab, .viz-stage, .sim-box, .filter-panel,
+.card-sm, .mini-card, .bento-tile, .bento-card, .alert, .callout,
+.bento > *, .g2 > *, .g3 > *, .grid-2 > *, .grid-3 > *,
+.viz-grid-2 > *, .viz-grid-3 > *, .phone-pair > *, .bridge-grid > *,
+.bs-layout > *, .rc-grid > *, .pipe > * {
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+
 body {
   background-color: var(--nb-bg) !important;
   background-image: radial-gradient(var(--nb-dot) 1.35px, transparent 1.35px) !important;
@@ -399,12 +415,29 @@ a.btn.primary {
   border: 3px solid var(--nb-border) !important;
   box-shadow: 5px 5px 0 var(--nb-accent-2) !important;
   border-radius: 0 !important;
+  max-width: 100% !important;
+}
+.code-block, .code-win, .code-wrap, .ide-box, .sol-box {
+  width: 100% !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
 }
 .code-block pre, .code-win pre, .code-wrap pre, .ide-box pre, .sol-box pre {
   border: none !important;
   box-shadow: none !important;
   background: transparent !important;
   margin: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch;
+  box-sizing: border-box !important;
+}
+.tbl-wrap {
+  width: 100% !important;
+  max-width: 100% !important;
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch;
 }
 .code-bar, .code-head, .ide-bar, .sol-bar {
   background: #1c1c22 !important;
@@ -457,6 +490,8 @@ code:not(pre code) {
   border: 1.5px solid var(--nb-border) !important;
   border-radius: 0 !important;
   padding: 0.05rem 0.32rem !important;
+  overflow-wrap: anywhere !important;
+  word-break: break-word !important;
 }
 .phone-mock code:not(pre code), .sol-box code:not(pre code), .visual-box code:not(pre code) {
   background: #23232c !important;
@@ -526,7 +561,195 @@ html[data-dam2-theme="dark"] .viz-caption strong { color: var(--nb-accent); }
 .viz-pill.hi { background: #38bdf8; color: #111111; border-color: #ffffff; }
 .viz-pill.err { background: #ff4d1c; color: #ffffff; border-color: #ffffff; }
 
-@media (max-width: 640px) {
-  .dam2-nb-bar { padding: 0.45rem 0.8rem; }
-  .dam2-nb-tag { display: none; }
+/* ===== PULIDO MÓVIL UNIFICADO (TABLET <= 960px Y MÓVIL <= 680px) ===== */
+@media (max-width: 960px) {
+  .app-frame {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .rail {
+    position: fixed !important;
+    left: 0 !important;
+    top: var(--nb-bar-h, 46px) !important;
+    bottom: 0 !important;
+    height: calc(100vh - var(--nb-bar-h, 46px)) !important;
+    width: min(280px, 84vw) !important;
+    transform: translateX(-108%);
+    transition: transform 200ms ease;
+    z-index: 95 !important;
+  }
+  .rail.open {
+    transform: translateX(0) !important;
+    box-shadow: 8px 0 0 var(--nb-border) !important;
+  }
+  .mobile-menu-btn, .mob-menu-btn {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 0.3rem;
+    background: var(--nb-accent) !important;
+    color: #111111 !important;
+    border: 2.5px solid var(--nb-border) !important;
+    box-shadow: 3px 3px 0 var(--nb-border) !important;
+    padding: 0.32rem 0.58rem !important;
+    font-family: 'Space Mono', monospace !important;
+    font-size: 0.7rem !important;
+    font-weight: 800 !important;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 680px) {
+  /* Barra superior DAM2 compacta en 1 sola fila (~42px) */
+  .dam2-nb-bar {
+    padding: 0.34rem 0.55rem !important;
+    gap: 0.32rem !important;
+    flex-wrap: nowrap !important;
+  }
+  .dam2-nb-left {
+    gap: 0.3rem !important;
+    min-width: 0;
+    flex: 1 1 auto;
+    flex-wrap: nowrap !important;
+  }
+  .dam2-nb-back {
+    padding: 0.22rem 0.45rem !important;
+    font-size: 0.61rem !important;
+    box-shadow: 2px 2px 0 var(--nb-accent-2) !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 48vw;
+  }
+  .dam2-nb-home {
+    padding: 0.22rem 0.38rem !important;
+    font-size: 0.58rem !important;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .dam2-nb-tag { display: none !important; }
+  .dam2-nb-themes {
+    gap: 0.12rem !important;
+    padding: 0.1rem !important;
+    flex-shrink: 0;
+  }
+  .dam2-nb-th {
+    padding: 0.16rem 0.3rem !important;
+    font-size: 0.56rem !important;
+  }
+
+  /* Sub-barra compacta en guías y no-sticky en ejercicios (libera ~150px de pantalla) */
+  .app-frame .topbar {
+    padding: 0.42rem 0.65rem !important;
+    gap: 0.4rem !important;
+  }
+  .app-frame .top-left {
+    min-width: 0 !important;
+    width: 100%;
+    gap: 0.4rem !important;
+  }
+  .app-frame .search-box {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    flex: 1 1 auto !important;
+  }
+  .app-frame .search-input, .app-frame .search-box input {
+    padding: 0.34rem 0.55rem !important;
+    font-size: 0.74rem !important;
+  }
+  .app-frame .top-actions, .app-frame .tb-actions {
+    width: 100%;
+    justify-content: flex-start;
+    margin-left: 0 !important;
+    gap: 0.35rem !important;
+  }
+  .app-frame .pill-btn {
+    padding: 0.28rem 0.5rem !important;
+    font-size: 0.65rem !important;
+  }
+  body > .topbar {
+    position: static !important;
+    padding: 0.55rem 0.7rem !important;
+  }
+  body > .topbar .topbar-inner {
+    padding: 0 !important;
+    gap: 0.45rem !important;
+  }
+
+  /* Espaciado, tarjetas y sombras consistentes en móvil */
+  .stage, .wrap {
+    padding: 0.85rem 0.68rem 3.5rem !important;
+  }
+  .chunk, .ex-card, .hero, .hero-panel, .viz-lab, .lab, .filter-panel {
+    padding: 0.9rem 0.78rem !important;
+    margin-bottom: 0.95rem !important;
+  }
+  .hero, .hero-panel {
+    box-shadow: 5px 5px 0 var(--nb-accent) !important;
+  }
+  .hero h1, .hero-panel h1 {
+    font-size: clamp(1.26rem, 6vw, 1.65rem) !important;
+    line-height: 1.08 !important;
+  }
+  .chunk, .bento-tile, .ex-card, .viz-lab, .lab, .filter-panel, .card-sm, .mini-card, .q-card, .q-bar {
+    box-shadow: 4px 4px 0 var(--nb-border) !important;
+  }
+  .chunk-head, .chunk-top {
+    gap: 0.5rem !important;
+    padding-bottom: 0.55rem !important;
+    margin-bottom: 0.75rem !important;
+  }
+  .chunk h2, .chunk-title {
+    font-size: 1.08rem !important;
+    line-height: 1.15 !important;
+  }
+
+  /* Todos los grids a 1 sola columna estricta minmax(0, 1fr) */
+  .g2, .g3, .grid-2, .grid-3, .bento, .viz-grid-2, .viz-grid-3,
+  .opts-grid, .q-opts, .phone-pair, .bridge-grid, .rc-grid, .bs-layout,
+  .studio-meta, .pipe, .matrix-2x2 {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 0.7rem !important;
+  }
+
+  /* Cajas de código limpias, contenidas y proporcionadas en móvil */
+  .code-block, .code-win, .code-wrap, .ide-box, .sol-box {
+    box-shadow: 4px 4px 0 var(--nb-accent-2) !important;
+    margin: 0.7rem 0 !important;
+  }
+  .code-bar, .code-head, .ide-bar, .sol-bar {
+    flex-wrap: wrap !important;
+    padding: 0.36rem 0.6rem !important;
+    font-size: 0.63rem !important;
+    gap: 0.35rem !important;
+  }
+  .code-block pre, .code-win pre, .code-wrap pre, .ide-box pre, .sol-box pre {
+    font-size: 0.72rem !important;
+    line-height: 1.48 !important;
+    padding: 0.72rem 0.72rem !important;
+  }
+  .fill-pre {
+    white-space: pre-wrap !important;
+    overflow-wrap: break-word !important;
+    word-break: break-word !important;
+    line-height: 2.15 !important;
+  }
+  .blank-sel, .blank-in {
+    max-width: 100% !important;
+    font-size: 0.76rem !important;
+  }
+  .code-line, .c-line {
+    font-size: 0.72rem !important;
+    padding: 0.34rem 0.55rem !important;
+    gap: 0.45rem !important;
+  }
+  .code-line span:last-child, .c-line span:last-child {
+    overflow-wrap: anywhere !important;
+    word-break: break-word !important;
+  }
+
+  /* Tablas y visualizadores en móvil */
+  .tbl-wrap table { font-size: 0.75rem !important; }
+  .tbl-wrap th, .tbl-wrap td { padding: 0.44rem 0.5rem !important; }
+  .viz-stage { padding: 0.65rem !important; }
+  .viz-caption { font-size: 0.73rem !important; padding: 0.55rem 0.65rem !important; }
+  .btn, .f-btn, .filter-btn { font-size: 0.7rem !important; padding: 0.38rem 0.62rem !important; }
 }

@@ -435,7 +435,7 @@
       box-shadow: 0 0 12px var(--accent); transform-origin: left center; transform: scaleX(0.12); will-change: transform;
     }
     .arch-nodes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.65rem; }
-    @media (max-width: 680px) { .arch-nodes { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 680px) { .arch-nodes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     .arch-nbtn {
       background: var(--dark-card); color: #d4d4d8; border: 2.5px solid #52525b;
       padding: 0.48rem 0.7rem; text-align: left; font-family: 'Space Mono', monospace; font-size: 0.71rem; font-weight: 700;
@@ -446,11 +446,11 @@
     .arch-nbtn.active { background: var(--accent); color: #111111; border-color: #ffffff; box-shadow: 4px 4px 0 var(--accent-2); }
 
     /* Horizontal Track Viewport */
-    .arch-viewport { overflow: hidden; width: 100%; }
-    .arch-track { display: flex; gap: 1.5rem; width: max-content; will-change: transform; padding: 0.35rem 0 0.9rem; }
+    .arch-viewport { overflow: hidden; width: 100%; max-width: 100%; }
+    .arch-track { display: flex; gap: 1.15rem; width: max-content; will-change: transform; padding: 0.35rem 0 0.9rem; }
     @media (max-width: 959px) {
       .arch-viewport { overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; }
-      .arch-slide { scroll-snap-align: start; opacity: 1; transform: none; width: min(790px, 86vw); }
+      .arch-slide { scroll-snap-align: start; opacity: 1; transform: none; width: min(790px, calc(100vw - 2.6rem)); }
       .dam-intro-desk { display: none; }
       .dam-intro-mob { display: inline; }
     }
@@ -468,9 +468,9 @@
     .arch-slide.s2 { box-shadow: 8px 8px 0 var(--accent-5); }
     .arch-slide.s3 { box-shadow: 8px 8px 0 var(--accent-4); }
     .arch-slide.s4 { box-shadow: 8px 8px 0 var(--accent-2); }
-    @media (max-width: 760px) { .arch-slide { grid-template-columns: 1fr; padding: 1.2rem; } }
+    @media (max-width: 760px) { .arch-slide { grid-template-columns: minmax(0, 1fr); padding: 1rem; box-shadow: 5px 5px 0 var(--accent); } }
 
-    .arch-code { background: #09090b; color: #e4e4e7; border: 2.5px solid #3f3f46; padding: 1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.77rem; line-height: 1.58; overflow-x: auto; margin: 0; }
+    .arch-code { background: #09090b; color: #e4e4e7; border: 2.5px solid #3f3f46; padding: 0.85rem; font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; line-height: 1.54; overflow-x: auto; margin: 0; max-width: 100%; min-width: 0; }
     .arch-info { display: flex; flex-direction: column; justify-content: space-between; gap: 0.9rem; }
     .arch-kicker { display: inline-block; width: fit-content; padding: 0.16rem 0.52rem; border: 2px solid #ffffff; font-family: 'Space Mono', monospace; font-size: 0.67rem; font-weight: 800; color: #111111; background: var(--accent); margin-bottom: 0.45rem; }
     .arch-info h3 { font-family: 'Archivo Black', sans-serif; font-size: 1.32rem; margin: 0 0 0.4rem; color: #ffffff; line-height: 1.08; }
@@ -959,10 +959,15 @@
       .cd-digits { gap: 0.38rem; }
       .cd-unit { padding: 0.6rem 0.25rem; }
       .term-in, .aim-nick, .f-input { font-size: 16px; }
-      .vs-bar { font-size: 0.64rem; }
-      .vs-item { padding: 0.42rem 0.58rem; }
+      html, body { max-width: 100%; overflow-x: clip; }
+      .hero, .cd-card, .geek-grid, .term-grid, .cal-layout { grid-template-columns: minmax(0, 1fr); }
+      .hero > *, .cd-card > *, .geek-grid > *, .term-grid > *, .arch-slide > *, .cal-layout > * { min-width: 0; max-width: 100%; }
+      .term-win, .tool-box, .radar-box, .cal-card, .b-card, .emu-phone, .wpf-card, .sql-card { max-width: 100%; min-width: 0; }
+      .vs-bar { font-size: 0.62rem; flex-wrap: wrap; max-width: 100vw; overflow-x: clip; }
+      .vs-grp { flex-wrap: wrap; max-width: 100%; }
+      .vs-item { padding: 0.36rem 0.48rem; }
       .vs-hide-mob { display: none; }
-      .float-top { right: 0.85rem; bottom: 0.85rem; padding: 0.48rem 0.75rem; font-size: 0.7rem; }
+      .float-top { right: 0.75rem; bottom: 0.75rem; padding: 0.44rem 0.68rem; font-size: 0.68rem; }
     }
   </style>
 </head>
