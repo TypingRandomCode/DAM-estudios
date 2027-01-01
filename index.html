@@ -2416,8 +2416,9 @@ public class Maraton {
       <button class="mx-btn active" data-mx="holo" type="button">1 · HOLOGRAMA</button>
       <button class="mx-btn" data-mx="earth" type="button">2 · TIERRA 3D</button>
       <button class="mx-btn" data-mx="dancing" type="button">3 · DANCING</button>
-      <button class="mx-btn" data-mx="plasma" type="button">4 · PLASMA</button>
-      <button class="mx-btn" data-mx="wave" type="button">5 · LLUVIA + ONDA</button>
+      <button class="mx-btn" data-mx="city" type="button">4 · CIUDAD CYBER</button>
+      <button class="mx-btn" data-mx="neural" type="button">5 · RED NEURONAL</button>
+      <button class="mx-btn" data-mx="tesseract" type="button">6 · TESERACTO 4D</button>
       <span class="mx-sep" aria-hidden="true"></span>
       <button class="mx-btn" id="mx-palette" type="button" title="Cambiar paleta (tecla C)">COLOR: ÁCIDO</button>
       <button class="mx-btn" id="mx-auto" type="button" title="Alternar cambio automático de visuales">AUTO: OFF</button>
@@ -4965,7 +4966,7 @@ public class Maraton {
       const mxPaletteBtn = document.getElementById('mx-palette');
       const mxAutoBtn = document.getElementById('mx-auto');
 
-      const MX_MODES = ['holo', 'earth', 'dancing', 'plasma', 'wave'];
+      const MX_MODES = ['holo', 'earth', 'dancing', 'city', 'neural', 'tesseract'];
       // Mapa equirectangular 72x36 de continentes para el modo Tierra 3D (# = tierra, . = océano)
       const EARTH_MAP = [
         '........................................................................',
@@ -5039,6 +5040,99 @@ public class Maraton {
       let mxDanceFrameIdx = 0;
       let mxDanceFlip = false;
       let mxDanceAspect = 1;
+
+      // --- DATOS PROCEDURALES: CIUDAD CYBER, RED NEURONAL 3D Y TESERACTO 4D ---
+      const CITY_SIGNS = ['DAM2', 'SYS', '404', 'KT', 'SQL', 'AI', 'JVM', 'NET'];
+      const mxCityBldgs = Array.from({ length: 28 }, (_, i) => {
+        const side = i % 2 === 0 ? -1 : 1;
+        return {
+          side,
+          lane: 1.15 + ((i * 7) % 5) * 0.42,
+          z: 0.8 + (i / 28) * 18,
+          w: 0.55 + ((i * 13) % 5) * 0.14,
+          h: 1.2 + ((i * 19) % 10) * 0.34,
+          seed: i * 37 + 11,
+          sign: i % 5 === 0 ? CITY_SIGNS[i % CITY_SIGNS.length] : ''
+        };
+      });
+      let mxCityBoost = 0;
+
+      // Red Neuronal 3D: 60 neuronas en esfera Fibonacci + enlaces locales + pulsos vivos
+      const MX_NN_COUNT = 60;
+      const mxNNNodes = [];
+      const mxNNEdges = [];
+      const mxNNAdj = Array.from({ length: MX_NN_COUNT }, () => []);
+      (() => {
+        const golden = Math.PI * (3 - Math.sqrt(5));
+        for (let i = 0; i < MX_NN_COUNT; i++) {
+          const y = 1 - (i / (MX_NN_COUNT - 1)) * 2;
+          const r = Math.sqrt(Math.max(0, 1 - y * y));
+          const th = golden * i;
+          const rad = i % 5 === 0 ? 0.55 : 1.0;
+          mxNNNodes.push({
+            x: Math.cos(th) * r * rad,
+            y: y * rad,
+            z: Math.sin(th) * r * rad,
+            flash: 0,
+            tag: '0x' + ((i * 19 + 16) % 240 + 16).toString(16).toUpperCase()
+          });
+        }
+        const edgeSet = new Set();
+        for (let i = 0; i < MX_NN_COUNT; i++) {
+          const dists = [];
+          for (let j = 0; j < MX_NN_COUNT; j++) {
+            if (i === j) continue;
+            const d = Math.hypot(mxNNNodes[i].x - mxNNNodes[j].x, mxNNNodes[i].y - mxNNNodes[j].y, mxNNNodes[i].z - mxNNNodes[j].z);
+            dists.push({ j, d });
+          }
+          dists.sort((a, b) => a.d - b.d);
+          const links = dists.slice(0, 3);
+          links.forEach(({ j }) => {
+            const key = i < j ? `${i}-${j}` : `${j}-${i}`;
+            if (!edgeSet.has(key)) {
+              edgeSet.add(key);
+              mxNNEdges.push([i, j]);
+              mxNNAdj[i].push(j);
+              mxNNAdj[j].push(i);
+            }
+          });
+        }
+      })();
+      let mxNNPulses = [];
+      let mxNNLastProj = [];
+
+      function fireNeuralNode(idx, depth) {
+        if (idx < 0 || idx >= MX_NN_COUNT) return;
+        mxNNNodes[idx].flash = 1.0;
+        const neigh = mxNNAdj[idx];
+        if (!neigh || !neigh.length) return;
+        const count = Math.min(neigh.length, depth > 0 ? 2 : 1);
+        for (let k = 0; k < count; k++) {
+          const to = neigh[Math.floor(Math.random() * neigh.length)];
+          if (mxNNPulses.length < 48) {
+            mxNNPulses.push({ from: idx, to, p: 0, speed: 0.9 + Math.random() * 1.1, chain: Math.max(0, depth - 1) });
+          }
+        }
+      }
+
+      // Teseracto 4D: 16 vértices {±1}^4 y 32 aristas (distancia Hamming = 1)
+      const mxTessVerts = [];
+      const mxTessEdges = [];
+      for (let i = 0; i < 16; i++) {
+        mxTessVerts.push([
+          (i & 1) ? 1 : -1,
+          (i & 2) ? 1 : -1,
+          (i & 4) ? 1 : -1,
+          (i & 8) ? 1 : -1
+        ]);
+      }
+      for (let i = 0; i < 16; i++) {
+        for (let bit = 0; bit < 4; bit++) {
+          const j = i ^ (1 << bit);
+          if (j > i) mxTessEdges.push([i, j, bit === 3]);
+        }
+      }
+      let mxTessBurst = 0;
 
       async function ensureDanceLoaded() {
         if (mxDanceState !== 'idle') return;
@@ -5474,81 +5568,313 @@ public class Maraton {
           }
         }
 
-        // 4. MODO PLASMA / INTERFERENCIA DE ONDAS CON ONDAS DE CHOQUE AL CLIC
-        else if (mxMode === 'plasma') {
+        // 4. MODO CIUDAD CYBER: vuelo 3D sobre autopista cibernética + rascacielos ASCII + lluvia Matrix
+        else if (mxMode === 'city') {
           ctx.fillStyle = pal.bg;
           ctx.fillRect(0, 0, mxW, mxH);
-          const step = mxW < 640 ? 15 : 17;
-          ctx.font = `700 ${step - 2}px "JetBrains Mono", monospace`;
+
+          mxCityBoost = Math.max(0, mxCityBoost - dt * 1.6);
+          const speed = (3.4 + (radioPlaying ? 1.4 : 0) + mxCityBoost * 6.5);
+          const vpX = mxW * (0.5 + (mxMouse.x - 0.5) * 0.24);
+          const hy  = mxH * (0.44 + (mxMouse.y - 0.5) * 0.14);
+
+          // Lluvia Matrix cayendo por el cielo nocturno
+          ctx.font = '700 12px "JetBrains Mono", monospace';
           ctx.textBaseline = 'top';
+          for (let i = 0; i < mxDrops.length; i++) {
+            const d = mxDrops[i];
+            d.y += d.speed * d.depth * dt * (1.0 + mxCityBoost);
+            if (d.y > hy + 40) { d.y = -16; d.speed = 75 + Math.random() * 140; }
+            if (Math.random() < 0.25) d.char = MX_GLYPHS[Math.floor(Math.random() * MX_GLYPHS.length)];
+            ctx.fillStyle = `rgba(${cr},${cg},${cb},${(0.14 + d.depth * 0.2).toFixed(2)})`;
+            ctx.fillText(d.char, d.x, d.y);
+          }
 
-          mxRipples = mxRipples.filter(r => mxT - r.t < 4.5);
+          // Sol/horizonte digital en caracteres sobre el punto de fuga
+          const sunR = Math.min(mxW, mxH) * 0.14;
+          ctx.font = '800 11px "JetBrains Mono", monospace';
+          for (let sy = -sunR; sy <= 0; sy += 11) {
+            const halfW = Math.sqrt(Math.max(0, sunR * sunR - sy * sy));
+            if (Math.floor((sy + sunR) / 11) % 2 === 1 && sy > -sunR * 0.45) continue;
+            for (let sx = -halfW; sx <= halfW; sx += 10) {
+              const alpha = 0.22 + (1 - Math.abs(sy) / sunR) * 0.35;
+              ctx.fillStyle = `rgba(${cr},${cg},${cb},${alpha.toFixed(2)})`;
+              ctx.fillText(sy < -sunR * 0.55 ? ':' : '=', vpX + sx, hy + sy);
+            }
+          }
 
-          for (let y = 0; y < mxH; y += step) {
-            for (let x = 0; x < mxW; x += step) {
-              const nx = x / 110;
-              const ny = y / 110;
-              let val = Math.sin(nx + mxT * 1.4)
-                + Math.sin(ny * 1.2 - mxT * 1.1)
-                + Math.sin((nx + ny) * 0.85 + mxT)
-                + Math.cos(Math.hypot(nx - mxMouse.x * 8, ny - mxMouse.y * 5) * 1.6 - mxT * 2.2);
+          // Suelo / autopista cibernética en perspectiva
+          const floorH = mxH - hy;
+          const scrollZ = (mxT * speed * 0.45) % 1;
+          ctx.font = '700 11px "JetBrains Mono", monospace';
+          for (let row = 1; row <= 13; row++) {
+            const tRow = (row - scrollZ) / 13;
+            if (tRow <= 0.02) continue;
+            const y = hy + Math.pow(tRow, 1.85) * floorH;
+            const alpha = (0.15 + tRow * 0.65).toFixed(2);
+            ctx.fillStyle = `rgba(${cr},${cg},${cb},${alpha})`;
+            const ch = tRow > 0.65 ? '=' : '-';
+            for (let x = 0; x < mxW; x += 16) ctx.fillText(ch, x, y);
+          }
+          // Líneas longitudinales de la autopista
+          for (let lane = -5; lane <= 5; lane++) {
+            const xBot = vpX + lane * (mxW * 0.17);
+            for (let s = 1; s <= 16; s++) {
+              const p = Math.pow(s / 16, 1.65);
+              const px = vpX + (xBot - vpX) * p;
+              const py = hy + floorH * p;
+              if (px < -10 || px > mxW + 10) continue;
+              ctx.fillStyle = lane === 0 ? pal.head : `rgba(${cr},${cg},${cb},${(0.18 + p * 0.72).toFixed(2)})`;
+              ctx.fillText(lane === 0 ? '|' : (lane < 0 ? '/' : '\\'), px, py);
+            }
+          }
 
-              for (let r = 0; r < mxRipples.length; r++) {
-                const rp = mxRipples[r];
-                const age = mxT - rp.t;
-                const d = Math.hypot(x - rp.x, y - rp.y);
-                const ring = Math.abs(d - age * 260);
-                if (ring < 48) val += Math.cos((ring / 48) * Math.PI * 0.5) * (2.6 * (1 - age / 4.5));
+          // Actualizar Z de los rascacielos y ordenar del fondo al frente
+          for (let i = 0; i < mxCityBldgs.length; i++) {
+            const b = mxCityBldgs[i];
+            b.z -= dt * speed;
+            if (b.z < 0.65) {
+              b.z += 18;
+              b.h = 1.15 + Math.random() * 3.1;
+              b.seed = Math.floor(Math.random() * 999);
+            }
+          }
+          const orderedB = [...mxCityBldgs].sort((a, b) => b.z - a.z);
+          const fov = Math.min(mxW, mxH) * 0.68;
+
+          for (let i = 0; i < orderedB.length; i++) {
+            const b = orderedB[i];
+            const scale = fov / b.z;
+            const bxCenter = vpX + b.side * b.lane * scale * 0.95;
+            const bw = Math.max(18, b.w * scale * 0.9);
+            const bh = Math.max(24, b.h * scale * 0.78);
+            const x0 = Math.round(bxCenter - bw * 0.5);
+            const yBot = Math.round(hy + (0.62 * scale));
+            const yTop = Math.round(yBot - bh);
+            if (x0 + bw < -20 || x0 > mxW + 20) continue;
+
+            const depthAlpha = Math.max(0.18, Math.min(1, 1.15 - b.z / 18));
+
+            // Oclusión oscura para que los edificios cercanos tapen a los lejanos
+            ctx.fillStyle = pal.bg;
+            ctx.fillRect(x0, yTop, bw, bh);
+
+            const stepX = Math.max(9, Math.min(15, Math.round(bw / 6)));
+            const stepY = Math.max(11, Math.min(17, Math.round(bh / 10)));
+            ctx.font = `700 ${Math.max(9, stepY - 2)}px "JetBrains Mono", monospace`;
+
+            // Techo + bordes laterales del rascacielos en caracteres
+            ctx.fillStyle = `rgba(${cr},${cg},${cb},${(depthAlpha * 0.95).toFixed(2)})`;
+            for (let gx = x0; gx <= x0 + bw - stepX * 0.5; gx += stepX) {
+              ctx.fillText('=', gx, yTop);
+            }
+            for (let gy = yTop + stepY; gy < yBot; gy += stepY) {
+              ctx.fillText('|', x0, gy);
+              ctx.fillText('|', x0 + bw - stepX * 0.6, gy);
+              // Ventanas encendidas parpadeantes
+              for (let gx = x0 + stepX; gx < x0 + bw - stepX; gx += stepX) {
+                const hVal = Math.abs((b.seed + gx * 7 + gy * 13)) % 17;
+                const blink = Math.sin(mxT * 2.5 + hVal) > -0.3;
+                if (hVal < 7 && blink) {
+                  const bright = hVal === 0 && depthAlpha > 0.55;
+                  ctx.fillStyle = bright ? pal.head : `rgba(${cr},${cg},${cb},${(depthAlpha * 0.72).toFixed(2)})`;
+                  ctx.fillText(hVal % 2 === 0 ? '#' : ':', gx, gy);
+                }
               }
+              ctx.fillStyle = `rgba(${cr},${cg},${cb},${(depthAlpha * 0.95).toFixed(2)})`;
+            }
 
-              const norm = Math.max(0, Math.min(1, (val + 3.5) / 7));
-              if (norm < 0.2) continue;
-              const ch = norm > 0.78
-                ? MX_GLYPHS[(Math.floor(x / step) * 5 + Math.floor(y / step) * 9 + Math.floor(mxT * 9)) % MX_GLYPHS.length]
-                : MX_SHADE[Math.min(MX_SHADE.length - 1, Math.floor(norm * (MX_SHADE.length - 1)))];
-              ctx.fillStyle = norm > 0.86 ? pal.head : `rgba(${cr},${cg},${cb},${(0.18 + norm * 0.82).toFixed(2)})`;
-              ctx.fillText(ch, x, y);
+            // Cartel neón en la azotea
+            if (b.sign && depthAlpha > 0.42 && bw > 34) {
+              ctx.font = '800 11px "JetBrains Mono", monospace';
+              ctx.fillStyle = pal.accent;
+              ctx.fillText(`[${b.sign}]`, x0 + 4, yTop - 13);
             }
           }
         }
 
-        // 5. MODO LLUVIA + ONDA: lluvia 3D paralaje con cabezas brillantes + ecualizador ASCII reactivo
-        else {
-          ctx.fillStyle = pal.fade;
+        // 5. MODO RED NEURONAL: cerebro IA 3D giratorio con sinapsis e impulsos luminosos
+        else if (mxMode === 'neural') {
+          ctx.fillStyle = pal.bg;
           ctx.fillRect(0, 0, mxW, mxH);
-          ctx.textBaseline = 'top';
 
-          for (let i = 0; i < mxDrops.length; i++) {
+          // Sutil fondo Matrix
+          ctx.font = '700 12px "JetBrains Mono", monospace';
+          ctx.textBaseline = 'top';
+          for (let i = 0; i < mxDrops.length; i += 3) {
             const d = mxDrops[i];
-            d.y += d.speed * d.depth * dt * 1.15;
-            if (d.y > mxH + 24) { d.y = -24; d.speed = 80 + Math.random() * 170; }
-            if (Math.random() < 0.35) d.char = MX_GLYPHS[Math.floor(Math.random() * MX_GLYPHS.length)];
-            const sz = Math.round(11 + d.depth * 6);
-            ctx.font = `700 ${sz}px "JetBrains Mono", monospace`;
-            ctx.fillStyle = d.depth > 0.82 ? pal.head : `rgba(${cr},${cg},${cb},${(0.35 + d.depth * 0.65).toFixed(2)})`;
+            d.y += d.speed * 0.35 * dt;
+            if (d.y > mxH) d.y = -16;
+            ctx.fillStyle = `rgba(${cr},${cg},${cb},0.10)`;
             ctx.fillText(d.char, d.x, d.y);
           }
 
-          // Onda / ecualizador de caracteres en la mitad inferior
-          const barStep = mxW < 640 ? 14 : 18;
-          const baseY = mxH * 0.78;
-          const amp = (radioPlaying ? 1.35 : 0.9) * Math.min(130, mxH * 0.22);
-          ctx.font = '800 13px "JetBrains Mono", monospace';
-          for (let x = 0; x < mxW; x += barStep) {
-            const ratio = x / mxW;
-            const h = Math.abs(
-              Math.sin(ratio * 11 + mxT * 3.4) * 0.55 +
-              Math.cos(ratio * 23 - mxT * 5.2) * 0.32 +
-              Math.sin((ratio - mxMouse.x) * 18) * 0.22
-            ) * amp;
-            const steps = Math.max(1, Math.floor(h / 14));
-            for (let s = 0; s < steps; s++) {
-              const py = baseY - s * 14;
-              const topEdge = s === steps - 1;
-              const ch = topEdge ? '=' : (s % 2 === 0 ? '#' : '+');
-              ctx.fillStyle = topEdge ? pal.head : `rgba(${cr},${cg},${cb},${(0.35 + (s / steps) * 0.65).toFixed(2)})`;
-              ctx.fillText(ch, x, py);
+          // Disparar pulsos aleatorios continuos (más rápidos si suena la radio)
+          if (Math.random() < dt * (radioPlaying ? 7.5 : 4.2)) {
+            fireNeuralNode(Math.floor(Math.random() * MX_NN_COUNT), 2);
+          }
+
+          const rotY = mxT * 0.36 + (mxMouse.x - 0.5) * 1.9;
+          const rotX = 0.25 + (mxMouse.y - 0.5) * 1.3;
+          const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+          const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+          const cx = mxW * 0.5;
+          const cy = mxH * 0.47;
+          const rad = Math.min(mxW, mxH) * 0.36;
+
+          const proj = mxNNNodes.map((n) => {
+            n.flash = Math.max(0, n.flash - dt * 1.8);
+            const x1 = n.x * cosY - n.z * sinY;
+            const z1 = n.x * sinY + n.z * cosY;
+            const y2 = n.y * cosX - z1 * sinX;
+            const z2 = n.y * sinX + z1 * cosX;
+            const persp = 2.6 / (3.2 - z2);
+            return {
+              x: cx + x1 * rad * persp,
+              y: cy + y2 * rad * persp,
+              z: z2,
+              persp,
+              flash: n.flash,
+              tag: n.tag
+            };
+          });
+          mxNNLastProj = proj;
+
+          // Dibujar conexiones sinápticas con caracteres
+          ctx.font = '700 11px "JetBrains Mono", monospace';
+          for (let e = 0; e < mxNNEdges.length; e++) {
+            const [aIdx, bIdx] = mxNNEdges[e];
+            const A = proj[aIdx], B = proj[bIdx];
+            const avgZ = (A.z + B.z) * 0.5;
+            const depthA = Math.max(0.12, Math.min(0.65, (avgZ + 1.2) * 0.28));
+            const dist = Math.hypot(B.x - A.x, B.y - A.y);
+            const steps = Math.max(3, Math.min(18, Math.floor(dist / 16)));
+            const activeEdge = (A.flash > 0.2 || B.flash > 0.2);
+            ctx.fillStyle = activeEdge
+              ? `rgba(${cr},${cg},${cb},${Math.min(0.95, depthA + 0.4).toFixed(2)})`
+              : `rgba(${cr},${cg},${cb},${depthA.toFixed(2)})`;
+            const ch = activeEdge ? '=' : (avgZ > 0 ? '-' : '.');
+            for (let s = 1; s < steps; s++) {
+              const t = s / steps;
+              ctx.fillText(ch, A.x + (B.x - A.x) * t, A.y + (B.y - A.y) * t);
             }
+          }
+
+          // Actualizar y dibujar pulsos eléctricos viajando por los enlaces
+          const nextPulses = [];
+          ctx.font = '800 14px "JetBrains Mono", monospace';
+          for (let i = 0; i < mxNNPulses.length; i++) {
+            const pl = mxNNPulses[i];
+            pl.p += dt * pl.speed;
+            if (pl.p >= 1) {
+              if (pl.chain > 0) fireNeuralNode(pl.to, pl.chain);
+              else mxNNNodes[pl.to].flash = 1.0;
+              continue;
+            }
+            const A = proj[pl.from], B = proj[pl.to];
+            const px = A.x + (B.x - A.x) * pl.p;
+            const py = A.y + (B.y - A.y) * pl.p;
+            ctx.fillStyle = pl.p > 0.5 ? pal.head : pal.accent;
+            ctx.fillText(MX_GLYPHS[Math.floor((mxT * 18 + i * 7) % MX_GLYPHS.length)], px - 4, py - 6);
+            nextPulses.push(pl);
+          }
+          mxNNPulses = nextPulses;
+
+          // Dibujar neuronas ordenadas por profundidad Z
+          const sortedN = proj.map((p, i) => ({ ...p, i })).sort((a, b) => a.z - b.z);
+          for (let k = 0; k < sortedN.length; k++) {
+            const n = sortedN[k];
+            const alpha = Math.max(0.25, Math.min(1, (n.z + 1.3) * 0.45));
+            const sz = Math.round(11 + n.persp * 4);
+            ctx.font = `800 ${sz}px "JetBrains Mono", monospace`;
+            if (n.flash > 0.25) {
+              ctx.fillStyle = pal.head;
+              ctx.fillText('[@]', n.x - 10, n.y - 7);
+              if (n.flash > 0.65 && n.z > 0) {
+                ctx.font = '700 10px "JetBrains Mono", monospace';
+                ctx.fillStyle = pal.accent;
+                ctx.fillText(n.tag, n.x + 12, n.y - 10);
+              }
+            } else {
+              ctx.fillStyle = `rgba(${cr},${cg},${cb},${alpha.toFixed(2)})`;
+              ctx.fillText(n.z > 0.2 ? '#' : '+', n.x - 4, n.y - 6);
+            }
+          }
+        }
+
+        // 6. MODO TESERACTO 4D: hipercubo rotando en 4 dimensiones proyectado en caracteres Matrix
+        else {
+          ctx.fillStyle = pal.fade;
+          ctx.fillRect(0, 0, mxW, mxH);
+
+          mxTessBurst = Math.max(0, mxTessBurst - dt * 2.2);
+          const angXW = mxT * 0.78 + mxTessBurst * 1.4;
+          const angZW = mxT * 0.54 + (mxMouse.x - 0.5) * 2.0;
+          const angXY = mxT * 0.34;
+          const angYZ = 0.45 + (mxMouse.y - 0.5) * 1.7;
+
+          const cXW = Math.cos(angXW), sXW = Math.sin(angXW);
+          const cZW = Math.cos(angZW), sZW = Math.sin(angZW);
+          const cXY = Math.cos(angXY), sXY = Math.sin(angXY);
+          const cYZ = Math.cos(angYZ), sYZ = Math.sin(angYZ);
+
+          const cx = mxW * 0.5;
+          const cy = mxH * 0.47;
+          const scale = Math.min(mxW, mxH) * (0.44 + mxTessBurst * 0.06);
+
+          const pts = mxTessVerts.map(([x0, y0, z0, w0]) => {
+            // Rotación 4D en plano XW
+            let x = x0 * cXW - w0 * sXW;
+            let w = x0 * sXW + w0 * cXW;
+            // Rotación 4D en plano ZW
+            let z = z0 * cZW - w * sZW;
+            w = z0 * sZW + w * cZW;
+            // Rotaciones 3D en planos XY y YZ
+            let nx = x * cXY - y0 * sXY;
+            let y  = x * sXY + y0 * cXY;
+            let ny = y * cYZ - z * sYZ;
+            let nz = y * sYZ + z * cYZ;
+
+            // Proyección estereográfica 4D -> 3D -> 2D
+            const p4 = 1.65 / (2.75 - w);
+            const x3 = nx * p4, y3 = ny * p4, z3 = nz * p4;
+            const p3 = 2.4 / (3.4 - z3);
+            return { x: cx + x3 * scale * p3, y: cy + y3 * scale * p3, z: z3, w };
+          });
+
+          ctx.textBaseline = 'top';
+          // 32 aristas del hipercubo dibujadas en caracteres Matrix
+          for (let e = 0; e < mxTessEdges.length; e++) {
+            const [i, j, isStrut] = mxTessEdges[e];
+            const A = pts[i], B = pts[j];
+            const dist = Math.hypot(B.x - A.x, B.y - A.y);
+            const steps = Math.max(4, Math.min(34, Math.floor(dist / 12)));
+            const depth = Math.max(0.24, Math.min(1, ((A.z + B.z) * 0.5 + 1.4) * 0.45));
+            ctx.font = `800 ${depth > 0.65 ? 14 : 11}px "JetBrains Mono", monospace`;
+
+            for (let s = 1; s < steps; s++) {
+              const t = s / steps;
+              const px = A.x + (B.x - A.x) * t;
+              const py = A.y + (B.y - A.y) * t;
+              const ch = MX_GLYPHS[(e * 11 + s * 5 + Math.floor(mxT * 10)) % MX_GLYPHS.length];
+              if (mxTessBurst > 0.35 && s % 3 === 0) {
+                ctx.fillStyle = pal.head;
+              } else if (isStrut) {
+                ctx.fillStyle = pal.accent;
+              } else {
+                ctx.fillStyle = `rgba(${cr},${cg},${cb},${depth.toFixed(2)})`;
+              }
+              ctx.fillText(ch, px - 4, py - 6);
+            }
+          }
+
+          // 16 vértices luminosos en 4D
+          for (let v = 0; v < pts.length; v++) {
+            const p = pts[v];
+            const front = p.w > 0 || p.z > 0.1;
+            ctx.font = `800 ${front ? 14 : 11}px "JetBrains Mono", monospace`;
+            ctx.fillStyle = front ? pal.head : `rgba(${cr},${cg},${cb},0.75)`;
+            ctx.fillText(front ? '@' : '+', p.x - 5, p.y - 6);
           }
         }
 
@@ -5598,6 +5924,18 @@ public class Maraton {
           buildWordMask(MX_WORDS[mxWordIdx], mxWordGridW || 60, mxWordGridH || 34);
         } else if (mxMode === 'dancing') {
           mxDanceFlip = !mxDanceFlip;
+        } else if (mxMode === 'city') {
+          mxCityBoost = 1.0;
+        } else if (mxMode === 'neural' && mxNNLastProj.length) {
+          let best = 0, bestD = Infinity;
+          mxNNLastProj.forEach((p, idx) => {
+            const d = Math.hypot(p.x - e.clientX, p.y - e.clientY);
+            if (d < bestD) { bestD = d; best = idx; }
+          });
+          fireNeuralNode(best, 3);
+          fireNeuralNode((best + 7) % MX_NN_COUNT, 2);
+        } else if (mxMode === 'tesseract') {
+          mxTessBurst = 1.0;
         }
       });
       matrixCanvas.addEventListener('touchmove', (e) => {
@@ -5612,9 +5950,16 @@ public class Maraton {
       window.addEventListener('keydown', (e) => {
         if (!matrixOv.classList.contains('on')) return;
         if (e.key === 'Escape') { stopMatrix(); return; }
-        if (e.key >= '1' && e.key <= '5') { setMatrixMode(MX_MODES[Number(e.key) - 1]); return; }
+        if (e.key >= '1' && e.key <= '6') { setMatrixMode(MX_MODES[Number(e.key) - 1]); return; }
         if (e.key === 'c' || e.key === 'C') { cycleMatrixPalette(); return; }
-        if (e.code === 'Space') { e.preventDefault(); addMatrixRipple(mxW * 0.5, mxH * 0.5); }
+        if (e.code === 'Space') {
+          e.preventDefault();
+          if (mxMode === 'city') mxCityBoost = 1.0;
+          else if (mxMode === 'neural') fireNeuralNode(Math.floor(Math.random() * MX_NN_COUNT), 3);
+          else if (mxMode === 'tesseract') mxTessBurst = 1.0;
+          else if (mxMode === 'dancing') mxDanceFlip = !mxDanceFlip;
+          else addMatrixRipple(mxW * 0.5, mxH * 0.5);
+        }
       });
 
       function tPrint(cls, txt) {
@@ -5663,9 +6008,9 @@ public class Maraton {
           const nxt = themeOrder.includes(c) ? c : themeOrder[(themeOrder.indexOf(cur) + 1) % themeOrder.length];
           setTheme(nxt);
           tPrint('hi', `Paleta cambiada a: ${themeNames[nxt]}`);
-        } else if (c === 'matrix' || c === 'secret' || /^matrix\s+[1-5]$/.test(c)) {
-          const mNum = c.match(/^matrix\s+([1-5])$/);
-          tPrint('hi', 'Iniciando Matrix Visual Engine DAM2... (teclas 1-5: visuales | C: color | clic: pulso | ESC: salir)');
+        } else if (c === 'matrix' || c === 'secret' || /^matrix\s+[1-6]$/.test(c)) {
+          const mNum = c.match(/^matrix\s+([1-6])$/);
+          tPrint('hi', 'Iniciando Matrix Visual Engine DAM2... (teclas 1-6: visuales | C: color | clic/espacio: pulso | ESC: salir)');
           startMatrix(mNum ? MX_MODES[Number(mNum[1]) - 1] : undefined);
         } else {
           const rawTarget = c.replace(/^open\s+/, '').trim();
