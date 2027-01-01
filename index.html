@@ -2421,7 +2421,7 @@ public class Maraton {
       <button class="mx-btn" data-mx="tesseract" type="button">6 · TESERACTO 4D</button>
       <span class="mx-sep" aria-hidden="true"></span>
       <button class="mx-btn" id="mx-palette" type="button" title="Cambiar paleta (tecla C)">COLOR: ÁCIDO</button>
-      <button class="mx-btn" id="mx-auto" type="button" title="Alternar cambio automático de visuales">AUTO: OFF</button>
+      <button class="mx-btn active" id="mx-auto" type="button" title="Alternar cambio automático de visuales">AUTO: ON</button>
       <button class="mx-btn exit" id="mx-exit" type="button">SALIR [ESC]</button>
     </div>
   </div>
@@ -5018,7 +5018,7 @@ public class Maraton {
       let mxRaf = null;
       let mxMode = 'holo';
       let mxPalIdx = 0;
-      let mxAuto = false;
+      let mxAuto = true;
       let mxAutoTimer = 0;
       let mxT = 0;
       let mxLastTs = 0;
