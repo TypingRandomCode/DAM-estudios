@@ -370,6 +370,66 @@
     }
     .cta-link:hover { background: var(--accent); color: #111111; transform: translate(-1px, -1px); }
 
+    /* MODAL REPORTE DE ERRORES / ISSUE */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 900; background: rgba(10, 10, 14, 0.78);
+      display: none; align-items: center; justify-content: center; padding: 1rem;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto;
+      background: var(--surface); color: var(--ink);
+      border: 3px solid var(--border); box-shadow: 10px 10px 0 var(--accent);
+      padding: 1.35rem 1.45rem; display: flex; flex-direction: column; gap: 0.85rem;
+    }
+    .modal-head {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem;
+      padding-bottom: 0.7rem; border-bottom: 2.5px solid var(--border);
+    }
+    .modal-head h3 { margin: 0.25rem 0 0; font-family: 'Archivo Black', sans-serif; font-size: 1.2rem; text-transform: uppercase; }
+    .modal-close {
+      background: var(--surface-alt); color: var(--ink); border: 2.5px solid var(--border);
+      box-shadow: 3px 3px 0 var(--border); padding: 0.22rem 0.58rem;
+      font-family: 'Space Mono', monospace; font-size: 0.8rem; font-weight: 800;
+    }
+    .modal-close:hover { background: var(--accent-2); color: #ffffff; }
+    .rep-form { display: flex; flex-direction: column; gap: 0.72rem; }
+    .rep-row2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.65rem; }
+    @media (max-width: 520px) { .rep-row2 { grid-template-columns: 1fr; } }
+    .rep-field { display: flex; flex-direction: column; gap: 0.28rem; }
+    .rep-field label { font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 800; text-transform: uppercase; color: var(--ink-muted); }
+    .rep-field input, .rep-field select, .rep-field textarea {
+      width: 100%; padding: 0.5rem 0.68rem; background: var(--surface-alt); color: var(--ink);
+      border: 2.5px solid var(--border); font-family: inherit; font-size: 0.88rem; font-weight: 500;
+    }
+    .rep-field textarea { min-height: 98px; resize: vertical; }
+    .rep-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+    .rep-status {
+      display: none; padding: 0.68rem 0.82rem; border: 2.5px solid var(--border);
+      font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; line-height: 1.45;
+    }
+    .rep-status.show { display: block; }
+    .rep-status.ok { background: #0f291c; color: #dcfce7; border-color: #4ade80; }
+    .rep-status.err { background: #3b120c; color: #fecaca; border-color: #ff4d1c; }
+    .rep-status a { color: #c6ff00; font-weight: 800; }
+    .rep-actions { display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center; margin-top: 0.2rem; }
+    .rep-submit {
+      padding: 0.55rem 1.05rem; background: var(--accent); color: var(--accent-ink);
+      border: 2.5px solid var(--border); box-shadow: 4px 4px 0 var(--border);
+      font-family: 'Space Mono', monospace; font-size: 0.75rem; font-weight: 800;
+    }
+    .rep-submit:hover:not(:disabled) { transform: translate(-1px, -1px); }
+    .rep-submit:disabled { opacity: 0.6; cursor: wait; }
+    body[data-theme="minimal"] .modal-box,
+    body[data-theme="minimal"] .modal-close,
+    body[data-theme="minimal"] .rep-field input,
+    body[data-theme="minimal"] .rep-field select,
+    body[data-theme="minimal"] .rep-field textarea,
+    body[data-theme="minimal"] .rep-submit {
+      border-width: 1px !important; border-color: #2d333b !important; box-shadow: none !important; border-radius: 6px;
+    }
+    body[data-theme="minimal"] .rep-submit { background: #58a6ff; color: #0d1117; }
+
     /* FOOTER */
     .mini-foot {
       background: #0c0c0f; color: #d4d4d8; border-top: 3px solid var(--border);
@@ -653,7 +713,7 @@
             </p>
             <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:auto;padding-top:0.4rem;">
               <a class="cta-link" href="./index.html#asignaturas">VOLVER AL TEMARIO →</a>
-              <a class="cta-link" href="https://github.com/TypingRandomCode/DAM-estudios" target="_blank" rel="noopener noreferrer" style="background:var(--surface-alt);color:var(--ink);box-shadow:4px 4px 0 var(--border);">ABRIR ISSUE EN GITHUB ↗</a>
+              <button class="cta-link" id="open-report-btn" type="button" style="background:var(--surface-alt);color:var(--ink);box-shadow:4px 4px 0 var(--border);">REPORTAR ERROR / SUGERENCIA</button>
             </div>
           </div>
 
@@ -673,6 +733,65 @@
       </div>
     </section>
   </main>
+
+  <div class="modal-backdrop" id="report-modal" role="dialog" aria-modal="true" aria-labelledby="rep-modal-title">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div>
+          <span class="card-pill hot">GITHUB ISSUES · REPORTE DIRECTO</span>
+          <h3 id="rep-modal-title">Reportar error o mejora</h3>
+        </div>
+        <button class="modal-close" id="close-report-btn" type="button" aria-label="Cerrar ventana">X</button>
+      </div>
+      <form class="rep-form" id="report-form">
+        <div class="rep-row2">
+          <div class="rep-field">
+            <label for="rep-type">Tipo</label>
+            <select id="rep-type" name="type">
+              <option value="Error / Errata">Error / Errata</option>
+              <option value="Fallo visual">Fallo visual</option>
+              <option value="Sugerencia / Mejora">Sugerencia / Mejora</option>
+            </select>
+          </div>
+          <div class="rep-field">
+            <label for="rep-subject">Asignatura / Sección</label>
+            <select id="rep-subject" name="subject">
+              <option value="General / Portada">General / Portada</option>
+              <option value="Acceso a Datos">Acceso a Datos</option>
+              <option value="Desarrollo de Interfaces">Desarrollo de Interfaces</option>
+              <option value="PSP">PSP</option>
+              <option value="Kotlin">Kotlin</option>
+              <option value="Sistemas de Gestión">Sistemas de Gestión</option>
+            </select>
+          </div>
+        </div>
+        <div class="rep-field">
+          <label for="rep-title">Título breve *</label>
+          <input id="rep-title" name="title" type="text" maxlength="120" required placeholder="Ej. Contraste en tabla de AD RA-3 o enlace roto en PSP" />
+        </div>
+        <div class="rep-field">
+          <label for="rep-details">Descripción del error o sugerencia *</label>
+          <textarea id="rep-details" name="details" maxlength="2000" required placeholder="Explica qué viste, en qué tema/RA y cómo debería verse o mejorar..."></textarea>
+        </div>
+        <div class="rep-row2">
+          <div class="rep-field">
+            <label for="rep-page">Página / RA (opcional)</label>
+            <input id="rep-page" name="page" type="text" maxlength="160" placeholder="Ej. AD RA-4 · Módulo 2" />
+          </div>
+          <div class="rep-field">
+            <label for="rep-author">Tu nombre / apodo (opcional)</label>
+            <input id="rep-author" name="author" type="text" maxlength="50" placeholder="Anónimo" />
+          </div>
+        </div>
+        <input class="rep-hp" id="rep-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+        <div class="rep-status" id="rep-status"></div>
+        <div class="rep-actions">
+          <button class="rep-submit" id="rep-submit" type="submit">ENVIAR REPORTE A GITHUB →</button>
+          <button class="modal-close" id="cancel-report-btn" type="button">CANCELAR</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <footer class="mini-foot">
     <span>CUADERNO DAM2 · DAVID (@TypingRandomCode) · 100 % EDUCATIVO Y NO COMERCIAL</span>
@@ -807,6 +926,84 @@
         fCnt++;
         fEl.textContent = fCnt;
         try { localStorage.setItem(LS_F, String(fCnt)); } catch (e) {}
+      });
+
+      // 6. Popup Modal -> POST /api/report (crea Issue en GitHub vía Worker, con fallback pre-rellenado)
+      const modal = document.getElementById('report-modal');
+      const form = document.getElementById('report-form');
+      const statusBox = document.getElementById('rep-status');
+      const submitBtn = document.getElementById('rep-submit');
+
+      function openModal() {
+        modal.classList.add('open');
+        statusBox.className = 'rep-status';
+        statusBox.innerHTML = '';
+        document.getElementById('rep-title').focus();
+      }
+      function closeModal() { modal.classList.remove('open'); }
+
+      document.getElementById('open-report-btn').addEventListener('click', openModal);
+      document.getElementById('close-report-btn').addEventListener('click', closeModal);
+      document.getElementById('cancel-report-btn').addEventListener('click', closeModal);
+      modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape' && modal.classList.contains('open')) closeModal(); });
+
+      function buildGitHubFallbackUrl(p) {
+        const t = `[${p.subject} · ${p.type}] ${p.title}`;
+        const b = `### Reporte desde Cuaderno DAM2\n- **Tipo:** ${p.type}\n- **Asignatura:** ${p.subject}\n- **Página / RA:** ${p.page || 'No especificado'}\n- **Enviado por:** ${p.author || 'Anónimo'}\n\n### Descripción\n${p.details}`;
+        return `https://github.com/TypingRandomCode/DAM-estudios/issues/new?title=${encodeURIComponent(t)}&body=${encodeURIComponent(b)}`;
+      }
+
+      form.addEventListener('submit', async e => {
+        e.preventDefault();
+        const payload = {
+          type: document.getElementById('rep-type').value,
+          subject: document.getElementById('rep-subject').value,
+          title: document.getElementById('rep-title').value.trim(),
+          details: document.getElementById('rep-details').value.trim(),
+          page: document.getElementById('rep-page').value.trim(),
+          author: document.getElementById('rep-author').value.trim(),
+          website: document.getElementById('rep-website').value
+        };
+        if (payload.title.length < 4 || payload.details.length < 10) {
+          statusBox.className = 'rep-status show err';
+          statusBox.textContent = 'Escribe un título (mín. 4 caracteres) y una descripción clara (mín. 10).';
+          return;
+        }
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'ENVIANDO...';
+        statusBox.className = 'rep-status';
+        try {
+          const res = await fetch('/api/report', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json().catch(() => ({ ok: false, fallback: true }));
+          if (data.ok && data.issueUrl) {
+            statusBox.className = 'rep-status show ok';
+            statusBox.innerHTML = `Issue #${data.number} creado automáticamente en GitHub. <a href="${data.issueUrl}" target="_blank" rel="noopener noreferrer">Ver Issue #${data.number} ↗</a>`;
+            form.reset();
+          } else if (data.ok) {
+            statusBox.className = 'rep-status show ok';
+            statusBox.textContent = 'Reporte recibido correctamente. ¡Gracias por ayudar a mejorar Cuaderno DAM2!';
+            form.reset();
+          } else if (data.fallback) {
+            const url = buildGitHubFallbackUrl(payload);
+            statusBox.className = 'rep-status show ok';
+            statusBox.innerHTML = `Reporte preparado. Pulsa para enviarlo ya rellenado en GitHub: <a href="${url}" target="_blank" rel="noopener noreferrer">Abrir Issue pre-rellenado ↗</a>`;
+          } else {
+            statusBox.className = 'rep-status show err';
+            statusBox.textContent = data.error || 'No se pudo enviar ahora. Inténtalo de nuevo.';
+          }
+        } catch {
+          const url = buildGitHubFallbackUrl(payload);
+          statusBox.className = 'rep-status show ok';
+          statusBox.innerHTML = `Sin conexión con el Worker: <a href="${url}" target="_blank" rel="noopener noreferrer">Abrir Issue ya pre-rellenado en GitHub ↗</a>`;
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'ENVIAR REPORTE A GITHUB →';
+        }
       });
     })();
   </script>

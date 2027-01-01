@@ -175,9 +175,114 @@ async function buildRadarPayload() {
   };
 }
 
+const ALLOWED_TYPES = new Set(['Error / Errata', 'Fallo visual', 'Sugerencia / Mejora']);
+const ALLOWED_SUBJECTS = new Set([
+  'General / Portada',
+  'Acceso a Datos',
+  'Desarrollo de Interfaces',
+  'PSP',
+  'Kotlin',
+  'Sistemas de Gestión'
+]);
+
+function jsonRes(obj, status = 200) {
+  return new Response(JSON.stringify(obj), {
+    status,
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-store'
+    }
+  });
+}
+
+async function handleReport(request, env, ctx) {
+  if (request.method !== 'POST') {
+    return jsonRes({ ok: false, error: 'Método no permitido' }, 405);
+  }
+
+  let data;
+  try {
+    data = await request.json();
+  } catch {
+    return jsonRes({ ok: false, error: 'JSON no válido' }, 400);
+  }
+
+  // Honeypot anti-bots: si viene relleno fingimos éxito sin crear Issue
+  if (typeof data.website === 'string' && data.website.trim().length > 0) {
+    return jsonRes({ ok: true, ignored: true });
+  }
+
+  const type = ALLOWED_TYPES.has(data.type) ? data.type : 'Error / Errata';
+  const subject = ALLOWED_SUBJECTS.has(data.subject) ? data.subject : 'General / Portada';
+  const title = String(data.title || '').trim().slice(0, 120);
+  const details = String(data.details || '').trim().slice(0, 2000);
+  const page = String(data.page || '').trim().slice(0, 160);
+  const author = String(data.author || '').trim().slice(0, 50) || 'Anónimo (web)';
+
+  if (title.length < 4 || details.length < 10) {
+    return jsonRes({ ok: false, error: 'Escribe un título (mín. 4 caracteres) y una descripción (mín. 10).' }, 400);
+  }
+
+  // Si aún no hay token configurado en Cloudflare Secrets, devolvemos fallback limpio
+  if (!env.GITHUB_ISSUE_TOKEN) {
+    return jsonRes({ ok: false, fallback: true, reason: 'token_not_configured' }, 200);
+  }
+
+  // Rate limit ligero por IP (1 envío cada 60 s en Edge Cache)
+  const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+  const rlKey = new Request(`https://rate-limit.internal/report/${encodeURIComponent(ip)}`, { method: 'GET' });
+  const cache = caches.default;
+  if (await cache.match(rlKey)) {
+    return jsonRes({ ok: false, error: 'Espera 1 minuto antes de enviar otro reporte.' }, 429);
+  }
+
+  const issueTitle = `[${subject} · ${type}] ${title}`;
+  const issueBody = [
+    '### Reporte enviado desde Cuaderno DAM2 (`about.html`)',
+    '',
+    `- **Tipo:** ${type}`,
+    `- **Asignatura / Sección:** ${subject}`,
+    `- **Página / RA:** ${page || 'No especificado'}`,
+    `- **Enviado por:** ${author}`,
+    '',
+    '### Descripción',
+    '',
+    details
+  ].join('\n');
+
+  try {
+    const ghRes = await fetch('https://api.github.com/repos/TypingRandomCode/DAM-estudios/issues', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${env.GITHUB_ISSUE_TOKEN}`,
+        'Accept': 'application/vnd.github+json',
+        'X-GitHub-Api-Version': '2022-11-28',
+        'User-Agent': 'CuadernoDAM2-Worker/1.0',
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ title: issueTitle, body: issueBody }),
+      signal: AbortSignal.timeout(8000)
+    });
+
+    if (!ghRes.ok) {
+      return jsonRes({ ok: false, fallback: true, reason: `github_${ghRes.status}` }, 200);
+    }
+
+    const ghData = await ghRes.json();
+    ctx.waitUntil(cache.put(rlKey, new Response('1', { headers: { 'Cache-Control': 'public, max-age=60' } })));
+    return jsonRes({ ok: true, number: ghData.number, issueUrl: ghData.html_url }, 201);
+  } catch {
+    return jsonRes({ ok: false, fallback: true, reason: 'network_error' }, 200);
+  }
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+
+    if (url.pathname === '/api/report') {
+      return handleReport(request, env, ctx);
+    }
 
     if (url.pathname === '/api/radar') {
       const forceFresh = url.searchParams.get('fresh') === '1';
