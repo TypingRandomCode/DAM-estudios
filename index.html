@@ -201,11 +201,16 @@
     body[data-theme="minimal"] .mini-toy,
     body[data-theme="minimal"] .aim-panel,
     body[data-theme="minimal"] .tool-box,
+    body[data-theme="minimal"] .study-box,
     body[data-theme="minimal"] .radar-box,
     body[data-theme="minimal"] .otd-card,
     body[data-theme="minimal"] .nf-item,
     body[data-theme="minimal"] .nf-card,
     body[data-theme="minimal"] .nf-search,
+    body[data-theme="minimal"] .grade-res,
+    body[data-theme="minimal"] .grade-row,
+    body[data-theme="minimal"] .todo-item,
+    body[data-theme="minimal"] .note-pad,
     body[data-theme="minimal"] .modal-box,
     body[data-theme="minimal"] .term-win,
     body[data-theme="minimal"] .arch-slide,
@@ -323,6 +328,13 @@
     body[data-theme="minimal"] .nf-skel { animation: none; opacity: 0.55; }
     body[data-theme="minimal"] .otd-link { background: #1d2d44; color: #58a6ff; border: 1px solid #30496b; border-radius: 6px; box-shadow: none; }
     body[data-theme="minimal"] .otd-link:hover { background: #58a6ff; color: #0d1117; transform: none; }
+    body[data-theme="minimal"] .grade-res { background: #14171c; color: #e6edf3; }
+    body[data-theme="minimal"] .grade-big { color: #58a6ff; }
+    body[data-theme="minimal"] .grade-verdict.ok { background: #162b1f; color: #3fb950; border-color: #238636; }
+    body[data-theme="minimal"] .grade-verdict.warn { background: #2b2112; color: #d29922; border-color: #9e6a03; }
+    body[data-theme="minimal"] .grade-verdict.bad { background: #2d1619; color: #f85149; border-color: #da3633; }
+    body[data-theme="minimal"] .todo-tag { background: #1d2d44; color: #58a6ff; border: 1px solid #30496b; border-radius: 4px; }
+    body[data-theme="minimal"] .note-pad { background: #0f1217; color: #d2dbe5; }
     body[data-theme="minimal"] .snip-pre,
     body[data-theme="minimal"] .dev-ta { background: #0f1217; color: #d2dbe5; border: 1px solid #2d333b; border-radius: 6px; }
     body[data-theme="minimal"] .lb-pod.r1 { background: #1d2d44; color: #e6edf3; border: 1px solid #58a6ff; box-shadow: none; }
@@ -1025,13 +1037,110 @@
     }
     .lb-demo-btn:hover { background: var(--accent-2); border-color: #ffffff; }
 
-    /* 7B. DEV TOOLBOX + RADAR GEEK (2-COLUMN GRID) */
+    /* 7B. DEV TOOLBOX + CALCULADORA/BLOC + RADAR GEEK (2-COLUMN GRID) */
     .geek-grid { display: grid; grid-template-columns: 1.04fr 0.96fr; gap: 1.4rem; align-items: start; }
     @media (max-width: 960px) { .geek-grid { grid-template-columns: 1fr; } }
+    .geek-left-col { display: flex; flex-direction: column; gap: 1.4rem; min-width: 0; }
 
-    .tool-box, .radar-box {
+    .tool-box, .study-box, .radar-box {
       background: var(--surface); border: 3px solid var(--border); box-shadow: var(--shadow-lg);
       padding: 1.45rem; display: flex; flex-direction: column; gap: 1rem;
+    }
+
+    /* 7C. CALCULADORA DE NOTAS + BLOC DE NOTAS & TO-DO */
+    .study-head { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+    .study-pane { display: none; flex-direction: column; gap: 0.78rem; }
+    .study-pane.active { display: flex; }
+
+    .grade-bar { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+    .grade-subs { display: flex; gap: 0.3rem; flex-wrap: wrap; }
+    .grade-list { display: flex; flex-direction: column; gap: 0.42rem; }
+    .grade-head-row {
+      display: grid; grid-template-columns: 1fr 72px 72px 32px; gap: 0.4rem;
+      font-family: 'Space Mono', monospace; font-size: 0.62rem; font-weight: 800; color: var(--ink-muted);
+      padding: 0 0.25rem;
+    }
+    .grade-row {
+      display: grid; grid-template-columns: 1fr 72px 72px 32px; gap: 0.4rem; align-items: center;
+      background: var(--bg); border: 2px solid var(--border); padding: 0.32rem;
+    }
+    .grade-in {
+      width: 100%; background: var(--surface); color: var(--ink); border: 1.8px solid var(--border);
+      padding: 0.34rem 0.45rem; font-family: 'Space Mono', monospace; font-size: 0.74rem; font-weight: 700;
+      min-width: 0;
+    }
+    .grade-in.num { text-align: center; }
+    .grade-del {
+      background: var(--surface); color: var(--ink); border: 1.8px solid var(--border);
+      height: 30px; font-family: 'Space Mono', monospace; font-size: 0.7rem; font-weight: 800; cursor: pointer;
+    }
+    .grade-del:hover { background: var(--accent-2); color: var(--accent-2-ink); }
+    .grade-del:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    .grade-target-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap;
+      padding-top: 0.2rem;
+    }
+    .grade-target-group { display: inline-flex; align-items: center; gap: 0.35rem; flex-wrap: wrap; }
+    .grade-res {
+      background: var(--dark-band); color: var(--dark-text); border: 2.5px solid var(--border);
+      box-shadow: 4px 4px 0 var(--border); padding: 0.85rem 0.95rem;
+      display: flex; flex-direction: column; gap: 0.55rem;
+    }
+    .grade-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
+    .grade-kpi {
+      background: rgba(255, 255, 255, 0.06); border: 1.5px solid rgba(255, 255, 255, 0.18);
+      padding: 0.45rem 0.55rem;
+    }
+    .grade-kpi span { display: block; font-family: 'Space Mono', monospace; font-size: 0.58rem; color: #a1a1aa; font-weight: 700; }
+    .grade-big { font-family: 'Archivo Black', sans-serif; font-size: 1.18rem; color: var(--accent); line-height: 1.2; }
+    .grade-verdict {
+      font-family: 'Space Mono', monospace; font-size: 0.73rem; font-weight: 700; line-height: 1.45;
+      padding: 0.52rem 0.65rem; border: 2px solid var(--border);
+    }
+    .grade-verdict.ok { background: #143622; color: #a7f3d0; border-color: #2dd4bf; }
+    .grade-verdict.warn { background: #3b2a08; color: #fde68a; border-color: #ffd60a; }
+    .grade-verdict.bad { background: #431411; color: #fecaca; border-color: #ff5e5b; }
+
+    .todo-add { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+    .todo-sel {
+      background: var(--bg); color: var(--ink); border: 2px solid var(--border);
+      padding: 0.42rem 0.5rem; font-family: 'Space Mono', monospace; font-size: 0.7rem; font-weight: 800;
+    }
+    .todo-in {
+      flex: 1 1 170px; min-width: 140px; background: var(--bg); color: var(--ink); border: 2px solid var(--border);
+      padding: 0.42rem 0.6rem; font-family: 'Space Mono', monospace; font-size: 0.74rem; font-weight: 700;
+    }
+    .todo-list { display: flex; flex-direction: column; gap: 0.4rem; max-height: 215px; overflow-y: auto; padding-right: 2px; }
+    .todo-item {
+      background: var(--bg); border: 2px solid var(--border); padding: 0.48rem 0.6rem;
+      display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+    }
+    .todo-left { display: flex; align-items: center; gap: 0.5rem; min-width: 0; flex: 1; cursor: pointer; }
+    .todo-chk { width: 16px; height: 16px; accent-color: var(--accent-2); flex-shrink: 0; cursor: pointer; }
+    .todo-txt { font-size: 0.82rem; font-weight: 600; line-height: 1.3; word-break: break-word; }
+    .todo-item.done .todo-txt { text-decoration: line-through; opacity: 0.55; }
+    .todo-tag {
+      font-family: 'Space Mono', monospace; font-size: 0.58rem; font-weight: 800;
+      padding: 0.1rem 0.36rem; border: 1.5px solid var(--border); background: var(--accent); color: #111111;
+      flex-shrink: 0;
+    }
+    .todo-empty {
+      font-family: 'Space Mono', monospace; font-size: 0.72rem; color: var(--ink-muted);
+      border: 2px dashed var(--border); padding: 0.7rem; text-align: center;
+    }
+    .note-pad-wrap { display: flex; flex-direction: column; gap: 0.4rem; padding-top: 0.25rem; border-top: 2px dashed var(--border); }
+    .note-pad {
+      width: 100%; min-height: 125px; background: var(--surface-alt); color: var(--ink);
+      border: 2.5px solid var(--border); padding: 0.7rem 0.8rem;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; line-height: 1.55; resize: vertical;
+    }
+    .note-foot { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+    @media (max-width: 680px) {
+      .study-box { padding: 1.05rem; }
+      .grade-head-row, .grade-row { grid-template-columns: 1fr 62px 62px 30px; gap: 0.3rem; }
+      .grade-in, .todo-in, .note-pad { font-size: 16px; }
+      .grade-kpis { grid-template-columns: 1fr; }
     }
     .tab-strip { display: flex; gap: 0.38rem; flex-wrap: wrap; border-bottom: 3px solid var(--border); padding-bottom: 0.75rem; }
     .tab-btn {
@@ -1816,7 +1925,8 @@ public class Maraton {
         </div>
 
         <div class="geek-grid">
-          <!-- LEFT: DEV TOOLBOX -->
+          <!-- LEFT COLUMN: DEV TOOLBOX + CALCULADORA DE NOTAS / BLOC DE NOTAS -->
+          <div class="geek-left-col">
           <div class="tool-box" data-reveal="left">
             <div class="tab-strip" id="tool-tabs">
               <button class="tab-btn active" data-tp="json" type="button">JSON FORMAT</button>
@@ -1887,6 +1997,113 @@ public class Maraton {
                 </div>
               </div>
             </div>
+          </div>
+
+          <!-- STUDY BOX: CALCULADORA DE NOTAS + BLOC DE NOTAS & TO-DO -->
+          <div class="study-box" data-reveal="left" style="--d:110ms;">
+            <div class="study-head">
+              <strong style="font-family:'Archivo Black',sans-serif;font-size:1.02rem;line-height:1.18;">ESTUDIO DAM2 · NOTAS &amp; APUNTES RÁPIDOS</strong>
+              <span style="font-family:'Space Mono',monospace;font-size:0.64rem;font-weight:800;padding:0.15rem 0.45rem;border:2px solid var(--border);background:var(--accent-5);color:#111;" id="study-save-badge">GUARDADO LOCAL</span>
+            </div>
+
+            <div class="tab-strip" id="study-tabs">
+              <button class="tab-btn active" data-sp="calc" type="button">CALCULADORA DE NOTAS</button>
+              <button class="tab-btn" data-sp="notes" id="study-notes-tab" type="button">BLOC &amp; TO-DO (0)</button>
+            </div>
+
+            <!-- Study Pane 1: Calculadora de Nota Media / ¿Cuánto necesito? -->
+            <div class="study-pane active" id="sp-calc">
+              <div class="grade-bar">
+                <div class="grade-subs" id="grade-subs">
+                  <button class="ev-fbtn active" data-gs="AD" type="button">AD</button>
+                  <button class="ev-fbtn" data-gs="DI" type="button">DI</button>
+                  <button class="ev-fbtn" data-gs="PSP" type="button">PSP</button>
+                  <button class="ev-fbtn" data-gs="KOTLIN" type="button">KOTLIN</button>
+                  <button class="ev-fbtn" data-gs="SGE" type="button">SGE</button>
+                  <button class="ev-fbtn" data-gs="LIBRE" type="button">LIBRE</button>
+                </div>
+                <span style="font-family:'Space Mono',monospace;font-size:0.64rem;font-weight:700;color:var(--ink-muted);">Deja nota vacía = pendiente</span>
+              </div>
+
+              <div class="grade-head-row" aria-hidden="true">
+                <span>RA / PRUEBA</span>
+                <span style="text-align:center;">PESO %</span>
+                <span style="text-align:center;">NOTA</span>
+                <span></span>
+              </div>
+              <div class="grade-list" id="grade-list"></div>
+
+              <div class="grade-target-row">
+                <div style="display:flex;gap:0.35rem;flex-wrap:wrap;">
+                  <button class="toy-btn" id="grade-add" type="button">+ AÑADIR FILA</button>
+                  <button class="ev-fbtn" id="grade-reset" type="button">REINICIAR</button>
+                </div>
+                <div class="grade-target-group">
+                  <span style="font-family:'Space Mono',monospace;font-size:0.66rem;font-weight:800;">OBJETIVO:</span>
+                  <button class="ev-fbtn active" data-gt="5" type="button">5</button>
+                  <button class="ev-fbtn" data-gt="7" type="button">7</button>
+                  <button class="ev-fbtn" data-gt="9" type="button">9</button>
+                  <input class="grade-in num" id="grade-target-in" type="number" min="1" max="10" step="0.1" value="5" style="width:56px;" aria-label="Nota objetivo personalizada" />
+                </div>
+              </div>
+
+              <div class="grade-res" aria-live="polite">
+                <div class="grade-kpis">
+                  <div class="grade-kpi">
+                    <span>MEDIA ACTUAL</span>
+                    <div class="grade-big" id="grade-cur">—</div>
+                  </div>
+                  <div class="grade-kpi">
+                    <span>PUNTOS SEGUROS</span>
+                    <div class="grade-big" id="grade-acc">0.00</div>
+                  </div>
+                  <div class="grade-kpi">
+                    <span>PESO TOTAL</span>
+                    <div class="grade-big" id="grade-wt">100%</div>
+                  </div>
+                </div>
+                <div class="grade-verdict ok" id="grade-verdict">Introduce tus notas y pesos para calcular qué necesitas sacar.</div>
+              </div>
+            </div>
+
+            <!-- Study Pane 2: Bloc de Notas & To-Do Rápido -->
+            <div class="study-pane" id="sp-notes">
+              <form class="todo-add" id="todo-form">
+                <select class="todo-sel" id="todo-sub" aria-label="Asignatura de la tarea">
+                  <option value="AD">AD</option>
+                  <option value="DI">DI</option>
+                  <option value="PSP">PSP</option>
+                  <option value="KOTLIN">KOTLIN</option>
+                  <option value="SGE">SGE</option>
+                  <option value="GEN">GEN</option>
+                </select>
+                <input class="todo-in" id="todo-in" type="text" maxlength="110" placeholder="Nueva tarea: ej. Repasar JPA, entregar práctica..." autocomplete="off" />
+                <button class="toy-btn" type="submit">AÑADIR</button>
+              </form>
+
+              <div class="todo-list" id="todo-list"></div>
+
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:0.45rem;flex-wrap:wrap;">
+                <span style="font-family:'Space Mono',monospace;font-size:0.66rem;font-weight:700;color:var(--ink-muted);" id="todo-summary">0 pendientes · 0 hechas</span>
+                <button class="ev-fbtn" id="todo-clear-done" type="button">BORRAR HECHAS</button>
+              </div>
+
+              <div class="note-pad-wrap">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;">
+                  <strong style="font-family:'Space Mono',monospace;font-size:0.7rem;">BLOC DE NOTAS LIBRE (AUTO-GUARDADO)</strong>
+                  <span style="font-family:'Space Mono',monospace;font-size:0.64rem;color:var(--ink-muted);" id="note-chars">0 chars</span>
+                </div>
+                <textarea class="note-pad" id="note-pad" placeholder="Apunta aquí dudas rápidas, comandos, recordatorios de clase o ideas para tu proyecto..."></textarea>
+                <div class="note-foot">
+                  <span class="dev-status" id="note-status" style="min-height:1rem;font-size:0.68rem;">Se guarda solo en este navegador.</span>
+                  <div style="display:flex;gap:0.35rem;flex-wrap:wrap;">
+                    <button class="toy-btn" id="note-copy" type="button">COPIAR NOTAS</button>
+                    <button class="ev-fbtn" id="note-clear" type="button">VACIAR BLOC</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
           </div>
 
           <!-- RIGHT: UN DÍA COMO HOY + ACTUALIDAD IA / DEV / CIENCIA / VIDEOJUEGOS -->
@@ -3299,6 +3516,399 @@ public class Maraton {
       document.getElementById('feed-refresh').addEventListener('click', () => { newsPage = 0; fetchLiveRadar(true); });
       fetchLiveRadar(false);
 
+      // ===== 8B. CALCULADORA DE NOTAS DAM2 + BLOC DE NOTAS & TO-DO (CON PESTAÑAS) =====
+      const LS_STUDY_TAB = 'dam2_study_tab_v1';
+      const LS_GRADES = 'dam2_grade_calc_v1';
+      const LS_TODOS = 'dam2_study_todos_v1';
+      const LS_NOTES = 'dam2_study_notes_v1';
+
+      function flashStudySaved(msg) {
+        const b = document.getElementById('study-save-badge');
+        if (!b) return;
+        b.textContent = msg || 'GUARDADO';
+        clearTimeout(b._t);
+        b._t = setTimeout(() => { b.textContent = 'GUARDADO LOCAL'; }, 1400);
+      }
+
+      // Pestañas Calculadora <-> Bloc & To-Do
+      function setStudyTab(tab) {
+        const valid = tab === 'notes' ? 'notes' : 'calc';
+        document.querySelectorAll('#study-tabs .tab-btn').forEach(b => b.classList.toggle('active', b.dataset.sp === valid));
+        document.querySelectorAll('.study-pane').forEach(p => p.classList.toggle('active', p.id === 'sp-' + valid));
+        try { localStorage.setItem(LS_STUDY_TAB, valid); } catch {}
+      }
+      document.querySelectorAll('#study-tabs .tab-btn').forEach(b => {
+        b.addEventListener('click', () => setStudyTab(b.dataset.sp));
+      });
+      try {
+        const savedStudyTab = localStorage.getItem(LS_STUDY_TAB);
+        if (savedStudyTab) setStudyTab(savedStudyTab);
+      } catch {}
+
+      // --- PESTAÑA 1: CALCULADORA DE NOTAS POR ASIGNATURA ---
+      function defaultRowsFor(sub) {
+        const templates = {
+          AD: [
+            { name: 'RA-1 · Ficheros / XML / JSON', weight: 20, grade: '' },
+            { name: 'RA-2 · JDBC / MariaDB',        weight: 30, grade: '' },
+            { name: 'RA-3 · Hibernate / JPA',       weight: 30, grade: '' },
+            { name: 'RA-4 · MongoDB / BaseX',       weight: 20, grade: '' }
+          ],
+          DI: [
+            { name: 'RA-1 · Planificación UI/UX',   weight: 20, grade: '' },
+            { name: 'RA-2 · C# / .NET / XAML',      weight: 30, grade: '' },
+            { name: 'RA-3 · Librerías / Figma',     weight: 25, grade: '' },
+            { name: 'RA-4 · WPF Data Binding',      weight: 25, grade: '' }
+          ],
+          PSP: [
+            { name: 'RA-1 · Multiproceso',          weight: 30, grade: '' },
+            { name: 'RA-2 · Programación Multihilo',weight: 35, grade: '' },
+            { name: 'RA-3 · Sockets TCP / UDP',     weight: 35, grade: '' }
+          ],
+          KOTLIN: [
+            { name: 'RA-1 · Kotlin & Fundamentos',  weight: 40, grade: '' },
+            { name: 'RA-2 · Compose & StateFlow',   weight: 60, grade: '' }
+          ],
+          SGE: [
+            { name: 'RA-1 · ERP / Instalación',     weight: 25, grade: '' },
+            { name: 'RA-2 · RRHH / Nóminas',        weight: 25, grade: '' },
+            { name: 'RA-3 · Inventario / TPV',      weight: 25, grade: '' },
+            { name: 'RA-4 · Implantación Odoo',     weight: 25, grade: '' }
+          ],
+          LIBRE: [
+            { name: 'Examen 1',                     weight: 40, grade: '' },
+            { name: 'Práctica / Proyecto',          weight: 30, grade: '' },
+            { name: 'Examen Final',                 weight: 30, grade: '' }
+          ]
+        };
+        return (templates[sub] || templates.LIBRE).map(r => ({ ...r }));
+      }
+
+      let gradeStore = { activeSub: 'AD', target: 5, bySub: {} };
+      try {
+        const parsed = JSON.parse(localStorage.getItem(LS_GRADES) || 'null');
+        if (parsed && typeof parsed === 'object' && parsed.bySub) {
+          gradeStore = {
+            activeSub: parsed.activeSub || 'AD',
+            target: Number(parsed.target) >= 1 && Number(parsed.target) <= 10 ? Number(parsed.target) : 5,
+            bySub: parsed.bySub
+          };
+        }
+      } catch {}
+
+      function getCurGradeRows() {
+        if (!Array.isArray(gradeStore.bySub[gradeStore.activeSub]) || !gradeStore.bySub[gradeStore.activeSub].length) {
+          gradeStore.bySub[gradeStore.activeSub] = defaultRowsFor(gradeStore.activeSub);
+        }
+        return gradeStore.bySub[gradeStore.activeSub];
+      }
+
+      function saveGradeStore() {
+        try { localStorage.setItem(LS_GRADES, JSON.stringify(gradeStore)); } catch {}
+        flashStudySaved('NOTAS GUARDADAS');
+      }
+
+      function gradeMention(n) {
+        if (n >= 9) return 'SOBRESALIENTE';
+        if (n >= 7) return 'NOTABLE';
+        if (n >= 6) return 'BIEN';
+        if (n >= 5) return 'SUFICIENTE';
+        return 'INSUFICIENTE';
+      }
+
+      function computeGrades() {
+        const rows = getCurGradeRows();
+        const target = Math.min(10, Math.max(1, Number(gradeStore.target) || 5));
+
+        let totalWeight = 0;
+        let gradedWeight = 0;
+        let weightedSum = 0;
+        let pendingWeight = 0;
+        let invalidGrade = false;
+
+        rows.forEach(r => {
+          const w = Math.max(0, Number(r.weight) || 0);
+          totalWeight += w;
+          const rawG = String(r.grade ?? '').trim().replace(',', '.');
+          if (rawG !== '') {
+            const g = Number(rawG);
+            if (!Number.isNaN(g) && g >= 0 && g <= 10) {
+              gradedWeight += w;
+              weightedSum += g * (w / 100);
+            } else {
+              invalidGrade = true;
+            }
+          } else {
+            pendingWeight += w;
+          }
+        });
+
+        const curAvgEl = document.getElementById('grade-cur');
+        const accEl = document.getElementById('grade-acc');
+        const wtEl = document.getElementById('grade-wt');
+        const verdictEl = document.getElementById('grade-verdict');
+
+        const curAvg = gradedWeight > 0 ? (weightedSum / (gradedWeight / 100)) : null;
+        curAvgEl.textContent = curAvg !== null ? curAvg.toFixed(2) : '—';
+        accEl.textContent = weightedSum.toFixed(2);
+        wtEl.textContent = `${Math.round(totalWeight * 10) / 10}%`;
+
+        verdictEl.className = 'grade-verdict';
+
+        if (invalidGrade) {
+          verdictEl.classList.add('bad');
+          verdictEl.textContent = 'Alguna nota está fuera del rango 0 – 10. Revísala para calcular la media.';
+          return;
+        }
+        if (totalWeight <= 0) {
+          verdictEl.classList.add('warn');
+          verdictEl.textContent = 'Asigna pesos (%) mayores que 0 para calcular tu nota ponderada.';
+          return;
+        }
+
+        const weightWarn = Math.abs(totalWeight - 100) > 0.1
+          ? ` (Aviso: los pesos suman ${Math.round(totalWeight * 10) / 10}%, no 100%).`
+          : '';
+
+        if (pendingWeight > 0) {
+          const needed = (target - weightedSum) / (pendingWeight / 100);
+          const maxReach = weightedSum + 10 * (pendingWeight / 100);
+          if (needed <= 0) {
+            verdictEl.classList.add('ok');
+            verdictEl.textContent = `OBJETIVO ASEGURADO (${target.toFixed(1)}): ya tienes ${weightedSum.toFixed(2)} puntos asegurados. Con un 10 en el ${Math.round(pendingWeight)}% pendiente llegarías a ${Math.min(10, maxReach).toFixed(2)}.${weightWarn}`;
+          } else if (needed <= 10) {
+            verdictEl.classList.add(needed <= 6.5 ? 'ok' : 'warn');
+            verdictEl.textContent = `Para sacar un ${target.toFixed(1)} necesitas una media de ${needed.toFixed(2)} en el ${Math.round(pendingWeight)}% pendiente.${weightWarn}`;
+          } else {
+            verdictEl.classList.add('bad');
+            verdictEl.textContent = `Necesitarías ${needed.toFixed(2)} (> 10) en el ${Math.round(pendingWeight)}% restante. Nota máxima alcanzable: ${Math.min(10, maxReach).toFixed(2)}.${weightWarn}`;
+          }
+        } else {
+          const finalScore = totalWeight === 100 ? weightedSum : (weightedSum / (totalWeight / 100));
+          const pass = finalScore >= target;
+          verdictEl.classList.add(pass ? 'ok' : (finalScore >= 5 ? 'warn' : 'bad'));
+          verdictEl.textContent = `NOTA FINAL (${gradeStore.activeSub}): ${finalScore.toFixed(2)} — ${gradeMention(finalScore)}. ${pass ? 'Objetivo cumplido.' : `Te faltan ${(target - finalScore).toFixed(2)} puntos para el ${target.toFixed(1)}.`}${weightWarn}`;
+        }
+      }
+
+      function renderGradeRows() {
+        const listEl = document.getElementById('grade-list');
+        const rows = getCurGradeRows();
+
+        document.querySelectorAll('#grade-subs .ev-fbtn').forEach(b => {
+          b.classList.toggle('active', b.dataset.gs === gradeStore.activeSub);
+        });
+        const tIn = document.getElementById('grade-target-in');
+        if (tIn && document.activeElement !== tIn) tIn.value = String(gradeStore.target);
+        document.querySelectorAll('[data-gt]').forEach(b => {
+          b.classList.toggle('active', Number(b.dataset.gt) === Number(gradeStore.target));
+        });
+
+        listEl.innerHTML = rows.map((r, i) => `
+          <div class="grade-row" data-gi="${i}">
+            <input class="grade-in" data-gf="name" type="text" maxlength="42" value="${escHtml(r.name)}" placeholder="Nombre prueba" aria-label="Nombre de la prueba ${i + 1}" />
+            <input class="grade-in num" data-gf="weight" type="number" min="0" max="100" step="1" value="${escHtml(String(r.weight))}" aria-label="Peso porcentual ${i + 1}" />
+            <input class="grade-in num" data-gf="grade" type="number" min="0" max="10" step="0.1" value="${escHtml(String(r.grade ?? ''))}" placeholder="—" aria-label="Nota ${i + 1}" />
+            <button class="grade-del" data-gdel="${i}" type="button" ${rows.length <= 1 ? 'disabled' : ''} aria-label="Eliminar fila ${i + 1}">X</button>
+          </div>`).join('');
+
+        listEl.querySelectorAll('.grade-row').forEach(rowEl => {
+          const idx = Number(rowEl.dataset.gi);
+          rowEl.querySelectorAll('.grade-in').forEach(inp => {
+            inp.addEventListener('input', () => {
+              const field = inp.dataset.gf;
+              rows[idx][field] = field === 'weight' ? (inp.value === '' ? 0 : Number(inp.value)) : inp.value;
+              saveGradeStore();
+              computeGrades();
+            });
+          });
+          const delBtn = rowEl.querySelector('.grade-del');
+          if (delBtn) delBtn.addEventListener('click', () => {
+            if (rows.length <= 1) return;
+            rows.splice(idx, 1);
+            saveGradeStore();
+            renderGradeRows();
+          });
+        });
+
+        computeGrades();
+      }
+
+      document.querySelectorAll('#grade-subs .ev-fbtn').forEach(b => {
+        b.addEventListener('click', () => {
+          gradeStore.activeSub = b.dataset.gs;
+          saveGradeStore();
+          renderGradeRows();
+        });
+      });
+
+      document.getElementById('grade-add').addEventListener('click', () => {
+        const rows = getCurGradeRows();
+        if (rows.length >= 10) return;
+        const used = rows.reduce((acc, r) => acc + (Number(r.weight) || 0), 0);
+        const rem = Math.max(0, Math.round(100 - used));
+        rows.push({ name: `Prueba ${rows.length + 1}`, weight: rem > 0 ? rem : 10, grade: '' });
+        saveGradeStore();
+        renderGradeRows();
+      });
+
+      document.getElementById('grade-reset').addEventListener('click', () => {
+        gradeStore.bySub[gradeStore.activeSub] = defaultRowsFor(gradeStore.activeSub);
+        saveGradeStore();
+        renderGradeRows();
+      });
+
+      document.querySelectorAll('[data-gt]').forEach(b => {
+        b.addEventListener('click', () => {
+          gradeStore.target = Number(b.dataset.gt);
+          document.getElementById('grade-target-in').value = String(gradeStore.target);
+          document.querySelectorAll('[data-gt]').forEach(x => x.classList.toggle('active', x === b));
+          saveGradeStore();
+          computeGrades();
+        });
+      });
+
+      document.getElementById('grade-target-in').addEventListener('input', (e) => {
+        const v = Number(e.target.value);
+        if (!Number.isNaN(v) && v >= 1 && v <= 10) {
+          gradeStore.target = v;
+          document.querySelectorAll('[data-gt]').forEach(x => x.classList.toggle('active', Number(x.dataset.gt) === v));
+          saveGradeStore();
+          computeGrades();
+        }
+      });
+
+      renderGradeRows();
+
+      // --- PESTAÑA 2: BLOC DE NOTAS & TO-DO RÁPIDO ---
+      let todoItems = [];
+      try {
+        const savedTodos = JSON.parse(localStorage.getItem(LS_TODOS) || 'null');
+        if (Array.isArray(savedTodos)) {
+          todoItems = savedTodos;
+        } else {
+          todoItems = [
+            { id: 't1', sub: 'AD',     text: 'Repasar consultas MongoDB y BaseX (RA-4)', done: false },
+            { id: 't2', sub: 'KOTLIN', text: 'Practicar StateFlow + Jetpack Compose',     done: false }
+          ];
+        }
+      } catch { todoItems = []; }
+
+      function saveTodos() {
+        try { localStorage.setItem(LS_TODOS, JSON.stringify(todoItems)); } catch {}
+        flashStudySaved('TAREAS GUARDADAS');
+      }
+
+      function renderTodos() {
+        const listEl = document.getElementById('todo-list');
+        const sumEl = document.getElementById('todo-summary');
+        const tabBtn = document.getElementById('study-notes-tab');
+
+        const pending = todoItems.filter(t => !t.done).length;
+        const doneCnt = todoItems.length - pending;
+        if (tabBtn) tabBtn.textContent = `BLOC & TO-DO (${pending})`;
+        if (sumEl) sumEl.textContent = `${pending} pendientes · ${doneCnt} hechas`;
+
+        if (!todoItems.length) {
+          listEl.innerHTML = '<div class="todo-empty">Sin tareas pendientes. Añade arriba tu próxima entrega o tema a repasar.</div>';
+          return;
+        }
+
+        const ordered = [...todoItems].sort((a, b) => Number(a.done) - Number(b.done));
+        listEl.innerHTML = ordered.map(t => `
+          <div class="todo-item ${t.done ? 'done' : ''}" data-tid="${escHtml(t.id)}">
+            <label class="todo-left">
+              <input class="todo-chk" type="checkbox" ${t.done ? 'checked' : ''} />
+              <span class="todo-tag">${escHtml(t.sub || 'GEN')}</span>
+              <span class="todo-txt">${escHtml(t.text)}</span>
+            </label>
+            <button class="grade-del" data-tdel="${escHtml(t.id)}" type="button" aria-label="Eliminar tarea">X</button>
+          </div>`).join('');
+
+        listEl.querySelectorAll('.todo-item').forEach(el => {
+          const id = el.dataset.tid;
+          el.querySelector('.todo-chk').addEventListener('change', (ev) => {
+            const it = todoItems.find(x => x.id === id);
+            if (it) { it.done = ev.target.checked; saveTodos(); renderTodos(); }
+          });
+          el.querySelector('.grade-del').addEventListener('click', () => {
+            todoItems = todoItems.filter(x => x.id !== id);
+            saveTodos();
+            renderTodos();
+          });
+        });
+      }
+
+      document.getElementById('todo-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inp = document.getElementById('todo-in');
+        const sub = document.getElementById('todo-sub').value;
+        const txt = inp.value.trim();
+        if (!txt) return;
+        todoItems.unshift({ id: 'td_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), sub, text: txt, done: false });
+        inp.value = '';
+        saveTodos();
+        renderTodos();
+      });
+
+      document.getElementById('todo-clear-done').addEventListener('click', () => {
+        if (!todoItems.some(t => t.done)) return;
+        todoItems = todoItems.filter(t => !t.done);
+        saveTodos();
+        renderTodos();
+      });
+
+      const notePadEl = document.getElementById('note-pad');
+      const noteCharsEl = document.getElementById('note-chars');
+      const noteStatusEl = document.getElementById('note-status');
+      try { notePadEl.value = localStorage.getItem(LS_NOTES) || ''; } catch {}
+
+      function updateNoteMeta(savedNow) {
+        noteCharsEl.textContent = `${notePadEl.value.length} chars`;
+        if (savedNow) {
+          const now = new Date();
+          noteStatusEl.textContent = `Guardado automáticamente · ${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
+        }
+      }
+      updateNoteMeta(false);
+
+      notePadEl.addEventListener('input', () => {
+        try { localStorage.setItem(LS_NOTES, notePadEl.value); } catch {}
+        updateNoteMeta(true);
+        flashStudySaved('BLOC GUARDADO');
+      });
+
+      document.getElementById('note-copy').addEventListener('click', async () => {
+        const lines = [];
+        if (todoItems.length) {
+          lines.push('--- TAREAS DAM2 ---');
+          todoItems.forEach(t => lines.push(`[${t.done ? 'x' : ' '}] (${t.sub}) ${t.text}`));
+        }
+        if (notePadEl.value.trim()) {
+          if (lines.length) lines.push('');
+          lines.push('--- NOTAS ---');
+          lines.push(notePadEl.value.trim());
+        }
+        const out = lines.join('\n');
+        if (!out) { noteStatusEl.textContent = 'No hay notas ni tareas que copiar.'; return; }
+        try {
+          await navigator.clipboard.writeText(out);
+          noteStatusEl.textContent = 'Tareas y notas copiadas al portapapeles.';
+        } catch {
+          noteStatusEl.textContent = 'No se pudo acceder al portapapeles.';
+        }
+      });
+
+      document.getElementById('note-clear').addEventListener('click', () => {
+        if (!notePadEl.value) return;
+        notePadEl.value = '';
+        try { localStorage.setItem(LS_NOTES, ''); } catch {}
+        updateNoteMeta(true);
+        flashStudySaved('BLOC VACIADO');
+      });
+
+      renderTodos();
+
       // Share button (compatible con file:// y https://)
       const shareBtn = document.getElementById('share-btn');
       shareBtn.addEventListener('click', () => {
@@ -3573,6 +4183,10 @@ public class Maraton {
           gsap.from('.tool-box', {
             x: -24, opacity: 0, duration: 0.45, ease: 'power3.out', force3D: true,
             scrollTrigger: { trigger: '.geek-grid', start: 'top 92%', once: true }
+          });
+          gsap.from('.study-box', {
+            x: -24, opacity: 0, duration: 0.45, delay: 0.08, ease: 'power3.out', force3D: true,
+            scrollTrigger: { trigger: '.study-box', start: 'top 94%', once: true }
           });
           gsap.from('.radar-box', {
             x: 24, opacity: 0, duration: 0.45, delay: 0.05, ease: 'power3.out', force3D: true,
