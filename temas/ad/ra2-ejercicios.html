@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AD · RA-2 — 20 Ejercicios Progresivos: JDBC, MariaDB, CineVerso, Tests A/B, H2 y HikariCP</title>
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg?v=2" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../dam2-neobrutal.css" />
+  <script src="../dam2-neobrutal.js" data-back="../../asignatura.html?id=ad" data-back-label="← VOLVER A AD (RA-2)" data-tag="AD · RA-2 · 20 EJERCICIOS"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; line-height: 1.58; min-height: 100vh; }
+    button, input, select { font-family: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 3px solid var(--nb-accent-2); outline-offset: 2px; }
+
+    .topbar {
+      position: sticky; top: 46px; z-index: 30;
+      padding: 0.65rem 1.25rem; display: flex; justify-content: space-between; align-items: center; gap: 0.7rem; flex-wrap: wrap;
+    }
+    .tb-brand { font-family: 'Archivo Black', sans-serif; font-size: 0.96rem; }
+    .tb-stats { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; font-family: 'Space Mono', monospace; font-size: 0.74rem; font-weight: 800; }
+    .stat-pill { padding: 0.3rem 0.65rem; background: var(--nb-surface-alt); border: 2.5px solid var(--nb-border); }
+    .prog-track { height: 5px; background: #27272a; }
+    .prog-fill { height: 100%; width: 0%; transition: width 260ms ease; }
+
+    .wrap { max-width: 1060px; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; min-width: 0; }
+    .hero { padding: 1.65rem 1.8rem; margin-bottom: 1.35rem; }
+    .hero h1 { margin: 0.45rem 0 0.5rem; font-size: clamp(1.5rem, 3vw, 2.2rem); line-height: 1.06; }
+    .hero p { margin: 0; max-width: 72ch; font-size: 0.95rem; }
+    .chips { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+    .chip { padding: 0.18rem 0.55rem; font-family: 'Space Mono', monospace; font-size: 0.67rem; font-weight: 800; }
+
+    .filters { display: flex; gap: 0.45rem; flex-wrap: wrap; margin-bottom: 1.3rem; }
+    .filter-btn { padding: 0.38rem 0.72rem; background: var(--nb-surface); color: var(--nb-ink); font-size: 0.72rem; }
+
+    .level-banner {
+      padding: 0.85rem 1.15rem; margin: 1.6rem 0 0.9rem;
+      background: #111111; color: #ffffff;
+      display: flex; justify-content: space-between; align-items: center; gap: 0.7rem; flex-wrap: wrap;
+    }
+    .level-banner h2 { margin: 0; font-size: 1.12rem; color: var(--nb-accent); text-transform: uppercase; }
+    .level-banner span { font-family: 'Space Mono', monospace; font-size: 0.7rem; color: #d4d4d8; }
+
+    .ex-card { padding: 1.25rem 1.35rem; margin-bottom: 1rem; transition: transform 110ms ease; min-width: 0; }
+    .ex-card.hidden { display: none; }
+    .ex-top { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 0.55rem; }
+    .ex-badge {
+      padding: 0.16rem 0.55rem; background: var(--nb-accent); color: #111111;
+      border: 2px solid var(--nb-border); font-family: 'Space Mono', monospace; font-size: 0.67rem; font-weight: 800;
+    }
+    .ex-status { font-family: 'Space Mono', monospace; font-size: 0.7rem; font-weight: 800; padding: 0.16rem 0.5rem; border: 2px solid var(--nb-border); background: var(--nb-surface-alt); }
+    .ex-status.ok { background: var(--nb-accent); color: #111111; }
+    .ex-card h3 { margin: 0.2rem 0 0.45rem; font-family: 'Archivo Black', sans-serif; font-size: 1.08rem; }
+    .ex-prompt { margin: 0 0 0.75rem; font-size: 0.89rem; color: var(--text-soft); }
+
+    .bug-code { border: 2.5px solid var(--nb-border); background: #111111; padding: 0.5rem 0; margin: 0.6rem 0; overflow-x: auto; }
+    .bug-line {
+      width: 100%; text-align: left; display: flex; gap: 0.75rem; align-items: baseline;
+      padding: 0.34rem 0.85rem; background: transparent; border: 0; color: #f4f4f0;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.8rem;
+    }
+    .bug-line:hover { background: rgba(198,255,0,0.14); }
+    .bug-line.ok { background: #c6ff00 !important; color: #111111 !important; font-weight: 800; }
+    .bug-line.bad { background: #ff4500 !important; color: #ffffff !important; }
+    .ln { opacity: 0.45; min-width: 18px; user-select: none; }
+
+    .fill-box {
+      padding: 0.9rem 1rem; background: #111111; color: #f4f4f0; border: 2.5px solid var(--nb-border);
+      font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; line-height: 1.85; overflow-x: auto; white-space: pre-wrap;
+    }
+    .fill-in {
+      width: 178px; padding: 0.16rem 0.42rem; border: 2px solid var(--nb-accent); background: #1c1c20; color: #c6ff00;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; font-weight: 700;
+    }
+
+    .opts { display: grid; gap: 0.45rem; margin: 0.6rem 0; }
+    .opt-btn {
+      width: 100%; text-align: left; padding: 0.55rem 0.75rem; font-size: 0.84rem; font-weight: 600;
+      background: var(--nb-surface-alt); color: var(--nb-ink); border: 2px solid var(--nb-border);
+    }
+    .opt-btn:hover:not(:disabled) { background: var(--nb-accent); color: #111111; }
+    .opt-btn.ok { background: #c6ff00 !important; color: #111111 !important; font-weight: 800; }
+    .opt-btn.bad { background: #ff4500 !important; color: #ffffff !important; }
+
+    .ex-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.75rem; }
+    .btn { padding: 0.42rem 0.78rem; font-size: 0.75rem; background: var(--nb-surface); color: var(--nb-ink); text-decoration: none; }
+    .fb { margin-top: 0.65rem; padding: 0.6rem 0.8rem; font-size: 0.84rem; font-weight: 700; display: none; border-left: 4px solid var(--nb-border); background: var(--nb-surface-alt); }
+    .fb.show { display: block; }
+
+    .sol-box { display: none; margin-top: 0.75rem; border: 2.5px solid var(--nb-border); background: #111111; color: #f4f4f0; }
+    .sol-box.open { display: block; }
+    .sol-bar { padding: 0.42rem 0.8rem; background: #1c1c20; display: flex; justify-content: space-between; align-items: center; font-family: 'Space Mono', monospace; font-size: 0.7rem; color: var(--nb-accent); font-weight: 800; }
+    .sol-box pre { margin: 0; padding: 0.85rem 1rem; overflow-x: auto; font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; line-height: 1.5; white-space: pre-wrap; }
+    .copy-sol { padding: 0.18rem 0.5rem; background: var(--nb-accent); color: #111; border: 2px solid #000; font-family: 'Space Mono', monospace; font-size: 0.66rem; font-weight: 800; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="tb-brand">AD · RA-2 · DOJO 20 EJERCICIOS</div>
+    <div class="tb-stats">
+      <span class="stat-pill" id="stat-done">0 / 20 RESUELTOS</span>
+      <span class="stat-pill" id="stat-xp">0 XP</span>
+      <a class="btn" href="./ra2-guia.html">← GUÍA RA-2</a>
+      <a class="btn" href="./ra2-complemento.html">COMPLEMENTO RA-2 →</a>
+    </div>
+  </header>
+  <div class="prog-track"><div class="prog-fill" id="prog-fill"></div></div>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="chips">
+        <span class="chip">5 NIVELES PROGRESIVOS</span>
+        <span class="chip">CINEVERSO · PRÁCTICA PERFILES · TESTS MODELOS A Y B · H2 · HIKARICP</span>
+        <span class="chip">SOLUCIONES COMENTADAS + JAVA 21</span>
+      </div>
+      <h1>20 Ejercicios Progresivos AD RA-2 (JDBC, MariaDB 10.11, Transacciones y DAO)</h1>
+      <p>Entrena directamente con los fallos reales de los apuntes y los <strong>Tests Prácticos Modelos A y B</strong> (<code>wasNull</code> antes de leer, fuga de <code>Connection</code>, multi-catch ilegal, Error <code>1295</code>, <code>FOR UPDATE</code>) hasta resolver toda la <strong>Práctica de Perfiles de CineVerso</strong>, la <strong>Copia Offline en H2</strong> y la <strong>migración a HikariCP 7.1</strong>.</p>
+    </section>
+
+    <div class="filters">
+      <button class="btn filter-btn active" data-lvl="all" type="button">TODOS (20)</button>
+      <button class="btn filter-btn" data-lvl="1" type="button">N1 · CAZA EL BUG (4)</button>
+      <button class="btn filter-btn" data-lvl="2" type="button">N2 · COMPLETA SINTAXIS (4)</button>
+      <button class="btn filter-btn" data-lvl="3" type="button">N3 · DIAGNÓSTICO TESTS A/B (4)</button>
+      <button class="btn filter-btn" data-lvl="4" type="button">N4 · PRÁCTICA CINEVERSO (5)</button>
+      <button class="btn filter-btn" data-lvl="5" type="button">N5 · MINI-LABS COMPLETOS (3)</button>
+    </div>
+
+    <!-- ==================== NIVEL 1 ==================== -->
+    <div class="level-banner" data-lvl="1">
+      <h2>Nivel 1 · Caza el Bug en ResultSet, Fugas, Excepciones y Claves</h2>
+      <span>HAZ CLIC EN LA LÍNEA CULPABLE</span>
+    </div>
+
+    <article class="ex-card" data-ex="e01" data-lvl="1">
+      <div class="ex-top"><span class="ex-badge">E01 · DIAP. 35 ANTIGUA · WASNULL</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Comprobación de <code>NULL</code> inválida antes de leer la columna</h3>
+      <p class="ex-prompt">Este fragmento copiado de unas diapositivas antiguas pretende comprobar si la columna 1 es <code>NULL</code> antes de leerla. Señala la línea culpable.</p>
+      <div class="bug-code" data-bug="e01" data-ok="2" data-exp="ResultSet.wasNull() informa sobre la ÚLTIMA columna leída; llamarlo antes de getFloat(1) es inválido. Debes leer primero (o usar rs.getObject(1, Float.class) en JDBC 4.2+).">
+        <button class="bug-line" data-ln="1" type="button"><span class="ln">1</span><span>while (resultado.next()) {</span></button>
+        <button class="bug-line" data-ln="2" type="button"><span class="ln">2</span><span>    if (!resultado.wasNull()) {</span></button>
+        <button class="bug-line" data-ln="3" type="button"><span class="ln">3</span><span>        float precio = resultado.getFloat(1);</span></button>
+        <button class="bug-line" data-ln="4" type="button"><span class="ln">4</span><span>    }</span></button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e02" data-lvl="1">
+      <div class="ex-top"><span class="ex-badge">E02 · PREGUNTA 21 PRÁCTICA UT2 · FUGA</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Fuga silenciosa de conexiones en <code>PracticaUT2.contarFilas()</code></h3>
+      <p class="ex-prompt">El método usa <code>try-with-resources</code>, pero al llamarlo 160 veces seguidas MariaDB devuelve <code>Too many connections</code>. Señala la línea culpable.</p>
+      <div class="bug-code" data-bug="e02" data-ok="1" data-exp="conexion.abrir() queda como expresión anónima fuera de las variables declaradas en el try(...): se cierra Statement y ResultSet, pero la Connection jamás se cierra (JLS §14.20.3). Declara Connection con = conexion.abrir(); aparte.">
+        <button class="bug-line" data-ln="1" type="button"><span class="ln">1</span><span>try (Statement st = conexion.abrir().createStatement();</span></button>
+        <button class="bug-line" data-ln="2" type="button"><span class="ln">2</span><span>     ResultSet rs = st.executeQuery("SELECT COUNT(*) FROM perfil")) {</span></button>
+        <button class="bug-line" data-ln="3" type="button"><span class="ln">3</span><span>    return rs.next() ? rs.getInt(1) : 0;</span></button>
+        <button class="bug-line" data-ln="4" type="button"><span class="ln">4</span><span>}</span></button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e03" data-lvl="1">
+      <div class="ex-top"><span class="ex-badge">E03 · PREGUNTA 23 TESTS A/B · MULTI-CATCH</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Error de compilación en el bloque <code>catch</code> de diagnóstico</h3>
+      <p class="ex-prompt">Al intentar capturar errores de autenticación junto con otros errores SQL en un único multi-catch, Java rechaza compilarlo. Señala la línea culpable.</p>
+      <div class="bug-code" data-bug="e03" data-ok="3" data-exp="JLS §14.20 prohíbe unir en un multi-catch una subclase y su superclase (SQLInvalidAuthorizationSpecException hereda de SQLException). Usa bloques catch separados de más específico a más general.">
+        <button class="bug-line" data-ln="1" type="button"><span class="ln">1</span><span>try (Connection con = conexion.abrir()) {</span></button>
+        <button class="bug-line" data-ln="2" type="button"><span class="ln">2</span><span>    System.out.println(con.getCatalog());</span></button>
+        <button class="bug-line" data-ln="3" type="button"><span class="ln">3</span><span>} catch (SQLInvalidAuthorizationSpecException | SQLException e) {</span></button>
+        <button class="bug-line" data-ln="4" type="button"><span class="ln">4</span><span>    System.err.println(e.getErrorCode() + " / " + e.getSQLState());</span></button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e04" data-lvl="1">
+      <div class="ex-top"><span class="ex-badge">E04 · DIAP. 37 ANTIGUA · GENERATED KEYS</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>No compila al intentar recuperar la clave autogenerada del <code>INSERT</code></h3>
+      <p class="ex-prompt">Este ejemplo clásico de las diapositivas contiene un fallo muy habitual en nombres de constantes JDBC. Señala la línea culpable.</p>
+      <div class="bug-code" data-bug="e04" data-ok="2" data-exp="La constante oficial es Statement.RETURN_GENERATED_KEYS (en singular RETURN, no RETURNS_GENERATED_KEYS).">
+        <button class="bug-line" data-ln="1" type="button"><span class="ln">1</span><span>String sql = "INSERT INTO perfil (id_usuario, nombre, edad_maxima) VALUES (?, ?, ?)";</span></button>
+        <button class="bug-line" data-ln="2" type="button"><span class="ln">2</span><span>try (PreparedStatement ps = con.prepareStatement(sql, PreparedStatement.RETURNS_GENERATED_KEYS)) {</span></button>
+        <button class="bug-line" data-ln="3" type="button"><span class="ln">3</span><span>    ps.setInt(1, 1); ps.setString(2, "Leo"); ps.setInt(3, 18);</span></button>
+        <button class="bug-line" data-ln="4" type="button"><span class="ln">4</span><span>    ps.executeUpdate();</span></button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <!-- ==================== NIVEL 2 ==================== -->
+    <div class="level-banner" data-lvl="2">
+      <h2>Nivel 2 · Completa la Sintaxis JDBC 4.3 (MariaDB 4.0, H2, Tx y Rutinas)</h2>
+      <span>RELLENA LOS HUECOS EXACTOS</span>
+    </div>
+
+    <article class="ex-card" data-ex="e05" data-lvl="2">
+      <div class="ex-top"><span class="ex-badge">E05 · URLS CONNECTOR/J 4.0 Y H2</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Conexión local a Docker <code>mariadb:10.11</code> y H2 en memoria persistente</h3>
+      <p class="ex-prompt">Completa el parámetro que exige MariaDB Connector/J 4.0 en local sin TLS y la opción que evita que H2 borre la BD en memoria al cerrarse la última conexión.</p>
+      <div class="fill-box" data-fill="e05">String urlMaria = "jdbc:mariadb://localhost:3306/cineverso?<input class="fill-in" data-ok="sslMode=disable" placeholder="parámetro TLS..." />";
+String urlH2Mem = "jdbc:h2:mem:testdb;<input class="fill-in" data-ok="DB_CLOSE_DELAY=-1" placeholder="opción cierre H2..." />";</div>
+      <div class="ex-actions"><button class="btn primary check-fill" type="button">COMPROBAR</button></div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e06" data-lvl="2">
+      <div class="ex-top"><span class="ex-badge">E06 · CLAVE AUTOGENERADA + NULL SEGURO</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Recupera el <code>id</code> generado y lee una columna entera anulable con JDBC 4.2</h3>
+      <p class="ex-prompt">Completa la constante exacta para claves generadas y el método moderno que devuelve <code>Integer</code> o <code>null</code> (sin convertir <code>NULL</code> en <code>0</code>).</p>
+      <div class="fill-box" data-fill="e06">PreparedStatement ps = con.prepareStatement(sql, Statement.<input class="fill-in" data-ok="RETURN_GENERATED_KEYS" placeholder="constante JDBC..." />);
+Integer duracion = rs.<input class="fill-in" data-ok="getObject" placeholder="método ResultSet..." />("duracion_min", Integer.class);</div>
+      <div class="ex-actions"><button class="btn primary check-fill" type="button">COMPROBAR</button></div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e07" data-lvl="2">
+      <div class="ex-top"><span class="ex-badge">E07 · TRANSACCIÓN + SAVEPOINT</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Control transaccional y reversión parcial en <code>altaPerfiles</code></h3>
+      <p class="ex-prompt">Completa el método para desactivar el auto-commit y el método para crear un punto de guardado antes de insertar cada perfil.</p>
+      <div class="fill-box" data-fill="e07">con.<input class="fill-in" data-ok="setAutoCommit" placeholder="método Connection..." />(false);
+Savepoint sp = con.<input class="fill-in" data-ok="setSavepoint" placeholder="método Savepoint..." />("perfil_1");
+// si falla: con.rollback(sp);</div>
+      <div class="ex-actions"><button class="btn primary check-fill" type="button">COMPROBAR</button></div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e08" data-lvl="2">
+      <div class="ex-top"><span class="ex-badge">E08 · CALLABLESTATEMENT · FUNCIÓN</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Invoca la función almacenada <code>perfiles_libres(id_usuario)</code></h3>
+      <p class="ex-prompt">Completa el método de <code>Connection</code> para preparar una rutina y el método obligatorio antes de <code>execute()</code> para registrar el valor de retorno en índice 1.</p>
+      <div class="fill-box" data-fill="e08">try (CallableStatement cs = con.<input class="fill-in" data-ok="prepareCall" placeholder="método Connection..." />("{? = call perfiles_libres(?)}")) {
+    cs.<input class="fill-in" data-ok="registerOutParameter" placeholder="registrar salida..." />(1, Types.INTEGER);
+    cs.setInt(2, idUsuario);
+    cs.execute();
+    int libres = cs.getInt(1);
+}</div>
+      <div class="ex-actions"><button class="btn primary check-fill" type="button">COMPROBAR</button></div>
+      <div class="fb"></div>
+    </article>
+
+    <!-- ==================== NIVEL 3 ==================== -->
+    <div class="level-banner" data-lvl="3">
+      <h2>Nivel 3 · Diagnóstico de Experimentos Reales (Tests Modelos A y B)</h2>
+      <span>ELIGE EL DIAGNÓSTICO CORRECTO</span>
+    </div>
+
+    <article class="ex-card" data-ex="e09" data-lvl="3">
+      <div class="ex-top"><span class="ex-badge">E09 · TESTS A/B · DB.PROPERTIES + DOCKER LINUX</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Un espacio invisible en <code>clave=Alumno.2026 </code> y <code>CINEVERSO</code> en mayúsculas</h3>
+      <p class="ex-prompt">¿Qué par de comportamientos reales ocurren en MariaDB 10.11 sobre Docker Linux cuando ocurren esos dos fallos en <code>db.properties</code>?</p>
+      <div class="opts" data-mc="e09" data-ok="1" data-exp="Properties.load() NO recorta espacios finales (provoca Error 1045 / 28000) y en Docker Linux lower_case_table_names=0 hace que CINEVERSO ≠ cineverso (Error 1044 para alumno, 1049 para root).">
+        <button class="opt-btn" data-i="0" type="button">Ambos conectan sin fallo porque Java recorta y SQL ignora mayúsculas</button>
+        <button class="opt-btn" data-i="1" type="button">El espacio da Error 1045 (28000) y CINEVERSO falla (1044/1049)</button>
+        <button class="opt-btn" data-i="2" type="button">El espacio da Error 1064 y CINEVERSO crea una segunda base vacía</button>
+        <button class="opt-btn" data-i="3" type="button">Ambos lanzan FileNotFoundException antes de llegar a MariaDB</button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e10" data-lvl="3">
+      <div class="ex-top"><span class="ex-badge">E10 · TESTS A/B · METADATA + CASCADE</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Quitas <code>ON DELETE CASCADE</code> de <code>perfil_visualizacion</code> e intentas borrar un perfil</h3>
+      <p class="ex-prompt">El perfil tiene 3 visualizaciones asociadas. ¿Qué excepción y código devuelve MariaDB, y qué método de <code>DatabaseMetaData</code> sobre <code>"perfil"</code> muestra esa dependencia entrante?</p>
+      <div class="opts" data-mc="e10" data-ok="2" data-exp="Borrar un padre referenciado sin CASCADE produce Error 1451 (SQLIntegrityConstraintViolationException, 23000). Las FKs de tablas hijas que apuntan a 'perfil' se obtienen con getExportedKeys().">
+        <button class="opt-btn" data-i="0" type="button">Error 1452 (SQLSyntaxErrorException) y meta.getImportedKeys("perfil")</button>
+        <button class="opt-btn" data-i="1" type="button">Error 1062 (SQLDataException) y meta.getPrimaryKeys("perfil")</button>
+        <button class="opt-btn" data-i="2" type="button">Error 1451 (SQLIntegrityConstraintViolationException) y getExportedKeys</button>
+        <button class="opt-btn" data-i="3" type="button">Error 4025 (BatchUpdateException) y meta.getColumns("perfil")</button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e11" data-lvl="3">
+      <div class="ex-top"><span class="ex-badge">E11 · BATCH 1295 + DDL COMMIT IMPLÍCITO</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Dos trampas específicas de MariaDB Connector/J y el motor InnoDB</h3>
+      <p class="ex-prompt">¿Cuál de las siguientes afirmaciones describe con exactitud lo que ocurre en MariaDB 10.11 + Connector/J 4.0?</p>
+      <div class="opts" data-mc="e11" data-ok="0" data-exp="Connector/J activa useBulkStmtsForInserts=true (dando Error 1295 en batch de INSERT...SELECT), y en InnoDB toda sentencia DDL ejecuta commit implícito previo.">
+        <button class="opt-btn" data-i="0" type="button">INSERT...SELECT en batch da 1295 sin flag; DDL hace commit implícito</button>
+        <button class="opt-btn" data-i="1" type="button">INSERT...SELECT funciona en batch siempre; DDL se revierte con rollback()</button>
+        <button class="opt-btn" data-i="2" type="button">Error 1295 indica clave duplicada; DDL solo confirma si tiene éxito</button>
+        <button class="opt-btn" data-i="3" type="button">Solo ocurre en H2 embebido, nunca en MariaDB 10.11 con InnoDB</button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e12" data-lvl="3">
+      <div class="ex-top"><span class="ex-badge">E12 · SCROLL + FETCHSIZE + AUTO_INCREMENT</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Cursor <code>TYPE_FORWARD_ONLY</code> con <code>setFetchSize(2)</code> y huecos en IDs</h3>
+      <p class="ex-prompt">Tras hacer <code>ps.setFetchSize(2)</code> en un <code>ResultSet</code> por defecto llamas a <code>rs.previous()</code>, y en otra transacción ves que tras un <code>rollback(sp)</code> falta el <code>id_perfil = 18</code>. ¿Qué ocurre en cada caso?</p>
+      <div class="opts" data-mc="e12" data-ok="3" data-exp="Con fetchSize=2 en TYPE_FORWARD_ONLY, previous() lanza SQLException (debes pedir TYPE_SCROLL_INSENSITIVE). Y los huecos en AUTO_INCREMENT tras rollback son comportamiento estándar de InnoDB.">
+        <button class="opt-btn" data-i="0" type="button">previous() funciona igual y el hueco id=18 indica tabla corrupta</button>
+        <button class="opt-btn" data-i="1" type="button">fetchSize=2 borra el cursor y rollback() siempre reinicia el contador</button>
+        <button class="opt-btn" data-i="2" type="button">previous() devuelve null y el hueco se evita con setAutoCommit(true)</button>
+        <button class="opt-btn" data-i="3" type="button">previous() lanza SQLException y el hueco id=18 es normal en InnoDB</button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <!-- ==================== NIVEL 4 ==================== -->
+    <div class="level-banner" data-lvl="4">
+      <h2>Nivel 4 · Prácticas Guiadas de CineVerso (Perfiles UT2)</h2>
+      <span>RESUÉLVELAS EN ECLIPSE Y COMPARA CON LA SOLUCIÓN COMENTADA</span>
+    </div>
+
+    <article class="ex-card" data-ex="e13" data-lvl="4">
+      <div class="ex-top"><span class="ex-badge">E13 · ESQUEMAPERFILES + METADATA</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Crear tablas <code>perfil</code> y <code>perfil_visualizacion</code> e inspeccionar FKs</h3>
+      <p class="ex-prompt">Crea las dos tablas respetando el orden padre → hija con <code>UNIQUE(id_usuario, nombre)</code>, <code>CHECK(edad_maxima IN (0,7,12,16,18))</code> y <code>ON DELETE CASCADE</code>/<code>SET NULL</code>, e imprime las claves importadas de <code>perfil_visualizacion</code> con <code>DatabaseMetaData</code>.</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER SOLUCIÓN COMENTADA</button>
+        <button class="btn primary mark-ide" type="button">MARCAR HECHO EN IDE ✓</button>
+      </div>
+      <div class="sol-box"><div class="sol-bar"><span>EsquemaPerfiles.java — DDL ordenado + DatabaseMetaData</span><button class="copy-sol" type="button">COPIAR</button></div><pre>public static void crearTablas(Connection con) throws SQLException {
+    try (Statement st = con.createStatement()) {
+        st.execute("""
+            CREATE TABLE IF NOT EXISTS perfil (
+                id_perfil INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+                id_usuario INT UNSIGNED NOT NULL,
+                nombre VARCHAR(40) NOT NULL,
+                edad_maxima TINYINT UNSIGNED NOT NULL,
+                infantil BOOLEAN NOT NULL DEFAULT FALSE,
+                UNIQUE (id_usuario, nombre),
+                CHECK (edad_maxima IN (0, 7, 12, 16, 18)),
+                FOREIGN KEY (id_usuario) REFERENCES usuario(id_usuario) ON DELETE CASCADE
+            ) ENGINE=InnoDB""");
+        st.execute("""
+            CREATE TABLE IF NOT EXISTS perfil_visualizacion (
+                id_registro INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+                id_perfil INT UNSIGNED NOT NULL,
+                id_contenido INT UNSIGNED NOT NULL,
+                id_visualizacion INT UNSIGNED NULL,
+                UNIQUE (id_visualizacion),
+                FOREIGN KEY (id_perfil) REFERENCES perfil(id_perfil) ON DELETE CASCADE,
+                FOREIGN KEY (id_contenido) REFERENCES contenido(id_contenido),
+                FOREIGN KEY (id_visualizacion) REFERENCES visualizacion(id_visualizacion) ON DELETE SET NULL
+            ) ENGINE=InnoDB""");
+    }
+    DatabaseMetaData meta = con.getMetaData();
+    try (ResultSet fk = meta.getImportedKeys(con.getCatalog(), null, "perfil_visualizacion")) {
+        while (fk.next()) {
+            System.out.printf("%s.%s -&gt; %s.%s%n",
+                fk.getString("FKTABLE_NAME"), fk.getString("FKCOLUMN_NAME"),
+                fk.getString("PKTABLE_NAME"), fk.getString("PKCOLUMN_NAME"));
+        }
+    }
+}</pre></div>
+    </article>
+
+    <article class="ex-card" data-ex="e14" data-lvl="4">
+      <div class="ex-top"><span class="ex-badge">E14 · MIGRACIÓN IDEMPOTENTE</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Migración atómica e idempotente de perfiles iniciales e historial</h3>
+      <p class="ex-prompt">En una única transacción, crea el perfil <code>"Principal"</code> (edad 18) para cada usuario que aún no lo tenga y migra todas las filas de <code>visualizacion</code> a <code>perfil_visualizacion</code> sin duplicarlas si se ejecuta dos veces.</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER SOLUCIÓN COMENTADA</button>
+        <button class="btn primary mark-ide" type="button">MARCAR HECHO EN IDE ✓</button>
+      </div>
+      <div class="sol-box"><div class="sol-bar"><span>Migracion.java — INSERT IGNORE + transacción atómica</span><button class="copy-sol" type="button">COPIAR</button></div><pre>boolean auto = con.getAutoCommit();
+try {
+    con.setAutoCommit(false);
+    try (Statement st = con.createStatement()) {
+        // 1) Perfil Principal por usuario (UNIQUE(id_usuario, nombre) evita duplicados)
+        st.executeUpdate("""
+            INSERT IGNORE INTO perfil (id_usuario, nombre, edad_maxima, infantil)
+            SELECT id_usuario, 'Principal', 18, FALSE FROM usuario""");
+        // 2) Historial migrado (UNIQUE(id_visualizacion) garantiza idempotencia)
+        st.executeUpdate("""
+            INSERT IGNORE INTO perfil_visualizacion (id_perfil, id_contenido, id_visualizacion)
+            SELECT p.id_perfil, v.id_contenido, v.id_visualizacion
+            FROM visualizacion v
+            JOIN perfil p ON p.id_usuario = v.id_usuario AND p.nombre = 'Principal'""");
+    }
+    con.commit();
+} catch (SQLException e) {
+    con.rollback();
+    throw e;
+} finally {
+    con.setAutoCommit(auto);
+}</pre></div>
+    </article>
+
+    <article class="ex-card" data-ex="e15" data-lvl="4">
+      <div class="ex-top"><span class="ex-badge">E15 · ALTAPERFILES · FOR UPDATE + SAVEPOINT</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Alta por lote respetando <code>max_pantallas</code> con <code>Savepoint</code> por perfil</h3>
+      <p class="ex-prompt">Implementa <code>altaPerfiles(idUsuario, lista)</code>: bloquea al usuario con <code>FOR UPDATE</code>, calcula el cupo con <code>COALESCE(p.max_pantallas, 1)</code> (para usuarios sin plan como Sara Lin), crea un <code>Savepoint</code> por cada perfil y revierte solo el que falle por <code>UNIQUE</code>/<code>CHECK</code>.</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER SOLUCIÓN COMENTADA</button>
+        <button class="btn primary mark-ide" type="button">MARCAR HECHO EN IDE ✓</button>
+      </div>
+      <div class="sol-box"><div class="sol-bar"><span>PerfilDao.altaPerfiles — FOR UPDATE + Savepoint parcial</span><button class="copy-sol" type="button">COPIAR</button></div><pre>boolean auto = con.getAutoCommit();
+try {
+    con.setAutoCommit(false);
+    int maxPantallas;
+    String sqlPlan = """
+        SELECT COALESCE(p.max_pantallas, 1)
+        FROM usuario u LEFT JOIN plan p ON u.id_plan = p.id_plan
+        WHERE u.id_usuario = ? FOR UPDATE""";
+    try (PreparedStatement ps = con.prepareStatement(sqlPlan)) {
+        ps.setInt(1, idUsuario);
+        try (ResultSet rs = ps.executeQuery()) {
+            if (!rs.next()) throw new ReglaNegocioException("Usuario inexistente");
+            maxPantallas = rs.getInt(1);
+        }
+    }
+    int actuales = contarPerfiles(idUsuario);
+    String ins = "INSERT INTO perfil (id_usuario, nombre, edad_maxima, infantil) VALUES (?, ?, ?, ?)";
+    try (PreparedStatement ps = con.prepareStatement(ins, Statement.RETURN_GENERATED_KEYS)) {
+        for (int i = 0; i &lt; nuevos.size(); i++) {
+            if (actuales &gt;= maxPantallas) break; // Límite del plan alcanzado
+            Savepoint sp = con.setSavepoint("p_" + i);
+            try {
+                NuevoPerfil np = nuevos.get(i);
+                ps.setInt(1, idUsuario); ps.setString(2, np.nombre());
+                ps.setInt(3, np.edadMaxima()); ps.setBoolean(4, np.infantil());
+                ps.executeUpdate();
+                actuales++;
+            } catch (SQLIntegrityConstraintViolationException ex) {
+                con.rollback(sp); // Solo descarta este perfil (1062 UNIQUE o 4025 CHECK)
+            }
+        }
+    }
+    con.commit();
+} catch (SQLException e) {
+    con.rollback();
+    throw e;
+} finally {
+    con.setAutoCommit(auto);
+}</pre></div>
+    </article>
+
+    <article class="ex-card" data-ex="e16" data-lvl="4">
+      <div class="ex-top"><span class="ex-badge">E16 · CONTROL PARENTAL + REGLANEGOCIOEXCEPTION</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Catálogo permitido (<code>&lt;=</code>, <code>Integer</code> anulable) y validación al reproducir</h3>
+      <p class="ex-prompt">Consulta los contenidos con <code>c.edad_minima &lt;= p.edad_maxima</code> mapeando <code>duracion_min</code> como <code>Integer</code> (nunca <code>int</code>), y valida antes de insertar en <code>perfil_visualizacion</code> lanzando <code>ReglaNegocioException</code> si excede la edad o si <code>minutos &lt;= 0</code>.</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER SOLUCIÓN COMENTADA</button>
+        <button class="btn primary mark-ide" type="button">MARCAR HECHO EN IDE ✓</button>
+      </div>
+      <div class="sol-box"><div class="sol-bar"><span>PerfilDao.catalogoPermitido + registrarVisualizacion</span><button class="copy-sol" type="button">COPIAR</button></div><pre>public List&lt;ContenidoPermitido&gt; catalogoPermitido(int idPerfil) throws SQLException {
+    String sql = """
+        SELECT c.id_contenido, c.titulo, c.tipo, c.duracion_min, c.edad_minima
+        FROM contenido c JOIN perfil p ON p.id_perfil = ?
+        WHERE c.edad_minima &lt;= p.edad_maxima
+        ORDER BY c.titulo""";
+    List&lt;ContenidoPermitido&gt; lista = new ArrayList&lt;&gt;();
+    try (PreparedStatement ps = con.prepareStatement(sql)) {
+        ps.setInt(1, idPerfil);
+        try (ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                lista.add(new ContenidoPermitido(
+                    rs.getLong("id_contenido"), rs.getString("titulo"), rs.getString("tipo"),
+                    rs.getObject("duracion_min", Integer.class), // null real en series!
+                    rs.getInt("edad_minima")));
+            }
+        }
+    }
+    return lista;
+}
+// En registrarVisualizacion: valida minutos &gt; 0 &amp;&amp; minutos &lt;= 65535 (SMALLINT UNSIGNED)
+// y edadMinima &lt;= edadMaxima antes del INSERT; si no, throw new ReglaNegocioException(...).</pre></div>
+    </article>
+
+    <article class="ex-card" data-ex="e17" data-lvl="4">
+      <div class="ex-top"><span class="ex-badge">E17 · RUTINAS ALMACENADAS SIN DELIMITER</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Crear e invocar <code>resumen_perfil</code>, <code>perfiles_libres</code> y <code>minutos_por_genero</code></h3>
+      <p class="ex-prompt">Crea desde JDBC (sin <code>DELIMITER //</code>) la función <code>perfiles_libres(p_usuario INT UNSIGNED)</code> y el procedimiento <code>resumen_perfil</code> con 2 parámetros <code>OUT</code>, e invócalos con <code>CallableStatement</code>.</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER SOLUCIÓN COMENTADA</button>
+        <button class="btn primary mark-ide" type="button">MARCAR HECHO EN IDE ✓</button>
+      </div>
+      <div class="sol-box"><div class="sol-bar"><span>Rutinas.java — Creación DDL limpia + invocación CallableStatement</span><button class="copy-sol" type="button">COPIAR</button></div><pre>// Crear función directamente por JDBC (SIN DELIMITER // — si no, Error 1064):
+try (Statement st = con.createStatement()) {
+    st.execute("DROP FUNCTION IF EXISTS perfiles_libres");
+    st.execute("""
+        CREATE FUNCTION perfiles_libres(p_usuario INT UNSIGNED) RETURNS INT READS SQL DATA
+        BEGIN
+            DECLARE v_max INT DEFAULT 1;
+            DECLARE v_usados INT DEFAULT 0;
+            SELECT COALESCE(pl.max_pantallas, 1) INTO v_max
+              FROM usuario u LEFT JOIN plan pl ON u.id_plan = pl.id_plan
+             WHERE u.id_usuario = p_usuario;
+            SELECT COUNT(*) INTO v_usados FROM perfil WHERE id_usuario = p_usuario;
+            RETURN GREATEST(0, v_max - v_usados);
+        END""");
+}
+
+// Invocar función con CallableStatement:
+try (CallableStatement cs = con.prepareCall("{? = call perfiles_libres(?)}")) {
+    cs.registerOutParameter(1, Types.INTEGER);
+    cs.setInt(2, 1);
+    cs.execute();
+    System.out.println("Perfiles libres: " + cs.getInt(1));
+}</pre></div>
+    </article>
+
+    <!-- ==================== NIVEL 5 ==================== -->
+    <div class="level-banner" data-lvl="5">
+      <h2>Nivel 5 · Mini-Labs Completos (H2 Offline, HikariCP y Defensa Oral)</h2>
+      <span>PROYECTOS DE CIERRE DEL RA-2</span>
+    </div>
+
+    <article class="ex-card" data-ex="e18" data-lvl="5">
+      <div class="ex-top"><span class="ex-badge">E18 · LAB 1 · COPIA OFFLINE EN H2</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Exportar el catálogo permitido de Leo desde MariaDB a H2 embebido en lote</h3>
+      <p class="ex-prompt">Abre <code>jdbc:h2:./datos/offline_leo</code> (crea <code>offline_leo.mv.db</code>), crea la tabla <code>catalogo_offline</code> e inserta en batch todos los <code>ContenidoPermitido</code> gestionando <code>duracionMin == null</code> con <code>ps.setNull(3, Types.INTEGER)</code>.</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER SOLUCIÓN COMENTADA</button>
+        <button class="btn primary mark-ide" type="button">MARCAR HECHO EN IDE ✓</button>
+      </div>
+      <div class="sol-box"><div class="sol-bar"><span>CopiaOffline.java — H2 MVStore + executeBatch + setNull seguro</span><button class="copy-sol" type="button">COPIAR</button></div><pre>String urlH2 = "jdbc:h2:./datos/offline_leo";
+try (Connection h2 = DriverManager.getConnection(urlH2, "sa", "")) {
+    try (Statement st = h2.createStatement()) {
+        st.execute("""
+            CREATE TABLE IF NOT EXISTS catalogo_offline (
+                id_contenido BIGINT PRIMARY KEY,
+                titulo VARCHAR(150) NOT NULL,
+                duracion_min INT NULL,
+                edad_minima INT NOT NULL
+            )""");
+        st.executeUpdate("DELETE FROM catalogo_offline");
+    }
+    String ins = "INSERT INTO catalogo_offline VALUES (?, ?, ?, ?)";
+    try (PreparedStatement ps = h2.prepareStatement(ins)) {
+        for (ContenidoPermitido c : permitidos) {
+            ps.setLong(1, c.idContenido());
+            ps.setString(2, c.titulo());
+            if (c.duracionMin() == null) ps.setNull(3, Types.INTEGER);
+            else ps.setInt(3, c.duracionMin());
+            ps.setInt(4, c.edadMinima());
+            ps.addBatch();
+        }
+        ps.executeBatch();
+    }
+}</pre></div>
+    </article>
+
+    <article class="ex-card" data-ex="e19" data-lvl="5">
+      <div class="ex-top"><span class="ex-badge">E19 · LAB 2 · AMPLIACIÓN HIKARICP 7.1</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Migrar <code>Conexion</code> a <code>HikariDataSource</code> con detección de fugas</h3>
+      <p class="ex-prompt">Sustituye <code>DriverManager</code> por un único <code>HikariDataSource</code> con <code>maximumPoolSize = 5</code> y <code>leakDetectionThreshold = 3000</code>, y demuestra cómo al cerrar la app se cierra el pool sin fugas.</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER SOLUCIÓN COMENTADA</button>
+        <button class="btn primary mark-ide" type="button">MARCAR HECHO EN IDE ✓</button>
+      </div>
+      <div class="sol-box"><div class="sol-bar"><span>ConexionHikari.java — Pool único AutoCloseable (HikariCP 7.1.0)</span><button class="copy-sol" type="button">COPIAR</button></div><pre>public final class ConexionHikari implements AutoCloseable {
+    private final HikariDataSource ds;
+
+    public ConexionHikari(Path ficheroProps) throws IOException {
+        Properties p = new Properties();
+        try (Reader r = Files.newBufferedReader(ficheroProps, StandardCharsets.UTF_8)) {
+            p.load(r);
+        }
+        HikariConfig cfg = new HikariConfig();
+        cfg.setJdbcUrl(p.getProperty("url").trim());
+        cfg.setUsername(p.getProperty("usuario").trim());
+        cfg.setPassword(p.getProperty("clave").trim());
+        cfg.setMaximumPoolSize(5);
+        cfg.setLeakDetectionThreshold(3_000); // Avisa si una Connection tarda &gt;3s sin close()
+        this.ds = new HikariDataSource(cfg);
+    }
+
+    public Connection abrir() throws SQLException { return ds.getConnection(); }
+    @Override public void close() { ds.close(); }
+}</pre></div>
+    </article>
+
+    <article class="ex-card" data-ex="e20" data-lvl="5">
+      <div class="ex-top"><span class="ex-badge">E20 · LAB 3 · INFORME APARTADO 12 + CHECKSUM</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Verificación final de integridad y guía de defensa oral de CineVerso</h3>
+      <p class="ex-prompt">Comprueba con <code>CHECKSUM TABLE</code> que las 6 tablas base de CineVerso no han quedado alteradas tras tus prácticas y prepara las 4 justificaciones técnicas exigidas en el Apartado 12.</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER GUÍA DE ENTREGA Y DEFENSA</button>
+        <button class="btn primary mark-ide" type="button">MARCAR HECHO EN IDE ✓</button>
+      </div>
+      <div class="sol-box"><div class="sol-bar"><span>Checklist Apartado 12 + Comprobación CHECKSUM TABLE</span><button class="copy-sol" type="button">COPIAR</button></div><pre># 1) Verificar integridad de tablas base desde PowerShell:
+docker exec -it mariadb-dam mariadb -ualumno -pAlumno.2026 cineverso `
+  -e "CHECKSUM TABLE plan, genero, usuario, contenido, episodio, visualizacion;"
+
+# 2) Cuatro puntos clave a defender en el informe / defensa oral:
+#  - Connector/J 4.0 + ?sslMode=disable: cambio CONJ-1321 (verify-full por defecto) vs mariadb:10.11 sin TLS.
+#  - Transacción + FOR UPDATE + Savepoint: atomicidad y exclusión mutua ante concurrencia sin romper el lote.
+#  - MariaDB vs H2: SGBD servidor concurrente frente a BD embebida (.mv.db) ideal para offline y tests.
+#  - Patrón DAO + HikariCP: SQL encapsulado, Connection inyectada para tx multi-DAO y pool 6x más rápido.</pre></div>
+    </article>
+  </main>
+
+  <script>
+    (() => {
+      const STORE = 'dam2_ad_ra2_dojo_v1';
+      let solved = {};
+      try { solved = JSON.parse(localStorage.getItem(STORE) || '{}'); } catch { solved = {}; }
+
+      function sync() {
+        const count = Object.values(solved).filter(Boolean).length;
+        document.getElementById('stat-done').textContent = `${count} / 20 RESUELTOS`;
+        document.getElementById('stat-xp').textContent = `${count * 50} XP`;
+        document.getElementById('prog-fill').style.width = Math.round((count / 20) * 100) + '%';
+        document.querySelectorAll('.ex-card[data-ex]').forEach(card => {
+          const ok = !!solved[card.dataset.ex];
+          const st = card.querySelector('.ex-status');
+          if (st) { st.classList.toggle('ok', ok); st.textContent = ok ? '✓ RESUELTO' : 'PENDIENTE'; }
+        });
+        try { localStorage.setItem(STORE, JSON.stringify(solved)); } catch {}
+      }
+
+      // Filtros de nivel
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const lvl = btn.dataset.lvl;
+          document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b === btn));
+          document.querySelectorAll('.ex-card, .level-banner').forEach(el => {
+            el.classList.toggle('hidden', lvl !== 'all' && el.dataset.lvl !== lvl);
+          });
+        });
+      });
+
+      // Nivel 1: Caza el Bug
+      document.querySelectorAll('.bug-code').forEach(box => {
+        const okLn = box.dataset.ok, exp = box.dataset.exp, exId = box.dataset.bug;
+        const fb = box.closest('.ex-card').querySelector('.fb');
+        box.querySelectorAll('.bug-line').forEach(line => {
+          line.addEventListener('click', () => {
+            box.querySelectorAll('.bug-line').forEach(l => l.classList.remove('ok', 'bad'));
+            const isOk = line.dataset.ln === okLn;
+            line.classList.add(isOk ? 'ok' : 'bad');
+            fb.textContent = (isOk ? '✓ BUG CAZADO: ' : '✗ ESA LÍNEA ES CORRECTA — sigue buscando: ') + (isOk ? exp : 'revisa el contrato JDBC o el cierre de recursos.');
+            fb.classList.add('show');
+            if (isOk) { solved[exId] = true; sync(); }
+          });
+        });
+      });
+
+      // Nivel 2: Completa Sintaxis
+      document.querySelectorAll('.check-fill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const card = btn.closest('.ex-card');
+          const box = card.querySelector('.fill-box');
+          const inputs = Array.from(box.querySelectorAll('.fill-in'));
+          const fb = card.querySelector('.fb');
+          let allOk = true;
+          inputs.forEach(inp => {
+            const val = inp.value.trim();
+            const ok = val.toLowerCase() === inp.dataset.ok.toLowerCase();
+            inp.style.borderColor = ok ? '#4ade80' : '#ff4500';
+            if (!ok) allOk = false;
+          });
+          if (allOk) {
+            fb.textContent = '✓ SINTAXIS EXACTA: todos los huecos coinciden con la API oficial JDBC 4.3 / MariaDB.';
+            solved[card.dataset.ex] = true;
+            sync();
+          } else {
+            fb.textContent = '✗ REVISA LOS HUECOS EN ROJO. Solución esperada: ' + inputs.map(i => i.dataset.ok).join(' · ');
+          }
+          fb.classList.add('show');
+        });
+      });
+
+      // Nivel 3: Diagnóstico opción múltiple
+      document.querySelectorAll('.opts[data-mc]').forEach(box => {
+        const okIdx = Number(box.dataset.ok), exp = box.dataset.exp, exId = box.dataset.mc;
+        const fb = box.closest('.ex-card').querySelector('.fb');
+        const btns = Array.from(box.querySelectorAll('.opt-btn'));
+        btns.forEach(btn => btn.addEventListener('click', () => {
+          if (box.dataset.done) return;
+          box.dataset.done = '1';
+          const i = Number(btn.dataset.i), ok = i === okIdx;
+          btns.forEach((b, idx) => { b.disabled = true; if (idx === okIdx) b.classList.add('ok'); else if (idx === i) b.classList.add('bad'); });
+          fb.textContent = (ok ? '✓ DIAGNÓSTICO CORRECTO: ' : '✗ FALLO: ') + exp;
+          fb.classList.add('show');
+          if (ok) { solved[exId] = true; sync(); }
+        }));
+      });
+
+      // Nivel 4 y 5: Ver solución + Marcar hecho en IDE + Copiar
+      document.querySelectorAll('.toggle-sol').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const sol = btn.closest('.ex-card').querySelector('.sol-box');
+          sol.classList.toggle('open');
+          btn.textContent = sol.classList.contains('open') ? 'OCULTAR SOLUCIÓN' : 'VER SOLUCIÓN COMENTADA';
+        });
+      });
+      document.querySelectorAll('.mark-ide').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.closest('.ex-card').dataset.ex;
+          solved[id] = !solved[id];
+          sync();
+        });
+      });
+      document.querySelectorAll('.copy-sol').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const pre = btn.closest('.sol-box').querySelector('pre');
+          navigator.clipboard?.writeText(pre.textContent).then(() => {
+            btn.textContent = 'COPIADO ✓';
+            setTimeout(() => btn.textContent = 'COPIAR', 1200);
+          });
+        });
+      });
+
+      sync();
+    })();
+  </script>
+</body>
+</html>

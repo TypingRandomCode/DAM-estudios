@@ -24,7 +24,7 @@ window.DAM2_ASIGNATURAS = {
     order: '01',
     short: 'AD',
     name: 'Acceso a Datos',
-    tagline: 'JAVA I/O · NIO.2 · XML/XPATH · JACKSON · OPENCSV · MAVEN',
+    tagline: 'JAVA I/O · NIO.2 · XML/JSON · JDBC 4.3 · MARIADB · DAO · MAVEN',
     accentVar: '--accent',
     badgeBg: '#111111',
     badgeInk: '#c6ff00',
@@ -102,9 +102,80 @@ window.DAM2_ASIGNATURAS = {
         ]
       },
       {
+        id: 'RA-2',
+        title: 'Manejo de Conectores: JDBC 4.3, MariaDB 10.11, H2, Transacciones, Rutinas y Patrón DAO',
+        summary: 'Unificación de los 8 PDFs del curso (Guía CineVerso 56 págs., Presentación, Práctica de Perfiles, Tests Modelos A y B, manuales Docker MariaDB y apuntes heredados) y guía DAO, auditada contra Oracle JDK 21, MariaDB Connector/J 4.0, H2 y HikariCP con 14 erratas corregidas.',
+        topics: [
+          {
+            id: 'ad-ra2-t1',
+            tag: 'TEMA 01 · CONEXIÓN Y URL',
+            title: 'Drivers Tipo 4, MariaDB 4.0 (sslMode), H2 Embebido y DataSource',
+            summary: 'Desfase objeto-relacional, fin de JDBC-ODBC (JDK 8) y Class.forName (ServiceLoader), MariaDB 10.11 vs H2 (.mv.db y mem: DB_CLOSE_DELAY=-1), cambio sslMode=verify-full (CONJ-1321) y Viz #1.',
+            keywords: ['ServiceLoader', 'sslMode=disable', 'H2 Embebido', 'Viz #1'],
+            href: './temas/ad/ra2-guia.html?view=m1'
+          },
+          {
+            id: 'ad-ra2-t2',
+            tag: 'TEMA 02 · DDL, DML Y SQLI',
+            title: 'EsquemaPerfiles, DatabaseMetaData, PreparedStatement y Lotes (1295)',
+            summary: 'DDL ordenado (1005/1451), getImportedKeys vs getExportedKeys, defensa contra SQL Injection (E05), Statement.RETURN_GENERATED_KEYS y trampa Error 1295 en batch INSERT...SELECT + Viz #2.',
+            keywords: ['getExportedKeys', 'SQL Injection', 'RETURN_GENERATED_KEYS', 'Error 1295'],
+            href: './temas/ad/ra2-guia.html?view=m2'
+          },
+          {
+            id: 'ad-ra2-t3',
+            tag: 'TEMA 03 · RESULTSET Y FUGAS',
+            title: 'Cursores, Trampa NULL/wasNull(), Tipos SQL y Fugas de Conexión',
+            summary: 'getInt()→0 vs getObject(..., Integer.class), wasNull() después de leer (fix Diap. 35), INT UNSIGNED→Long, TYPE_SCROLL_INSENSITIVE + fetchSize=2, fuga en contarFilas() (Preg. 21) y Viz #3.',
+            keywords: ['wasNull()', 'INT UNSIGNED', 'Scroll / Fetch', 'Viz #3'],
+            href: './temas/ad/ra2-guia.html?view=m3'
+          },
+          {
+            id: 'ad-ra2-t4',
+            tag: 'TEMA 04 · TRANSACCIONES',
+            title: 'ACID, Savepoint por Perfil, DDL Commit Implícito y FOR UPDATE',
+            summary: 'Plantilla 4 pasos (autoCommit/commit/rollback/finally), huecos AUTO_INCREMENT, Savepoint en altaPerfiles, commit implícito de DDL, aislamiento InnoDB MVCC y experimento HeidiSQL FOR UPDATE + Viz #4.',
+            keywords: ['Savepoint', 'DDL Implícito', 'FOR UPDATE', 'Viz #4'],
+            href: './temas/ad/ra2-guia.html?view=m4'
+          },
+          {
+            id: 'ad-ra2-t5',
+            tag: 'TEMA 05 · RUTINAS SQL',
+            title: 'Procedimientos y Funciones con CallableStatement (1064 y 1318)',
+            summary: 'Sintaxis {call ...} y {? = call ...}, IN/OUT/INOUT y registerOutParameter, rutinas de CineVerso (resumen_perfil, perfiles_libres, minutos_por_genero), Error 1064 por DELIMITER // e INFORMATION_SCHEMA.',
+            keywords: ['CallableStatement', 'registerOutParameter', 'Error 1064/1318', 'CineVerso'],
+            href: './temas/ad/ra2-guia.html?view=m5'
+          },
+          {
+            id: 'ad-ra2-t6',
+            tag: 'TEMA 06 · EXC. Y PATRÓN DAO',
+            title: '13 Códigos MariaDB, Regla Multi-Catch y Patrón DAO (ListaDao/PerfilDao)',
+            summary: 'Jerarquía SQLException (1045/1062/1451/1452/4025), multi-catch ilegal JLS §14.20 (Preg. 23), DAO con Connection inyectada + Optional<T> + ReglaNegocioException, Viz #5 y 6 flashcards 3D.',
+            keywords: ['Códigos MariaDB', 'Multi-catch JLS', 'Patrón DAO', 'Viz #5 + 6 FC'],
+            href: './temas/ad/ra2-guia.html?view=m6'
+          },
+          {
+            id: 'ad-ra2-t7',
+            tag: 'TEMA 07 · AUDITORÍA + EXAMEN',
+            title: '14 Erratas Auditadas, 10 Defensa Oral y Examen Global RA-2 (20 Q)',
+            summary: 'Auditoría de las 14 erratas y obsoletos de los apuntes antiguos, los 6 errores penalizados, 10 respuestas de defensa oral desplegables y simulacro barajable de 20 preguntas estilo Tests A/B.',
+            keywords: ['14 Erratas', '10 Defensa Oral', 'Examen 20 Q'],
+            href: './temas/ad/ra2-guia.html?view=m7'
+          },
+          {
+            id: 'ad-ra2-t8',
+            tag: 'TEMA 08 · DOJO CINEVERSO',
+            title: '20 Ejercicios Progresivos: Práctica Perfiles, Tests A/B, H2 y HikariCP',
+            summary: '5 niveles progresivos: caza el bug (wasNull/fuga/multi-catch/RETURNS), sintaxis JDBC 4.3, diagnóstico Tests A y B, 5 prácticas guiadas CineVerso y 3 mini-labs (CopiaOffline H2, HikariCP y Checksum).',
+            keywords: ['20 Ejercicios', 'Tests A y B', 'Práctica Perfiles'],
+            href: './temas/ad/ra2-ejercicios.html'
+          }
+        ]
+      },
+      {
         id: 'COMPLEMENTO',
-        title: 'Complemento Técnico: Apache Maven, Proyectos Multimódulo y Clases Base de Java',
-        summary: 'Pestaña de refuerzo sin gaps de información, verificada contra Apache Maven y Oracle JLS SE 21: configuración de Maven en Eclipse (m2e), POM maestro de RA-1 y todas las mecánicas base de Java presentes en los ejemplos.',
+        title: 'Complemento Técnico: Maven, Docker MariaDB 10.11, Patrón DAO, HikariCP y Java Base',
+        summary: 'Pestaña de refuerzo sin gaps de información para RA-1 y RA-2, verificada contra Apache Maven, Oracle JLS/JDK 21, Docker Hub, Core J2EE Patterns, Fowler PoEAA y HikariCP.',
         topics: [
           {
             id: 'ad-comp-t1',
@@ -153,6 +224,46 @@ window.DAM2_ASIGNATURAS = {
             summary: 'Mapa de bolsillo con cada paquete y clase Java utilizada en los archivos del curso (java.nio.file, java.io, org.w3c.dom, org.jdom2, Jackson, OpenCSV) y test rápido de 10 preguntas.',
             keywords: ['Glosario Clases', 'Paquetes Java', 'Test 10 Q'],
             href: './temas/ad/ra1-complemento.html?view=c6'
+          },
+          {
+            id: 'ad-comp-t7',
+            tag: 'COMP 07 · DOCKER MARIADB',
+            title: 'Docker + MariaDB 10.11, Red Bridge, PowerShell y Backups',
+            summary: 'Despliegue mariadb-dam con volumen /var/lib/mysql y utf8mb4_spanish_ci, por qué usar \'alumno\'@\'%\', docker cp + SOURCE en PowerShell, mariadb-dump --databases, HeidiSQL, F1–F9 y Viz #C1.',
+            keywords: ['mariadb:10.11', '\'alumno\'@\'%\'', 'mariadb-dump', 'Viz #C1'],
+            href: './temas/ad/ra2-complemento.html?view=c1'
+          },
+          {
+            id: 'ad-comp-t8',
+            tag: 'COMP 08 · PATRÓN DAO',
+            title: 'Patrón DAO a Fondo: Capas, Transacciones Multi-DAO y Repository',
+            summary: 'Modelo/record, interfaz DAO, implementación JDBC, inyección de Connection para transacciones atómicas entre varios DAOs, testabilidad con H2 y comparativa DAO vs Repository vs Active Record.',
+            keywords: ['Patrón DAO', 'Multi-DAO Tx', 'Repository', 'Active Record'],
+            href: './temas/ad/ra2-complemento.html?view=c2'
+          },
+          {
+            id: 'ad-comp-t9',
+            tag: 'COMP 09 · HIKARICP + POM',
+            title: 'HikariCP 7.1.0 (DataSource), Detección de Fugas y POM Maestro RA-2',
+            summary: 'Un único HikariDataSource por app, close() devuelve al pool (32 ms vs 216 ms), leakDetectionThreshold (>= 2000 ms), POM completo (Connector/J 4.0, H2 2.6, HikariCP 7.1, SLF4J 2.0) y Viz #C2.',
+            keywords: ['HikariCP 7.1', 'DataSource', 'POM RA-2', 'Viz #C2'],
+            href: './temas/ad/ra2-complemento.html?view=c3'
+          },
+          {
+            id: 'ad-comp-t10',
+            tag: 'COMP 10 · TIPOS JDBC',
+            title: 'Properties (espacios), BigDecimal, Optional<T> y java.time',
+            summary: 'Trampa del trailing whitespace en Properties.load(), BigDecimal("9.50") vs double para DECIMAL, Optional<T> en búsquedas DAO y LocalDate/LocalDateTime (JDBC 4.2) frente a java.sql.Date.',
+            keywords: ['Properties', 'BigDecimal', 'Optional<T>', 'java.time'],
+            href: './temas/ad/ra2-complemento.html?view=c4'
+          },
+          {
+            id: 'ad-comp-t11',
+            tag: 'COMP 11 · GLOSARIO + TEST',
+            title: 'Glosario de Paquetes/Clases RA-2 + Test Complemento (10 Q)',
+            summary: 'Mapa rápido de java.sql, javax.sql, com.zaxxer.hikari, java.util, java.math y java.time en CineVerso junto a un test rápido de 10 preguntas sobre Docker, DAO, HikariCP y tipos Java.',
+            keywords: ['Glosario JDBC', 'Paquetes RA-2', 'Test 10 Q'],
+            href: './temas/ad/ra2-complemento.html?view=c5'
           }
         ]
       }

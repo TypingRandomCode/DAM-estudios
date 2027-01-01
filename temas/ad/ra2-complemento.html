@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AD · COMPLEMENTO RA-2 — Docker MariaDB 10.11, Patrón DAO, HikariCP y Tipos Java para JDBC</title>
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg?v=2" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../dam2-neobrutal.css" />
+  <script src="../dam2-neobrutal.js" data-back="../../asignatura.html?id=ad" data-back-label="← VOLVER A AD (COMPLEMENTO)" data-tag="AD · COMPLEMENTO RA-2 · DOCKER · DAO · HIKARICP"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html { font-size: 16px; scroll-behavior: smooth; }
+    body { margin: 0; line-height: 1.6; min-height: 100vh; }
+    button, input, select { font-family: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 3px solid var(--nb-accent-2); outline-offset: 2px; }
+
+    .app-frame { display: grid; grid-template-columns: 276px minmax(0, 1fr); min-height: calc(100vh - 46px); }
+    body.focus-mode .app-frame { grid-template-columns: minmax(0, 1fr); }
+    body.focus-mode .rail { display: none; }
+    body.focus-mode .stage-inner { max-width: 900px; }
+
+    .rail {
+      position: sticky; top: 46px; height: calc(100vh - 46px); overflow-y: auto;
+      padding: 1.1rem 0.95rem 1.5rem; display: flex; flex-direction: column; gap: 1rem; z-index: 30;
+    }
+    .rail-brand { display: flex; align-items: center; gap: 0.65rem; padding: 0.3rem; }
+    .rail-logo {
+      width: 38px; height: 38px; display: grid; place-items: center;
+      background: var(--nb-accent); color: #111111; border: 2.5px solid var(--nb-border);
+      box-shadow: 3px 3px 0 var(--nb-accent-2); font-family: 'Archivo Black', sans-serif; font-size: 0.88rem;
+    }
+    .rail-title { font-family: 'Archivo Black', sans-serif; font-size: 0.92rem; line-height: 1.1; }
+    .rail-sub { font-family: 'Space Mono', monospace; font-size: 0.67rem; color: var(--text-muted); }
+
+    .xp-card {
+      background: var(--nb-surface-alt); border: 2.5px solid var(--nb-border); box-shadow: 4px 4px 0 var(--nb-border);
+      padding: 0.75rem; display: flex; flex-direction: column; gap: 0.45rem;
+    }
+    .xp-top { display: flex; justify-content: space-between; align-items: baseline; font-family: 'Space Mono', monospace; font-weight: 800; font-size: 0.78rem; }
+    .xp-bar { height: 12px; border: 2px solid var(--nb-border); background: var(--nb-bg); overflow: hidden; }
+    .xp-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--nb-accent-2), var(--nb-accent)); transition: width 260ms ease; }
+    .xp-sub { font-family: 'Space Mono', monospace; font-size: 0.66rem; color: var(--text-muted); }
+
+    .rail-label { font-family: 'Space Mono', monospace; font-size: 0.66rem; font-weight: 800; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.35rem; }
+    .nav-list { display: flex; flex-direction: column; gap: 0.34rem; }
+    .nav-item {
+      width: 100%; display: flex; align-items: center; gap: 0.55rem; padding: 0.48rem 0.6rem;
+      background: transparent; color: var(--text); text-align: left; font-size: 0.82rem; font-weight: 700;
+      text-decoration: none; transition: transform 90ms ease;
+    }
+    .nav-badge {
+      width: 24px; height: 24px; flex-shrink: 0; display: grid; place-items: center;
+      background: var(--nb-ink); color: var(--nb-accent); font-family: 'Space Mono', monospace; font-size: 0.7rem; font-weight: 800;
+    }
+    .nav-text { flex: 1; min-width: 0; line-height: 1.2; }
+    .nav-stat { font-family: 'Space Mono', monospace; font-size: 0.66rem; opacity: 0.8; }
+
+    .main-col { min-width: 0; display: flex; flex-direction: column; }
+    .topbar {
+      position: sticky; top: 46px; z-index: 25;
+      padding: 0.62rem 1.2rem; display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap;
+    }
+    .search-box { position: relative; flex: 1; min-width: 200px; max-width: 440px; }
+    .search-box input { width: 100%; padding: 0.46rem 0.75rem; font-size: 0.84rem; font-weight: 600; }
+    .search-results {
+      position: absolute; top: calc(100% + 6px); left: 0; right: 0; max-height: 300px; overflow-y: auto;
+      background: var(--nb-surface); border: 2.5px solid var(--nb-border); box-shadow: 6px 6px 0 var(--nb-border);
+      display: none; z-index: 60;
+    }
+    .search-results.open { display: block; }
+    .search-hit {
+      width: 100%; text-align: left; padding: 0.55rem 0.75rem; background: transparent; color: var(--text);
+      border: 0; border-bottom: 1.5px solid var(--nb-border); display: flex; justify-content: space-between; gap: 0.5rem; font-size: 0.8rem;
+    }
+    .search-hit:hover { background: var(--nb-accent); color: #111111; }
+
+    .tb-actions { display: flex; align-items: center; gap: 0.45rem; margin-left: auto; flex-wrap: wrap; }
+    .pill-btn {
+      padding: 0.36rem 0.68rem; font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 800;
+      text-transform: uppercase; background: var(--nb-surface); color: var(--nb-ink); text-decoration: none;
+    }
+
+    .stage { padding: 1.5rem 1.35rem 4rem; min-width: 0; }
+    .stage-inner { max-width: 1020px; margin: 0 auto; min-width: 0; }
+    .view { display: none; animation: fadeIn 180ms ease; }
+    .view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .hero-panel { padding: 1.7rem 1.85rem; margin-bottom: 1.4rem; }
+    .hero-panel h1 { margin: 0.45rem 0 0.55rem; font-size: clamp(1.55rem, 3.1vw, 2.3rem); line-height: 1.05; }
+    .hero-panel p { margin: 0; font-size: 0.96rem; max-width: 72ch; }
+    .chips { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+    .chip { padding: 0.18rem 0.55rem; font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 800; }
+
+    .bento { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin-top: 1.2rem; }
+    .bento-card { padding: 1.15rem; display: flex; flex-direction: column; gap: 0.5rem; text-align: left; color: var(--text); text-decoration: none; }
+    .bento-card h3 { margin: 0; font-family: 'Archivo Black', sans-serif; font-size: 1.02rem; }
+    .bento-card p { margin: 0; font-size: 0.85rem; color: var(--text-soft); flex: 1; }
+    .bento-foot { display: flex; justify-content: space-between; align-items: center; font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 800; margin-top: 0.4rem; }
+
+    .chunk { padding: 1.35rem 1.45rem; margin-bottom: 1.2rem; min-width: 0; }
+    .chunk-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.8rem; flex-wrap: wrap; margin-bottom: 0.8rem; }
+    .chunk-kicker { font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 800; text-transform: uppercase; color: var(--text-muted); display: block; }
+    .chunk-title { margin: 0.15rem 0 0; font-size: 1.22rem; line-height: 1.15; }
+    .done-btn {
+      padding: 0.34rem 0.68rem; font-family: 'Space Mono', monospace; font-size: 0.7rem; font-weight: 800;
+      background: var(--nb-surface-alt); color: var(--nb-ink); border: 2px solid var(--nb-border); box-shadow: 2px 2px 0 var(--nb-border);
+    }
+    .done-btn.is-done { background: var(--nb-accent); color: #111111; }
+
+    .g2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.9rem; margin: 0.75rem 0; }
+    .g3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.8rem; margin: 0.75rem 0; }
+    .card-sm { padding: 0.95rem 1rem; min-width: 0; }
+    .card-sm h4 { margin: 0 0 0.35rem; font-family: 'Archivo Black', sans-serif; font-size: 0.94rem; }
+    .card-sm p, .card-sm li { margin: 0; font-size: 0.86rem; color: var(--text-soft); }
+    .card-sm ul { margin: 0.35rem 0 0; padding-left: 1.1rem; }
+
+    .alert { padding: 0.85rem 1rem; margin: 0.85rem 0; font-size: 0.88rem; }
+    .alert strong { font-weight: 800; }
+
+    .code-win { margin: 0.85rem 0; overflow: hidden; }
+    .code-bar {
+      padding: 0.45rem 0.85rem; display: flex; justify-content: space-between; align-items: center;
+      font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 700; color: #f4f4f0;
+    }
+    .copy-btn {
+      padding: 0.2rem 0.55rem; background: var(--nb-accent); color: #111111;
+      border: 2px solid #000000; font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 800;
+    }
+    .code-win pre {
+      margin: 0; padding: 0.95rem 1rem; overflow-x: auto; font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem; line-height: 1.55; color: #f4f4f0;
+    }
+
+    .tbl-wrap { overflow-x: auto; margin: 0.85rem 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { padding: 0.58rem 0.72rem; text-align: left; border: 2px solid var(--nb-border); vertical-align: top; }
+
+    .lab { padding: 1.05rem; margin: 0.9rem 0; }
+    .lab-head { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.7rem; }
+    .lab-title { font-family: 'Space Mono', monospace; font-size: 0.74rem; font-weight: 800; text-transform: uppercase; background: #111111; color: var(--nb-accent); padding: 0.2rem 0.55rem; }
+    .lab-btns { display: flex; gap: 0.45rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+    .btn { padding: 0.42rem 0.78rem; font-size: 0.76rem; background: var(--nb-surface); color: var(--nb-ink); text-decoration: none; }
+    .lab-out {
+      padding: 0.9rem 1rem; background: #111111; color: #f4f4f0; border: 2.5px solid var(--nb-border);
+      font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; line-height: 1.55; white-space: pre-wrap;
+    }
+    .lab-out .hi { color: #c6ff00; font-weight: 700; }
+    .lab-out .err { color: #ff6b4a; font-weight: 700; }
+    .lab-out .ok { color: #4ade80; font-weight: 700; }
+    .lab-out .sky { color: #38bdf8; font-weight: 700; }
+
+    .pool-slots { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.45rem; margin-bottom: 0.75rem; }
+    @media (max-width: 680px) { .pool-slots { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .pool-slot {
+      padding: 0.5rem 0.55rem; border: 2px solid #52525b; background: #18181f; color: #d4d4d8;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; text-align: center;
+    }
+    .pool-slot.idle { border-color: #4ade80; color: #4ade80; }
+    .pool-slot.busy { border-color: #c6ff00; background: rgba(198,255,0,0.16); color: #c6ff00; font-weight: 800; }
+    .pool-slot.leak { border-color: #ff4d1c; background: rgba(255,77,28,0.2); color: #ff6b4a; font-weight: 800; }
+
+    .quiz-box { display: flex; flex-direction: column; gap: 0.85rem; margin-top: 0.7rem; }
+    .q-card { padding: 1rem; border: 2.5px solid var(--nb-border); background: var(--nb-surface); box-shadow: 4px 4px 0 var(--nb-border); }
+    .q-stem { font-weight: 800; font-size: 0.92rem; margin: 0 0 0.65rem; }
+    .q-opts { display: grid; gap: 0.45rem; }
+    .q-opt {
+      width: 100%; text-align: left; padding: 0.55rem 0.75rem; font-size: 0.84rem; font-weight: 600;
+      background: var(--nb-surface-alt); color: var(--nb-ink); border: 2px solid var(--nb-border);
+    }
+    .q-opt:hover:not(:disabled) { background: var(--nb-accent); color: #111111; }
+    .q-opt.ok { background: #c6ff00 !important; color: #111111 !important; font-weight: 800; }
+    .q-opt.bad { background: #ff4500 !important; color: #ffffff !important; }
+    .q-fb { margin-top: 0.55rem; font-size: 0.82rem; font-weight: 700; display: none; padding: 0.48rem 0.65rem; border-left: 4px solid var(--nb-border); background: var(--nb-surface-alt); }
+    .q-fb.show { display: block; }
+
+    .mod-footer { display: flex; justify-content: space-between; align-items: center; gap: 0.7rem; flex-wrap: wrap; margin-top: 1.4rem; padding-top: 1rem; border-top: 2.5px solid var(--nb-border); }
+    .mob-menu-btn { display: none; }
+    .sr-ref { font-size: 0.76rem; color: var(--text-muted); margin-top: 0.75rem; border-top: 1.5px dashed var(--nb-border); padding-top: 0.55rem; }
+    .sr-ref a { color: inherit; font-weight: 700; }
+
+    @media (max-width: 900px) {
+      .app-frame { grid-template-columns: minmax(0, 1fr); }
+      .rail { position: fixed; left: 0; top: 46px; bottom: 0; width: 280px; transform: translateX(-105%); transition: transform 180ms ease; z-index: 60; }
+      .rail.open { transform: translateX(0); }
+      .mob-menu-btn { display: inline-flex; }
+      .stage { padding: 1rem 0.85rem 3.5rem; }
+      .hero-panel { padding: 1.2rem; }
+      .chunk { padding: 1.05rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-frame">
+    <aside class="rail" id="rail" aria-label="Navegación de Complemento AD RA-2">
+      <div class="rail-brand">
+        <div class="rail-logo">C2</div>
+        <div>
+          <div class="rail-title">COMPLEMENTO RA-2</div>
+          <div class="rail-sub">Docker · DAO · HikariCP · Tipos</div>
+        </div>
+      </div>
+
+      <div class="xp-card">
+        <div class="xp-top"><span>PROGRESO COMP. RA-2</span><span id="xp-val">0 XP</span></div>
+        <div class="xp-bar"><div class="xp-fill" id="xp-fill"></div></div>
+        <div class="xp-sub" id="xp-sub">0 de 12 bloques dominados</div>
+      </div>
+
+      <div>
+        <div class="rail-label">Bloques de Refuerzo RA-2</div>
+        <div class="nav-list">
+          <button class="nav-item active" data-view="home" type="button"><span class="nav-badge">0</span><span class="nav-text">Índice Complemento RA-2</span><span class="nav-stat">Hub</span></button>
+          <button class="nav-item" data-view="c1" type="button"><span class="nav-badge">1</span><span class="nav-text">Docker + MariaDB 10.11</span><span class="nav-stat" id="st-c1">0/3</span></button>
+          <button class="nav-item" data-view="c2" type="button"><span class="nav-badge">2</span><span class="nav-text">Patrón DAO a Fondo</span><span class="nav-stat" id="st-c2">0/3</span></button>
+          <button class="nav-item" data-view="c3" type="button"><span class="nav-badge">3</span><span class="nav-text">HikariCP 7.1 y POM RA-2</span><span class="nav-stat" id="st-c3">0/2</span></button>
+          <button class="nav-item" data-view="c4" type="button"><span class="nav-badge">4</span><span class="nav-text">Properties, BigDecimal, Optional</span><span class="nav-stat" id="st-c4">0/2</span></button>
+          <button class="nav-item" data-view="c5" type="button"><span class="nav-badge">★</span><span class="nav-text">Glosario + Test (10 Q)</span><span class="nav-stat" id="st-c5">0/2</span></button>
+        </div>
+      </div>
+
+      <div>
+        <div class="rail-label">Volver a AD</div>
+        <div class="nav-list">
+          <a class="nav-item" href="./ra2-guia.html"><span class="nav-badge">R2</span><span class="nav-text">Guía Principal RA-2</span><span class="nav-stat">7 Mód.</span></a>
+          <a class="nav-item" href="./ra2-ejercicios.html"><span class="nav-badge">E</span><span class="nav-text">Dojo 20 Ejercicios RA-2</span><span class="nav-stat">5 Niv.</span></a>
+          <a class="nav-item" href="./ra1-complemento.html"><span class="nav-badge">C1</span><span class="nav-text">Complemento Maven &amp; Java</span><span class="nav-stat">6 Mód.</span></a>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-col">
+      <header class="topbar">
+        <button class="pill-btn mob-menu-btn" id="mob-menu" type="button">☰ TEMAS</button>
+        <div class="search-box">
+          <input id="search-in" type="search" placeholder="Buscar (ej. docker run, mariadb-dump, Repository, HikariCP, BigDecimal)..." aria-label="Buscar en Complemento RA-2" />
+          <div class="search-results" id="search-res"></div>
+        </div>
+        <div class="tb-actions">
+          <button class="pill-btn" id="focus-btn" type="button">MODO ENFOQUE</button>
+          <a class="pill-btn" href="./ra2-guia.html">← GUÍA RA-2</a>
+          <a class="pill-btn" href="./ra2-ejercicios.html">20 EJERCICIOS →</a>
+        </div>
+      </header>
+
+      <main class="stage">
+        <div class="stage-inner">
+
+          <!-- ==================== HOME ==================== -->
+          <section class="view active" id="view-home">
+            <div class="hero-panel">
+              <div class="chips">
+                <span class="chip">AD · PESTAÑA COMPLEMENTO · BLOQUE RA-2</span>
+                <span class="chip">DOCKER MARIADB 10.11 · PATRÓN DAO · HIKARICP 7.1 · JAVA SE 21</span>
+              </div>
+              <h1>Complemento Técnico RA-2: Docker MariaDB, Patrón DAO, Pooling y Clases Base</h1>
+              <p>Todo el ecosistema que rodea a JDBC en CineVerso explicado sin lagunas: levantar y respaldar <strong>MariaDB 10.11 en Docker</strong> (y evitar errores en PowerShell), dominar el <strong>Patrón DAO</strong> (Core J2EE Patterns + Fowler PoEAA + guía Dev Cookies), configurar <strong>HikariCP 7.1</strong> + <code>pom.xml</code> maestro y esquivar las trampas de <code>Properties</code>, <code>BigDecimal</code>, <code>Optional</code> y <code>java.time</code>.</p>
+            </div>
+
+            <div class="bento">
+              <button class="bento-card" data-go="c1" type="button">
+                <span class="chip">COMP 07 · VIZ #C1</span>
+                <h3>Docker + MariaDB 10.11 + HeidiSQL</h3>
+                <p>Comando <code>docker run</code>, volumen <code>/var/lib/mysql</code>, red bridge <code>'alumno'@'%'</code>, <code>docker cp + SOURCE</code> en PowerShell, <code>mariadb-dump --databases</code> y tests F1–F9.</p>
+                <div class="bento-foot"><span>3 bloques + Lab</span><span>ABRIR →</span></div>
+              </button>
+
+              <button class="bento-card" data-go="c2" type="button">
+                <span class="chip">COMP 08 · ARQUITECTURA</span>
+                <h3>Patrón DAO a Fondo (vs Repository y Active Record)</h3>
+                <p>Modelo/<code>record</code>, interfaz DAO, implementación JDBC, inyección de <code>Connection</code> para transacciones multi-DAO y testabilidad con H2 en memoria.</p>
+                <div class="bento-foot"><span>3 bloques</span><span>ABRIR →</span></div>
+              </button>
+
+              <button class="bento-card" data-go="c3" type="button">
+                <span class="chip">COMP 09 · VIZ #C2</span>
+                <h3>HikariCP 7.1.0, Pooling y POM Maestro RA-2</h3>
+                <p>Cómo funciona <code>HikariDataSource</code>, por qué <code>close()</code> devuelve al pool (32 ms vs 216 ms), <code>leakDetectionThreshold</code> y <code>pom.xml</code> listo para copiar.</p>
+                <div class="bento-foot"><span>2 bloques + Lab</span><span>ABRIR →</span></div>
+              </button>
+
+              <button class="bento-card" data-go="c4" type="button">
+                <span class="chip">COMP 10 · TIPOS JAVA</span>
+                <h3>Properties, BigDecimal, Optional y java.time</h3>
+                <p>Trampa del espacio final en <code>Properties.load()</code>, por qué <code>new BigDecimal("9.50")</code> gana a <code>double</code>, <code>Optional&lt;T&gt;</code> y <code>LocalDate/LocalDateTime</code> (JDBC 4.2).</p>
+                <div class="bento-foot"><span>2 bloques</span><span>ABRIR →</span></div>
+              </button>
+
+              <button class="bento-card" data-go="c5" type="button">
+                <span class="chip">COMP 11 · GLOSARIO + TEST</span>
+                <h3>Glosario de Clases RA-2 + Test Rápido (10 Q)</h3>
+                <p>Mapa de bolsillo con todas las clases de <code>java.sql</code>, <code>javax.sql</code>, HikariCP, H2 y Java base utilizadas en CineVerso + evaluación de 10 preguntas.</p>
+                <div class="bento-foot"><span>2 bloques + 10 Q</span><span>ABRIR →</span></div>
+              </button>
+            </div>
+          </section>
+
+          <!-- ==================== C1: DOCKER + MARIADB 10.11 ==================== -->
+          <section class="view" id="view-c1">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">COMPLEMENTO 07 · DOCKER</span><span class="chip">MARIADB:10.11 LTS (EOL FEB 2028) · HEIDISQL</span></div>
+              <h1>1. MariaDB 10.11 en Docker, Red Bridge, PowerShell y Backups</h1>
+              <p>Instalación limpia, persistencia de datos, por qué falla <code>'localhost'</code> desde el host y cómo importar/exportar CineVerso en Windows PowerShell sin errores.</p>
+            </div>
+
+            <article class="chunk" data-chunk="c1-1" data-mod="c1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE C1.1 · CONTENEDOR MARIADB-DAM PERSISTENTE</span><h2 class="chunk-title">Despliegue oficial de <code>mariadb:10.11</code> con volumen y colación española</h2></div>
+                <button class="done-btn" type="button">MARCAR HECHO</button>
+              </div>
+              <div class="code-win">
+                <div class="code-bar"><span>PowerShell / Terminal — Creación del contenedor mariadb-dam (Manual Docker v2)</span><button class="copy-btn" type="button">COPIAR</button></div>
+                <pre>docker run -d --name mariadb-dam `
+  -p 3306:3306 `
+  -e MARIADB_ROOT_PASSWORD=Root.2026 `
+  -v mariadb_dam:/var/lib/mysql `
+  --restart unless-stopped `
+  mariadb:10.11 `
+  --character-set-server=utf8mb4 `
+  --collation-server=utf8mb4_spanish_ci</pre>
+              </div>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4>Qué hace cada flag (sin adivinar)</h4>
+                  <ul>
+                    <li><code>-p 3306:3306</code>: publica el puerto del contenedor en el equipo host.</li>
+                    <li><code>-v mariadb_dam:/var/lib/mysql</code>: volumen persistente; si borras el contenedor, CineVerso sobrevive.</li>
+                    <li><code>--restart unless-stopped</code>: se levanta solo al reiniciar Windows, salvo si lo paras con <code>docker stop</code>.</li>
+                    <li><code>utf8mb4_spanish_ci</code>: soporta tildes, <code>ñ</code> y emojis sin corromper cadenas.</li>
+                  </ul>
+                </div>
+                <div class="card-sm">
+                  <h4>Red Bridge: por qué <code>'alumno'@'%'</code> y NO <code>'localhost'</code></h4>
+                  <p>En MariaDB, <code>'alumno'@'localhost'</code> solo acepta el <em>Unix socket</em> interno del contenedor. Cuando Java (Eclipse) o HeidiSQL conectan desde Windows por <code>localhost:3306</code>, el paquete entra por TCP/IP desde la pasarela <em>bridge</em> de Docker (p. ej. <code>172.17.0.1</code>). Sin <code>'alumno'@'%'</code> recibes <strong>Error 1045</strong>.</p>
+                </div>
+              </div>
+            </article>
+
+            <article class="chunk" data-chunk="c1-2" data-mod="c1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE C1.2 · IMPORTAR EN POWERSHELL Y COPIAS CON MARIADB-DUMP</span><h2 class="chunk-title"><code>docker cp + SOURCE</code> (trampa PowerShell) y <code>--databases</code> vs <code>--all-databases</code></h2></div>
+                <button class="done-btn" type="button">MARCAR HECHO</button>
+              </div>
+              <div class="code-win">
+                <div class="code-bar"><span>Importar cineverso.sql en Windows PowerShell + Backup seguro con mariadb-dump</span><button class="copy-btn" type="button">COPIAR</button></div>
+                <pre># 1) En PowerShell 5.1 NO existe redirección "&lt;" de archivos! Usa docker cp + SOURCE:
+docker cp cineverso.sql mariadb-dam:/tmp/cineverso.sql
+docker exec -it mariadb-dam mariadb -uroot -pRoot.2026 -e "SOURCE /tmp/cineverso.sql;"
+
+# 2) Backup limpio de aplicación (SIEMPRE --databases, EVITA --all-databases):
+docker exec mariadb-dam mariadb-dump -uroot -pRoot.2026 --databases cineverso &gt; backup_cineverso.sql
+
+# 3) Verificar integridad de tabla base (Pregunta 25 Tests A/B):
+docker exec -it mariadb-dam mariadb -ualumno -pAlumno.2026 cineverso -e "CHECKSUM TABLE usuario;"</pre>
+              </div>
+              <div class="alert">
+                <strong>¿Por qué evitar <code>--all-databases</code> en contenedores de aplicación?</strong> Porque incluye el esquema de sistema <code>mysql</code> (usuarios, permisos y tablas internas). Al restaurarlo sobre otro contenedor ya inicializado sobreescribe credenciales <code>root</code> y rompe privilegios. Con <code>--databases cineverso</code> exportas solo tu BD lista para restaurar limpiamente.
+              </div>
+            </article>
+
+            <article class="chunk" data-chunk="c1-3" data-mod="c1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE C1.3 · CHECKLIST F1–F9 Y SIMULADOR DOCKER</span><h2 class="chunk-title">Comandos diarios, HeidiSQL Portable y resolución de incidentes</h2></div>
+                <button class="done-btn" type="button">MARCAR HECHO</button>
+              </div>
+              <div class="lab">
+                <div class="lab-head"><span class="lab-title">VIZ #C1 · SIMULADOR DE COMANDOS DOCKER &amp; TROUBLESHOOTING MARIADB</span></div>
+                <div class="lab-btns" id="vizc1-btns">
+                  <button class="btn primary" data-d="ps" type="button">docker ps / logs</button>
+                  <button class="btn" data-d="port" type="button">Puerto 3306 ocupado</button>
+                  <button class="btn" data-d="perm" type="button">Crear usuario 'alumno'@'%'</button>
+                  <button class="btn" data-d="heidi" type="button">Conectar HeidiSQL</button>
+                  <button class="btn" data-d="f19" type="button">Checklist F1–F9</button>
+                </div>
+                <div class="lab-out" id="vizc1-out"></div>
+              </div>
+              <p class="sr-ref">Fuentes verificadas: <a href="https://hub.docker.com/_/mariadb" target="_blank" rel="noopener">Docker Hub Official MariaDB</a> · <a href="https://mariadb.com/kb/en/mariadb-dump/" target="_blank" rel="noopener">MariaDB KB mariadb-dump</a>.</p>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-go="home" type="button">← Índice Complemento</button>
+              <button class="btn primary" data-go="c2" type="button">Siguiente: C2 Patrón DAO a Fondo →</button>
+            </div>
+          </section>
+
+          <!-- ==================== C2: PATRÓN DAO A FONDO ==================== -->
+          <section class="view" id="view-c2">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">COMPLEMENTO 08 · ARQUITECTURA</span><span class="chip">CORE J2EE · POEAA · DEVCOOKIES GUIDE</span></div>
+              <h1>2. Patrón DAO a Fondo: Capas, Transacciones Multi-DAO y Comparativa</h1>
+              <p>Cómo separar el negocio del SQL siguiendo <em>Core J2EE Patterns</em> y la guía de referencia del temario (<em>DAO Design Pattern: The Complete Guide</em>), y en qué se diferencia de <em>Repository</em> y <em>Active Record</em>.</p>
+            </div>
+
+            <article class="chunk" data-chunk="c2-1" data-mod="c2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE C2.1 · LOS 4 COMPONENTES DEL PATRÓN DAO</span><h2 class="chunk-title">Anatomía limpia de un DAO en Java 21 (sin fugas de SQL hacia el negocio)</h2></div>
+                <button class="done-btn" type="button">MARCAR HECHO</button>
+              </div>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4>1. Modelo / Entidad (<code>record</code> o POJO)</h4>
+                  <p>Transporta datos del dominio sin una sola línea de SQL (p. ej. <code>public record Perfil(long id, int idUsuario, String nombre, int edadMaxima, boolean infantil) {}</code>).</p>
+                </div>
+                <div class="card-sm">
+                  <h4>2. Interfaz DAO (Contrato CRUD)</h4>
+                  <p>Define qué operaciones existen (<code>insertar</code>, <code>buscarPorId</code> → <code>Optional</code>, <code>listarPorUsuario</code>, <code>actualizar</code>, <code>eliminar</code>) ocultando si debajo hay MariaDB, H2 o memoria.</p>
+                </div>
+                <div class="card-sm">
+                  <h4>3. Implementación JDBC (<code>PerfilDaoJdbc</code>)</h4>
+                  <p>Traduce las operaciones a <code>PreparedStatement</code> y centraliza el mapeo de <code>ResultSet</code> en un método privado <code>leer(ResultSet rs)</code>.</p>
+                </div>
+                <div class="card-sm">
+                  <h4>4. Capa de Servicio / Orquestador</h4>
+                  <p>Abre la <code>Connection</code> (o la toma de HikariCP), inicia <code>setAutoCommit(false)</code>, pasa la misma <code>Connection</code> a los DAOs implicados y hace <code>commit()</code> o <code>rollback()</code>.</p>
+                </div>
+              </div>
+            </article>
+
+            <article class="chunk" data-chunk="c2-2" data-mod="c2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE C2.2 · TRANSACCIONES MULTI-DAO Y TESTABILIDAD</span><h2 class="chunk-title">Por qué inyectar <code>Connection</code> en el constructor y cómo testear con H2</h2></div>
+                <button class="done-btn" type="button">MARCAR HECHO</button>
+              </div>
+              <div class="code-win">
+                <div class="code-bar"><span>Transacción atómica coordinando 2 DAOs con la misma Connection</span><button class="copy-btn" type="button">COPIAR</button></div>
+                <pre>try (Connection con = dataSource.getConnection()) {
+    boolean autoPrevio = con.getAutoCommit();
+    try {
+        con.setAutoCommit(false);
+        PerfilDao perfilDao = new PerfilDaoJdbc(con);
+        VisualizacionDao visDao = new VisualizacionDaoJdbc(con);
+
+        long idPerfil = perfilDao.insertar(nuevoPerfil);      // Misma tx
+        visDao.migrarHistorialInicial(idUsuario, idPerfil);   // Misma tx
+        con.commit();                                         // Todo o nada
+    } catch (SQLException e) {
+        con.rollback();
+        throw e;
+    } finally {
+        con.setAutoCommit(autoPrevio);
+    }
+}</pre>
+              </div>
+              <p><strong>Ventaja clave en pruebas (Testabilidad):</strong> Si tu servicio depende de la interfaz <code>PerfilDao</code> (o de una <code>Connection</code> inyectada), en los tests unitarios puedes sustituir MariaDB por un <em>mock</em> en memoria o por <strong>H2</strong> (<code>jdbc:h2:mem:test;DB_CLOSE_DELAY=-1</code>) ejecutando toda la suite en milisegundos sin tocar Docker.</p>
+            </article>
+
+            <article class="chunk" data-chunk="c2-3" data-mod="c2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE C2.3 · COMPARATIVA DE PATRONES DE PERSISTENCIA</span><h2 class="chunk-title">DAO frente a Repository (DDD / Fowler) y Active Record</h2></div>
+                <button class="done-btn" type="button">MARCAR HECHO</button>
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Criterio</th><th>DAO (Core J2EE)</th><th>Repository (PoEAA / DDD)</th><th>Active Record (PoEAA)</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>Enfoque</strong></td><td>Orientado a <strong>tabla / almacenamiento</strong> (CRUD por tabla).</td><td>Orientado a <strong>agregados de dominio</strong> (simula colección en memoria).</td><td>La propia <strong>entidad</strong> envuelve una fila y se guarda (<code>perfil.save()</code>).</td></tr>
+                    <tr><td><strong>Acoplamiento</strong></td><td>Bajo: el SQL queda confinado en la impl. DAO.</td><td>Mínimo (<em>Persistence Ignorance</em>); puede usar varios DAOs debajo.</td><td>Alto: mezcla datos, reglas de negocio y SQL en la misma clase.</td></tr>
+                    <tr><td><strong>Cuándo elegirlo</strong></td><td>Proyectos JDBC / SQL explícito como CineVerso (RA-2).</td><td>Dominios complejos / Spring Data JPA (RA-3 y RA-4).</td><td>Prototipos CRUD rápidos (Rails, Django, Laravel Eloquent).</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="sr-ref">Fuentes verificadas: <a href="https://www.corej2eepatterns.com/DataAccessObject.htm" target="_blank" rel="noopener">Core J2EE Patterns DAO</a> · <a href="https://martinfowler.com/eaaCatalog/repository.html" target="_blank" rel="noopener">Martin Fowler Repository</a> · <a href="https://martinfowler.com/eaaCatalog/activeRecord.html" target="_blank" rel="noopener">Martin Fowler Active Record</a> · <a href="https://devcookies.medium.com/dao-design-pattern-the-complete-guide-f8246f227091" target="_blank" rel="noopener">Dev Cookies DAO Guide</a>.</p>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-go="c1" type="button">← C1 Docker MariaDB</button>
+              <button class="btn primary" data-go="c3" type="button">Siguiente: C3 HikariCP y POM RA-2 →</button>
+            </div>
+          </section>
+
+          <!-- ==================== C3: HIKARICP & POM RA-2 ==================== -->
+          <section class="view" id="view-c3">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">COMPLEMENTO 09 · POOLING</span><span class="chip">HIKARICP 7.1.0 · SLF4J 2.0.20 · MAVEN POM</span></div>
+              <h1>3. HikariCP 7.1.0 (DataSource), Detección de Fugas y POM Maestro RA-2</h1>
+              <p>Por qué <code>E11Pool</code> reduce 20 conexiones de 216 ms a 32 ms, cómo migrar la clase <code>Conexion</code> de CineVerso a <code>HikariDataSource</code> y las dependencias Maven verificadas para RA-2.</p>
+            </div>
+
+            <article class="chunk" data-chunk="c3-1" data-mod="c3">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE C3.1 · HIKARIDATASOURCE Y LEAKDETECTIONTHRESHOLD</span><h2 class="chunk-title">Un único pool por aplicación y semántica de <code>con.close()</code></h2></div>
+                <button class="done-btn" type="button">MARCAR HECHO</button>
+              </div>
+              <div class="code-win">
+                <div class="code-bar"><span>ConexionPool.java — Ampliación oficial de la Práctica UT2 con HikariCP 7.1.0</span><button class="copy-btn" type="button">COPIAR</button></div>
+                <pre>public class ConexionPool implements AutoCloseable {
+    private final HikariDataSource ds;
+
+    public ConexionPool(String url, String user, String pass) {
+        HikariConfig cfg = new HikariConfig();
+        cfg.setJdbcUrl(url);
+        cfg.setUsername(user);
+        cfg.setPassword(pass);
+        cfg.setMaximumPoolSize(5);             // Pool acotado (defecto: 10)
+        cfg.setConnectionTimeout(5_000);       // Espera máx. si el pool está lleno (ms)
+        cfg.setLeakDetectionThreshold(3_000);  // Mínimo válido: 2000 ms (avisa fugas)
+        this.ds = new HikariDataSource(cfg);
+    }
+
+    public Connection abrir() throws SQLException { return ds.getConnection(); }
+    @Override public void close() { ds.close(); } // Cerrar UNA sola vez al apagar la app
+}</pre>
+              </div>
+              <div class="lab">
+                <div class="lab-head"><span class="lab-title">VIZ #C2 · SIMULADOR DRIVERMANAGER VS HIKARICP POOL + DETECTOR DE FUGAS</span></div>
+                <div class="pool-slots" id="vizc2-slots"></div>
+                <div class="lab-btns" id="vizc2-btns">
+                  <button class="btn primary" data-p="dm" type="button">20 llamadas DriverManager (~216 ms)</button>
+                  <button class="btn" data-p="hikari" type="button">20 llamadas HikariCP (~32 ms)</button>
+                  <button class="btn" data-p="leak" type="button">Simular fuga (sin close())</button>
+                </div>
+                <div class="lab-out" id="vizc2-out"></div>
+              </div>
+            </article>
+
+            <article class="chunk" data-chunk="c3-2" data-mod="c3">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE C3.2 · DEPENDENCIAS MAVEN VERIFICADAS PARA RA-2</span><h2 class="chunk-title"><code>pom.xml</code> maestro de CineVerso (Java 21 · Connector/J 4.0 · H2 · HikariCP · SLF4J)</h2></div>
+                <button class="done-btn" type="button">MARCAR HECHO</button>
+              </div>
+              <div class="code-win">
+                <div class="code-bar"><span>pom.xml — Bloque &lt;dependencies&gt; verificado para AD RA-2</span><button class="copy-btn" type="button">COPIAR</button></div>
+                <pre>&lt;properties&gt;
+    &lt;maven.compiler.release&gt;21&lt;/maven.compiler.release&gt;
+    &lt;project.build.sourceEncoding&gt;UTF-8&lt;/project.build.sourceEncoding&gt;
+&lt;/properties&gt;
+
+&lt;dependencies&gt;
+    &lt;!-- MariaDB Connector/J 4.0.0 (Java 17+; recuerda ?sslMode=disable en Docker 10.11) --&gt;
+    &lt;!-- Si necesitas Java 8+ o sslMode=disable por defecto, usa 3.5.11 --&gt;
+    &lt;dependency&gt;
+        &lt;groupId&gt;org.mariadb.jdbc&lt;/groupId&gt;
+        &lt;artifactId&gt;mariadb-java-client&lt;/artifactId&gt;
+        &lt;version&gt;4.0.0&lt;/version&gt;
+    &lt;/dependency&gt;
+
+    &lt;!-- H2 Database embebida (CopiaOffline .mv.db y tests en memoria) --&gt;
+    &lt;dependency&gt;
+        &lt;groupId&gt;com.h2database&lt;/groupId&gt;
+        &lt;artifactId&gt;h2&lt;/artifactId&gt;
+        &lt;version&gt;2.6.260&lt;/version&gt;
+    &lt;/dependency&gt;
+
+    &lt;!-- HikariCP 7.1.0 (Pool de conexiones DataSource, Java 11+) --&gt;
+    &lt;dependency&gt;
+        &lt;groupId&gt;com.zaxxer&lt;/groupId&gt;
+        &lt;artifactId&gt;HikariCP&lt;/artifactId&gt;
+        &lt;version&gt;7.1.0&lt;/version&gt;
+    &lt;/dependency&gt;
+
+    &lt;!-- SLF4J Simple 2.0.20 (logs limpios de HikariCP sin avisos NOP) --&gt;
+    &lt;dependency&gt;
+        &lt;groupId&gt;org.slf4j&lt;/groupId&gt;
+        &lt;artifactId&gt;slf4j-simple&lt;/artifactId&gt;
+        &lt;version&gt;2.0.20&lt;/version&gt;
+    &lt;/dependency&gt;
+&lt;/dependencies&gt;</pre>
+              </div>
+              <p class="sr-ref">Fuentes verificadas: <a href="https://github.com/brettwooldridge/HikariCP" target="_blank" rel="noopener">HikariCP GitHub</a> · <a href="https://www.slf4j.org/news.html" target="_blank" rel="noopener">SLF4J News</a> · <a href="https://github.com/h2database/h2database/releases" target="_blank" rel="noopener">H2 Releases</a>.</p>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-go="c2" type="button">← C2 Patrón DAO</button>
+              <button class="btn primary" data-go="c4" type="button">Siguiente: C4 Tipos Java en JDBC →</button>
+            </div>
+          </section>
+
+          <!-- ==================== C4: CLASES JAVA CLAVE EN JDBC ==================== -->
+          <section class="view" id="view-c4">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">COMPLEMENTO 10 · JAVA SE 21</span><span class="chip">PROPERTIES · BIGDECIMAL · OPTIONAL · JAVA.TIME</span></div>
+              <h1>4. Clases Java Clave en JDBC (y las Trampas que Caen en Examen)</h1>
+              <p>Cuatro clases del JDK que aparecen en casi todos los ejercicios de CineVerso y cuya mecánica interna explica varios fallos típicos de los Tests A y B.</p>
+            </div>
+
+            <article class="chunk" data-chunk="c4-1" data-mod="c4">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE C4.1 · PROPERTIES Y BIGDECIMAL</span><h2 class="chunk-title"><code>java.util.Properties</code> (espacios finales) y <code>java.math.BigDecimal</code> (dinero exacto)</h2></div>
+                <button class="done-btn" type="button">MARCAR HECHO</button>
+              </div>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4><code>java.util.Properties</code></h4>
+                  <ul>
+                    <li>Externaliza <code>url</code>, <code>usuario</code> y <code>clave</code> fuera del código compilado (nunca hardcodear credenciales).</li>
+                    <li><strong>Trampa oficial (Javadoc):</strong> <code>load()</code> recorta espacios antes de la clave y alrededor del <code>=</code>, pero <strong>conserva los espacios al final de la línea</strong> (<code>clave=Alumno.2026 </code> → Error <code>1045</code>).</li>
+                    <li>Si la clave se escribe mal en el fichero (<code>user=</code> en vez de <code>usuario=</code>), <code>getProperty("usuario")</code> devuelve <code>null</code>.</li>
+                  </ul>
+                </div>
+                <div class="card-sm">
+                  <h4><code>java.math.BigDecimal</code></h4>
+                  <ul>
+                    <li><code>0.1 + 0.2</code> en <code>double</code> (IEEE 754) vale <code>0.30000000000000004</code>. Jamás uses <code>float</code>/<code>double</code> para <code>DECIMAL(6,2)</code>.</li>
+                    <li>Construye siempre desde <code>String</code> (<code>new BigDecimal("12.99")</code>) o <code>BigDecimal.valueOf(12.99)</code>; <strong>nunca</strong> <code>new BigDecimal(0.1)</code>.</li>
+                    <li>Compara valores numéricos con <code>a.compareTo(b) == 0</code> (porque <code>equals()</code> distingue escala: <code>9.5</code> ≠ <code>9.50</code>).</li>
+                  </ul>
+                </div>
+              </div>
+            </article>
+
+            <article class="chunk" data-chunk="c4-2" data-mod="c4">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE C4.2 · OPTIONAL Y JAVA.TIME (JDBC 4.2+)</span><h2 class="chunk-title"><code>Optional&lt;T&gt;</code> en DAOs y <code>LocalDate</code>/<code>LocalDateTime</code> vs <code>java.sql.Date</code></h2></div>
+                <button class="done-btn" type="button">MARCAR HECHO</button>
+              </div>
+              <div class="code-win">
+                <div class="code-bar"><span>Uso idiomático de Optional&lt;T&gt; y java.time con JDBC 4.2+ (Java 21)</span><button class="copy-btn" type="button">COPIAR</button></div>
+                <pre>// 1) Optional&lt;T&gt; en llamadas DAO (adiós NullPointerException silencioso)
+Lista lista = listaDao.buscarPorId(99)
+    .orElseThrow(() -&gt; new NoSuchElementException("Lista 99 no encontrada"));
+
+// 2) java.time directo en PreparedStatement y ResultSet (inmutable y thread-safe)
+ps.setObject(1, LocalDate.of(2026, 10, 15));          // SQL DATE
+ps.setObject(2, LocalDateTime.now());                 // SQL DATETIME / TIMESTAMP
+
+LocalDate alta = rs.getObject("fecha_alta", LocalDate.class);
+LocalDateTime visto = rs.getObject("fecha_hora", LocalDateTime.class);</pre>
+              </div>
+              <p class="sr-ref">Fuentes verificadas: <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Properties.html" target="_blank" rel="noopener">JDK 21 Properties</a> · <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/math/BigDecimal.html" target="_blank" rel="noopener">BigDecimal</a> · <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Optional.html" target="_blank" rel="noopener">Optional</a> · <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/LocalDate.html" target="_blank" rel="noopener">LocalDate</a>.</p>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-go="c3" type="button">← C3 HikariCP y POM</button>
+              <button class="btn primary" data-go="c5" type="button">Siguiente: C5 Glosario + Test 10 Q →</button>
+            </div>
+          </section>
+
+          <!-- ==================== C5: GLOSARIO + TEST ==================== -->
+          <section class="view" id="view-c5">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">COMPLEMENTO 11 · REFERENCIA</span><span class="chip">GLOSARIO DE CLASES RA-2 · TEST 10 Q</span></div>
+              <h1>5. Glosario de Clases JDBC/DAO y Test de Complemento (10 Q)</h1>
+              <p>Guía de consulta rápida con los paquetes y clases que aparecen en todos los ficheros Java del RA-2 + autoevaluación de 10 preguntas.</p>
+            </div>
+
+            <article class="chunk" data-chunk="c5-1" data-mod="c5">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE C5.1 · MAPA DE BOLSILLO DE CLASES Y PAQUETES</span><h2 class="chunk-title">Dónde vive cada clase que importas en RA-2</h2></div>
+                <button class="done-btn" type="button">MARCAR HECHO</button>
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Paquete</th><th>Clases / Interfaces clave</th><th>Para qué se usa en RA-2</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>java.sql</code></td><td><code>DriverManager</code>, <code>Connection</code>, <code>Statement</code>, <code>PreparedStatement</code>, <code>CallableStatement</code>, <code>ResultSet</code>, <code>ResultSetMetaData</code>, <code>DatabaseMetaData</code>, <code>Savepoint</code>, <code>Types</code>, <code>SQLException</code></td><td>API núcleo JDBC 4.3 (conexión, SQL parametrizado, rutinas, cursores, metadatos, transacciones y excepciones).</td></tr>
+                    <tr><td><code>javax.sql</code></td><td><code>DataSource</code></td><td>Interfaz estándar de fábrica de conexiones compatible con pools (HikariCP).</td></tr>
+                    <tr><td><code>com.zaxxer.hikari</code></td><td><code>HikariConfig</code>, <code>HikariDataSource</code></td><td>Configuración y pool de conexiones de alto rendimiento con <code>leakDetectionThreshold</code>.</td></tr>
+                    <tr><td><code>java.util</code></td><td><code>Properties</code>, <code>Optional</code>, <code>List</code>, <code>NoSuchElementException</code></td><td>Carga de <code>db.properties</code> y retornos seguros sin <code>null</code> en métodos DAO.</td></tr>
+                    <tr><td><code>java.math</code></td><td><code>BigDecimal</code></td><td>Importes monetarios exactos (<code>DECIMAL</code> en tabla <code>plan</code> y <code>cobro</code>).</td></tr>
+                    <tr><td><code>java.time</code></td><td><code>LocalDate</code>, <code>LocalDateTime</code></td><td>Fechas y timestamps inmutables compatibles con JDBC 4.2+.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="chunk" data-chunk="c5-2" data-mod="c5">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE C5.2 · TEST DE COMPLEMENTO RA-2 (10 PREGUNTAS)</span><h2 class="chunk-title">Comprueba si tienes cero lagunas en Docker, DAO, HikariCP y Tipos Java</h2></div>
+                <button class="done-btn" type="button">MARCAR HECHO</button>
+              </div>
+              <div class="quiz-box" id="quiz-comp"></div>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-go="c4" type="button">← C4 Tipos Java</button>
+              <a class="btn primary" href="./ra2-ejercicios.html">Ir al Dojo de 20 Ejercicios RA-2 →</a>
+            </div>
+          </section>
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const STORE = 'dam2_ad_ra2_comp_v1';
+      const MOD_TOTALS = { c1: 3, c2: 3, c3: 2, c4: 2, c5: 2 };
+      const TOTAL = 12;
+      let done = {};
+      try { done = JSON.parse(localStorage.getItem(STORE) || '{}'); } catch { done = {}; }
+
+      const views = Array.from(document.querySelectorAll('.view'));
+      const navItems = Array.from(document.querySelectorAll('.nav-item[data-view]'));
+      const rail = document.getElementById('rail');
+
+      function goView(id, pushUrl = true) {
+        if (!document.getElementById('view-' + id)) id = 'home';
+        views.forEach(v => v.classList.toggle('active', v.id === 'view-' + id));
+        navItems.forEach(n => n.classList.toggle('active', n.dataset.view === id));
+        rail.classList.remove('open');
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        if (pushUrl) {
+          const u = new URL(location.href);
+          if (id === 'home') u.searchParams.delete('view'); else u.searchParams.set('view', id);
+          history.replaceState(null, '', u);
+        }
+      }
+      navItems.forEach(n => n.addEventListener('click', () => goView(n.dataset.view)));
+      document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => goView(b.dataset.go)));
+      document.getElementById('mob-menu').addEventListener('click', () => rail.classList.toggle('open'));
+      goView(new URLSearchParams(location.search).get('view') || 'home', false);
+
+      function syncProgress() {
+        let total = 0;
+        const perMod = { c1: 0, c2: 0, c3: 0, c4: 0, c5: 0 };
+        document.querySelectorAll('.chunk[data-chunk]').forEach(ch => {
+          const id = ch.dataset.chunk, mod = ch.dataset.mod, isDone = !!done[id];
+          const btn = ch.querySelector('.done-btn');
+          if (btn) { btn.classList.toggle('is-done', isDone); btn.textContent = isDone ? '✓ DOMINADO' : 'MARCAR HECHO'; }
+          if (isDone) { total++; if (perMod[mod] !== undefined) perMod[mod]++; }
+        });
+        Object.keys(MOD_TOTALS).forEach(m => {
+          const el = document.getElementById('st-' + m);
+          if (el) el.textContent = `${perMod[m]}/${MOD_TOTALS[m]}`;
+        });
+        const pct = Math.round((total / TOTAL) * 100);
+        document.getElementById('xp-val').textContent = `${total * 50} XP`;
+        document.getElementById('xp-fill').style.width = pct + '%';
+        document.getElementById('xp-sub').textContent = `${total} de ${TOTAL} bloques dominados (${pct}%)`;
+        try { localStorage.setItem(STORE, JSON.stringify(done)); } catch {}
+      }
+      document.querySelectorAll('.chunk[data-chunk] .done-btn').forEach(btn => {
+        btn.addEventListener('click', () => { const id = btn.closest('.chunk').dataset.chunk; done[id] = !done[id]; syncProgress(); });
+      });
+      syncProgress();
+
+      document.querySelectorAll('.copy-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const pre = btn.closest('.code-win').querySelector('pre');
+          navigator.clipboard?.writeText(pre.textContent).then(() => {
+            btn.textContent = 'COPIADO ✓';
+            setTimeout(() => btn.textContent = 'COPIAR', 1200);
+          });
+        });
+      });
+
+      document.getElementById('focus-btn').addEventListener('click', () => document.body.classList.toggle('focus-mode'));
+
+      const searchIdx = Array.from(document.querySelectorAll('.chunk[data-chunk]')).map(ch => ({
+        mod: ch.dataset.mod, el: ch, title: ch.querySelector('.chunk-title')?.textContent || '', text: ch.textContent.toLowerCase()
+      }));
+      const sIn = document.getElementById('search-in'), sRes = document.getElementById('search-res');
+      sIn.addEventListener('input', () => {
+        const q = sIn.value.trim().toLowerCase();
+        if (q.length < 2) { sRes.classList.remove('open'); return; }
+        const hits = searchIdx.filter(it => it.text.includes(q)).slice(0, 8);
+        sRes.innerHTML = hits.length
+          ? hits.map((h, i) => `<button class="search-hit" data-i="${i}" type="button"><span>${h.title}</span><strong>${h.mod.toUpperCase()}</strong></button>`).join('')
+          : '<div class="search-hit"><span>Sin resultados en Complemento RA-2</span></div>';
+        sRes.classList.add('open');
+        sRes.querySelectorAll('.search-hit[data-i]').forEach(btn => btn.addEventListener('click', () => {
+          const hit = hits[Number(btn.dataset.i)];
+          goView(hit.mod); sRes.classList.remove('open'); hit.el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }));
+      });
+      document.addEventListener('click', e => { if (!e.target.closest('.search-box')) sRes.classList.remove('open'); });
+
+      // VIZ #C1: DOCKER MARIADB
+      (() => {
+        const btns = Array.from(document.querySelectorAll('#vizc1-btns .btn'));
+        const out = document.getElementById('vizc1-out');
+        const map = {
+          ps: `<span class="hi">$ docker ps --filter name=mariadb-dam</span>\nCONTAINER ID   IMAGE          STATUS         PORTS                    NAMES\n9a4f2c...      mariadb:10.11  Up 2 hours     0.0.0.0:3306-&gt;3306/tcp   mariadb-dam\n<span class="sky">Ver logs de arranque:</span> docker logs --tail 30 mariadb-dam\n<span class="sky">Uso de CPU/RAM:</span>       docker stats --no-stream mariadb-dam`,
+          port: `<span class="err">✗ Error: Bind for 0.0.0.0:3306 failed: port is already allocated</span>\nCausa: XAMPP, MySQL local u otro contenedor ya ocupa el puerto 3306 en Windows.\n<span class="ok">Solución A:</span> detener el servicio MySQL/XAMPP local.\n<span class="ok">Solución B:</span> publicar en otro puerto host (-p 3307:3306) y actualizar la URL JDBC a :3307.`,
+          perm: `<span class="hi">-- Ejecutar dentro de mariadb -uroot -pRoot.2026:</span>\nCREATE USER IF NOT EXISTS 'alumno'@'%' IDENTIFIED BY 'Alumno.2026';\nGRANT ALL PRIVILEGES ON cineverso.* TO 'alumno'@'%';\nFLUSH PRIVILEGES;\n<span class="ok">Nota:</span> '%' permite conexiones TCP/IP desde Eclipse y HeidiSQL en el host (red bridge).`,
+          heidi: `<span class="ok">Configuración HeidiSQL Portable contra Docker:</span>\nTipo de red:      MariaDB or MySQL (TCP/IP)\nLibrería:         libmariadb.dll\nHost / IP:        127.0.0.1   (preferible a localhost para forzar TCP)\nUsuario / Clave:  alumno / Alumno.2026 · Puerto: 3306 · BD: cineverso`,
+          f19: `<span class="hi">Checklist de validación F1–F9 (Manual Docker MariaDB):</span>\nF1 Contenedor Up · F2 Logs "ready for connections" · F3 Login root · F4 utf8mb4_spanish_ci\nF5 BD cineverso + 6 tablas base · F6 Login 'alumno'@'%' · F7 Persistencia tras docker restart\nF8 HeidiSQL conecta a 127.0.0.1:3306 · F9 E01Conexion Java OK con ?sslMode=disable.`
+        };
+        function render(k) { btns.forEach(b => b.classList.toggle('primary', b.dataset.d === k)); out.innerHTML = map[k]; }
+        btns.forEach(b => b.addEventListener('click', () => render(b.dataset.d)));
+        render('ps');
+      })();
+
+      // VIZ #C2: DRIVERMANAGER VS HIKARICP
+      (() => {
+        const slots = document.getElementById('vizc2-slots');
+        const out = document.getElementById('vizc2-out');
+        const btns = Array.from(document.querySelectorAll('#vizc2-btns .btn'));
+        const modes = {
+          dm: {
+            cells: ['TCP #1 NUEVA', 'TCP #2 NUEVA', 'TCP #3 NUEVA', 'TCP #4 NUEVA', 'TCP #5 NUEVA'],
+            cls: ['busy', 'busy', 'busy', 'busy', 'busy'],
+            txt: `<span class="err">DriverManager.getConnection() × 20 llamadas (E11Pool): ~216 ms</span>\nCada llamada abre un socket TCP nuevo, negocia autenticación con MariaDB y lo destruye en close().`
+          },
+          hikari: {
+            cells: ['Conn #1 IDLE', 'Conn #2 BUSY', 'Conn #3 IDLE', 'Conn #4 IDLE', 'Conn #5 IDLE'],
+            cls: ['idle', 'busy', 'idle', 'idle', 'idle'],
+            txt: `<span class="ok">HikariDataSource.getConnection() × 20 llamadas (E11Pool): ~32 ms (6–7× más rápido)</span>\nLas 5 conexiones físicas ya están abiertas en memoria. con.close() la devuelve al pool al instante.`
+          },
+          leak: {
+            cells: ['Conn #1 LEAK', 'Conn #2 LEAK', 'Conn #3 LEAK', 'Conn #4 LEAK', 'Conn #5 LEAK'],
+            cls: ['leak', 'leak', 'leak', 'leak', 'leak'],
+            txt: `<span class="err">⚠ WARN com.zaxxer.hikari.pool.ProxyLeakTask — Apparent connection leak detected!</span>\nTras 3000 ms (leakDetectionThreshold), HikariCP imprime el stack trace exacto de contarFilas().\nCuando las 5 conexiones se filtran, la 6.ª petición falla por connectionTimeout (SQLTransientConnectionException).`
+          }
+        };
+        function render(k) {
+          const m = modes[k];
+          btns.forEach(b => b.classList.toggle('primary', b.dataset.p === k));
+          slots.innerHTML = m.cells.map((c, i) => `<div class="pool-slot ${m.cls[i]}">${c}</div>`).join('');
+          out.innerHTML = m.txt;
+        }
+        btns.forEach(b => b.addEventListener('click', () => render(b.dataset.p)));
+        render('dm');
+      })();
+
+      // QUIZ COMPLEMENTO 10 Q
+      const qs = [
+        { q: '¿Por qué en Docker MariaDB debemos crear el usuario como <code>\'alumno\'@\'%\'</code> en lugar de <code>\'alumno\'@\'localhost\'</code>?', opts: ['Porque localhost desactiva el motor InnoDB siempre', 'Porque desde el host el tráfico entra por TCP bridge', 'Porque Docker prohíbe usar contraseñas en localhost', 'Porque MariaDB 10.11 eliminó el usuario localhost'], ans: 1, exp: 'Desde Eclipse/HeidiSQL en el host las conexiones llegan por TCP desde la IP bridge de Docker, no por el socket Unix interno.' },
+        { q: '¿Qué ventaja ofrece <code>mariadb-dump --databases cineverso</code> frente a <code>--all-databases</code> al respaldar tu BD de práctica?', opts: ['Comprime los datos en formato binario .mv.db', 'Incluye automáticamente los drivers Java de Maven', 'Evita sobrescribir el esquema de sistema mysql', 'Permite restaurar sin contraseña de administrador'], ans: 2, exp: '--all-databases exporta el esquema de sistema mysql (usuarios/permisos); --databases respalda limpiamente solo tu BD.' },
+        { q: 'En Windows PowerShell 5.1, ¿cómo debes importar un archivo <code>cineverso.sql</code> en el contenedor <code>mariadb-dam</code>?', opts: ['Copiándolo con docker cp y ejecutando SOURCE /tmp/...', 'Usando redirección directa < cineverso.sql en ps1', 'Arrastrando el fichero .sql sobre el icono de Docker', 'Abriéndolo con Class.forName desde Java en Eclipse'], ans: 0, exp: 'PowerShell 5.1 no soporta el operador < para redirección de entrada; docker cp + SOURCE funciona de forma limpia y fiable.' },
+        { q: '¿Qué diferencia principal separa el patrón <strong>DAO</strong> del patrón <strong>Active Record</strong>?', opts: ['DAO mezcla SQL dentro de la entidad y Active Record no', 'Active Record solo existe en Java y DAO solo en PHP', 'DAO separa la persistencia en otra clase; Active Record la junta', 'Ambos prohíben utilizar PreparedStatement con parámetros'], ans: 2, exp: 'DAO separa el modelo de datos de la clase encargada del SQL; Active Record une entidad, lógica y persistencia (entidad.save()).' },
+        { q: 'Si necesitas que una operación en CineVerso inserte en <code>perfil</code> y <code>perfil_visualizacion</code> usando dos DAOs en una única transacción, ¿cómo se diseña?', opts: ['Cada DAO abre y cierra su propia Connection interna', 'Ambos DAOs reciben la misma Connection en el constructor', 'Se activa autoCommit=true en ambos constructores', 'Se guarda primero en H2 y luego se copia a MariaDB'], ans: 1, exp: 'La transacción pertenece a Connection; inyectar la misma instancia en ambos DAOs permite un único commit()/rollback() atómico.' },
+        { q: 'En HikariCP, ¿qué hace realmente <code>con.close()</code> al salir de un bloque <code>try-with-resources</code>?', opts: ['Destruye el socket TCP y apaga el pool completo', 'Cierra el contenedor Docker de MariaDB en segundos', 'Devuelve la conexión prestada al pool para reutilizarla', 'Desactiva automáticamente las claves foráneas InnoDB'], ans: 2, exp: 'HikariCP envuelve la conexión física en un proxy: close() la devuelve al pool en lugar de cerrar el socket TCP.' },
+        { q: '¿Cuál es el valor mínimo aceptado (en ms) para activar <code>leakDetectionThreshold</code> en HikariCP?', opts: ['2000 milisegundos (2 segundos); 0 lo desactiva', '100 milisegundos (0,1 segundos); -1 lo desactiva', '60000 milisegundos (1 minuto); 1000 lo desactiva', '500 milisegundos siempre obligatorios por defecto'], ans: 0, exp: 'Según la documentación oficial de HikariCP, el defecto es 0 (desactivado) y el valor mínimo permitido al activarlo es 2000 ms.' },
+        { q: 'Tienes <code>clave=Alumno.2026 </code> (con un espacio al final) en <code>db.properties</code>. ¿Qué hace <code>Properties.load()</code>?', opts: ['Elimina el espacio final y conecta sin ningún fallo', 'Lanza IOException al detectar caracteres en blanco', 'Conserva el espacio final y provoca Error 1045', 'Sustituye el espacio por un guion bajo automático'], ans: 2, exp: 'Properties.load() no recorta trailing whitespace en los valores, enviando una contraseña distinta a MariaDB (Error 1045).' },
+        { q: '¿Cuál es la forma segura de instanciar un importe exacto de <code>9,50 €</code> con <code>BigDecimal</code> en Java?', opts: ['new BigDecimal(9.50d) usando literal primitivo double', 'new BigDecimal("9.50") desde String (o valueOf)', '(BigDecimal) 9.50f haciendo cast desde float', 'Double.valueOf("9.50") sumando centimos enteros'], ans: 1, exp: 'new BigDecimal(double) arrastra imprecisión binaria IEEE 754; siempre usa new BigDecimal("9.50") o BigDecimal.valueOf(9.50).' },
+        { q: '¿Cómo se lee una columna SQL <code>DATE</code> en Java 21 (JDBC 4.2+) evitando la clase mutable legada <code>java.sql.Date</code>?', opts: ['rs.getDate("fecha") convertido a String manual', 'rs.getInt("fecha") dividido entre 86400 segundos', 'rs.getObject("fecha", LocalDate.class) inmutable', 'new java.util.Date(rs.getString("fecha")) directo'], ans: 2, exp: 'JDBC 4.2+ soporta nativamente java.time mediante rs.getObject(col, LocalDate.class) y ps.setObject().' }
+      ];
+      const qEl = document.getElementById('quiz-comp');
+      qEl.innerHTML = qs.map((q, qi) => `
+        <div class="q-card" data-qi="${qi}">
+          <p class="q-stem">${qi + 1}. ${q.q}</p>
+          <div class="q-opts">${q.opts.map((o, oi) => `<button class="q-opt" type="button" data-oi="${oi}">${o}</button>`).join('')}</div>
+          <div class="q-fb"></div>
+        </div>`).join('');
+      qEl.querySelectorAll('.q-card').forEach(card => {
+        const qi = Number(card.dataset.qi), q = qs[qi];
+        const btns = Array.from(card.querySelectorAll('.q-opt'));
+        const fb = card.querySelector('.q-fb');
+        btns.forEach(btn => btn.addEventListener('click', () => {
+          if (card.dataset.done) return;
+          card.dataset.done = '1';
+          const oi = Number(btn.dataset.oi), ok = oi === q.ans;
+          btns.forEach((b, idx) => { b.disabled = true; if (idx === q.ans) b.classList.add('ok'); else if (idx === oi) b.classList.add('bad'); });
+          fb.textContent = (ok ? '✓ CORRECTO: ' : '✗ FALLO: ') + q.exp;
+          fb.classList.add('show');
+        }));
+      });
+    })();
+  </script>
+</body>
+</html>

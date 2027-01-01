@@ -1,0 +1,1529 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AD · RA-2 — Manejo de Conectores: JDBC 4.3, MariaDB 10.11, H2, Transacciones, Rutinas y Patrón DAO</title>
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg?v=2" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../dam2-neobrutal.css" />
+  <script src="../dam2-neobrutal.js" data-back="../../asignatura.html?id=ad" data-back-label="← VOLVER A AD (RA-2)" data-tag="AD · RA-2 · JDBC · MARIADB · H2 · DAO"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html { font-size: 16px; scroll-behavior: smooth; }
+    body { margin: 0; line-height: 1.6; min-height: 100vh; }
+    button, input, select { font-family: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 3px solid var(--nb-accent-2); outline-offset: 2px; }
+
+    .app-frame { display: grid; grid-template-columns: 276px minmax(0, 1fr); min-height: calc(100vh - 46px); }
+    body.focus-mode .app-frame { grid-template-columns: minmax(0, 1fr); }
+    body.focus-mode .rail { display: none; }
+    body.focus-mode .stage-inner { max-width: 900px; }
+
+    .rail {
+      position: sticky; top: 46px; height: calc(100vh - 46px); overflow-y: auto;
+      padding: 1.1rem 0.95rem 1.5rem; display: flex; flex-direction: column; gap: 1rem; z-index: 30;
+    }
+    .rail-brand { display: flex; align-items: center; gap: 0.65rem; padding: 0.3rem; }
+    .rail-logo {
+      width: 38px; height: 38px; display: grid; place-items: center;
+      background: var(--nb-accent); color: #111111; border: 2.5px solid var(--nb-border);
+      box-shadow: 3px 3px 0 var(--nb-accent-2); font-family: 'Archivo Black', sans-serif; font-size: 0.88rem;
+    }
+    .rail-title { font-family: 'Archivo Black', sans-serif; font-size: 0.92rem; line-height: 1.1; }
+    .rail-sub { font-family: 'Space Mono', monospace; font-size: 0.67rem; color: var(--text-muted); }
+
+    .xp-card {
+      background: var(--nb-surface-alt); border: 2.5px solid var(--nb-border); box-shadow: 4px 4px 0 var(--nb-border);
+      padding: 0.75rem; display: flex; flex-direction: column; gap: 0.45rem;
+    }
+    .xp-top { display: flex; justify-content: space-between; align-items: baseline; font-family: 'Space Mono', monospace; font-weight: 800; font-size: 0.78rem; }
+    .xp-bar { height: 12px; border: 2px solid var(--nb-border); background: var(--nb-bg); overflow: hidden; }
+    .xp-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--nb-accent-2), var(--nb-accent)); transition: width 260ms ease; }
+    .xp-sub { font-family: 'Space Mono', monospace; font-size: 0.66rem; color: var(--text-muted); }
+
+    .rail-label { font-family: 'Space Mono', monospace; font-size: 0.66rem; font-weight: 800; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.35rem; }
+    .nav-list { display: flex; flex-direction: column; gap: 0.34rem; }
+    .nav-item {
+      width: 100%; display: flex; align-items: center; gap: 0.55rem; padding: 0.48rem 0.6rem;
+      background: transparent; color: var(--text); text-align: left; font-size: 0.82rem; font-weight: 700;
+      text-decoration: none; transition: transform 90ms ease;
+    }
+    .nav-badge {
+      width: 24px; height: 24px; flex-shrink: 0; display: grid; place-items: center;
+      background: var(--nb-ink); color: var(--nb-accent); font-family: 'Space Mono', monospace; font-size: 0.7rem; font-weight: 800;
+    }
+    .nav-text { flex: 1; min-width: 0; line-height: 1.2; }
+    .nav-stat { font-family: 'Space Mono', monospace; font-size: 0.66rem; opacity: 0.8; }
+
+    .main-col { min-width: 0; display: flex; flex-direction: column; }
+    .topbar {
+      position: sticky; top: 46px; z-index: 25;
+      padding: 0.62rem 1.2rem; display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap;
+    }
+    .search-box { position: relative; flex: 1; min-width: 200px; max-width: 440px; }
+    .search-box input { width: 100%; padding: 0.46rem 0.75rem; font-size: 0.84rem; font-weight: 600; }
+    .search-results {
+      position: absolute; top: calc(100% + 6px); left: 0; right: 0; max-height: 300px; overflow-y: auto;
+      background: var(--nb-surface); border: 2.5px solid var(--nb-border); box-shadow: 6px 6px 0 var(--nb-border);
+      display: none; z-index: 60;
+    }
+    .search-results.open { display: block; }
+    .search-hit {
+      width: 100%; text-align: left; padding: 0.55rem 0.75rem; background: transparent; color: var(--text);
+      border: 0; border-bottom: 1.5px solid var(--nb-border); display: flex; justify-content: space-between; gap: 0.5rem; font-size: 0.8rem;
+    }
+    .search-hit:hover { background: var(--nb-accent); color: #111111; }
+
+    .tb-actions { display: flex; align-items: center; gap: 0.45rem; margin-left: auto; flex-wrap: wrap; }
+    .pill-btn {
+      padding: 0.36rem 0.68rem; font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 800;
+      text-transform: uppercase; background: var(--nb-surface); color: var(--nb-ink); text-decoration: none;
+    }
+    .pill-btn.running { background: var(--nb-accent-2) !important; color: #ffffff !important; }
+
+    .stage { padding: 1.5rem 1.35rem 4rem; min-width: 0; }
+    .stage-inner { max-width: 1020px; margin: 0 auto; min-width: 0; }
+    .view { display: none; animation: fadeIn 180ms ease; }
+    .view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .hero-panel { padding: 1.7rem 1.85rem; margin-bottom: 1.4rem; }
+    .hero-panel h1 { margin: 0.45rem 0 0.55rem; font-size: clamp(1.55rem, 3.1vw, 2.3rem); line-height: 1.05; }
+    .hero-panel p { margin: 0; font-size: 0.96rem; max-width: 72ch; }
+    .chips { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+    .chip { padding: 0.18rem 0.55rem; font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 800; }
+
+    .bento { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin-top: 1.2rem; }
+    .bento-card { padding: 1.15rem; display: flex; flex-direction: column; gap: 0.5rem; text-align: left; color: var(--text); text-decoration: none; }
+    .bento-card h3 { margin: 0; font-family: 'Archivo Black', sans-serif; font-size: 1.02rem; }
+    .bento-card p { margin: 0; font-size: 0.85rem; color: var(--text-soft); flex: 1; }
+    .bento-foot { display: flex; justify-content: space-between; align-items: center; font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 800; margin-top: 0.4rem; }
+
+    .chunk { padding: 1.35rem 1.45rem; margin-bottom: 1.2rem; min-width: 0; }
+    .chunk-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.8rem; flex-wrap: wrap; margin-bottom: 0.8rem; }
+    .chunk-kicker { font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 800; text-transform: uppercase; color: var(--text-muted); display: block; }
+    .chunk-title { margin: 0.15rem 0 0; font-size: 1.22rem; line-height: 1.15; }
+    .done-btn {
+      padding: 0.34rem 0.68rem; font-family: 'Space Mono', monospace; font-size: 0.7rem; font-weight: 800;
+      background: var(--nb-surface-alt); color: var(--nb-ink); border: 2px solid var(--nb-border); box-shadow: 2px 2px 0 var(--nb-border);
+    }
+    .done-btn.is-done { background: var(--nb-accent); color: #111111; }
+
+    .g2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.9rem; margin: 0.75rem 0; }
+    .g3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.8rem; margin: 0.75rem 0; }
+    .card-sm { padding: 0.95rem 1rem; min-width: 0; }
+    .card-sm h4 { margin: 0 0 0.35rem; font-family: 'Archivo Black', sans-serif; font-size: 0.94rem; }
+    .card-sm p, .card-sm li { margin: 0; font-size: 0.86rem; color: var(--text-soft); }
+    .card-sm ul { margin: 0.35rem 0 0; padding-left: 1.1rem; }
+
+    .alert { padding: 0.85rem 1rem; margin: 0.85rem 0; font-size: 0.88rem; }
+    .alert strong { font-weight: 800; }
+
+    .code-win { margin: 0.85rem 0; overflow: hidden; }
+    .code-bar {
+      padding: 0.45rem 0.85rem; display: flex; justify-content: space-between; align-items: center;
+      font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 700; color: #f4f4f0;
+    }
+    .copy-btn {
+      padding: 0.2rem 0.55rem; background: var(--nb-accent); color: #111111;
+      border: 2px solid #000000; font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 800;
+    }
+    .code-win pre {
+      margin: 0; padding: 0.95rem 1rem; overflow-x: auto; font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem; line-height: 1.55; color: #f4f4f0;
+    }
+
+    .tbl-wrap { overflow-x: auto; margin: 0.85rem 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { padding: 0.58rem 0.72rem; text-align: left; border: 2px solid var(--nb-border); vertical-align: top; }
+
+    .lab { padding: 1.05rem; margin: 0.9rem 0; }
+    .lab-head { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.7rem; }
+    .lab-title { font-family: 'Space Mono', monospace; font-size: 0.74rem; font-weight: 800; text-transform: uppercase; background: #111111; color: var(--nb-accent); padding: 0.2rem 0.55rem; }
+    .lab-btns { display: flex; gap: 0.45rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+    .btn { padding: 0.42rem 0.78rem; font-size: 0.76rem; background: var(--nb-surface); color: var(--nb-ink); text-decoration: none; }
+    .lab-out {
+      padding: 0.9rem 1rem; background: #111111; color: #f4f4f0; border: 2.5px solid var(--nb-border);
+      font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; line-height: 1.55; white-space: pre-wrap;
+    }
+    .lab-out .hi { color: #c6ff00; font-weight: 700; }
+    .lab-out .err { color: #ff6b4a; font-weight: 700; }
+    .lab-out .ok { color: #4ade80; font-weight: 700; }
+    .lab-out .sky { color: #38bdf8; font-weight: 700; }
+
+    /* Visualizadores AD RA-2 */
+    .rs-rows { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.45rem; margin-bottom: 0.75rem; }
+    @media (max-width: 680px) { .rs-rows { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .rs-row {
+      padding: 0.55rem 0.65rem; border: 2px solid #52525b; background: #18181f; color: #f4f4f5;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.73rem; text-align: left;
+    }
+    .rs-row strong { display: block; color: #c6ff00; margin-bottom: 0.15rem; }
+    .rs-row.cur { border-color: #c6ff00; background: rgba(198,255,0,0.18); }
+    .rs-row.isnull { border-color: #ff4d1c; }
+
+    .tx-track { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.45rem; margin-bottom: 0.75rem; }
+    @media (max-width: 680px) { .tx-track { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .tx-node {
+      padding: 0.55rem 0.6rem; border: 2px solid #52525b; background: #18181f; color: #d4d4d8;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.72rem;
+    }
+    .tx-node.saved { border-color: #4ade80; background: rgba(74,222,128,0.14); color: #f4f4f5; }
+    .tx-node.rolled { border-color: #ff4d1c; background: rgba(255,77,28,0.18); color: #fca5a5; }
+    .tx-node.locked { border-color: #38bdf8; background: rgba(56,189,248,0.16); color: #e0f2fe; }
+
+    .oral-list { display: flex; flex-direction: column; gap: 0.55rem; margin: 0.8rem 0; }
+    .oral-item { border: 2.5px solid var(--nb-border); background: var(--nb-surface); }
+    .oral-item summary {
+      padding: 0.68rem 0.9rem; font-weight: 800; font-size: 0.87rem; cursor: pointer;
+      list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;
+    }
+    .oral-item summary::-webkit-details-marker { display: none; }
+    .oral-item[open] summary { background: var(--nb-accent); color: #111111; border-bottom: 2px solid var(--nb-border); }
+    .oral-body { padding: 0.75rem 0.9rem; font-size: 0.84rem; color: var(--text-soft); background: var(--nb-surface-alt); }
+
+    .fc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.85rem; margin: 0.85rem 0; }
+    .fc { perspective: 900px; height: 176px; cursor: pointer; background: transparent; border: 0; padding: 0; text-align: left; }
+    .fc-inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 380ms cubic-bezier(.2,.8,.2,1); }
+    .fc.flipped .fc-inner { transform: rotateY(180deg); }
+    .fc-face {
+      position: absolute; inset: 0; backface-visibility: hidden; padding: 0.9rem;
+      display: flex; flex-direction: column; justify-content: space-between;
+      border: 2.5px solid var(--nb-border); box-shadow: 4px 4px 0 var(--nb-border);
+    }
+    .fc-front { background: var(--nb-surface); color: var(--nb-ink); }
+    .fc-back { background: #111111; color: #f4f4f0; transform: rotateY(180deg); }
+    .fc-tag { font-family: 'Space Mono', monospace; font-size: 0.64rem; font-weight: 800; text-transform: uppercase; opacity: 0.75; }
+    .fc-q { font-weight: 800; font-size: 0.86rem; line-height: 1.3; }
+    .fc-a { font-size: 0.8rem; line-height: 1.38; color: var(--nb-accent); font-weight: 700; }
+
+    .quiz-box { display: flex; flex-direction: column; gap: 0.85rem; margin-top: 0.7rem; }
+    .q-card { padding: 1rem; border: 2.5px solid var(--nb-border); background: var(--nb-surface); box-shadow: 4px 4px 0 var(--nb-border); }
+    .q-stem { font-weight: 800; font-size: 0.92rem; margin: 0 0 0.65rem; }
+    .q-opts { display: grid; gap: 0.45rem; }
+    .q-opt {
+      width: 100%; text-align: left; padding: 0.55rem 0.75rem; font-size: 0.84rem; font-weight: 600;
+      background: var(--nb-surface-alt); color: var(--nb-ink); border: 2px solid var(--nb-border);
+    }
+    .q-opt:hover:not(:disabled) { background: var(--nb-accent); color: #111111; }
+    .q-opt.ok { background: #c6ff00 !important; color: #111111 !important; font-weight: 800; }
+    .q-opt.bad { background: #ff4500 !important; color: #ffffff !important; }
+    .q-fb { margin-top: 0.55rem; font-size: 0.82rem; font-weight: 700; display: none; padding: 0.48rem 0.65rem; border-left: 4px solid var(--nb-border); background: var(--nb-surface-alt); }
+    .q-fb.show { display: block; }
+
+    .mod-footer { display: flex; justify-content: space-between; align-items: center; gap: 0.7rem; flex-wrap: wrap; margin-top: 1.4rem; padding-top: 1rem; border-top: 2.5px solid var(--nb-border); }
+    .mob-menu-btn { display: none; }
+    .sr-ref { font-size: 0.76rem; color: var(--text-muted); margin-top: 0.75rem; border-top: 1.5px dashed var(--nb-border); padding-top: 0.55rem; }
+    .sr-ref a { color: inherit; font-weight: 700; }
+
+    @media (max-width: 900px) {
+      .app-frame { grid-template-columns: minmax(0, 1fr); }
+      .rail { position: fixed; left: 0; top: 46px; bottom: 0; width: 280px; transform: translateX(-105%); transition: transform 180ms ease; z-index: 60; }
+      .rail.open { transform: translateX(0); }
+      .mob-menu-btn { display: inline-flex; }
+      .stage { padding: 1rem 0.85rem 3.5rem; }
+      .hero-panel { padding: 1.2rem; }
+      .chunk { padding: 1.05rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-frame">
+    <aside class="rail" id="rail" aria-label="Navegación de módulos AD RA-2">
+      <div class="rail-brand">
+        <div class="rail-logo">R2</div>
+        <div>
+          <div class="rail-title">AD · RA-2</div>
+          <div class="rail-sub">JDBC 4.3 · MariaDB · H2 · DAO</div>
+        </div>
+      </div>
+
+      <div class="xp-card">
+        <div class="xp-top"><span>PROGRESO RA-2</span><span id="xp-val">0 XP</span></div>
+        <div class="xp-bar"><div class="xp-fill" id="xp-fill"></div></div>
+        <div class="xp-sub" id="xp-sub">0 de 24 bloques dominados</div>
+      </div>
+
+      <div>
+        <div class="rail-label">Mapa de Módulos (0–7)</div>
+        <div class="nav-list">
+          <button class="nav-item active" data-view="home" type="button"><span class="nav-badge">0</span><span class="nav-text">Panel Bento RA-2</span><span class="nav-stat">Hub</span></button>
+          <button class="nav-item" data-view="m1" type="button"><span class="nav-badge">1</span><span class="nav-text">Drivers, URL y Conexión</span><span class="nav-stat" id="st-m1">0/4</span></button>
+          <button class="nav-item" data-view="m2" type="button"><span class="nav-badge">2</span><span class="nav-text">DDL, MetaData, DML y SQLi</span><span class="nav-stat" id="st-m2">0/4</span></button>
+          <button class="nav-item" data-view="m3" type="button"><span class="nav-badge">3</span><span class="nav-text">ResultSet, NULL y Fugas</span><span class="nav-stat" id="st-m3">0/3</span></button>
+          <button class="nav-item" data-view="m4" type="button"><span class="nav-badge">4</span><span class="nav-text">Transacciones y Bloqueos</span><span class="nav-stat" id="st-m4">0/4</span></button>
+          <button class="nav-item" data-view="m5" type="button"><span class="nav-badge">5</span><span class="nav-text">Procedimientos y Funciones</span><span class="nav-stat" id="st-m5">0/3</span></button>
+          <button class="nav-item" data-view="m6" type="button"><span class="nav-badge">6</span><span class="nav-text">Excepciones + Patrón DAO</span><span class="nav-stat" id="st-m6">0/4</span></button>
+          <button class="nav-item" data-view="m7" type="button"><span class="nav-badge">★</span><span class="nav-text">Erratas, Defensa y Examen</span><span class="nav-stat" id="st-m7">0/2</span></button>
+        </div>
+      </div>
+
+      <div>
+        <div class="rail-label">Pestañas Relacionadas</div>
+        <div class="nav-list">
+          <a class="nav-item" href="./ra2-complemento.html"><span class="nav-badge">+</span><span class="nav-text">Complemento RA-2 (Docker/DAO)</span><span class="nav-stat">5 Mód.</span></a>
+          <a class="nav-item" href="./ra2-ejercicios.html"><span class="nav-badge">E</span><span class="nav-text">Dojo 20 Ejercicios RA-2</span><span class="nav-stat">5 Niv.</span></a>
+          <a class="nav-item" href="./ra1-complemento.html"><span class="nav-badge">M</span><span class="nav-text">Complemento Maven &amp; Java</span><span class="nav-stat">6 Mód.</span></a>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-col">
+      <header class="topbar">
+        <button class="pill-btn mob-menu-btn" id="mob-menu" type="button">☰ TEMAS</button>
+        <div class="search-box">
+          <input id="search-in" type="search" placeholder="Buscar concepto (ej. sslMode, 1295, wasNull, Savepoint, FOR UPDATE, DAO)..." aria-label="Buscar en AD RA-2" />
+          <div class="search-results" id="search-res"></div>
+        </div>
+        <div class="tb-actions">
+          <button class="pill-btn" id="pomo-btn" type="button">⏱ 10:00</button>
+          <button class="pill-btn" id="focus-btn" type="button">MODO ENFOQUE</button>
+          <a class="pill-btn" href="./ra2-complemento.html">COMPLEMENTO RA-2 →</a>
+          <a class="pill-btn" href="./ra2-ejercicios.html">20 EJERCICIOS →</a>
+        </div>
+      </header>
+
+      <main class="stage">
+        <div class="stage-inner">
+
+          <!-- ==================== VISTA 0: HOME ==================== -->
+          <section class="view active" id="view-home">
+            <div class="hero-panel">
+              <div class="chips">
+                <span class="chip">ACCESO A DATOS · 2.º DAM</span>
+                <span class="chip">RA-2 · MANEJO DE CONECTORES (JDBC)</span>
+                <span class="chip">JAVA 21 · MARIADB 10.11 · CONNECTOR/J 4.0 · H2 2.6 · HIKARICP 7.1</span>
+              </div>
+              <h1>Manejo de Conectores JDBC, MariaDB en Docker, Transacciones y Patrón DAO</h1>
+              <p>Síntesis unificada de los <strong>8 PDFs del RA-2</strong> (Guía CineVerso de 56 págs., Presentación, Práctica de Perfiles, Tests Prácticos Modelos A y B, manuales de Docker MariaDB y apuntes heredados) y la guía oficial de <strong>Patrón DAO</strong>, auditada contra <strong>Oracle JDK 21 Javadoc, JLS §14.20, MariaDB KB, H2 y HikariCP</strong>. Incluye los ejemplos reales de <strong>CineVerso</strong> y las trampas reales de los exámenes prácticos directamente integradas.</p>
+            </div>
+
+            <div class="alert">
+              <strong>¿Necesitas repasar Docker + MariaDB 10.11, HeidiSQL, HikariCP, Patrón DAO vs Repository o las trampas de <code>Properties</code> / <code>BigDecimal</code> / <code>Optional</code> / <code>LocalDate</code>?</strong> Abre la ampliación <a href="./ra2-complemento.html" style="font-weight:800;color:inherit;text-decoration:underline;">Complemento Técnico RA-2 (Docker, DAO, HikariCP y Tipos Java)</a>.
+            </div>
+
+            <div class="bento">
+              <button class="bento-card" data-go="m1" type="button">
+                <span class="chip">MÓDULO 01 · VIZ #1</span>
+                <h3>Drivers, URL JDBC y Conexión</h3>
+                <p>Desfase objeto-relacional, ODBC vs JDBC, 4 tipos de driver, <code>ServiceLoader</code>, MariaDB 4.0 (<code>sslMode=disable</code>) vs H2 embebido y <code>DataSource</code>.</p>
+                <div class="bento-foot"><span>4 bloques + Lab</span><span>ABRIR →</span></div>
+              </button>
+
+              <button class="bento-card" data-go="m2" type="button">
+                <span class="chip">MÓDULO 02 · VIZ #2</span>
+                <h3>DDL, MetaData, DML, SQLi y Lotes</h3>
+                <p><code>EsquemaPerfiles</code>, <code>getImportedKeys</code> vs <code>getExportedKeys</code>, <code>PreparedStatement</code> vs SQLi, <code>RETURN_GENERATED_KEYS</code> y Error <code>1295</code> en batch.</p>
+                <div class="bento-foot"><span>4 bloques + Lab</span><span>ABRIR →</span></div>
+              </button>
+
+              <button class="bento-card" data-go="m3" type="button">
+                <span class="chip">MÓDULO 03 · VIZ #3</span>
+                <h3>ResultSet, NULL, Tipos y Fugas</h3>
+                <p>Cursor, mapeo a <code>record</code>, trampa <code>getInt()</code> → <code>0</code> + <code>wasNull()</code>, <code>INT UNSIGNED</code> → <code>Long</code>, <code>TYPE_SCROLL_INSENSITIVE</code> y fuga en <code>try-with-resources</code>.</p>
+                <div class="bento-foot"><span>3 bloques + Lab</span><span>ABRIR →</span></div>
+              </button>
+
+              <button class="bento-card" data-go="m4" type="button">
+                <span class="chip">MÓDULO 04 · VIZ #4</span>
+                <h3>Transacciones ACID, Savepoint y FOR UPDATE</h3>
+                <p>Patrón de 4 pasos, huecos <code>AUTO_INCREMENT</code>, <code>Savepoint</code> por perfil, commit implícito del DDL, niveles de aislamiento y bloqueo pesimista con HeidiSQL.</p>
+                <div class="bento-foot"><span>4 bloques + Lab</span><span>ABRIR →</span></div>
+              </button>
+
+              <button class="bento-card" data-go="m5" type="button">
+                <span class="chip">MÓDULO 05 · RUTINAS</span>
+                <h3>Procedimientos y Funciones Almacenados</h3>
+                <p><code>CallableStatement</code> (<code>{call}</code> y <code>{? = call}</code>), <code>IN/OUT/INOUT</code>, <code>resumen_perfil</code>, <code>perfiles_libres</code>, Error <code>1064</code> por <code>DELIMITER</code> y Error <code>1318</code>.</p>
+                <div class="bento-foot"><span>3 bloques + Quiz</span><span>ABRIR →</span></div>
+              </button>
+
+              <button class="bento-card" data-go="m6" type="button">
+                <span class="chip">MÓDULO 06 · VIZ #5 + 6 FC</span>
+                <h3>Excepciones JDBC y Patrón DAO</h3>
+                <p>13 códigos MariaDB + <code>SQLState</code>, regla multi-catch JLS §14.20, <code>ListaDao</code>/<code>PerfilDao</code> con <code>Connection</code> inyectada, <code>Optional&lt;T&gt;</code> y 6 flashcards 3D.</p>
+                <div class="bento-foot"><span>4 bloques + Lab</span><span>ABRIR →</span></div>
+              </button>
+
+              <button class="bento-card" data-go="m7" type="button">
+                <span class="chip">MÓDULO 07 · AUDITORÍA + EXAMEN</span>
+                <h3>14 Erratas, 10 Defensa Oral y Examen 20 Q</h3>
+                <p>Errores críticos cazados en apuntes antiguos, los 6 errores penalizados, respuestas de defensa oral y simulacro barajable de 20 preguntas estilo Modelos A y B.</p>
+                <div class="bento-foot"><span>2 bloques + 20 Q</span><span>ABRIR →</span></div>
+              </button>
+
+              <a class="bento-card" href="./ra2-complemento.html">
+                <span class="chip">PESTAÑA EXTRA · SIN GAPS</span>
+                <h3>Complemento RA-2: Docker, DAO, HikariCP y Tipos</h3>
+                <p>Comandos Docker MariaDB 10.11, HeidiSQL, DAO vs Repository vs Active Record, pool HikariCP 7.1 y trampas de <code>Properties</code>, <code>BigDecimal</code>, <code>Optional</code> y <code>java.time</code>.</p>
+                <div class="bento-foot"><span>5 módulos + 10 Q</span><span>ABRIR →</span></div>
+              </a>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 1 ==================== -->
+          <section class="view" id="view-m1">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 01 · CE A, B, C</span><span class="chip">JDBC 4.3 · CONNECTOR/J 4.0 · H2 2.6</span></div>
+              <h1>1. Conectores, Drivers JDBC, MariaDB vs H2 y URL de Conexión</h1>
+              <p>Cómo conecta Java con bases de datos relacionales sin acoplarse a un único fabricante, cómo distinguir un SGBD servidor de uno embebido y por qué Connector/J 4.0 exige <code>sslMode=disable</code> en Docker local.</p>
+            </div>
+
+            <article class="chunk" data-chunk="m1-1" data-mod="m1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 1.1 · FUNDAMENTOS Y 4 TIPOS DE DRIVER</span><h2 class="chunk-title">Desfase objeto-relacional, ODBC vs JDBC y por qué solo usamos Tipo 4</h2></div>
+                <button class="done-btn" type="button">MARCAR HECHO</button>
+              </div>
+              <p>Java trabaja con <strong>objetos</strong> (<code>record</code>, referencias, herencia, listas), mientras que un SGBD relacional trabaja con <strong>tablas, filas y claves foráneas</strong>. A esta brecha estructural se la llama <strong>desfase objeto-relacional</strong> (<em>impedance mismatch</em>). En RA-2 la cruzamos a mano con <strong>JDBC</strong> (<em>Java Database Connectivity</em>, paquete <code>java.sql</code> y <code>javax.sql</code>, JSR 221 / JDBC 4.3 en Java 21), que define interfaces estándar que cada fabricante implementa en su <strong>driver</strong>.</p>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Tipo</th><th>Nombre</th><th>Cómo funciona</th><th>Estado actual (2026)</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>Tipo 1</strong></td><td>Puente JDBC-ODBC</td><td>Traduce JDBC a llamadas ODBC del SO (Windows/C).</td><td><strong>Eliminado en JDK 8</strong> (<code>sun.jdbc.odbc</code> ya no existe).</td></tr>
+                    <tr><td><strong>Tipo 2</strong></td><td>API nativa</td><td>Llama mediante JNI a librerías C/C++ nativas del SGBD.</td><td>Obsoleto salvo clientes heredados muy específicos.</td></tr>
+                    <tr><td><strong>Tipo 3</strong></td><td>Protocolo de red</td><td>Envía peticiones a un servidor middleware intermedio.</td><td>En desuso en arquitecturas modernas.</td></tr>
+                    <tr><td><strong>Tipo 4</strong></td><td><strong>100 % Java puro</strong></td><td>Habla directamente el protocolo binario TCP/IP del SGBD.</td><td><strong>Estándar universal</strong>: MariaDB Connector/J, H2, PostgreSQL, MySQL.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="alert">
+                <strong>Adiós a <code>Class.forName(...)</code> (Errata en apuntes antiguos):</strong> Desde <strong>JDBC 4.0</strong> (Java 6), <code>DriverManager</code> descubre los drivers automáticamente mediante <code>ServiceLoader</code> leyendo el fichero <code>META-INF/services/java.sql.Driver</code> dentro del JAR en el classpath. Escribir <code>Class.forName("com.mysql.cj.jdbc.Driver")</code> es innecesario y anticuado.
+              </div>
+            </article>
+
+            <article class="chunk" data-chunk="m1-2" data-mod="m1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 1.2 · ARQUITECTURA DE SGBD Y BASE DE DATOS CINEVERSO</span><h2 class="chunk-title">SGBD Independiente (MariaDB 10.11) vs Embebido (H2) y Esquema CineVerso</h2></div>
+                <button class="done-btn" type="button">MARCAR HECHO</button>
+              </div>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4>SGBD Independiente · MariaDB 10.11 (Docker)</h4>
+                  <p>Corre en su propio proceso/contenedor (puerto <code>3306</code>). Soporta múltiples clientes concurrentes, usuarios con permisos por host (<code>'alumno'@'%'</code>), copias con <code>mariadb-dump</code> y herramientas como HeidiSQL.</p>
+                  <ul>
+                    <li><strong>Artefacto Maven:</strong> <code>org.mariadb.jdbc:mariadb-java-client</code> (<code>4.0.0</code> Java 17+ o <code>3.5.11</code> Java 8+).</li>
+                    <li><strong>Motor:</strong> InnoDB (ACID, FK, transacciones) + <code>utf8mb4_spanish_ci</code>.</li>
+                  </ul>
+                </div>
+                <div class="card-sm">
+                  <h4>SGBD Embebido · H2 Database 2.6.260</h4>
+                  <p>Vive <strong>dentro de la misma JVM</strong> del programa Java (sin servidor externo ni puerto). Ideal para copias offline (<code>CopiaOffline</code> de la Práctica UT2) y tests unitarios rápidos.</p>
+                  <ul>
+                    <li><strong>Fichero persistente:</strong> <code>jdbc:h2:./datos/offline_leo</code> → crea <code>offline_leo.mv.db</code> (motor MVStore).</li>
+                    <li><strong>En memoria:</strong> <code>jdbc:h2:mem:prueba;DB_CLOSE_DELAY=-1</code> (sin <code>DB_CLOSE_DELAY=-1</code> se borra al cerrar la última conexión).</li>
+                  </ul>
+                </div>
+              </div>
+              <p>Todos los ejemplos y prácticas del curso giran en torno a la BD <strong>CineVerso</strong> (plataforma de streaming): 6 tablas base precargadas (<code>plan</code> [4], <code>genero</code> [6], <code>usuario</code> [8], <code>contenido</code> [8], <code>episodio</code> [8], <code>visualizacion</code> [14] — nunca se alteran en producción salvo cambios reversibles) más las tablas de práctica (<code>lista</code>, <code>lista_contenido</code>, <code>perfil</code>, <code>perfil_visualizacion</code>, <code>cobro</code>, <code>cambio_plan</code>).</p>
+            </article>
+
+            <article class="chunk" data-chunk="m1-3" data-mod="m1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 1.3 · URL JDBC, CONNECTOR/J 4.0 Y DATASOURCE</span><h2 class="chunk-title">Anatomía de la URL JDBC, cambio rompedor <code>sslMode</code> y <code>DriverManager</code> vs <code>DataSource</code></h2></div>
+                <button class="done-btn" type="button">MARCAR HECHO</button>
+              </div>
+              <div class="code-win">
+                <div class="code-bar"><span>src/main/resources/db.properties + Conexion.java (CineVerso · Connector/J 4.0)</span><button class="copy-btn" type="button">COPIAR</button></div>
+                <pre># db.properties — ¡CUIDADO! Properties.load() NO recorta espacios al final de línea
+url=jdbc:mariadb://localhost:3306/cineverso?sslMode=disable
+usuario=alumno
+clave=Alumno.2026
+
+// En Conexion.java (Java 17/21 + try-with-resources):
+public Connection abrir() throws SQLException {
+    return DriverManager.getConnection(url, usuario, clave);
+}</pre>
+              </div>
+              <ul>
+                <li><strong>Cambio rompedor en Connector/J 4.0.0 (<code>CONJ-1321</code>):</strong> A diferencia de la rama 3.5.x (que traía <code>sslMode=disable</code>), la versión <strong>4.0.0 activa <code>sslMode=verify-full</code> por defecto</strong>. El TLS sin configuración solo funciona en MariaDB Server 11.4+, así que contra nuestro contenedor <strong><code>mariadb:10.11</code></strong> sin certificado falla con <code>SQLNonTransientConnectionException</code> (<code>SQLState 08000</code>, <code>errorCode -1</code>) salvo pasar <code>?sslMode=disable</code> (o <code>?sslMode=allow</code>) en la URL.</li>
+                <li><strong>Prefijo <code>jdbc:mariadb://</code> vs <code>jdbc:mysql://</code>:</strong> Desde Connector/J 3.0+, el driver ignora URLs <code>jdbc:mysql://</code> salvo añadir <code>?permitMysqlScheme</code> (si no, <code>No suitable driver found</code>, SQLState <code>08001</code>).</li>
+                <li><strong><code>DriverManager</code> vs <code>javax.sql.DataSource</code>:</strong> <code>DriverManager.getConnection()</code> abre y destruye un socket TCP completo cada vez (~216 ms en 20 llamadas de <code>E11Pool</code>). En aplicaciones reales se usa <code>DataSource</code> con un pool como <strong>HikariCP 7.1.0</strong> (~32 ms reutilizando conexiones; ver <a href="./ra2-complemento.html?view=c3" style="font-weight:800;color:inherit;">Complemento C3</a>).</li>
+              </ul>
+
+              <div class="lab">
+                <div class="lab-head"><span class="lab-title">VIZ #1 · INSPECTOR DE URL JDBC &amp; FALLOS REALES (TESTS MODELOS A Y B)</span></div>
+                <div class="lab-btns" id="viz1-btns">
+                  <button class="btn primary" data-c="ok" type="button">URL Válida 4.0</button>
+                  <button class="btn" data-c="nossl" type="button">Sin ?sslMode=disable</button>
+                  <button class="btn" data-c="caps" type="button">BD CINEVERSO (Mayús.)</button>
+                  <button class="btn" data-c="space" type="button">Espacio tras clave</button>
+                  <button class="btn" data-c="mysql" type="button">Prefijo jdbc:mysql:</button>
+                  <button class="btn" data-c="h2mem" type="button">H2 mem sin DELAY</button>
+                </div>
+                <div class="lab-out" id="viz1-out"></div>
+              </div>
+            </article>
+
+            <article class="chunk" data-chunk="m1-4" data-mod="m1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 1.4 · PRÁCTICA DE RECUPERACIÓN M1</span><h2 class="chunk-title">Comprueba lo aprendido (Módulo 1)</h2></div>
+                <button class="done-btn" type="button">MARCAR HECHO</button>
+              </div>
+              <div class="quiz-box" id="quiz-m1"></div>
+              <p class="sr-ref">Fuentes verificadas: <a href="https://docs.oracle.com/javase/8/docs/technotes/guides/jdbc/bridge.html" target="_blank" rel="noopener">Oracle Removal JDBC-ODBC</a> · <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/java/sql/DriverManager.html" target="_blank" rel="noopener">JDK 21 DriverManager</a> · <a href="https://mariadb.com/kb/en/connector-j-4-0-0-release-notes/" target="_blank" rel="noopener">MariaDB Connector/J 4.0.0</a> · <a href="http://www.h2database.com/html/features.html" target="_blank" rel="noopener">H2 Features</a>.</p>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-go="home" type="button">← Panel Bento</button>
+              <button class="btn primary" data-go="m2" type="button">Siguiente: M2 DDL, MetaData y DML →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 2 ==================== -->
+          <section class="view" id="view-m2">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 02 · CE D, E, F</span><span class="chip">DDL · METADATA · PREPAREDSTATEMENT · BATCH</span></div>
+              <h1>2. DDL desde Java, DatabaseMetaData, DML Seguro, SQL Injection y Lotes</h1>
+              <p>Cómo crear tablas respetando el orden de claves ajenas, inspeccionar el esquema con <code>DatabaseMetaData</code>, blindar consultas contra inyección SQL y esquivar la trampa del Error <code>1295</code> en lotes.</p>
+            </div>
+
+            <article class="chunk" data-chunk="m2-1" data-mod="m2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 2.1 · DDL DESDE JAVA Y ORDEN DE RESTRICCIONES</span><h2 class="chunk-title">Creación de tablas (<code>EsquemaPerfiles</code>), <code>CHECK</code>, <code>CASCADE</code> y orden de borrado</h2></div>
+                <button class="done-btn" type="button">MARCAR HECHO</button>
+              </div>
+              <p>Las sentencias DDL (<code>CREATE TABLE</code>, <code>DROP TABLE</code>, <code>ALTER TABLE</code>) se lanzan con <code>Statement.execute()</code> o <code>executeUpdate()</code> (devuelven <code>0</code>). En la <strong>Práctica UT2 de CineVerso</strong> creamos dos tablas nuevas en orden estricto (primero la padre <code>perfil</code>, luego la hija <code>perfil_visualizacion</code>) y para borrarlas se invierte el orden (primero hija, luego padre) para evitar el <strong>Error 1451</strong>:</p>
+              <div class="code-win">
+                <div class="code-bar"><span>EsquemaPerfiles.java — Restricciones reales de la Práctica UT2 CineVerso</span><button class="copy-btn" type="button">COPIAR</button></div>
+                <pre>CREATE TABLE IF NOT EXISTS perfil (
+    id_perfil    INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    id_usuario   INT UNSIGNED NOT NULL,
+    nombre       VARCHAR(40) NOT NULL,
+    edad_maxima  TINYINT UNSIGNED NOT NULL,
+    infantil     BOOLEAN NOT NULL DEFAULT FALSE,
+    UNIQUE (id_usuario, nombre),                    -- Error 1062 si duplican nombre
+    CHECK (edad_maxima IN (0, 7, 12, 16, 18)),      -- Error 4025 en MariaDB 10.2+
+    FOREIGN KEY (id_usuario) REFERENCES usuario(id_usuario) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS perfil_visualizacion (
+    id_registro       INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    id_perfil         INT UNSIGNED NOT NULL,
+    id_contenido      INT UNSIGNED NOT NULL,
+    id_visualizacion  INT UNSIGNED NULL,
+    UNIQUE (id_visualizacion),                      -- Garantiza migración idempotente
+    FOREIGN KEY (id_perfil) REFERENCES perfil(id_perfil) ON DELETE CASCADE,
+    FOREIGN KEY (id_contenido) REFERENCES contenido(id_contenido),
+    FOREIGN KEY (id_visualizacion) REFERENCES visualizacion(id_visualizacion) ON DELETE SET NULL
+) ENGINE=InnoDB;</pre>
+              </div>
+              <div class="alert">
+                <strong>Pregunta real del Test Modelo A/B:</strong> ¿Qué ocurre si quitas <code>ON DELETE CASCADE</code> de la FK <code>perfil_visualizacion → perfil</code> y borras un perfil con visualizaciones? MariaDB lanza <code>SQLIntegrityConstraintViolationException</code> (<strong>Error 1451</strong>, SQLState <code>23000</code>). ¿Y si los tipos de la FK y la PK padre no coinciden en signo (<code>INT</code> vs <code>INT UNSIGNED</code>)? Falla al crear la tabla con <strong>Error 1005 (errno 150)</strong>.
+              </div>
+            </article>
+
+            <article class="chunk" data-chunk="m2-2" data-mod="m2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 2.2 · METADATOS DEL CATÁLOGO</span><h2 class="chunk-title"><code>DatabaseMetaData</code>: <code>getImportedKeys</code> frente a <code>getExportedKeys</code></h2></div>
+                <button class="done-btn" type="button">MARCAR HECHO</button>
+              </div>
+              <p>Con <code>DatabaseMetaData meta = con.getMetaData();</code> podemos inspeccionar el motor, las tablas, las columnas y sus claves sin escribir SQL propietario. En MariaDB el <em>catalog</em> es el nombre de la BD (<code>con.getCatalog()</code>) y <em>schema</em> es <code>null</code>.</p>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Método de <code>DatabaseMetaData</code></th><th>Qué devuelve (en <code>ResultSet</code>)</th><th>Ejemplo en CineVerso sobre <code>"perfil"</code></th></tr></thead>
+                  <tbody>
+                    <tr><td><code>getTables(cat, null, "%", new String[]{"TABLE"})</code></td><td>Lista de tablas (<code>TABLE_NAME</code>) del catálogo.</td><td><code>plan, genero, usuario, perfil, perfil_visualizacion...</code></td></tr>
+                    <tr><td><code>getColumns(cat, null, "perfil", "%")</code></td><td>Columnas (<code>COLUMN_NAME</code>, <code>TYPE_NAME</code>, <code>IS_NULLABLE</code>).</td><td><code>id_perfil</code>, <code>id_usuario</code>, <code>nombre</code>, <code>edad_maxima</code>, <code>infantil</code></td></tr>
+                    <tr><td><code>getPrimaryKeys(cat, null, "perfil")</code></td><td>Columnas que forman la PK de <code>perfil</code>.</td><td><code>id_perfil</code></td></tr>
+                    <tr><td><strong><code>getImportedKeys(cat, null, "perfil")</code></strong></td><td><strong>FKs que <code>perfil</code> declara hacia padres</strong> (<code>PKTABLE_NAME</code>).</td><td><code>perfil.id_usuario → usuario.id_usuario</code> (saliente)</td></tr>
+                    <tr><td><strong><code>getExportedKeys(cat, null, "perfil")</code></strong></td><td><strong>FKs en tablas hijas que apuntan a <code>perfil</code></strong> (<code>FKTABLE_NAME</code>).</td><td><code>perfil_visualizacion.id_perfil → perfil.id_perfil</code> (entrante)</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="chunk" data-chunk="m2-3" data-mod="m2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 2.3 · PREPAREDSTATEMENT, INYECCIÓN SQL, CLAVES Y LOTES</span><h2 class="chunk-title"><code>PreparedStatement</code>, <code>RETURN_GENERATED_KEYS</code> y el Error <code>1295</code> en Batch</h2></div>
+                <button class="done-btn" type="button">MARCAR HECHO</button>
+              </div>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4>Reglas de oro de <code>PreparedStatement</code></h4>
+                  <ul>
+                    <li>Los marcadores <code>?</code> empiezan en <strong>1</strong> (<code>setString(1, ...)</code>), nunca en 0.</li>
+                    <li>Solo sustituyen <strong>valores literales</strong>. Nunca sirven para nombres de tablas, columnas ni <code>ASC/DESC</code> (estos deben validarse contra una <em>allowlist</em> en Java).</li>
+                    <li>Usa <code>executeQuery()</code> para <code>SELECT</code> y <code>executeUpdate()</code> para <code>INSERT/UPDATE/DELETE</code> (devuelve el número de filas afectadas).</li>
+                  </ul>
+                </div>
+                <div class="card-sm">
+                  <h4>Claves autogeneradas y Lotes (Batch)</h4>
+                  <ul>
+                    <li>Constante exacta: <strong><code>Statement.RETURN_GENERATED_KEYS</code></strong> (en singular <code>RETURN</code>, nunca <code>RETURNS_GENERATED_KEYS</code>).</li>
+                    <li>En lotes masivos: <code>ps.addBatch()</code> + <code>int[] res = ps.executeBatch()</code> (como en <code>CopiaOffline</code> de H2).</li>
+                    <li><strong>Trampa MariaDB Connector/J (Error <code>1295</code>):</strong> Con <code>useBulkStmtsForInserts=true</code> (defecto desde 3.2+), ejecutar un <code>INSERT ... SELECT</code> en batch falla con <code>ER_UNSUPPORTED_PS (1295)</code>. Solución: <code>?useBulkStmtsForInserts=false</code> o ejecutar sin batch.</li>
+                  </ul>
+                </div>
+              </div>
+
+              <div class="code-win">
+                <div class="code-bar"><span>Insertar un perfil y recuperar su id_perfil autogenerado (JDBC 4.3)</span><button class="copy-btn" type="button">COPIAR</button></div>
+                <pre>String sql = "INSERT INTO perfil (id_usuario, nombre, edad_maxima, infantil) VALUES (?, ?, ?, ?)";
+try (PreparedStatement ps = con.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+    ps.setInt(1, idUsuario);
+    ps.setString(2, "Peques");
+    ps.setInt(3, 7);
+    ps.setBoolean(4, true);
+    ps.executeUpdate();
+    try (ResultSet gk = ps.getGeneratedKeys()) {
+        if (gk.next()) {
+            long idGenerado = gk.getLong(1);
+        }
+    }
+}</pre>
+              </div>
+
+              <div class="lab">
+                <div class="lab-head"><span class="lab-title">VIZ #2 · SIMULADOR SQL INJECTION (E05INYECCION) + ERROR 1295 BATCH</span></div>
+                <div class="lab-btns" id="viz2-btns">
+                  <button class="btn primary" data-m="stmt_ok" type="button">Statement (entrada normal)</button>
+                  <button class="btn" data-m="stmt_sqli" type="button">Statement + ' OR '1'='1</button>
+                  <button class="btn" data-m="ps_sqli" type="button">PreparedStatement + ' OR '1'='1</button>
+                  <button class="btn" data-m="batch_1295" type="button">Batch INSERT...SELECT (1295)</button>
+                </div>
+                <div class="lab-out" id="viz2-out"></div>
+              </div>
+            </article>
+
+            <article class="chunk" data-chunk="m2-4" data-mod="m2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 2.4 · PRÁCTICA DE RECUPERACIÓN M2</span><h2 class="chunk-title">Comprueba lo aprendido (Módulo 2)</h2></div>
+                <button class="done-btn" type="button">MARCAR HECHO</button>
+              </div>
+              <div class="quiz-box" id="quiz-m2"></div>
+              <p class="sr-ref">Fuentes verificadas: <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/java/sql/PreparedStatement.html" target="_blank" rel="noopener">JDK 21 PreparedStatement</a> · <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/java/sql/Statement.html#RETURN_GENERATED_KEYS" target="_blank" rel="noopener">Statement.RETURN_GENERATED_KEYS</a> · <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/java/sql/DatabaseMetaData.html" target="_blank" rel="noopener">DatabaseMetaData</a>.</p>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-go="m1" type="button">← M1 Conexión</button>
+              <button class="btn primary" data-go="m3" type="button">Siguiente: M3 ResultSet, NULL y Fugas →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 3 ==================== -->
+          <section class="view" id="view-m3">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 03 · CE D, G, K</span><span class="chip">RESULTSET · WASNULL · JAVA.TIME · TRY-WITH-RESOURCES</span></div>
+              <h1>3. Consultas con ResultSet, Manejo de NULL, Tipos SQL y Fugas de Recursos</h1>
+              <p>Por qué <code>getInt()</code> miente con los <code>NULL</code>, qué tipo Java devuelve <code>INT UNSIGNED</code> o <code>DECIMAL</code>, cómo funciona un cursor desplazable y la fuga silenciosa de conexiones que aparece en los tests.</p>
+            </div>
+
+            <article class="chunk" data-chunk="m3-1" data-mod="m3">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 3.1 · CURSOR, NULL Y MAPEO DE TIPOS MARIADB → JAVA</span><h2 class="chunk-title"><code>wasNull()</code> (después de leer), <code>getObject(col, Clase)</code> y tabla de tipos JDBC 4.2</h2></div>
+                <button class="done-btn" type="button">MARCAR HECHO</button>
+              </div>
+              <p>Un <code>ResultSet</code> nace posicionado <strong>antes de la primera fila</strong> (<em>beforeFirst</em>); por eso siempre se recorre con <code>while (rs.next())</code> (o <code>if (rs.next())</code> si esperas 0 o 1 fila). Dos trampas caen sin piedad en examen:</p>
+              <ul>
+                <li><strong>Trampa 1 — <code>getInt()</code> convierte SQL <code>NULL</code> en <code>0</code>:</strong> En CineVerso, las series tienen <code>duracion_min = NULL</code> y la usuaria Sara Lin tiene <code>id_plan = NULL</code>. Si llamas a <code>rs.getInt("duracion_min")</code> te devuelve <code>0</code> (confundible con 0 minutos reales). Dos soluciones válidas:
+                  <br/>1) Leer primero y comprobar <code>wasNull()</code> <strong>DESPUÉS</strong> (llamar a <code>wasNull()</code> <em>antes</em> de leer, como en la Diap. 35 de los apuntes antiguos, es un <strong>bug grave</strong>).
+                  <br/>2) <strong>Forma moderna JDBC 4.2+:</strong> <code>Integer dur = rs.getObject("duracion_min", Integer.class);</code> devuelve <code>null</code> directamente.</li>
+                <li><strong>Trampa 2 — Tipos exactos al usar <code>rs.getObject("col")</code> sin clase (Pregunta 10 de Tests A/B):</strong></li>
+              </ul>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Tipo SQL en MariaDB 10.11</th><th><code>rs.getObject("col")</code> sin clase</th><th>Lectura recomendada en Java 21</th><th>Error a evitar</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>INT UNSIGNED</code></td><td><code>java.lang.Long</code> (¡NO <code>Integer</code>!)</td><td><code>rs.getLong(...)</code> o <code>getObject(col, Integer.class)</code> si cabe</td><td>Hacer cast <code>(Integer) rs.getObject("id")</code> → <code>ClassCastException</code>.</td></tr>
+                    <tr><td><code>SMALLINT UNSIGNED</code></td><td><code>java.lang.Integer</code></td><td><code>rs.getObject("duracion_min", Integer.class)</code></td><td>Usar <code>int</code> primitivo en <code>record ContenidoPermitido</code> (pierde el <code>NULL</code>).</td></tr>
+                    <tr><td><code>DECIMAL(6,2)</code></td><td><code>java.math.BigDecimal</code></td><td><code>rs.getBigDecimal("precio_mes")</code></td><td>Usar <code>double</code>/<code>float</code> para dinero (imprecisión IEEE 754).</td></tr>
+                    <tr><td><code>DATE</code> / <code>DATETIME</code></td><td><code>java.sql.Date</code> / <code>Timestamp</code></td><td><code>rs.getObject("fecha", LocalDate.class)</code> / <code>LocalDateTime.class</code></td><td>Usar <code>java.sql.Date</code> heredado mutable.</td></tr>
+                    <tr><td><code>BOOLEAN</code> (<code>TINYINT(1)</code>)</td><td><code>java.lang.Boolean</code></td><td><code>rs.getBoolean("infantil")</code></td><td>Comparar como texto <code>"true"</code>.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="code-win">
+                <div class="code-bar"><span>PerfilDao.catalogoPermitido — Solución limpia con record + Integer anulable</span><button class="copy-btn" type="button">COPIAR</button></div>
+                <pre>public record ContenidoPermitido(long idContenido, String titulo, String tipo,
+                                 Integer duracionMin, int edadMinima) {}
+
+// Dentro de while (rs.next()):
+ContenidoPermitido item = new ContenidoPermitido(
+    rs.getLong("id_contenido"),
+    rs.getString("titulo"),
+    rs.getString("tipo"),
+    rs.getObject("duracion_min", Integer.class), // null en series, Integer en películas
+    rs.getInt("edad_minima")
+);</pre>
+              </div>
+            </article>
+
+            <article class="chunk" data-chunk="m3-2" data-mod="m3">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 3.2 · CURSORES DESPLAZABLES Y FUGA OCULTA DE CONEXIONES</span><h2 class="chunk-title"><code>TYPE_SCROLL_INSENSITIVE</code>, trampa <code>fetchSize=2</code> y <code>try-with-resources</code></h2></div>
+                <button class="done-btn" type="button">MARCAR HECHO</button>
+              </div>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4>ResultSet desplazable (<code>E12Desplazable</code>)</h4>
+                  <p>Por defecto el cursor es <code>TYPE_FORWARD_ONLY</code> + <code>CONCUR_READ_ONLY</code>. Para usar <code>last()</code>, <code>previous()</code>, <code>absolute(n)</code> o <code>first()</code> debes pedir explícitamente:</p>
+                  <p><code>con.prepareStatement(sql, ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_READ_ONLY)</code></p>
+                  <p><strong>Curiosidad MariaDB Connector/J:</strong> Con <code>fetchSize = 0</code> (defecto) carga todas las filas en RAM y <code>previous()</code> «parece» funcionar en <code>TYPE_FORWARD_ONLY</code>; pero en cuanto pones <code>ps.setFetchSize(2)</code> (streaming) lanza <code>SQLException</code>.</p>
+                </div>
+                <div class="card-sm">
+                  <h4>La fuga oculta en <code>try-with-resources</code> (Pregunta 21)</h4>
+                  <p>En <code>try (Statement st = conexion.abrir().createStatement())</code> la <code>Connection</code> es una expresión anónima <strong>NO declarada como variable</strong> en la cabecera del <code>try</code> (JLS §14.20.3): al salir se cierra <code>st</code>, pero <strong>la conexión queda abierta para siempre</strong> hasta agotar <code>max_connections</code>.</p>
+                  <p><strong>Solución:</strong> Declara siempre <code>Connection con = conexion.abrir();</code> como variable propia dentro del <code>try(...)</code>.</p>
+                </div>
+              </div>
+
+              <div class="lab">
+                <div class="lab-head"><span class="lab-title">VIZ #3 · SIMULADOR CURSOR RESULTSET + NULL/WASNULL + DETECTOR DE FUGA</span></div>
+                <div class="rs-rows" id="viz3-rows"></div>
+                <div class="lab-btns" id="viz3-btns">
+                  <button class="btn primary" data-op="next" type="button">rs.next() →</button>
+                  <button class="btn" data-op="prev" type="button">← rs.previous()</button>
+                  <button class="btn" data-op="reset" type="button">beforeFirst()</button>
+                  <button class="btn" data-op="bug" type="button">Simular bug getInt() / wasNull antes</button>
+                  <button class="btn" data-op="leak" type="button">Simular fuga contarFilas()</button>
+                </div>
+                <div class="lab-out" id="viz3-out"></div>
+              </div>
+            </article>
+
+            <article class="chunk" data-chunk="m3-3" data-mod="m3">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 3.3 · PRÁCTICA DE RECUPERACIÓN M3</span><h2 class="chunk-title">Comprueba lo aprendido (Módulo 3)</h2></div>
+                <button class="done-btn" type="button">MARCAR HECHO</button>
+              </div>
+              <div class="quiz-box" id="quiz-m3"></div>
+              <p class="sr-ref">Fuentes verificadas: <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/java/sql/ResultSet.html#wasNull()" target="_blank" rel="noopener">JDK 21 ResultSet.wasNull()</a> · <a href="https://docs.oracle.com/en/java/javase/21/docs/specs/jls/jls-14.html#jls-14.20" target="_blank" rel="noopener">JLS SE 21 §14.20.3 try-with-resources</a>.</p>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-go="m2" type="button">← M2 DDL y DML</button>
+              <button class="btn primary" data-go="m4" type="button">Siguiente: M4 Transacciones y Bloqueos →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 4 ==================== -->
+          <section class="view" id="view-m4">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 04 · CE H</span><span class="chip">ACID · SAVEPOINT · DDL IMPLÍCITO · FOR UPDATE</span></div>
+              <h1>4. Transacciones ACID, Savepoints, Commit Implícito y Bloqueos</h1>
+              <p>Cómo agrupar múltiples sentencias en una unidad atómica (como <code>altaPerfiles</code> y <code>cambiarPlan</code> en CineVerso), revertir parcialmente con <code>Savepoint</code> y bloquear filas ante concurrencia con <code>SELECT ... FOR UPDATE</code>.</p>
+            </div>
+
+            <article class="chunk" data-chunk="m4-1" data-mod="m4">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 4.1 · PATRÓN DE 4 PASOS Y HUECOS EN AUTO_INCREMENT</span><h2 class="chunk-title">ACID en InnoDB y plantilla segura de transacción JDBC</h2></div>
+                <button class="done-btn" type="button">MARCAR HECHO</button>
+              </div>
+              <p>Por defecto, toda <code>Connection</code> JDBC abre con <code>autoCommit = true</code> (cada DML se confirma al instante). Para agrupar varias operaciones bajo <strong>ACID</strong> (Atomicidad, Consistencia, Aislamiento y Durabilidad, solo en tablas <strong>InnoDB</strong>, nunca MyISAM), aplicamos siempre el patrón completo de 4 pasos:</p>
+              <div class="code-win">
+                <div class="code-bar"><span>Plantilla transaccional completa (cambiarPlan / altaPerfiles en CineVerso)</span><button class="copy-btn" type="button">COPIAR</button></div>
+                <pre>boolean autoPrevio = con.getAutoCommit();
+try {
+    con.setAutoCommit(false);                       // 1) Abrir transacción explícita
+    // ... SELECT ... FOR UPDATE + UPDATE / INSERT ...
+    con.commit();                                   // 2) Confirmar todo atómicamente
+} catch (SQLException | ReglaNegocioException e) {
+    try {
+        con.rollback();                             // 3) Deshacer ante CUALQUIER fallo
+    } catch (SQLException rb) {
+        e.addSuppressed(rb);
+    }
+    throw e;
+} finally {
+    con.setAutoCommit(autoPrevio);                  // 4) Restaurar estado (vital en pools!)
+}</pre>
+              </div>
+              <div class="alert">
+                <strong>¿Por qué quedan huecos en los IDs (<code>AUTO_INCREMENT</code>) tras un <code>rollback()</code>?</strong> En InnoDB (<code>innodb_autoinc_lock_mode = 1</code> por defecto), los números generados para un <code>INSERT</code> <strong>NO se devuelven al contador</strong> si la inserción falla o se revierte. En la Práctica UT2 de CineVerso es completamente normal que falte el <code>id_perfil = 18</code> tras un <code>rollback(sp)</code>.
+              </div>
+            </article>
+
+            <article class="chunk" data-chunk="m4-2" data-mod="m4">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 4.2 · SAVEPOINT Y TRAMPA DEL COMMIT IMPLÍCITO</span><h2 class="chunk-title">Reversión parcial con <code>Savepoint</code> y por qué jamás mezclar DDL con DML</h2></div>
+                <button class="done-btn" type="button">MARCAR HECHO</button>
+              </div>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4><code>Savepoint</code> por perfil (<code>altaPerfiles</code>)</h4>
+                  <p>Permite deshacer solo desde un marcador intermedio hacia adelante sin perder los perfiles válidos previos:</p>
+                  <ul>
+                    <li><code>Savepoint sp = con.setSavepoint("p_" + i);</code> (falla si <code>autoCommit == true</code>).</li>
+                    <li>Si un perfil viola <code>UNIQUE</code> o <code>CHECK</code>: <code>con.rollback(sp);</code> y seguimos con el siguiente perfil.</li>
+                    <li>Al final: <code>con.commit();</code> guarda solo los perfiles válidos.</li>
+                  </ul>
+                </div>
+                <div class="card-sm">
+                  <h4>DDL causa commit implícito en MariaDB</h4>
+                  <p>Ejecutar <code>CREATE TABLE</code>, <code>ALTER TABLE</code>, <code>DROP TABLE</code> o <code>TRUNCATE</code> dentro de una transacción <strong>confirma implícitamente</strong> todo el DML anterior, <strong>incluso si el DDL falla después</strong>.</p>
+                  <p>Por eso en CineVerso nunca se mezclan DDL y DML dentro del mismo bloque transaccional.</p>
+                </div>
+              </div>
+            </article>
+
+            <article class="chunk" data-chunk="m4-3" data-mod="m4">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 4.3 · NIVELES DE AISLAMIENTO Y SELECT ... FOR UPDATE</span><h2 class="chunk-title">MVCC en InnoDB vs bloqueo pesimista (experimento HeidiSQL Tests A/B)</h2></div>
+                <button class="done-btn" type="button">MARCAR HECHO</button>
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Nivel SQL (<code>Connection.TRANSACTION_*</code>)</th><th>Lectura sucia</th><th>No repetible</th><th>Lectura fantasma</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>READ_UNCOMMITTED</code></td><td>Posible</td><td>Posible</td><td>Posible</td></tr>
+                    <tr><td><code>READ_COMMITTED</code></td><td>Evitada</td><td>Posible</td><td>Posible</td></tr>
+                    <tr><td><strong><code>REPEATABLE_READ</code> (defecto MariaDB InnoDB)</strong></td><td>Evitada</td><td>Evitada</td><td>Posible en estándar SQL; <strong>mitigada en InnoDB</strong> con MVCC + <em>next-key locks</em></td></tr>
+                    <tr><td><code>SERIALIZABLE</code></td><td>Evitada</td><td>Evitada</td><td>Evitada</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p><strong>Experimento real de los Tests A y B (Breakpoint en <code>con.commit()</code>):</strong> Mientras Eclipse está parado justo antes de <code>con.commit()</code> dentro de <code>altaPerfiles</code> o <code>cambiarPlan</code>:</p>
+              <ul>
+                <li>Un <code>SELECT</code> normal en HeidiSQL lee la instantánea MVCC anterior sin bloquearse (aún no ve los perfiles nuevos porque no hubo commit).</li>
+                <li>Un <code>UPDATE usuario SET ... WHERE id_usuario = 1</code> desde HeidiSQL <strong>se queda bloqueado esperando</strong> porque la transacción Java bloqueó esa fila con <code>SELECT ... FOR UPDATE</code> (<em>next-key lock</em>). Si borras <code>FOR UPDATE</code>, dos hilos concurrentes podrían leer <code>max_pantallas = 2</code> a la vez e insertar 3 perfiles (<em>lost update</em>).</li>
+              </ul>
+
+              <div class="lab">
+                <div class="lab-head"><span class="lab-title">VIZ #4 · SIMULADOR DE TRANSACCIÓN CINEVERSO (SAVEPOINT, DDL Y FOR UPDATE)</span></div>
+                <div class="tx-track" id="viz4-track"></div>
+                <div class="lab-btns" id="viz4-btns">
+                  <button class="btn primary" data-s="sp_ok" type="button">altaPerfiles con Savepoint</button>
+                  <button class="btn" data-s="no_commit" type="button">Quitar con.commit()</button>
+                  <button class="btn" data-s="ddl" type="button">Meter DDL en mitad</button>
+                  <button class="btn" data-s="for_update" type="button">Breakpoint + HeidiSQL FOR UPDATE</button>
+                </div>
+                <div class="lab-out" id="viz4-out"></div>
+              </div>
+            </article>
+
+            <article class="chunk" data-chunk="m4-4" data-mod="m4">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 4.4 · PRÁCTICA DE RECUPERACIÓN M4</span><h2 class="chunk-title">Comprueba lo aprendido (Módulo 4)</h2></div>
+                <button class="done-btn" type="button">MARCAR HECHO</button>
+              </div>
+              <div class="quiz-box" id="quiz-m4"></div>
+              <p class="sr-ref">Fuentes verificadas: <a href="https://mariadb.com/kb/en/sql-statements-causing-an-implicit-commit/" target="_blank" rel="noopener">MariaDB Implicit Commit</a> · <a href="https://mariadb.com/kb/en/auto_increment-handling-in-innodb/" target="_blank" rel="noopener">MariaDB InnoDB AUTO_INCREMENT</a>.</p>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-go="m3" type="button">← M3 ResultSet y Fugas</button>
+              <button class="btn primary" data-go="m5" type="button">Siguiente: M5 Procedimientos y Funciones →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 5 ==================== -->
+          <section class="view" id="view-m5">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 05 · CE I</span><span class="chip">CALLABLESTATEMENT · IN / OUT / INOUT · DELIMITER</span></div>
+              <h1>5. Procedimientos y Funciones Almacenados con CallableStatement</h1>
+              <p>Cómo invocar rutinas de MariaDB 10.11 desde Java usando las rutinas reales de CineVerso (<code>resumen_perfil</code>, <code>perfiles_libres</code> y <code>minutos_por_genero</code>) y evitar los errores <code>1064</code> y <code>1318</code>.</p>
+            </div>
+
+            <article class="chunk" data-chunk="m5-1" data-mod="m5">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 5.1 · SINTAXIS JDBC DE PROCEDIMIENTOS Y FUNCIONES</span><h2 class="chunk-title"><code>{call ...}</code>, <code>{? = call ...}</code> y el contrato de parámetros <code>IN</code>, <code>OUT</code> e <code>INOUT</code></h2></div>
+                <button class="done-btn" type="button">MARCAR HECHO</button>
+              </div>
+              <p><code>CallableStatement</code> hereda de <code>PreparedStatement</code> y utiliza la <strong>sintaxis de escape estándar JDBC</strong> (independiente del SGBD):</p>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Tipo de parámetro</th><th>Antes de <code>execute()</code></th><th>Después de <code>execute()</code></th><th>Ejemplo CineVerso</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong><code>IN</code></strong> (entrada)</td><td><code>cs.setInt(1, idPerfil)</code></td><td>No se lee.</td><td><code>resumen_perfil(IN p_id, OUT ..., OUT ...)</code></td></tr>
+                    <tr><td><strong><code>OUT</code></strong> (salida)</td><td><strong><code>cs.registerOutParameter(2, Types.INTEGER)</code></strong></td><td><code>cs.getInt(2)</code></td><td><code>OUT p_total_vis INT, OUT p_minutos INT</code></td></tr>
+                    <tr><td><strong><code>INOUT</code></strong> (ambos)</td><td><code>setXxx(i, val)</code> <strong>+</strong> <code>registerOutParameter(i, Types.XXX)</code></td><td><code>cs.getXxx(i)</code></td><td>Contador acumulado entrante y saliente.</td></tr>
+                    <tr><td><strong>Retorno de función</strong></td><td><code>cs.registerOutParameter(1, Types.INTEGER)</code></td><td><code>cs.getInt(1)</code></td><td><code>{? = call perfiles_libres(?)}</code> (índice 1 = retorno).</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="code-win">
+                <div class="code-bar"><span>Rutinas.java — Procedimiento con OUT, Función escalar y Procedimiento con ResultSet</span><button class="copy-btn" type="button">COPIAR</button></div>
+                <pre>// 1) Procedimiento con 1 IN + 2 OUT: resumen_perfil
+try (CallableStatement cs = con.prepareCall("{call resumen_perfil(?, ?, ?)}")) {
+    cs.setInt(1, idPerfil);
+    cs.registerOutParameter(2, Types.INTEGER);
+    cs.registerOutParameter(3, Types.INTEGER);
+    cs.execute();
+    int totalVis = cs.getInt(2);
+    int totalMin = cs.getInt(3);
+}
+
+// 2) Función escalar con valor de retorno: perfiles_libres(id_usuario)
+try (CallableStatement cs = con.prepareCall("{? = call perfiles_libres(?)}")) {
+    cs.registerOutParameter(1, Types.INTEGER); // ¡Índice 1 es el retorno!
+    cs.setInt(2, idUsuario);
+    cs.execute();
+    int libres = cs.getInt(1);
+}
+
+// 3) Procedimiento que devuelve ResultSet: minutos_por_genero(id_perfil)
+try (CallableStatement cs = con.prepareCall("{call minutos_por_genero(?)}")) {
+    cs.setInt(1, idPerfil);
+    try (ResultSet rs = cs.executeQuery()) {
+        while (rs.next()) {
+            System.out.printf("%s: %d min%n", rs.getString("genero"), rs.getInt("minutos"));
+        }
+    }
+}</pre>
+              </div>
+            </article>
+
+            <article class="chunk" data-chunk="m5-2" data-mod="m5">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 5.2 · TRAMPAS DE EXAMEN EN RUTINAS (TESTS MODELOS A Y B)</span><h2 class="chunk-title"><code>DELIMITER //</code> (Error 1064), Error 1318, <code>SELECT funcion(?)</code> y <code>mysql.proc</code></h2></div>
+                <button class="done-btn" type="button">MARCAR HECHO</button>
+              </div>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4>Error <code>1064</code>: jamás envíes <code>DELIMITER //</code> por JDBC</h4>
+                  <p><code>DELIMITER //</code> es un comando exclusivo del cliente CLI (<code>mariadb</code>/HeidiSQL) para que no corte la sentencia en el primer <code>;</code>. El servidor MariaDB no entiende <code>DELIMITER</code>: si lo mandas en <code>st.execute("DELIMITER // ...")</code> falla siempre con <strong>Error 1064</strong>. Por JDBC se envía directamente <code>CREATE PROCEDURE ... BEGIN ... END</code>.</p>
+                </div>
+                <div class="card-sm">
+                  <h4>Error <code>1318</code> y llamadas alternativas</h4>
+                  <ul>
+                    <li><strong>Error <code>1318</code> (<code>42000</code>):</strong> <code>Incorrect number of arguments for PROCEDURE/FUNCTION</code> — p. ej. llamar a <code>{call resumen_perfil(?)}</code> cuando espera 3 parámetros.</li>
+                    <li><strong>¿Se puede llamar a una función con <code>PreparedStatement</code>?</strong> Sí (Pregunta 19 Tests A/B): <code>SELECT perfiles_libres(?)</code> devuelve una fila/columna en un <code>ResultSet</code>. Para procedimientos con <code>OUT</code> necesitas <code>CallableStatement</code>.</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="alert">
+                <strong>Nota de actualización sobre <code>mysql.proc</code> (apuntes antiguos):</strong> Los apuntes heredados citan <code>GRANT SELECT ON mysql.proc</code>. En <strong>MariaDB 10.11</strong> esa tabla aún existe, pero en <strong>MySQL 8.0+ fue eliminada</strong>. La vía estándar ANSI para inspeccionar rutinas en cualquier motor es <code>SELECT ROUTINE_NAME, ROUTINE_TYPE FROM INFORMATION_SCHEMA.ROUTINES WHERE ROUTINE_SCHEMA = 'cineverso'</code>.
+              </div>
+            </article>
+
+            <article class="chunk" data-chunk="m5-3" data-mod="m5">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 5.3 · PRÁCTICA DE RECUPERACIÓN M5</span><h2 class="chunk-title">Comprueba lo aprendido (Módulo 5)</h2></div>
+                <button class="done-btn" type="button">MARCAR HECHO</button>
+              </div>
+              <div class="quiz-box" id="quiz-m5"></div>
+              <p class="sr-ref">Fuentes verificadas: <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/java/sql/CallableStatement.html" target="_blank" rel="noopener">JDK 21 CallableStatement</a> · <a href="https://mariadb.com/kb/en/mariadb-error-codes/" target="_blank" rel="noopener">MariaDB Error Codes (1064, 1318)</a>.</p>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-go="m4" type="button">← M4 Transacciones</button>
+              <button class="btn primary" data-go="m6" type="button">Siguiente: M6 Excepciones y Patrón DAO →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 6 ==================== -->
+          <section class="view" id="view-m6">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 06 · CE J, K</span><span class="chip">SQLEXCEPTION · ERROR CODES · PATRÓN DAO</span></div>
+              <h1>6. Diagnóstico de Excepciones JDBC y Patrón DAO (Data Access Object)</h1>
+              <p>Cómo diagnosticar al segundo cualquier fallo con <code>getErrorCode()</code> y <code>getSQLState()</code>, evitar errores de compilación en <code>catch</code> y estructurar código mantenible con el Patrón DAO.</p>
+            </div>
+
+            <article class="chunk" data-chunk="m6-1" data-mod="m6">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 6.1 · JERARQUÍA SQLEXCEPTION Y REGLA MULTI-CATCH</span><h2 class="chunk-title">Subclases JDBC 4.0+, <code>getErrorCode()</code>, <code>getSQLState()</code> y JLS §14.20</h2></div>
+                <button class="done-btn" type="button">MARCAR HECHO</button>
+              </div>
+              <p>Toda <code>SQLException</code> (checked) expone dos códigos complementarios: <strong><code>getSQLState()</code></strong> (estándar SQL de 5 caracteres: clase <code>23</code> integridad, <code>42</code> sintaxis, <code>28</code> auth, <code>08</code> conexión) y <strong><code>getErrorCode()</code></strong> (entero propio de MariaDB: <code>1062</code>, <code>1452</code>, <code>4025</code>, etc.).</p>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Código</th><th>SQLState</th><th>Subclase JDBC</th><th>Causa real en CineVerso</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>1045</code></td><td><code>28000</code></td><td><code>SQLInvalidAuthorizationSpecException</code></td><td>Clave mal (o espacio final en <code>db.properties</code>) o usuario sin host <code>'%'</code>.</td></tr>
+                    <tr><td><code>1044</code> / <code>1049</code></td><td><code>42000</code></td><td><code>SQLSyntaxErrorException</code></td><td>Sin permiso sobre esa BD (<code>1044</code> alumno) o BD inexistente / <code>CINEVERSO</code> mayús. (<code>1049</code> root).</td></tr>
+                    <tr><td><code>-1</code> / <code>0</code></td><td><code>08000</code></td><td><code>SQLNonTransientConnectionException</code></td><td>Contenedor apagado, puerto cerrado o falta <code>?sslMode=disable</code> en Connector/J 4.0.</td></tr>
+                    <tr><td><code>1062</code></td><td><code>23000</code></td><td><code>SQLIntegrityConstraintViolationException</code></td><td>Duplicado en <code>PRIMARY KEY</code> o <code>UNIQUE</code> (p. ej. 2 perfiles con mismo nombre).</td></tr>
+                    <tr><td><code>1452</code> / <code>1451</code></td><td><code>23000</code></td><td><code>SQLIntegrityConstraintViolationException</code></td><td>FK inexistente al insertar hijo (<code>1452</code>) o borrado de padre con hijos sin <code>CASCADE</code> (<code>1451</code>).</td></tr>
+                    <tr><td><code>1048</code> / <code>4025</code></td><td><code>23000</code></td><td><code>SQLIntegrityConstraintViolationException</code></td><td><code>NOT NULL</code> violado (<code>1048</code>) o restricción <code>CHECK</code> incumplida (<code>4025</code>, p. ej. <code>edad_maxima = 9</code>).</td></tr>
+                    <tr><td><code>1064</code> / <code>1146</code> / <code>1318</code></td><td><code>42000</code> / <code>42S02</code></td><td><code>SQLSyntaxErrorException</code></td><td>Sintaxis SQL o <code>DELIMITER</code> (<code>1064</code>), tabla inexistente (<code>1146</code>), nº args rutina mal (<code>1318</code>).</td></tr>
+                    <tr><td><code>1005</code> / <code>1295</code></td><td><code>HY000</code></td><td><code>SQLException</code> / <code>BatchUpdateException</code></td><td>FK mal formada al crear tabla (<code>1005</code> errno 150) o <code>INSERT...SELECT</code> en batch (<code>1295</code>).</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="alert">
+                <strong>Trampa real de Pregunta 23 (JLS §14.20):</strong> Nunca escribas <code>catch (SQLInvalidAuthorizationSpecException | SQLException e)</code>. En Java un <strong>multi-catch prohíbe unir subclase y superclase</strong> (error de compilación). Escribe bloques <code>catch</code> separados de la más específica a la más general (<code>SQLInvalidAuthorizationSpecException</code> → <code>SQLIntegrityConstraintViolationException</code> → <code>SQLException</code>).
+              </div>
+
+              <div class="lab">
+                <div class="lab-head"><span class="lab-title">VIZ #5 · DIAGNÓSTICO INTERACTIVO DE ERRORES MARIADB + JDBC</span></div>
+                <div class="lab-btns" id="viz5-btns">
+                  <button class="btn primary" data-e="1062" type="button">1062 · UNIQUE</button>
+                  <button class="btn" data-e="4025" type="button">4025 · CHECK</button>
+                  <button class="btn" data-e="1451" type="button">1451 · FK Padre</button>
+                  <button class="btn" data-e="1045" type="button">1045 · Auth</button>
+                  <button class="btn" data-e="08000" type="button">08000 · SSL/Red</button>
+                  <button class="btn" data-e="1295" type="button">1295 · Batch</button>
+                </div>
+                <div class="lab-out" id="viz5-out"></div>
+              </div>
+            </article>
+
+            <article class="chunk" data-chunk="m6-2" data-mod="m6">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 6.2 · PATRÓN DAO (DATA ACCESS OBJECT)</span><h2 class="chunk-title">Desacoplar SQL del negocio: <code>Connection</code> inyectada, <code>Optional&lt;T&gt;</code> y <code>record</code></h2></div>
+                <button class="done-btn" type="button">MARCAR HECHO</button>
+              </div>
+              <p>El <strong>Patrón DAO</strong> (<em>Core J2EE Patterns</em>; ver también la ampliación completa con <em>DAO vs Repository vs Active Record</em> en <a href="./ra2-complemento.html?view=c2" style="font-weight:800;color:inherit;">Complemento C2</a>) aísla todo el SQL y el mapeo de <code>ResultSet</code> en una capa dedicada para que la lógica de negocio ni sepa qué SGBD hay debajo:</p>
+              <div class="code-win">
+                <div class="code-bar"><span>ListaDao.java — Diseño limpio estilo E13Dao / PerfilDao (CineVerso)</span><button class="copy-btn" type="button">COPIAR</button></div>
+                <pre>public class ListaDao {
+    private final Connection con; // Inyectada: permite compartir transacción con otros DAOs
+
+    public ListaDao(Connection con) { this.con = con; }
+
+    public Optional&lt;Lista&gt; buscarPorId(int id) throws SQLException {
+        String sql = "SELECT id_lista, id_usuario, nombre, publica FROM lista WHERE id_lista = ?";
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, id);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? Optional.of(leer(rs)) : Optional.empty();
+            }
+        }
+    }
+
+    private Lista leer(ResultSet rs) throws SQLException { // Mapeo centralizado en 1 método
+        return new Lista(rs.getInt("id_lista"), rs.getInt("id_usuario"),
+                         rs.getString("nombre"), rs.getBoolean("publica"));
+    }
+}</pre>
+              </div>
+              <ul>
+                <li><strong>¿Por qué recibe <code>Connection</code> en el constructor y no la abre dentro?</strong> Porque en JDBC los límites de transacción pertenecen a la <code>Connection</code>. Si <code>PerfilDao</code> y <code>CobroDao</code> reciben la misma <code>Connection</code>, el servicio puede ejecutar ambos en una única transacción atómica.</li>
+                <li><strong>Excepciones de negocio vs SQL:</strong> Un perfil de <code>edad_maxima = 12</code> intentando ver una película <code>+16</code> no es un fallo SQL, sino una regla de dominio → lanza una excepción propia <code>ReglaNegocioException</code> antes del <code>INSERT</code>.</li>
+              </ul>
+            </article>
+
+            <article class="chunk" data-chunk="m6-3" data-mod="m6">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 6.3 · REPASO ACTIVO · 6 FLASHCARDS 3D</span><h2 class="chunk-title">Gira cada tarjeta para comprobar si lo recuerdas sin mirar</h2></div>
+                <button class="done-btn" type="button">MARCAR HECHO</button>
+              </div>
+              <div class="fc-grid">
+                <button class="fc" type="button"><div class="fc-inner"><div class="fc-face fc-front"><span class="fc-tag">FLASHCARD 01 · CONNECTOR/J 4.0</span><div class="fc-q">¿Por qué falla una URL local sin parámetros en MariaDB Connector/J 4.0 contra Docker 10.11?</div><span class="fc-tag">CLIC PARA GIRAR ↻</span></div><div class="fc-face fc-back"><span class="fc-tag">RESPUESTA</span><div class="fc-a">Connector/J 4.0 activa sslMode=verify-full por defecto (CONJ-1321). En local con MariaDB 10.11 sin TLS exige ?sslMode=disable (o allow).</div></div></div></button>
+                <button class="fc" type="button"><div class="fc-inner"><div class="fc-face fc-front"><span class="fc-tag">FLASHCARD 02 · METADATA</span><div class="fc-q">¿Qué diferencia hay entre getImportedKeys("perfil") y getExportedKeys("perfil")?</div><span class="fc-tag">CLIC PARA GIRAR ↻</span></div><div class="fc-face fc-back"><span class="fc-tag">RESPUESTA</span><div class="fc-a">getImportedKeys devuelve las FKs que perfil declara hacia padres (usuario). getExportedKeys devuelve tablas hijas que apuntan a perfil (perfil_visualizacion).</div></div></div></button>
+                <button class="fc" type="button"><div class="fc-inner"><div class="fc-face fc-front"><span class="fc-tag">FLASHCARD 03 · RESULTSET</span><div class="fc-q">¿Qué devuelve rs.getInt("duracion_min") en una serie (NULL) y cómo evitar el fallo?</div><span class="fc-tag">CLIC PARA GIRAR ↻</span></div><div class="fc-face fc-back"><span class="fc-tag">RESPUESTA</span><div class="fc-a">Devuelve 0. Usa rs.getObject("duracion_min", Integer.class) (JDBC 4.2+) o comprueba rs.wasNull() inmediatamente DESPUÉS de getInt().</div></div></div></button>
+                <button class="fc" type="button"><div class="fc-inner"><div class="fc-face fc-front"><span class="fc-tag">FLASHCARD 04 · TRANSACCIONES</span><div class="fc-q">¿Qué sucede si lanzas CREATE TABLE dentro de una transacción y luego haces rollback()?</div><span class="fc-tag">CLIC PARA GIRAR ↻</span></div><div class="fc-face fc-back"><span class="fc-tag">RESPUESTA</span><div class="fc-a">En MariaDB el DDL provoca un commit implícito previo (incluso si falla): los DML anteriores quedan confirmados y el rollback NO los deshace.</div></div></div></button>
+                <button class="fc" type="button"><div class="fc-inner"><div class="fc-face fc-front"><span class="fc-tag">FLASHCARD 05 · RECURSOS</span><div class="fc-q">¿Qué fuga oculta esconde try (Statement st = conexion.abrir().createStatement())?</div><span class="fc-tag">CLIC PARA GIRAR ↻</span></div><div class="fc-face fc-back"><span class="fc-tag">RESPUESTA</span><div class="fc-a">La Connection devuelta por abrir() no está declarada como variable en el try(): solo se cierra st y la conexión se filtra permanentemente.</div></div></div></button>
+                <button class="fc" type="button"><div class="fc-inner"><div class="fc-face fc-front"><span class="fc-tag">FLASHCARD 06 · PATRÓN DAO</span><div class="fc-q">¿Por qué inyectar Connection en el constructor del DAO en vez de abrirla en cada método?</div><span class="fc-tag">CLIC PARA GIRAR ↻</span></div><div class="fc-face fc-back"><span class="fc-tag">RESPUESTA</span><div class="fc-a">Porque la transacción pertenece a Connection: inyectándola permite que varios DAOs participen juntos en un único commit() o rollback() atómico.</div></div></div></button>
+              </div>
+            </article>
+
+            <article class="chunk" data-chunk="m6-4" data-mod="m6">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 6.4 · PRÁCTICA DE RECUPERACIÓN M6</span><h2 class="chunk-title">Comprueba lo aprendido (Módulo 6)</h2></div>
+                <button class="done-btn" type="button">MARCAR HECHO</button>
+              </div>
+              <div class="quiz-box" id="quiz-m6"></div>
+              <p class="sr-ref">Fuentes verificadas: <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/java/sql/SQLException.html" target="_blank" rel="noopener">JDK 21 SQLException</a> · <a href="https://docs.oracle.com/en/java/javase/21/docs/specs/jls/jls-14.html#jls-14.20" target="_blank" rel="noopener">JLS §14.20</a> · <a href="https://www.corej2eepatterns.com/DataAccessObject.htm" target="_blank" rel="noopener">Core J2EE Patterns DAO</a> · <a href="https://devcookies.medium.com/dao-design-pattern-the-complete-guide-f8246f227091" target="_blank" rel="noopener">Dev Cookies DAO Guide</a>.</p>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-go="m5" type="button">← M5 Rutinas</button>
+              <button class="btn primary" data-go="m7" type="button">Siguiente: M7 Erratas, Defensa y Examen 20 Q →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 7 ==================== -->
+          <section class="view" id="view-m7">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 07 · AUDITORÍA + DEFENSA + EXAMEN</span><span class="chip">14 ERRATAS · 10 PREGUNTAS ORALES · 20 Q</span></div>
+              <h1>7. Auditoría de Erratas, Preguntas de Defensa Oral y Examen Global (20 Q)</h1>
+              <p>Todas las erratas y APIs obsoletas detectadas al auditar los 8 PDFs del RA-2, las 10 preguntas de defensa oral oficial de CineVerso y un simulacro barajable de 20 preguntas.</p>
+            </div>
+
+            <article class="chunk" data-chunk="m7-1" data-mod="m7">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 7.1 · 14 ERRATAS AUDITADAS + 6 PENALIZACIONES + 10 DEFENSA ORAL</span><h2 class="chunk-title">Qué NO debes copiar de apuntes antiguos y cómo responder en la defensa oral</h2></div>
+                <button class="done-btn" type="button">MARCAR HECHO</button>
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>#</th><th>Dónde aparece</th><th>Error / Obsoleto en el PDF</th><th>Corrección verificada (Java 21 / MariaDB 10.11)</th></tr></thead>
+                  <tbody>
+                    <tr><td>1</td><td>Diap. antiguas</td><td>Puente JDBC-ODBC (Tipo 1) como opción activa.</td><td><strong>Eliminado en Java 8</strong>; usar siempre driver Tipo 4.</td></tr>
+                    <tr><td>2</td><td>Diap. antiguas</td><td><code>Class.forName("com.mysql.cj.jdbc.Driver")</code> obligatorio.</td><td>Innecesario desde JDBC 4.0 (<code>ServiceLoader</code> automático).</td></tr>
+                    <tr><td>3</td><td>Diap. 25–26</td><td><code>Jdbc:mysql://</code> con <code>J</code> mayúscula y dice que <code>puerto</code> es el nombre de BD.</td><td>Esquema en minúsculas <code>jdbc:mariadb://host:3306/bd?sslMode=disable</code>.</td></tr>
+                    <tr><td>4</td><td>Diap. 29</td><td><code>catch (ClassNotFoundException | InstantiationException...)</code> en <code>getConnection</code> + <code>prinStackTrace()</code>.</td><td>No compila; <code>getConnection</code> lanza <code>SQLException</code> y es <code>printStackTrace()</code>.</td></tr>
+                    <tr><td>5</td><td>Diap. 32–33</td><td><code>executedQuery</code>, <code>DELETE productos WHERE</code> sin <code>FROM</code>, <code>finally</code> cerrando <code>st</code> antes que <code>rs</code>.</td><td><code>executeQuery()</code>, <code>DELETE FROM productos WHERE</code> y <code>try-with-resources</code>.</td></tr>
+                    <tr><td>6</td><td><strong>Diap. 35 (Crítico)</strong></td><td><code>if (resultado.wasNull())</code> llamado <strong>antes</strong> de <code>getFloat(1)</code>.</td><td><code>wasNull()</code> comprueba la <strong>última lectura</strong>; usar <code>getObject(1, Float.class)</code> o leer antes.</td></tr>
+                    <tr><td>7</td><td><strong>Diap. 37 (Crítico)</strong></td><td><code>PreparedStatement.RETURNS_GENERATED_KEYS</code> + sin <code>rollback()</code> ni restaurar <code>autoCommit</code>.</td><td>Constante exacta: <code>Statement.RETURN_GENERATED_KEYS</code> (singular) + <code>rollback()</code> en <code>catch</code> + <code>setAutoCommit(true)</code> en <code>finally</code>.</td></tr>
+                    <tr><td>8</td><td>PDF 12 págs.</td><td><code>CREATE PROCEDURE subida_sal(a INT, subida INT)</code> usando <code>dept_no = d</code> y <code>CREATE FUNCION</code>.</td><td>Nombres coherentes (<code>d INT</code>) y ortografía correcta <code>CREATE FUNCTION</code>.</td></tr>
+                    <tr><td>9</td><td>PDF 12 págs.</td><td>Usar <code>float</code> para salarios y <code>GRANT SELECT ON mysql.proc</code> como estándar.</td><td><code>BigDecimal</code> para dinero; usar <code>INFORMATION_SCHEMA.ROUTINES</code> (<code>mysql.proc</code> no existe en MySQL 8+).</td></tr>
+                    <tr><td>10</td><td>PDF 12 págs.</td><td><code>NO DATA FOUND</code> sin guiones bajos y <code>PreparedStatement</code> sin cerrar.</td><td><code>NO_DATA_FOUND</code> (Oracle PL/SQL) y cerrar siempre con <code>try-with-resources</code>.</td></tr>
+                    <tr><td>11</td><td>Connector/J 3.5→4.0</td><td>URL sin <code>?sslMode=disable</code> asumiendo comportamiento de 3.5.x.</td><td>Connector/J 4.0 trae <code>sslMode=verify-full</code> por defecto; añadir <code>?sslMode=disable</code> contra <code>mariadb:10.11</code> local.</td></tr>
+                    <tr><td>12</td><td>Connector/J 3.2+</td><td><code>INSERT ... SELECT</code> en <code>executeBatch()</code> sin flag.</td><td>Falla con Error <code>1295</code> por <code>useBulkStmtsForInserts=true</code>; pasar <code>useBulkStmtsForInserts=false</code>.</td></tr>
+                    <tr><td>13</td><td>Práctica Preg. 21</td><td><code>try (Statement st = conexion.abrir().createStatement())</code>.</td><td><strong>Fuga de <code>Connection</code></strong>; declarar <code>Connection con = conexion.abrir();</code> como variable en el <code>try</code>.</td></tr>
+                    <tr><td>14</td><td>Práctica Preg. 23</td><td><code>catch (SQLInvalidAuthorizationSpecException | SQLException e)</code>.</td><td>Ilegal en Java (JLS §14.20): nunca mezclar subclase y superclase en un multi-catch.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="alert">
+                <strong>Los 6 errores que se penalizan en CineVerso (Presentación UT2):</strong> (1) Concatenar SQL con entradas de usuario (SQLi), (2) Recursos sin cerrar o fuga de <code>Connection</code>, (3) Transacción sin <code>rollback()</code> ni restaurar <code>autoCommit</code>, (4) <code>catch</code> vacío o genérico silencioso, (5) Leer <code>NULL</code> numérico con <code>getInt()</code> sin <code>wasNull()</code> / <code>getObject</code>, (6) Usar <code>double</code> o <code>float</code> para dinero en vez de <code>BigDecimal</code>.
+              </div>
+
+              <h3 style="margin:1rem 0 0.5rem;font-family:'Archivo Black',sans-serif;font-size:1rem;">10 Preguntas Clásicas de Defensa Oral (haz clic para desplegar)</h3>
+              <div class="oral-list">
+                <details class="oral-item"><summary><span>1. ¿Por qué no funciona <code>jdbc:mariadb://localhost:3306/cineverso</code> sin parámetros en Connector/J 4.0?</span><span>+</span></summary><div class="oral-body">Porque desde Connector/J 4.0 (<code>CONJ-1321</code>) <code>sslMode</code> es <code>verify-full</code> por defecto. Como nuestro contenedor Docker usa MariaDB 10.11 sin certificados TLS (y zero-config TLS requiere 11.4+), hay que indicar <code>?sslMode=disable</code> (o <code>allow</code>) en desarrollo local.</div></details>
+                <details class="oral-item"><summary><span>2. ¿Por qué <code>PreparedStatement</code> impide la inyección SQL incluso si el usuario mete <code>' OR '1'='1</code>?</span><span>+</span></summary><div class="oral-body">Porque envía primero la estructura SQL con marcadores <code>?</code> al SGBD para compilar el plan, y después envía los parámetros tipados por separado como datos literales, nunca como código SQL ejecutable.</div></details>
+                <details class="oral-item"><summary><span>3. ¿Por qué <code>PreparedStatement</code> NO puede usar <code>?</code> para el nombre de una tabla o columna?</span><span>+</span></summary><div class="oral-body">Porque el SGBD necesita conocer los identificadores de tabla y columna antes de planificar la consulta; los <code>?</code> solo reemplazan valores literales. Para nombres dinámicos se valida contra una <em>allowlist</em> cerrada en Java.</div></details>
+                <details class="oral-item"><summary><span>4. ¿Por qué en <code>altaPerfiles</code> usamos <code>SELECT ... FOR UPDATE</code> sobre el usuario antes de contar perfiles?</span><span>+</span></summary><div class="oral-body">Para bloquear la fila del usuario hasta el <code>commit()</code>, impidiendo que dos peticiones simultáneas lean el mismo cupo libre (<code>max_pantallas</code>) y superen el límite del plan (condición de carrera / <em>lost update</em>).</div></details>
+                <details class="oral-item"><summary><span>5. ¿Por qué aparece un hueco en los <code>id_perfil</code> (p. ej. salta del 17 al 19) tras un <code>rollback(sp)</code>?</span><span>+</span></summary><div class="oral-body">InnoDB no revierte el contador <code>AUTO_INCREMENT</code> tras fallos o rollbacks para evitar cuellos de botella de bloqueo entre transacciones concurrentes. Los huecos son normales y no indican corrupción.</div></details>
+                <details class="oral-item"><summary><span>6. ¿Qué diferencia hay entre <code>try (Statement st = conexion.abrir().createStatement())</code> y declarar <code>Connection</code> aparte?</span><span>+</span></summary><div class="oral-body"><code>try-with-resources</code> solo invoca <code>close()</code> sobre variables declaradas en su cabecera. Si <code>conexion.abrir()</code> queda anónima, se cierra el <code>Statement</code> pero la <code>Connection</code> nunca se cierra (fuga de conexiones).</div></details>
+                <details class="oral-item"><summary><span>7. ¿Por qué <code>ListaDao</code> y <code>PerfilDao</code> reciben <code>Connection</code> en el constructor?</span><span>+</span></summary><div class="oral-body">Para que la capa superior controle los límites de la transacción y varios DAOs puedan compartir la misma <code>Connection</code> dentro de un único <code>commit()</code> o <code>rollback()</code> atómico.</div></details>
+                <details class="oral-item"><summary><span>8. ¿Qué diferencia hay entre cerrar una conexión de <code>DriverManager</code> y una de <code>HikariDataSource</code>?</span><span>+</span></summary><div class="oral-body">Con <code>DriverManager</code>, <code>con.close()</code> cierra el socket TCP real y el siguiente <code>getConnection()</code> rehace todo el handshake. Con HikariCP, <code>con.close()</code> devuelve la conexión al pool en memoria para reutilizarla en microsegundos.</div></details>
+                <details class="oral-item"><summary><span>9. ¿Cuándo usarías H2 embebido en vez de MariaDB servidor?</span><span>+</span></summary><div class="oral-body">H2 embebido brilla en copias locales offline de un único proceso (<code>CopiaOffline</code> → <code>.mv.db</code>) y tests automáticos en memoria (<code>jdbc:h2:mem:test;DB_CLOSE_DELAY=-1</code>). MariaDB servidor se usa cuando hay múltiples clientes concurrentes, usuarios, permisos y producción.</div></details>
+                <details class="oral-item"><summary><span>10. ¿Qué ventaja da <code>JDBC</code> directo frente a un ORM (Hibernate/JPA, RA-3) y cuándo conviene cada uno?</span><span>+</span></summary><div class="oral-body">JDBC ofrece control absoluto sobre el SQL, el bloqueo (<code>FOR UPDATE</code>), las rutinas almacenadas y cero magia oculta (ideal para lotes masivos y consultas muy afinadas). Un ORM reduce muchísimo el código repetitivo CRUD cuando el modelo de dominio tiene muchas entidades y relaciones.</div></details>
+              </div>
+            </article>
+
+            <article class="chunk" data-chunk="m7-2" data-mod="m7">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 7.2 · EXAMEN GLOBAL BARAJABLE AD RA-2 (20 PREGUNTAS)</span><h2 class="chunk-title">Simulacro estilo Práctica UT2 + Tests Modelos A y B</h2></div>
+                <button class="done-btn" type="button">MARCAR HECHO</button>
+              </div>
+              <div class="lab-head">
+                <span class="lab-title" id="exam-score">0 / 20</span>
+                <div class="lab-btns" style="margin:0;">
+                  <button class="btn primary" id="exam-shuffle" type="button">🔀 BARAJAR 20 Q</button>
+                  <button class="btn" id="exam-reset" type="button">↺ REINICIAR</button>
+                </div>
+              </div>
+              <div class="quiz-box" id="exam-container"></div>
+              <p class="sr-ref">¿Algo de JDBC, MariaDB, Docker o DAO no ha quedado claro? Pregúntame en el chat con tu duda exacta o pasa al <a href="./ra2-ejercicios.html">Dojo de 20 Ejercicios RA-2</a> y al <a href="./ra2-complemento.html">Complemento RA-2</a>.</p>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-go="m6" type="button">← M6 Excepciones y DAO</button>
+              <a class="btn primary" href="./ra2-ejercicios.html">Ir al Dojo de 20 Ejercicios RA-2 →</a>
+            </div>
+          </section>
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const STORE = 'dam2_ad_ra2_guia_v1';
+      const MOD_TOTALS = { m1: 4, m2: 4, m3: 3, m4: 4, m5: 3, m6: 4, m7: 2 };
+      const TOTAL_CHUNKS = 24;
+      let done = {};
+      try { done = JSON.parse(localStorage.getItem(STORE) || '{}'); } catch { done = {}; }
+
+      const views = Array.from(document.querySelectorAll('.view'));
+      const navItems = Array.from(document.querySelectorAll('.nav-item[data-view]'));
+      const rail = document.getElementById('rail');
+
+      function goView(id, pushUrl = true) {
+        if (!document.getElementById('view-' + id)) id = 'home';
+        views.forEach(v => v.classList.toggle('active', v.id === 'view-' + id));
+        navItems.forEach(n => n.classList.toggle('active', n.dataset.view === id));
+        rail.classList.remove('open');
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        if (pushUrl) {
+          const u = new URL(location.href);
+          if (id === 'home') u.searchParams.delete('view'); else u.searchParams.set('view', id);
+          history.replaceState(null, '', u);
+        }
+      }
+
+      navItems.forEach(n => n.addEventListener('click', () => goView(n.dataset.view)));
+      document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => goView(b.dataset.go)));
+      document.getElementById('mob-menu').addEventListener('click', () => rail.classList.toggle('open'));
+
+      const initView = new URLSearchParams(location.search).get('view') || 'home';
+      goView(initView, false);
+
+      // Progreso y XP
+      function syncProgress() {
+        let total = 0;
+        const perMod = { m1: 0, m2: 0, m3: 0, m4: 0, m5: 0, m6: 0, m7: 0 };
+        document.querySelectorAll('.chunk[data-chunk]').forEach(ch => {
+          const id = ch.dataset.chunk, mod = ch.dataset.mod, isDone = !!done[id];
+          const btn = ch.querySelector('.done-btn');
+          if (btn) { btn.classList.toggle('is-done', isDone); btn.textContent = isDone ? '✓ DOMINADO' : 'MARCAR HECHO'; }
+          if (isDone) { total++; if (perMod[mod] !== undefined) perMod[mod]++; }
+        });
+        Object.keys(MOD_TOTALS).forEach(m => {
+          const el = document.getElementById('st-' + m);
+          if (el) el.textContent = `${perMod[m]}/${MOD_TOTALS[m]}`;
+        });
+        const pct = Math.round((total / TOTAL_CHUNKS) * 100);
+        document.getElementById('xp-val').textContent = `${total * 50} XP`;
+        document.getElementById('xp-fill').style.width = pct + '%';
+        document.getElementById('xp-sub').textContent = `${total} de ${TOTAL_CHUNKS} bloques dominados (${pct}%)`;
+        try { localStorage.setItem(STORE, JSON.stringify(done)); } catch {}
+      }
+
+      document.querySelectorAll('.chunk[data-chunk] .done-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.closest('.chunk').dataset.chunk;
+          done[id] = !done[id];
+          syncProgress();
+        });
+      });
+      syncProgress();
+
+      // Copiar código
+      document.querySelectorAll('.copy-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const pre = btn.closest('.code-win').querySelector('pre');
+          navigator.clipboard?.writeText(pre.textContent).then(() => {
+            btn.textContent = 'COPIADO ✓';
+            setTimeout(() => btn.textContent = 'COPIAR', 1200);
+          });
+        });
+      });
+
+      // Flashcards 3D
+      document.querySelectorAll('.fc').forEach(fc => fc.addEventListener('click', () => fc.classList.toggle('flipped')));
+
+      // Focus mode + Pomodoro 10 min
+      document.getElementById('focus-btn').addEventListener('click', () => document.body.classList.toggle('focus-mode'));
+      let pomoSec = 600, pomoTimer = null;
+      const pomoBtn = document.getElementById('pomo-btn');
+      const fmtPomo = () => `⏱ ${String(Math.floor(pomoSec / 60)).padStart(2, '0')}:${String(pomoSec % 60).padStart(2, '0')}`;
+      pomoBtn.addEventListener('click', () => {
+        if (pomoTimer) { clearInterval(pomoTimer); pomoTimer = null; pomoBtn.classList.remove('running'); return; }
+        if (pomoSec <= 0) pomoSec = 600;
+        pomoBtn.classList.add('running');
+        pomoTimer = setInterval(() => {
+          pomoSec--;
+          pomoBtn.textContent = fmtPomo();
+          if (pomoSec <= 0) { clearInterval(pomoTimer); pomoTimer = null; pomoBtn.classList.remove('running'); pomoBtn.textContent = '✓ 00:00'; }
+        }, 1000);
+      });
+
+      // Buscador instantáneo
+      const searchIdx = Array.from(document.querySelectorAll('.chunk[data-chunk]')).map(ch => ({
+        mod: ch.dataset.mod,
+        el: ch,
+        title: ch.querySelector('.chunk-title')?.textContent || '',
+        text: ch.textContent.toLowerCase()
+      }));
+      const sIn = document.getElementById('search-in'), sRes = document.getElementById('search-res');
+      sIn.addEventListener('input', () => {
+        const q = sIn.value.trim().toLowerCase();
+        if (q.length < 2) { sRes.classList.remove('open'); return; }
+        const hits = searchIdx.filter(it => it.text.includes(q)).slice(0, 8);
+        sRes.innerHTML = hits.length
+          ? hits.map((h, i) => `<button class="search-hit" data-i="${i}" type="button"><span>${h.title}</span><strong>${h.mod.toUpperCase()}</strong></button>`).join('')
+          : '<div class="search-hit"><span>Sin resultados en RA-2</span></div>';
+        sRes.classList.add('open');
+        sRes.querySelectorAll('.search-hit[data-i]').forEach(btn => btn.addEventListener('click', () => {
+          const hit = hits[Number(btn.dataset.i)];
+          goView(hit.mod);
+          sRes.classList.remove('open');
+          hit.el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }));
+      });
+      document.addEventListener('click', e => { if (!e.target.closest('.search-box')) sRes.classList.remove('open'); });
+
+      // ===== VIZ #1: INSPECTOR DE URL JDBC Y DB.PROPERTIES =====
+      (() => {
+        const btns = Array.from(document.querySelectorAll('#viz1-btns .btn'));
+        const out = document.getElementById('viz1-out');
+        const cases = {
+          ok: `<span class="ok">✓ CONEXIÓN EXITOSA (MariaDB Connector/J 4.0.0 → mariadb:10.11 Docker)</span>\n` +
+            `URL: jdbc:mariadb://localhost:3306/cineverso?sslMode=disable\n` +
+            `Driver descubierto vía ServiceLoader: org.mariadb.jdbc.Driver (Tipo 4)\n` +
+            `Catálogo activo: cineverso · Charset: utf8mb4_spanish_ci · Puerto: 3306 (opcional si es defecto).`,
+          nossl: `<span class="err">✗ SQLNonTransientConnectionException (errorCode = -1, SQLState = 08000)</span>\n` +
+            `URL: jdbc:mariadb://localhost:3306/cineverso   // falta ?sslMode=disable\n` +
+            `Causa (CONJ-1321): Connector/J 4.0 activa sslMode=verify-full por defecto.\n` +
+            `El contenedor local mariadb:10.11 no expone TLS (zero-config requiere 11.4+).\n` +
+            `<span class="hi">Solución:</span> añadir ?sslMode=disable (o ?sslMode=allow) en desarrollo local.`,
+          caps: `<span class="err">✗ SQLSyntaxErrorException (errorCode = 1044 alumno / 1049 root, SQLState = 42000)</span>\n` +
+            `URL: jdbc:mariadb://localhost:3306/CINEVERSO?sslMode=disable\n` +
+            `Causa (Test Modelo A): Docker corre sobre Linux (lower_case_table_names = 0).\n` +
+            `En Linux, cineverso ≠ CINEVERSO. Para 'alumno' MariaDB responde 1044 (Access denied).`,
+          space: `<span class="err">✗ SQLInvalidAuthorizationSpecException (errorCode = 1045, SQLState = 28000)</span>\n` +
+            `db.properties: clave=Alumno.2026_   <-- ¡un espacio invisible al final!\n` +
+            `Causa (Test Modelo A/B): Properties.load() NO recorta espacios finales (trailing whitespace).\n` +
+            `<span class="hi">Solución:</span> eliminar el espacio en db.properties o aplicar .trim() al leer la clave.`,
+          mysql: `<span class="err">✗ SQLException: No suitable driver found (SQLState = 08001)</span>\n` +
+            `URL: jdbc:mysql://localhost:3306/cineverso?sslMode=disable\n` +
+            `Causa: Desde Connector/J 3.0+, MariaDB rechaza jdbc:mysql:// por defecto.\n` +
+            `<span class="hi">Solución:</span> usar siempre jdbc:mariadb:// (o ?permitMysqlScheme en apps legadas).`,
+          h2mem: `<span class="err">⚠ TRAMPA H2 IN-MEMORY (BD vacía en la 2.ª conexión)</span>\n` +
+            `URL: jdbc:h2:mem:prueba   // sin DB_CLOSE_DELAY=-1\n` +
+            `Causa: H2 destruye la BD en memoria al cerrarse la última Connection activa.\n` +
+            `<span class="hi">Solución:</span> jdbc:h2:mem:prueba;DB_CLOSE_DELAY=-1 (o fichero jdbc:h2:./datos/offline_leo).`
+        };
+        function render(k) {
+          btns.forEach(b => b.classList.toggle('primary', b.dataset.c === k));
+          out.innerHTML = cases[k];
+        }
+        btns.forEach(b => b.addEventListener('click', () => render(b.dataset.c)));
+        render('ok');
+      })();
+
+      // ===== VIZ #2: SIMULADOR SQL INJECTION + BATCH 1295 =====
+      (() => {
+        const btns = Array.from(document.querySelectorAll('#viz2-btns .btn'));
+        const out = document.getElementById('viz2-out');
+        const modes = {
+          stmt_ok: `<span class="sky">Entrada usuario:</span> correo = "ana@cineverso.es"\n` +
+            `<span class="hi">SQL concatenado (Statement):</span>\n` +
+            `SELECT nombre, correo FROM usuario WHERE correo = 'ana@cineverso.es'\n` +
+            `<span class="ok">Resultado:</span> 1 fila (Ana Martín). Parece seguro… ¡pero NO lo es!`,
+          stmt_sqli: `<span class="err">⚠ ATAQUE SQL INJECTION EN E05Inyeccion (Statement)</span>\n` +
+            `<span class="sky">Entrada maliciosa:</span> correo = "' OR '1'='1"\n` +
+            `<span class="err">SQL resultante enviado a MariaDB:</span>\n` +
+            `SELECT nombre, correo FROM usuario WHERE correo = '' <span class="err">OR '1'='1'</span>\n` +
+            `<span class="err">Resultado:</span> ¡Devuelve los 8 usuarios completos de CineVerso!`,
+          ps_sqli: `<span class="ok">✓ BLINDADO CON PreparedStatement (E05Inyeccion)</span>\n` +
+            `<span class="hi">Plantilla precompilada:</span> SELECT nombre, correo FROM usuario WHERE correo = ?\n` +
+            `<span class="sky">Parámetro #1 (dato literal):</span> "' OR '1'='1"\n` +
+            `<span class="ok">Resultado:</span> 0 filas. MariaDB busca literalmente un correo llamado "' OR '1'='1".`,
+          batch_1295: `<span class="err">✗ BatchUpdateException (errorCode = 1295, SQLState = HY000)</span>\n` +
+            `Sentencia en ps.addBatch(): INSERT INTO ranking_contenido SELECT ... WHERE id = ?\n` +
+            `Causa: Connector/J 3.2+ usa protocolo COM_STMT_BULK (useBulkStmtsForInserts=true).\n` +
+            `MariaDB devuelve ER_UNSUPPORTED_PS (1295) para INSERT...SELECT en protocolo bulk.\n` +
+            `<span class="ok">Solución:</span> añadir &amp;useBulkStmtsForInserts=false en la URL o no usar batch aquí.`
+        };
+        function render(m) {
+          btns.forEach(b => b.classList.toggle('primary', b.dataset.m === m));
+          out.innerHTML = modes[m];
+        }
+        btns.forEach(b => b.addEventListener('click', () => render(b.dataset.m)));
+        render('stmt_ok');
+      })();
+
+      // ===== VIZ #3: CURSOR RESULTSET + NULL/WASNULL + FUGA =====
+      (() => {
+        const rows = [
+          { id: 1, tit: 'Horizonte Cero', tipo: 'PELICULA', dur: 118, edad: 12 },
+          { id: 2, tit: 'Crónicas de Bruma', tipo: 'SERIE', dur: null, edad: 16 },
+          { id: 3, tit: 'El Taller de Nube', tipo: 'PELICULA', dur: 84, edad: 0 },
+          { id: 4, tit: 'Código Abierto', tipo: 'SERIE', dur: null, edad: 7 }
+        ];
+        let idx = -1;
+        const rowsEl = document.getElementById('viz3-rows');
+        const outEl = document.getElementById('viz3-out');
+
+        function drawRows() {
+          rowsEl.innerHTML = rows.map((r, i) => `
+            <div class="rs-row${i === idx ? ' cur' : ''}${r.dur === null ? ' isnull' : ''}">
+              <strong>Fila #${i + 1} · id=${r.id}</strong>
+              ${r.tit}<br/>${r.tipo} · dur=${r.dur === null ? 'NULL' : r.dur + 'm'}
+            </div>`).join('');
+        }
+
+        function showState() {
+          drawRows();
+          if (idx < 0) {
+            outEl.innerHTML = `<span class="sky">Posición cursor: BEFORE_FIRST (-1)</span>\n` +
+              `Si llamas a rs.getString("titulo") aquí → <span class="err">SQLException (Before start of result set)</span>.\n` +
+              `Pulsa <span class="hi">rs.next() →</span> para avanzar a la primera fila.`;
+            return;
+          }
+          const r = rows[idx];
+          outEl.innerHTML = `<span class="hi">Posición cursor: Fila #${idx + 1} (${r.tit})</span>\n` +
+            `rs.getLong("id_contenido")                   → <span class="ok">${r.id}L</span> (INT UNSIGNED → Long)\n` +
+            `rs.getObject("duracion_min", Integer.class)  → ${r.dur === null ? '<span class="err">null</span> (serie sin duración fija)' : '<span class="ok">' + r.dur + '</span> (Integer)'}\n` +
+            `rs.getInt("duracion_min")                    → ${r.dur === null ? '<span class="err">0</span> (¡falso 0! → rs.wasNull() == true)' : '<span class="ok">' + r.dur + '</span> (rs.wasNull() == false)'}`;
+        }
+
+        document.querySelectorAll('#viz3-btns .btn').forEach(b => b.addEventListener('click', () => {
+          const op = b.dataset.op;
+          if (op === 'next') { if (idx < rows.length - 1) idx++; showState(); }
+          else if (op === 'prev') { if (idx > 0) idx--; else idx = -1; showState(); }
+          else if (op === 'reset') { idx = -1; showState(); }
+          else if (op === 'bug') {
+            idx = 1; drawRows();
+            outEl.innerHTML = `<span class="err">✗ BUG CLÁSICO (Diap. 35 antigua + ContenidoPermitido con int):</span>\n` +
+              `if (rs.wasNull()) { ... }  // ← ¡LLAMADO ANTES DE LEER! Devuelve resultado inválido\n` +
+              `int d = rs.getInt("duracion_min"); // En 'Crónicas de Bruma' devuelve 0 en vez de null\n` +
+              `<span class="ok">✓ FIX JDBC 4.2+:</span> Integer d = rs.getObject("duracion_min", Integer.class); // null real`;
+          } else if (op === 'leak') {
+            outEl.innerHTML = `<span class="err">✗ FUGA SILENCIOSA EN PracticaUT2.contarFilas() (Pregunta 21):</span>\n` +
+              `try (Statement st = conexion.abrir().createStatement()) { ... }\n` +
+              `→ Al salir: st.close() ✓  |  Connection.close() <span class="err">NUNCA SE LLAMA ✗</span>\n` +
+              `Tras 151 llamadas → <span class="err">Error 1040: Too many connections</span>.\n` +
+              `<span class="ok">✓ FIX:</span> try (Connection con = conexion.abrir(); Statement st = con.createStatement())`;
+          }
+        }));
+        showState();
+      })();
+
+      // ===== VIZ #4: SIMULADOR DE TRANSACCIONES CINEVERSO =====
+      (() => {
+        const track = document.getElementById('viz4-track');
+        const out = document.getElementById('viz4-out');
+        const btns = Array.from(document.querySelectorAll('#viz4-btns .btn'));
+        const scenarios = {
+          sp_ok: {
+            nodes: [
+              { cls: 'saved', t: '1. setAutoCommit(false)\nFOR UPDATE usuario=1' },
+              { cls: 'saved', t: '2. SP sp1 → INSERT\n"Leo" (id=16) OK ✓' },
+              { cls: 'rolled', t: '3. SP sp2 → edad=9\nCHECK 4025 → rollback(sp2)' },
+              { cls: 'saved', t: '4. SP sp3 → "Peques"\n(id=18!) → commit() ✓' }
+            ],
+            log: `<span class="ok">✓ TRANSACCIÓN CON SAVEPOINT POR PERFIL (altaPerfiles CineVerso):</span>\n` +
+              `• "Leo" (id=16) queda guardado. El perfil inválido (edad=9) falla con <span class="err">Error 4025 (CHECK)</span>.\n` +
+              `• con.rollback(sp2) deshace solo ese perfil, pero el contador AUTO_INCREMENT consumió id=17 (hueco normal).\n` +
+              `• "Peques" recibe id=18 y con.commit() confirma ambos perfiles válidos. finally restaura autoCommit=true.`
+          },
+          no_commit: {
+            nodes: [
+              { cls: 'saved', t: '1. setAutoCommit(false)' },
+              { cls: 'rolled', t: '2. INSERT "Leo"\n(pendiente en tx)' },
+              { cls: 'rolled', t: '3. ¡SIN con.commit()!' },
+              { cls: 'rolled', t: '4. con.close() →\nROLLBACK implícito' }
+            ],
+            log: `<span class="err">✗ EXPERIMENTO TEST MODELO A/B (eliminar con.commit()):</span>\n` +
+              `• El programa termina sin lanzar excepciones, pero al cerrarse la Connection con cambios sin confirmar,\n` +
+              `  MariaDB revierte automáticamente toda la transacción (0 filas nuevas en tabla perfil).`
+          },
+          ddl: {
+            nodes: [
+              { cls: 'saved', t: '1. setAutoCommit(false)' },
+              { cls: 'saved', t: '2. INSERT "Leo"\n(confirmado por DDL!)' },
+              { cls: 'locked', t: '3. CREATE TABLE tmp\n→ COMMIT IMPLÍCITO' },
+              { cls: 'rolled', t: '4. con.rollback()\nNO deshace el paso 2' }
+            ],
+            log: `<span class="err">⚠ TRAMPA MARIADB: DDL PROVOCA COMMIT IMPLÍCITO</span>\n` +
+              `• En el instante en que lanzas CREATE/ALTER/DROP/TRUNCATE, MariaDB confirma todo el DML previo\n` +
+              `  (incluso si el propio DDL falla). Un rollback() posterior deja "Leo" guardado a medias.`
+          },
+          for_update: {
+            nodes: [
+              { cls: 'locked', t: 'Java Tx A: FOR UPDATE\nbloquea usuario id=1' },
+              { cls: 'locked', t: 'Breakpoint en Java\nantes de con.commit()' },
+              { cls: 'saved', t: 'HeidiSQL SELECT normal\nlee snapshot MVCC (libre)' },
+              { cls: 'rolled', t: 'HeidiSQL UPDATE id=1\nESPERA lock hasta commit' }
+            ],
+            log: `<span class="sky">🔒 BLOQUEO PESIMISTA EN VIVO (Preguntas 7 y 17 Tests A/B):</span>\n` +
+              `• SELECT normal en HeidiSQL NO se bloquea gracias a MVCC (REPEATABLE READ).\n` +
+              `• UPDATE/FOR UPDATE sobre usuario=1 en HeidiSQL se queda esperando hasta que Java ejecute commit()/rollback().\n` +
+              `• Si quitas FOR UPDATE, dos hilos concurrentes podrían violar el cupo max_pantallas del plan.`
+          }
+        };
+        function render(k) {
+          const s = scenarios[k];
+          btns.forEach(b => b.classList.toggle('primary', b.dataset.s === k));
+          track.innerHTML = s.nodes.map(n => `<div class="tx-node ${n.cls}">${n.t.replace(/\n/g, '<br/>')}</div>`).join('');
+          out.innerHTML = s.log;
+        }
+        btns.forEach(b => b.addEventListener('click', () => render(b.dataset.s)));
+        render('sp_ok');
+      })();
+
+      // ===== VIZ #5: DIAGNÓSTICO DE CÓDIGOS MARIADB + JDBC =====
+      (() => {
+        const btns = Array.from(document.querySelectorAll('#viz5-btns .btn'));
+        const out = document.getElementById('viz5-out');
+        const map = {
+          '1062': `<span class="err">Código 1062 (ER_DUP_ENTRY) · SQLState 23000</span>\nSubclase JDBC: <span class="hi">SQLIntegrityConstraintViolationException</span>\nCausa: Valor duplicado en PRIMARY KEY o UNIQUE (ej. dos perfiles "Peques" del mismo usuario).\nAcción: Capturar específicamente y avisar al usuario (o usar INSERT IGNORE / ON DUPLICATE KEY si aplica).`,
+          '4025': `<span class="err">Código 4025 (ER_CONSTRAINT_FAILED) · SQLState 23000</span>\nSubclase JDBC: <span class="hi">SQLIntegrityConstraintViolationException</span>\nCausa: Restricción CHECK incumplida en MariaDB 10.2+ (ej. edad_maxima = 9, fuera de 0,7,12,16,18).\nAcción: Revertir Savepoint del perfil y continuar con los demás.`,
+          '1451': `<span class="err">Código 1451 (ER_ROW_IS_REFERENCED_2) · SQLState 23000</span>\nSubclase JDBC: <span class="hi">SQLIntegrityConstraintViolationException</span>\nCausa: Intento de borrar una fila padre referenciada por filas hijas sin ON DELETE CASCADE.\nAcción: Borrar primero las hijas o declarar ON DELETE CASCADE / SET NULL en el DDL.`,
+          '1045': `<span class="err">Código 1045 (ER_ACCESS_DENIED_ERROR) · SQLState 28000</span>\nSubclase JDBC: <span class="hi">SQLInvalidAuthorizationSpecException</span>\nCausa: Contraseña errónea, espacio invisible al final en db.properties, o usuario creado como 'localhost' en Docker.\nAcción: Revisar db.properties y verificar GRANT para 'alumno'@'%'.`,
+          '08000': `<span class="err">Código -1 / 0 · SQLState 08000</span>\nSubclase JDBC: <span class="hi">SQLNonTransientConnectionException</span>\nCausa: Contenedor Docker detenido, puerto 3306 cerrado o falta ?sslMode=disable en Connector/J 4.0.\nAcción: Comprobar docker ps y la URL JDBC.`,
+          '1295': `<span class="err">Código 1295 (ER_UNSUPPORTED_PS) · SQLState HY000</span>\nSubclase JDBC: <span class="hi">BatchUpdateException / SQLException</span>\nCausa: INSERT ... SELECT enviado en executeBatch() con protocolo bulk de MariaDB Connector/J.\nAcción: Añadir useBulkStmtsForInserts=false a la URL o ejecutar sin batch.`
+        };
+        function render(k) {
+          btns.forEach(b => b.classList.toggle('primary', b.dataset.e === k));
+          out.innerHTML = map[k];
+        }
+        btns.forEach(b => b.addEventListener('click', () => render(b.dataset.e)));
+        render('1062');
+      })();
+
+      // ===== MOTOR DE QUIZZES + EXAMEN GLOBAL 20 Q =====
+      function renderQuiz(containerId, list, onAnswer) {
+        const el = document.getElementById(containerId);
+        el.innerHTML = list.map((q, qi) => `
+          <div class="q-card" data-qi="${qi}">
+            <p class="q-stem">${qi + 1}. ${q.q}</p>
+            <div class="q-opts">${q.opts.map((o, oi) => `<button class="q-opt" type="button" data-oi="${oi}">${o}</button>`).join('')}</div>
+            <div class="q-fb"></div>
+          </div>`).join('');
+        el.querySelectorAll('.q-card').forEach(card => {
+          const qi = Number(card.dataset.qi), q = list[qi];
+          const btns = Array.from(card.querySelectorAll('.q-opt'));
+          const fb = card.querySelector('.q-fb');
+          btns.forEach(btn => btn.addEventListener('click', () => {
+            if (card.dataset.done) return;
+            card.dataset.done = '1';
+            const oi = Number(btn.dataset.oi), ok = oi === q.ans;
+            btns.forEach((b, idx) => { b.disabled = true; if (idx === q.ans) b.classList.add('ok'); else if (idx === oi) b.classList.add('bad'); });
+            fb.textContent = (ok ? '✓ CORRECTO: ' : '✗ FALLO: ') + q.exp;
+            fb.classList.add('show');
+            if (onAnswer) onAnswer(ok);
+          }));
+        });
+      }
+
+      renderQuiz('quiz-m1', [
+        { q: '¿Por qué falla <code>jdbc:mariadb://localhost:3306/cineverso</code> sin parámetros al usar MariaDB Connector/J 4.0 contra Docker <code>mariadb:10.11</code>?', opts: ['Porque 4.0 exige Class.forName antes de abrir', 'Porque 4.0 activa sslMode=verify-full por defecto', 'Porque el puerto 3306 cambió a 3307 en 4.0', 'Porque MariaDB 10.11 solo acepta drivers Tipo 1'], ans: 1, exp: 'Connector/J 4.0 (CONJ-1321) habilita sslMode=verify-full por defecto; contra mariadb:10.11 local sin TLS requiere ?sslMode=disable (o allow).' },
+        { q: '¿Qué sucede con una base de datos H2 abierta con <code>jdbc:h2:mem:test</code> (sin opciones extra) al cerrarse su última conexión?', opts: ['Se guarda automáticamente en un fichero .mv.db', 'Permanece abierta hasta reiniciar el ordenador', 'Se destruye por completo salvo DB_CLOSE_DELAY=-1', 'Pasa a modo solo lectura para el resto de hilos'], ans: 2, exp: 'Por defecto (DB_CLOSE_DELAY=0), H2 destruye la BD en memoria en cuanto se cierra la última conexión activa.' }
+      ]);
+
+      renderQuiz('quiz-m2', [
+        { q: 'Si llamas a <code>meta.getExportedKeys(cat, null, "perfil")</code> en CineVerso, ¿qué relaciones te devuelve?', opts: ['Las tablas hijas cuyas FK apuntan a perfil', 'Las tablas padre a las que apunta perfil', 'Las columnas de la clave primaria de perfil', 'Los índices UNIQUE creados sobre perfil'], ans: 0, exp: 'getExportedKeys("perfil") devuelve las claves foráneas en otras tablas (perfil_visualizacion) que referencian la PK de perfil.' },
+        { q: '¿Cuál es el nombre exacto de la constante JDBC para recuperar claves autogeneradas tras un <code>INSERT</code>?', opts: ['PreparedStatement.RETURNS_GENERATED_KEYS', 'Statement.GET_AUTO_INCREMENT_KEYS', 'ResultSet.RETURN_AUTO_KEYS', 'Statement.RETURN_GENERATED_KEYS'], ans: 3, exp: 'La constante oficial es Statement.RETURN_GENERATED_KEYS (en singular RETURN); RETURNS_GENERATED_KEYS es una errata clásica que no compila.' }
+      ]);
+
+      renderQuiz('quiz-m3', [
+        { q: 'En CineVerso, una serie tiene <code>duracion_min = NULL</code>. ¿Cuál es la forma correcta de leerla sin confundirla con <code>0</code>?', opts: ['Llamar primero a rs.wasNull() y luego getInt()', 'Usar rs.getObject("duracion_min", Integer.class)', 'Usar rs.getInt("duracion_min") en un campo int', 'Convertir rs.getString("duracion_min") a int'], ans: 1, exp: 'JDBC 4.2+ permite rs.getObject(col, Integer.class), devolviendo null real. Llamar a wasNull() antes de leer es inválido.' },
+        { q: '¿Qué problema real provoca escribir <code>try (Statement st = conexion.abrir().createStatement())</code>?', opts: ['Cierra la Connection antes de leer el ResultSet', 'Lanza NullPointerException al entrar en el try', 'Filtra la Connection porque no es variable del try', 'Impide ejecutar sentencias SELECT sobre MariaDB'], ans: 2, exp: 'Según JLS §14.20.3 solo se cierran variables declaradas en la cabecera del try; la Connection anónima nunca se cierra (fuga).' }
+      ]);
+
+      renderQuiz('quiz-m4', [
+        { q: 'Dentro de una transacción con <code>autoCommit = false</code> ejecutas un <code>INSERT</code>, luego un <code>CREATE TABLE</code> y al final <code>con.rollback()</code>. ¿Qué ocurre con el <code>INSERT</code>?', opts: ['Queda confirmado porque el DDL hace commit implícito', 'Se deshace por completo al ejecutarse rollback()', 'Se borra solo si el CREATE TABLE también falla', 'Queda bloqueado hasta reiniciar el contenedor'], ans: 0, exp: 'En MariaDB toda sentencia DDL provoca un commit implícito previo, incluso si la propia sentencia DDL falla después.' },
+        { q: '¿Para qué sirve <code>SELECT ... FOR UPDATE</code> sobre la fila del usuario en <code>altaPerfiles</code> de CineVerso?', opts: ['Para impedir que HeidiSQL ejecute un SELECT normal', 'Para desactivar los huecos del AUTO_INCREMENT', 'Para bloquear la fila ante escrituras concurrentes', 'Para convertir el aislamiento a READ UNCOMMITTED'], ans: 2, exp: 'FOR UPDATE coloca un bloqueo exclusivo (next-key lock) hasta el commit/rollback, evitando condiciones de carrera al comprobar el cupo de perfiles.' }
+      ]);
+
+      renderQuiz('quiz-m5', [
+        { q: 'Al invocar una función almacenada con <code>con.prepareCall("{? = call perfiles_libres(?)}")</code>, ¿qué índice corresponde al valor de retorno?', opts: ['El índice 0, registrado con setInt(0, ...)', 'El índice 2, porque el 1 es siempre el IN', 'El índice 1, registrado con registerOutParameter', 'No usa índice porque se lee con getGeneratedKeys'], ans: 2, exp: 'En {? = call func(?)}, el parámetro 1 es el valor de retorno y debe registrarse con registerOutParameter(1, Types.INTEGER) antes de execute().' },
+        { q: '¿Qué ocurre si envías un script con <code>DELIMITER //</code> directamente mediante <code>Statement.execute()</code> en JDBC?', opts: ['MariaDB lo acepta igual que el cliente CLI', 'Falla con Error 1064 porque DELIMITER es de CLI', 'Falla con Error 1318 por exceso de parámetros', 'Crea la rutina pero sin parámetros de salida'], ans: 1, exp: 'DELIMITER es un comando local del cliente CLI, no SQL del servidor; enviarlo por JDBC siempre produce Error 1064 (sintaxis).' }
+      ]);
+
+      renderQuiz('quiz-m6', [
+        { q: '¿Por qué no compila en Java el bloque <code>catch (SQLInvalidAuthorizationSpecException | SQLException e)</code>?', opts: ['Porque SQLException es unchecked en Java 21', 'Porque el multi-catch no admite excepciones JDBC', 'Porque faltan paréntesis alrededor de cada clase', 'Porque una alternativa es subclase de la otra'], ans: 3, exp: 'JLS §14.20 prohíbe combinar en un multi-catch excepciones con relación de herencia; usa catch separados de específica a general.' },
+        { q: '¿Cuál es el motivo principal para inyectar una <code>Connection</code> en el constructor de un DAO en JDBC?', opts: ['Compartir una transacción atómica entre varios DAOs', 'Evitar tener que escribir sentencias PreparedStatement', 'Permitir usar driver Tipo 1 JDBC-ODBC en Java 21', 'Eliminar la necesidad de cerrar el ResultSet'], ans: 0, exp: 'Los límites de transacción pertenecen a la Connection; inyectarla permite coordinar varios DAOs bajo un mismo commit()/rollback().' }
+      ]);
+
+      const globalExam = [
+        { q: '¿Qué tipo de driver JDBC es el estándar actual y qué ocurrió con el puente JDBC-ODBC (Tipo 1)?', opts: ['Tipo 4 (100 % Java); el Tipo 1 fue eliminado en JDK 8', 'Tipo 2 (nativo C); el Tipo 1 se movió a Java 21', 'Tipo 3 (middleware); el Tipo 1 sigue activo en Windows', 'Tipo 4 (100 % Java); exige Class.forName obligatorio'], ans: 0, exp: 'Los drivers modernos son Tipo 4 (100 % Java puro sobre TCP/IP) descubiertos por ServiceLoader; el puente JDBC-ODBC se eliminó en Java 8.' },
+        { q: 'Cambias la URL de CineVerso a <code>.../CINEVERSO?sslMode=disable</code> en Docker Linux conectando como <code>alumno</code>. ¿Qué ocurre?', opts: ['Conecta sin problemas porque SQL ignora mayúsculas', 'Falla (1044/1049) por sensibilidad a mayúsculas Linux', 'Crea automáticamente una segunda BD CINEVERSO', 'Cambia el motor de almacenamiento a MyISAM'], ans: 1, exp: 'En Docker Linux lower_case_table_names = 0: cineverso ≠ CINEVERSO. El usuario alumno recibe Error 1044 (root recibe 1049).' },
+        { q: 'Añades un espacio en blanco al final de <code>clave=Alumno.2026 </code> en <code>db.properties</code>. ¿Qué sucede al conectar?', opts: ['Properties.load() recorta el espacio automáticamente', 'Se conecta en modo solo lectura sin contraseña', 'Falla con 1045 (28000): load() conserva espacios finales', 'Lanza FileNotFoundException al leer el fichero'], ans: 2, exp: 'java.util.Properties.load() no recorta trailing whitespace en los valores, enviando una clave con espacio y provocando Error 1045.' },
+        { q: '¿Qué ocurre si usas <code>jdbc:mysql://localhost:3306/cineverso</code> teniendo solo <code>mariadb-java-client</code> 4.0 en Maven?', opts: ['Funciona igual porque ambos esquemas son alias', 'Convierte la conexión automáticamente a H2 embebido', 'Lanza Error 1045 por usuario de MySQL incompatible', 'Lanza No suitable driver (08001) sin permitMysqlScheme'], ans: 3, exp: 'Desde Connector/J 3.0+, el driver de MariaDB solo acepta jdbc:mariadb:// salvo activar ?permitMysqlScheme.' },
+        { q: 'En <code>EsquemaPerfiles</code>, al borrar la tabla <code>perfil</code> antes que <code>perfil_visualizacion</code>, ¿qué error devuelve MariaDB?', opts: ['Error 1451 (23000) por restricción de clave ajena', 'Error 1062 (23000) por clave primaria duplicada', 'Error 1146 (42S02) por tabla inexistente en BD', 'Error 1318 (42000) por número de argumentos'], ans: 0, exp: 'No se puede borrar o eliminar filas de una tabla padre referenciada por una hija sin eliminar antes la dependencia.' },
+        { q: 'Al inspeccionar la tabla <code>perfil</code> con <code>DatabaseMetaData</code>, ¿qué método devuelve la FK saliente hacia <code>usuario</code>?', opts: ['meta.getExportedKeys(cat, null, "perfil")', 'meta.getImportedKeys(cat, null, "perfil")', 'meta.getPrimaryKeys(cat, null, "perfil")', 'meta.getTables(cat, null, "perfil", null)'], ans: 1, exp: 'getImportedKeys("perfil") devuelve las PKs de tablas padre importadas como FK por perfil (usuario.id_usuario).' },
+        { q: '¿Por qué un <code>PreparedStatement</code> con <code>"SELECT * FROM ? WHERE id = ?"</code> falla al ejecutarse?', opts: ['Porque SELECT * está prohibido en JDBC 4.3', 'Porque los signos ? deben numerarse desde cero', 'Porque ? solo admite valores, nunca nombres de tabla', 'Porque exige llamar a registerOutParameter antes'], ans: 2, exp: 'Los marcadores ? solo sustituyen valores literales; tablas y columnas deben ir en la plantilla SQL (validados con allowlist si son dinámicos).' },
+        { q: 'Al lanzar <code>INSERT INTO ranking_contenido SELECT ...</code> dentro de <code>ps.executeBatch()</code> con Connector/J 4.0 aparece el Error <code>1295</code>. ¿Cómo se corrige?', opts: ['Cambiando PreparedStatement por Statement simple', 'Activando sslMode=verify-full en la URL JDBC', 'Subiendo el aislamiento a TRANSACTION_SERIALIZABLE', 'Añadiendo useBulkStmtsForInserts=false o sin batch'], ans: 3, exp: 'Connector/J 3.2+ envía lotes INSERT por protocolo COM_STMT_BULK, que MariaDB rechaza para INSERT...SELECT con Error 1295.' },
+        { q: '¿Qué tipo Java devuelve <code>rs.getObject("id_perfil")</code> sin clase sobre una columna <code>INT UNSIGNED</code> en MariaDB?', opts: ['Devuelve java.lang.Long (para cubrir hasta 4.294M)', 'Devuelve java.lang.Integer truncando el signo', 'Devuelve java.lang.Short si el número es pequeño', 'Devuelve java.math.BigDecimal en todas las tablas'], ans: 0, exp: 'Un INT UNSIGNED supera Integer.MAX_VALUE (2.147M), por lo que Connector/J lo mapea a Long en getObject() sin clase.' },
+        { q: 'En un <code>ResultSet</code> abierto como <code>TYPE_FORWARD_ONLY</code> con <code>ps.setFetchSize(2)</code>, ¿qué ocurre al invocar <code>rs.previous()</code>?', opts: ['Retrocede correctamente porque Connector/J lo cachea', 'Lanza SQLException al no ser TYPE_SCROLL_INSENSITIVE', 'Vuelve automáticamente a la posición beforeFirst()', 'Cierra el ResultSet y devuelve false sin error'], ans: 1, exp: 'Con streaming (fetchSize=2) las filas ya leídas no se conservan en RAM y TYPE_FORWARD_ONLY prohíbe retroceder.' },
+        { q: 'En la Práctica UT2, un <code>INSERT</code> intenta guardar un perfil con <code>edad_maxima = 9</code> (fuera de <code>0,7,12,16,18</code>). ¿Qué código y subclase lanza MariaDB?', opts: ['Error 1048 · SQLSyntaxErrorException (42000)', 'Error 1062 · BatchUpdateException (HY000)', 'Error 4025 · SQLIntegrityConstraintViolationException', 'Error 1452 · SQLDataException (22001)'], ans: 2, exp: 'MariaDB 10.2+ aplica las restricciones CHECK y lanza Error 4025 (ER_CONSTRAINT_FAILED, SQLState 23000).' },
+        { q: 'Si pones un breakpoint justo antes de <code>con.commit()</code> en <code>altaPerfiles</code> y desde HeidiSQL lanzas un <code>SELECT * FROM perfil</code>, ¿qué ves?', opts: ['Ves los perfiles nuevos aunque falte el commit', 'HeidiSQL se bloquea hasta que Java termine', 'HeidiSQL lanza Error 1205 de deadlock inmediato', 'Ves solo lo confirmado antes (lectura MVCC limpia)'], ans: 3, exp: 'En REPEATABLE READ las lecturas SELECT normales usan instantánea MVCC sin bloquearse y nunca leen datos sin confirmar.' },
+        { q: 'En ese mismo breakpoint (con <code>SELECT ... FOR UPDATE</code> sobre <code>usuario id=1</code>), lanzas <code>UPDATE usuario SET ... WHERE id_usuario=1</code> en HeidiSQL. ¿Qué pasa?', opts: ['HeidiSQL queda esperando hasta commit o rollback', 'HeidiSQL modifica la fila y aborta la app Java', 'MariaDB ignora el FOR UPDATE por usar InnoDB', 'Se crea una copia temporal de la fila en H2'], ans: 0, exp: 'FOR UPDATE mantiene un bloqueo exclusivo sobre esa fila hasta que la transacción Java haga commit() o rollback().' },
+        { q: '¿Qué paso del patrón transaccional evita que una conexión devuelta a HikariCP siga en modo <code>autoCommit = false</code> para el siguiente usuario?', opts: ['Llamar a con.clearWarnings() dentro del catch', 'Restaurar con.setAutoCommit(true) en el finally', 'Cerrar el HikariDataSource tras cada consulta', 'Usar un Savepoint antes de abrir la conexión'], ans: 1, exp: 'Restaurar el estado original de autoCommit en finally garantiza limpieza incluso si la conexión se reutiliza desde un pool.' },
+        { q: '¿Qué error lanza MariaDB si llamas a <code>{call resumen_perfil(?)}</code> cuando el procedimiento espera 3 parámetros (1 IN + 2 OUT)?', opts: ['Error 1064 (sintaxis SQL por DELIMITER inválido)', 'Error 1146 (procedimiento no encontrado en tabla)', 'Error 1318 (número incorrecto de argumentos)', 'Error 1048 (parámetro OUT no puede ser nulo)'], ans: 2, exp: 'Error 1318 (ER_SP_WRONG_NO_OF_ARGS, SQLState 42000) indica discordancia en el número de argumentos de una rutina.' },
+        { q: '¿Cuál es el tipo Java correcto para mapear la columna <code>precio_mes DECIMAL(6,2)</code> de la tabla <code>plan</code> en CineVerso?', opts: ['double, usando rs.getDouble("precio_mes") siempre', 'float, ahorrando 4 bytes por cada fila leída', 'String, convirtiendo los puntos por comas luego', 'BigDecimal, usando rs.getBigDecimal("precio_mes")'], ans: 3, exp: 'BigDecimal ofrece aritmética decimal exacta sin los errores binarios IEEE 754 de float/double.' },
+        { q: 'En <code>ListaDao</code>, ¿por qué conviene que <code>buscarPorId(int id)</code> devuelva <code>Optional&lt;Lista&gt;</code> en lugar de <code>Lista</code> o <code>null</code>?', opts: ['Hace explícita la posible ausencia evitando NPE', 'Convierte automáticamente la consulta en batch', 'Permite que el ResultSet sea desplazable atrás', 'Elimina la necesidad de lanzar SQLException'], ans: 0, exp: 'Optional<T> obliga al llamador a tratar el caso de 0 filas (isEmpty/orElseThrow) en vez de propagar un null silencioso.' },
+        { q: 'En la copia offline con H2 (<code>datos/offline_leo</code>), el contenido es una serie con <code>duracion_min = null</code>. ¿Cómo se asigna ese parámetro en <code>PreparedStatement</code>?', opts: ['ps.setInt(3, 0) porque H2 no soporta NULL', 'ps.setNull(3, Types.INTEGER) si el valor es null', 'ps.setString(3, "NULL") como texto literal', 'Omitiendo el índice 3 en los setters del batch'], ans: 1, exp: 'Un Integer null no puede pasarse a setInt (provoca NPE por unboxing); debe usarse ps.setNull(idx, Types.INTEGER) o setObject(idx, null, Types.INTEGER).' },
+        { q: '¿Cuál de estas dos prácticas es correcta al leer una fecha <code>DATE</code> en JDBC 4.2+ (Java 21)?', opts: ['new java.sql.Date(rs.getInt("fecha")) en un hilo', 'rs.getObject("fecha", LocalDate.class) inmutable', 'rs.getString("fecha") parseado con SimpleDateFormat', 'rs.getFloat("fecha") convertido a milisegundos'], ans: 1, exp: 'Desde JDBC 4.2 se interoperan directamente los tipos inmutables de java.time mediante getObject(col, LocalDate.class) y setObject().' },
+        { q: '¿Qué parámetro de HikariCP detecta fugas de conexiones imprimiendo el <em>stack trace</em> exacto donde se pidió <code>getConnection()</code>?', opts: ['maximumPoolSize fijado a cero conexiones', 'useBulkStmtsForInserts fijado a false', 'leakDetectionThreshold (en ms, mínimo 2000)', 'DB_CLOSE_DELAY fijado a menos uno (-1)'], ans: 2, exp: 'leakDetectionThreshold (por defecto 0, mínimo 2000 ms) registra un warning con la traza exacta cuando una conexión tarda demasiado en devolverse.' }
+      ];
+
+      let examOrder = globalExam.map((_, i) => i), examScore = 0;
+      const scoreEl = document.getElementById('exam-score');
+      function mountExam() {
+        examScore = 0;
+        scoreEl.textContent = `0 / ${globalExam.length}`;
+        renderQuiz('exam-container', examOrder.map(i => globalExam[i]), (ok) => {
+          if (ok) examScore++;
+          scoreEl.textContent = `${examScore} / ${globalExam.length}`;
+        });
+      }
+      document.getElementById('exam-shuffle').addEventListener('click', () => {
+        for (let i = examOrder.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [examOrder[i], examOrder[j]] = [examOrder[j], examOrder[i]];
+        }
+        mountExam();
+      });
+      document.getElementById('exam-reset').addEventListener('click', () => { examOrder = globalExam.map((_, i) => i); mountExam(); });
+      mountExam();
+    })();
+  </script>
+</body>
+</html>
