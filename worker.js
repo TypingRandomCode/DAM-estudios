@@ -654,6 +654,33 @@ async function handleRadio(request, url, ctx) {
   return response;
 }
 
+async function handleMatrixDance(url, ctx) {
+  const cache = caches.default;
+  const cacheKey = new Request(`${url.origin}/api/matrix-dance?v=1`, { method: 'GET' });
+  const cached = await cache.match(cacheKey);
+  if (cached) return cached;
+
+  try {
+    const res = await fetch('https://media.tenor.com/B0BbyOHgHt4AAAAm/pepe-the-frog-dance.webp', {
+      headers: { 'User-Agent': 'CuadernoDAM2/1.0' },
+      signal: AbortSignal.timeout(6000)
+    });
+    if (!res.ok) return new Response('Upstream error', { status: 502 });
+    const buf = await res.arrayBuffer();
+    const out = new Response(buf, {
+      headers: {
+        'Content-Type': res.headers.get('Content-Type') || 'image/webp',
+        'Cache-Control': 'public, max-age=604800',
+        'Access-Control-Allow-Origin': '*'
+      }
+    });
+    ctx.waitUntil(cache.put(cacheKey, out.clone()));
+    return out;
+  } catch {
+    return new Response('Fetch failed', { status: 502 });
+  }
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -664,6 +691,10 @@ export default {
 
     if (url.pathname === '/api/radio') {
       return handleRadio(request, url, ctx);
+    }
+
+    if (url.pathname === '/api/matrix-dance') {
+      return handleMatrixDance(url, ctx);
     }
 
     if (url.pathname === '/api/radar') {

@@ -2411,10 +2411,11 @@ public class Maraton {
   <!-- EASTER EGG: MATRIX VISUAL SYNTHESIZER OVERLAY -->
   <div class="matrix-ov" id="matrix-ov" aria-label="Visuales Matrix DAM2">
     <canvas id="matrix-canvas"></canvas>
+    <img id="mx-dance-img" alt="" crossorigin="anonymous" style="position:fixed;left:0;top:0;width:2px;height:2px;opacity:0.01;pointer-events:none;" />
     <div class="matrix-hud" id="matrix-hud" role="toolbar" aria-label="Controles de visuales Matrix">
       <button class="mx-btn active" data-mx="holo" type="button">1 · HOLOGRAMA</button>
       <button class="mx-btn" data-mx="earth" type="button">2 · TIERRA 3D</button>
-      <button class="mx-btn" data-mx="tunnel" type="button">3 · VÓRTICE</button>
+      <button class="mx-btn" data-mx="dancing" type="button">3 · DANCING</button>
       <button class="mx-btn" data-mx="plasma" type="button">4 · PLASMA</button>
       <button class="mx-btn" data-mx="wave" type="button">5 · LLUVIA + ONDA</button>
       <span class="mx-sep" aria-hidden="true"></span>
@@ -4964,7 +4965,7 @@ public class Maraton {
       const mxPaletteBtn = document.getElementById('mx-palette');
       const mxAutoBtn = document.getElementById('mx-auto');
 
-      const MX_MODES = ['holo', 'earth', 'tunnel', 'plasma', 'wave'];
+      const MX_MODES = ['holo', 'earth', 'dancing', 'plasma', 'wave'];
       // Mapa equirectangular 72x36 de continentes para el modo Tierra 3D (# = tierra, . = océano)
       const EARTH_MAP = [
         '........................................................................',
@@ -5029,6 +5030,71 @@ public class Maraton {
       let mxWordMask = null;
       let mxWordGridW = 0, mxWordGridH = 0;
       const mxOff = document.createElement('canvas');
+      const mxDanceImg = document.getElementById('mx-dance-img');
+      const mxDanceCanvas = document.createElement('canvas');
+      const MX_DANCE_GRID = 62;
+      let mxDanceFrames = []; // [{ data: Uint8ClampedArray, w, h, dur }]
+      let mxDanceState = 'idle'; // idle | loading | decoded | img | fallback
+      let mxDanceElapsed = 0;
+      let mxDanceFrameIdx = 0;
+      let mxDanceFlip = false;
+      let mxDanceAspect = 1;
+
+      async function ensureDanceLoaded() {
+        if (mxDanceState !== 'idle') return;
+        mxDanceState = 'loading';
+        const srcUrl = window.location.protocol.startsWith('http')
+          ? './api/matrix-dance'
+          : 'https://media.tenor.com/B0BbyOHgHt4AAAAm/pepe-the-frog-dance.webp';
+
+        // 1. Ruta óptima: ImageDecoder decodifica todos los fotogramas del WebP animado en memoria
+        if (typeof window.ImageDecoder === 'function') {
+          try {
+            const res = await fetch(srcUrl);
+            if (res.ok) {
+              const buf = await res.arrayBuffer();
+              const decoder = new window.ImageDecoder({ data: buf, type: 'image/webp' });
+              await decoder.tracks.ready;
+              const count = Math.min(80, Math.max(1, decoder.tracks.selectedTrack.frameCount || 1));
+              const frames = [];
+              const dctx = mxDanceCanvas.getContext('2d', { willReadFrequently: true });
+              for (let i = 0; i < count; i++) {
+                const { image } = await decoder.decode({ frameIndex: i });
+                const iw = image.displayWidth || image.codedWidth || 100;
+                const ih = image.displayHeight || image.codedHeight || 100;
+                mxDanceAspect = iw / ih;
+                const gw = MX_DANCE_GRID;
+                const gh = Math.max(24, Math.round(MX_DANCE_GRID / mxDanceAspect));
+                mxDanceCanvas.width = gw;
+                mxDanceCanvas.height = gh;
+                dctx.clearRect(0, 0, gw, gh);
+                dctx.drawImage(image, 0, 0, gw, gh);
+                const data = dctx.getImageData(0, 0, gw, gh).data;
+                const durSec = Math.max(0.03, Math.min(0.25, (image.duration || 65000) / 1000000));
+                image.close();
+                frames.push({ data, w: gw, h: gh, dur: durSec });
+              }
+              if (frames.length) {
+                mxDanceFrames = frames;
+                mxDanceState = 'decoded';
+                return;
+              }
+            }
+          } catch {}
+        }
+
+        // 2. Respaldo para navegadores sin ImageDecoder: <img> vivo same-origin
+        mxDanceImg.onload = () => {
+          if (mxDanceImg.naturalWidth > 0 && mxDanceImg.naturalHeight > 0) {
+            mxDanceAspect = mxDanceImg.naturalWidth / mxDanceImg.naturalHeight;
+            mxDanceState = 'img';
+          } else {
+            mxDanceState = 'fallback';
+          }
+        };
+        mxDanceImg.onerror = () => { mxDanceState = 'fallback'; };
+        mxDanceImg.src = srcUrl;
+      }
 
       function buildWordMask(word, gw, gh) {
         mxWordGridW = gw;
@@ -5077,6 +5143,7 @@ public class Maraton {
         if (!MX_MODES.includes(mode)) return;
         mxMode = mode;
         mxAutoTimer = 0;
+        if (mxMode === 'dancing') ensureDanceLoaded();
         matrixHud.querySelectorAll('.mx-btn[data-mx]').forEach(b => b.classList.toggle('active', b.dataset.mx === mxMode));
         const ctx = matrixCanvas.getContext('2d');
         if (ctx) {
@@ -5300,31 +5367,110 @@ public class Maraton {
           }
         }
 
-        // 3. MODO VÓRTICE / TÚNEL HIPERESPACIAL DE CARACTERES
-        else if (mxMode === 'tunnel') {
+        // 3. MODO DANCING: Pepe the Frog bailando sin parar renderizado en caracteres Matrix
+        else if (mxMode === 'dancing') {
           ctx.fillStyle = pal.bg;
           ctx.fillRect(0, 0, mxW, mxH);
-          const step = mxW < 640 ? 15 : 17;
-          const cx = mxW * (0.35 + mxMouse.x * 0.3);
-          const cy = mxH * (0.35 + mxMouse.y * 0.3);
-          ctx.font = `700 ${step - 2}px "JetBrains Mono", monospace`;
-          ctx.textBaseline = 'top';
 
-          for (let y = 0; y < mxH; y += step) {
-            for (let x = 0; x < mxW; x += step) {
-              const dx = (x - cx) / Math.max(mxW, mxH);
-              const dy = (y - cy) / Math.max(mxW, mxH);
-              const dist = Math.hypot(dx, dy) + 0.035;
-              const angle = Math.atan2(dy, dx);
-              const u = (0.38 / dist) - mxT * 1.45;
-              const v = (angle / Math.PI) * 6 + Math.sin(mxT * 0.7) * 1.4 + u * 0.35;
-              const wave = Math.sin(u * 5.2) * Math.cos(v * 3.1);
-              const intensity = Math.max(0, Math.min(1, (wave + 1) * 0.5 * Math.min(1, dist * 4.2)));
-              if (intensity < 0.14) continue;
-              const gIdx = Math.abs(Math.floor(u * 11 + v * 7)) % MX_GLYPHS.length;
-              ctx.fillStyle = intensity > 0.86 ? pal.head : `rgba(${cr},${cg},${cb},${(intensity * 0.92).toFixed(2)})`;
-              ctx.fillText(MX_GLYPHS[gIdx], x, y);
+          // Lluvia Matrix sutil de fondo
+          ctx.font = '700 13px "JetBrains Mono", monospace';
+          ctx.textBaseline = 'top';
+          for (let i = 0; i < mxDrops.length; i++) {
+            const d = mxDrops[i];
+            d.y += d.speed * d.depth * dt * 0.9;
+            if (d.y > mxH + 18) { d.y = -18; d.speed = 80 + Math.random() * 140; }
+            if (Math.random() < 0.25) d.char = MX_GLYPHS[Math.floor(Math.random() * MX_GLYPHS.length)];
+            ctx.fillStyle = `rgba(${cr},${cg},${cb},${(0.14 + d.depth * 0.16).toFixed(2)})`;
+            ctx.fillText(d.char, d.x, d.y);
+          }
+
+          let frameRgba = null, fw = 0, fh = 0;
+          if (mxDanceState === 'decoded' && mxDanceFrames.length) {
+            mxDanceElapsed += dt * (radioPlaying ? 1.2 : 1.0);
+            const curF = mxDanceFrames[mxDanceFrameIdx];
+            if (mxDanceElapsed >= curF.dur) {
+              mxDanceElapsed -= curF.dur;
+              mxDanceFrameIdx = (mxDanceFrameIdx + 1) % mxDanceFrames.length;
             }
+            const f = mxDanceFrames[mxDanceFrameIdx];
+            frameRgba = f.data; fw = f.w; fh = f.h;
+          } else if (mxDanceState === 'img' && mxDanceImg.complete && mxDanceImg.naturalWidth > 0) {
+            fw = MX_DANCE_GRID;
+            fh = Math.max(24, Math.round(MX_DANCE_GRID / mxDanceAspect));
+            mxDanceCanvas.width = fw;
+            mxDanceCanvas.height = fh;
+            const dctx = mxDanceCanvas.getContext('2d', { willReadFrequently: true });
+            dctx.clearRect(0, 0, fw, fh);
+            dctx.drawImage(mxDanceImg, 0, 0, fw, fh);
+            try { frameRgba = dctx.getImageData(0, 0, fw, fh).data; } catch { mxDanceState = 'fallback'; }
+          }
+
+          if (frameRgba && fw > 0 && fh > 0) {
+            // Escalado centrado grande respetando proporción en celdas monoespaciadas
+            const availH = mxH * 0.78;
+            const availW = mxW * 0.84;
+            const cellH = Math.max(7, Math.min(availH / fh, (availW / fw) * 1.45));
+            const cellW = cellH * 0.68;
+            const drawW = fw * cellW;
+            const drawH = fh * cellH;
+            const ox = (mxW - drawW) * 0.5 + (mxMouse.x - 0.5) * 32;
+            const bounce = Math.abs(Math.sin(mxT * 6.5)) * (radioPlaying ? 12 : 6);
+            const oy = (mxH - drawH) * 0.45 - bounce;
+
+            ctx.font = `800 ${Math.max(8, Math.round(cellH * 1.04))}px "JetBrains Mono", monospace`;
+            ctx.textBaseline = 'top';
+            const danceRamp = ' .:-=+*#%@';
+            // Si la esquina superior izquierda es opaca, la usamos como clave croma para recortar el fondo
+            const bgA = frameRgba[3];
+            const hasOpaqueBg = bgA > 200;
+            const bgR = frameRgba[0], bgG = frameRgba[1], bgB = frameRgba[2];
+
+            for (let y = 0; y < fh; y++) {
+              const py = oy + y * cellH;
+              for (let x = 0; x < fw; x++) {
+                const sx = mxDanceFlip ? (fw - 1 - x) : x;
+                const pIdx = (y * fw + sx) * 4;
+                const a = frameRgba[pIdx + 3];
+                if (a < 45) continue;
+                const r = frameRgba[pIdx];
+                const g = frameRgba[pIdx + 1];
+                const b = frameRgba[pIdx + 2];
+                if (hasOpaqueBg && (Math.abs(r - bgR) + Math.abs(g - bgG) + Math.abs(b - bgB)) < 42) continue;
+                const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+
+                // Detección de ojos blancos / labios rojizos para darle expresión fiel al original
+                const isWhiteEye = r > 205 && g > 205 && b > 195;
+                const isRedAccent = r > 145 && r > g * 1.45 && r > b * 1.45;
+                const isDarkOutline = lum < 0.18;
+
+                let ch;
+                if (isWhiteEye) {
+                  ch = '@';
+                  ctx.fillStyle = pal.head;
+                } else if (isRedAccent) {
+                  ch = '#';
+                  ctx.fillStyle = pal.accent;
+                } else if (isDarkOutline) {
+                  ch = ':';
+                  ctx.fillStyle = `rgba(${cr},${cg},${cb},0.32)`;
+                } else {
+                  const rIdx = Math.min(danceRamp.length - 1, Math.max(1, Math.floor(lum * (danceRamp.length - 1))));
+                  ch = lum > 0.62
+                    ? MX_GLYPHS[(x * 5 + y * 7 + Math.floor(mxT * 9)) % MX_GLYPHS.length]
+                    : danceRamp[rIdx];
+                  ctx.fillStyle = `rgba(${cr},${cg},${cb},${(0.45 + lum * 0.55).toFixed(2)})`;
+                }
+                ctx.fillText(ch, ox + x * cellW, py);
+              }
+            }
+          } else {
+            // Estado cargando / fallback offline animado
+            const msg = mxDanceState === 'loading' ? 'CARGANDO DANCING MATRIX...' : 'PEPE // DANCING OFFLINE';
+            ctx.font = '800 16px "JetBrains Mono", monospace';
+            ctx.fillStyle = pal.head;
+            ctx.textAlign = 'center';
+            ctx.fillText(msg, mxW * 0.5, mxH * 0.46);
+            ctx.textAlign = 'left';
           }
         }
 
@@ -5450,6 +5596,8 @@ public class Maraton {
           mxWordTimer = 0;
           mxWordIdx = (mxWordIdx + 1) % MX_WORDS.length;
           buildWordMask(MX_WORDS[mxWordIdx], mxWordGridW || 60, mxWordGridH || 34);
+        } else if (mxMode === 'dancing') {
+          mxDanceFlip = !mxDanceFlip;
         }
       });
       matrixCanvas.addEventListener('touchmove', (e) => {
