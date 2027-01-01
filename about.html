@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Sobre el Proyecto — Cuaderno DAM2</title>
-  <meta name="description" content="Misión, autoría, creación asistida por IA y aviso de uso estrictamente educativo y no comercial de Cuaderno DAM2." />
+  <meta name="description" content="Misión, autoría, creación asistida por IA, arquitectura interactiva y aviso de uso estrictamente educativo y no comercial de Cuaderno DAM2." />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=2" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -97,59 +97,6 @@
       font-family: 'IBM Plex Sans', system-ui, sans-serif;
       line-height: 1.65;
     }
-    body[data-theme="minimal"] h1,
-    body[data-theme="minimal"] h2,
-    body[data-theme="minimal"] h3,
-    body[data-theme="minimal"] .stat-box strong {
-      font-family: 'IBM Plex Sans', system-ui, sans-serif;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
-    body[data-theme="minimal"] .back-btn,
-    body[data-theme="minimal"] .sw-pill,
-    body[data-theme="minimal"] .th-btn,
-    body[data-theme="minimal"] .kicker,
-    body[data-theme="minimal"] .card-tag,
-    body[data-theme="minimal"] .cta-link,
-    body[data-theme="minimal"] .pill-meta,
-    body[data-theme="minimal"] .mini-foot {
-      font-family: 'IBM Plex Mono', monospace;
-    }
-    body[data-theme="minimal"] .nav-wrap { border-bottom-width: 1px; background: rgba(20, 23, 28, 0.94); backdrop-filter: blur(8px); }
-    body[data-theme="minimal"] .about-hero { border-bottom-width: 1px; background: #101318; }
-    body[data-theme="minimal"] .back-btn,
-    body[data-theme="minimal"] .sw-pill,
-    body[data-theme="minimal"] .theme-switch,
-    body[data-theme="minimal"] .th-btn,
-    body[data-theme="minimal"] .kicker,
-    body[data-theme="minimal"] .hero-card,
-    body[data-theme="minimal"] .stat-box,
-    body[data-theme="minimal"] .ab-card,
-    body[data-theme="minimal"] .notice-band,
-    body[data-theme="minimal"] .card-tag,
-    body[data-theme="minimal"] .cta-link,
-    body[data-theme="minimal"] .pill-meta {
-      border-width: 1px !important;
-      border-color: #2d333b !important;
-      box-shadow: none !important;
-      border-radius: 8px;
-    }
-    body[data-theme="minimal"] .back-btn,
-    body[data-theme="minimal"] .sw-pill,
-    body[data-theme="minimal"] .th-btn,
-    body[data-theme="minimal"] .card-tag,
-    body[data-theme="minimal"] .cta-link,
-    body[data-theme="minimal"] .pill-meta { border-radius: 6px; }
-    body[data-theme="minimal"] .back-btn { background: #1c2128; color: #e6edf3; }
-    body[data-theme="minimal"] .back-btn:hover { background: #58a6ff; color: #0d1117; border-color: #58a6ff !important; transform: none; }
-    body[data-theme="minimal"] .kicker { background: #1d2d44 !important; color: #58a6ff !important; border-color: #30496b !important; }
-    body[data-theme="minimal"] .th-btn.active { background: #58a6ff; color: #0d1117; border-color: #58a6ff !important; }
-    body[data-theme="minimal"] .stat-box { background: #14171c; }
-    body[data-theme="minimal"] .card-tag { background: #1d2d44; color: #58a6ff; border-color: #30496b !important; }
-    body[data-theme="minimal"] .cta-link { background: #22272f; color: #e6edf3; }
-    body[data-theme="minimal"] .cta-link:hover { background: #58a6ff; color: #0d1117; border-color: #58a6ff !important; transform: none; }
-    body[data-theme="minimal"] .notice-band { background: #1c2128; color: #e6edf3; border-left: 3px solid #58a6ff !important; }
-    body[data-theme="minimal"] .mini-foot { background: #101318; border-top: 1px solid #2d333b; color: #9198a1; }
 
     *, *::before, *::after { box-sizing: border-box; scrollbar-width: none; -ms-overflow-style: none; }
     *::-webkit-scrollbar { display: none; width: 0; height: 0; }
@@ -162,24 +109,40 @@
       background-size: 20px 20px;
       color: var(--ink);
       font-family: 'Space Grotesk', system-ui, sans-serif;
-      line-height: 1.58;
+      line-height: 1.56;
       overflow-x: clip;
       display: flex;
       flex-direction: column;
     }
     button { font-family: inherit; cursor: pointer; }
     button:focus-visible, a:focus-visible { outline: 3px solid var(--accent-2); outline-offset: 2px; }
-
     .container { max-width: 1180px; margin: 0 auto; padding: 0 1.4rem; width: 100%; }
 
-    /* TOP NAVBAR */
-    .nav-wrap {
-      position: sticky; top: 0; z-index: 100;
-      border-bottom: 3px solid var(--border);
-      background: var(--surface);
+    @keyframes tickerMove { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+    @keyframes steamRise { 0% { transform: translateY(0); opacity: 0.9; } 100% { transform: translateY(-7px); opacity: 0.1; } }
+    @keyframes floatStamp { 0%, 100% { transform: rotate(6deg) translateY(0); } 50% { transform: rotate(4deg) translateY(-4px); } }
+
+    /* HAZARD RIBBON + MARQUEE */
+    .hazard-ribbon {
+      height: 10px;
+      background: repeating-linear-gradient(-45deg, var(--accent) 0 12px, #111111 12px 24px);
+      border-bottom: 2.5px solid var(--border);
     }
+    .marquee-bar {
+      background: #111111; color: #ffffff; border-bottom: 3px solid var(--border);
+      overflow: hidden; white-space: nowrap; padding: 0.42rem 0;
+      font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 700;
+    }
+    .marquee-track { display: inline-flex; gap: 1.8rem; animation: tickerMove 28s linear infinite; will-change: transform; }
+    .marquee-bar:hover .marquee-track { animation-play-state: paused; }
+    .mq-item { display: inline-flex; align-items: center; gap: 0.55rem; }
+    .mq-dot { width: 8px; height: 8px; background: var(--accent); display: inline-block; }
+    .mq-hot { color: var(--accent); }
+
+    /* NAVBAR */
+    .nav-wrap { position: sticky; top: 0; z-index: 100; border-bottom: 3px solid var(--border); background: var(--surface); }
     .nav-in {
-      max-width: 1180px; margin: 0 auto; padding: 0.78rem 1.4rem;
+      max-width: 1180px; margin: 0 auto; padding: 0.75rem 1.4rem;
       display: flex; align-items: center; justify-content: space-between; gap: 1.15rem; flex-wrap: wrap;
     }
     .nav-left { display: flex; align-items: center; gap: 0.9rem; flex-wrap: wrap; }
@@ -187,11 +150,10 @@
       display: inline-flex; align-items: center; gap: 0.4rem;
       background: var(--accent); color: var(--accent-ink);
       border: 2.5px solid var(--border); box-shadow: 3px 3px 0 var(--border);
-      padding: 0.36rem 0.72rem; font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 800;
+      padding: 0.36rem 0.75rem; font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 800;
       text-decoration: none; transition: transform 90ms ease;
     }
     .back-btn:hover { background: var(--accent-2); color: var(--accent-2-ink); transform: translate(-1px, -1px); }
-
     .sub-switcher { display: flex; align-items: center; gap: 0.52rem; flex-wrap: wrap; }
     .sw-pill {
       background: var(--surface-alt); color: var(--ink);
@@ -200,7 +162,6 @@
       text-decoration: none; transition: transform 90ms ease, background 110ms ease;
     }
     .sw-pill:hover { background: var(--accent); color: var(--accent-ink); transform: translate(-1px, -1px); }
-
     .theme-switch { display: flex; align-items: center; gap: 0.25rem; background: var(--bg); border: 2.5px solid var(--border); padding: 0.16rem; }
     .th-btn {
       border: 2px solid transparent; background: transparent; color: var(--ink);
@@ -208,136 +169,289 @@
     }
     .th-btn.active { background: var(--ink); color: var(--bg); border-color: var(--border); }
 
-    /* HERO */
-    .about-hero {
-      padding: 2.5rem 0 2.2rem;
-      border-bottom: 3px solid var(--border);
-      background: var(--dark-band);
-      color: #ffffff;
-    }
-    .hero-grid {
-      display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 1.75rem; align-items: center;
-    }
-    @media (max-width: 860px) { .hero-grid { grid-template-columns: 1fr; } }
+    /* HERO NEO-BRUTALIST */
+    .about-hero { padding: 2.7rem 0 2.9rem; border-bottom: 3px solid var(--border); position: relative; }
+    .hero-grid { display: grid; grid-template-columns: 1.08fr 0.92fr; gap: 2.1rem; align-items: center; }
+    @media (max-width: 900px) { .hero-grid { grid-template-columns: 1fr; } }
 
-    .kicker {
+    .hero-eyebrow {
       display: inline-flex; align-items: center; gap: 0.5rem;
-      padding: 0.25rem 0.72rem; border: 2.5px solid #ffffff;
-      background: var(--accent); color: var(--accent-ink);
-      box-shadow: 4px 4px 0 var(--accent-2);
-      font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 800;
-      margin-bottom: 0.9rem;
+      background: #111111; color: var(--accent); border: 2.5px solid var(--border); box-shadow: 4px 4px 0 var(--accent-2);
+      padding: 0.26rem 0.72rem; font-family: 'Space Mono', monospace; font-size: 0.7rem; font-weight: 800;
+      transform: rotate(-1.2deg); margin-bottom: 1.05rem;
     }
-    .about-hero h1 {
-      font-family: 'Archivo Black', 'Syne', sans-serif;
-      font-size: clamp(2rem, 4.8vw, 3.35rem);
-      line-height: 1.03; letter-spacing: -0.03em; text-transform: uppercase;
-      margin: 0 0 0.85rem;
+    .hero-words { display: flex; flex-direction: column; align-items: flex-start; gap: 0.28rem; margin: 0 0 1.25rem; }
+    .h-word {
+      display: inline-block; font-family: 'Archivo Black', 'Syne', sans-serif;
+      font-size: clamp(2rem, 5vw, 3.45rem); line-height: 1.02; letter-spacing: -0.03em; text-transform: uppercase;
+      border: 3px solid var(--border); box-shadow: 6px 6px 0 var(--border);
+      padding: 0.06em 0.26em; cursor: pointer; user-select: none;
+      transition: transform 150ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 150ms ease;
     }
-    .hero-desc {
-      margin: 0 0 1.15rem; font-size: 1rem; color: #d4d4d8; max-width: 60ch;
-    }
-    .hero-pills { display: flex; gap: 0.5rem; flex-wrap: wrap; }
-    .pill-meta {
-      display: inline-block; padding: 0.22rem 0.58rem;
-      border: 2px solid #52525b; background: #1d1d24; color: var(--accent);
-      font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 700;
-    }
+    .h-word:hover { transform: translate(-4px, -4px) rotate(0deg) scale(1.03); box-shadow: 10px 10px 0 var(--border); }
+    .hw-1 { background: var(--surface); color: var(--ink); transform: rotate(-1.5deg); }
+    .hw-2 { background: var(--accent); color: var(--accent-ink); transform: rotate(1.3deg); }
+    .hw-3 { background: var(--accent-5); color: #111111; transform: rotate(-1deg); }
 
-    .hero-card {
-      background: var(--dark-card); border: 3px solid #ffffff; box-shadow: 7px 7px 0 var(--accent);
+    .hero-lead { font-size: 1.02rem; color: var(--ink-muted); max-width: 54ch; margin: 0 0 1.35rem; font-weight: 500; }
+    .hero-lead strong { color: var(--ink); }
+
+    .hero-stats { display: flex; gap: 0.65rem; flex-wrap: wrap; }
+    .stat-stamp {
+      background: var(--surface); border: 3px solid var(--border); box-shadow: 4px 4px 0 var(--border);
+      padding: 0.5rem 0.85rem; min-width: 110px;
+    }
+    .stat-stamp strong { display: block; font-family: 'Archivo Black', sans-serif; font-size: 1.32rem; line-height: 1.05; }
+    .stat-stamp span { font-family: 'Space Mono', monospace; font-size: 0.65rem; font-weight: 700; color: var(--ink-muted); }
+
+    /* DEV ID CARD INTERACTIVA (DERECHA HERO) */
+    .id-stage { position: relative; padding: 0.85rem 0.4rem; }
+    .id-backplate {
+      position: absolute; inset: 14px 4px 4px 18px;
+      background: var(--accent-4); border: 3px solid var(--border); box-shadow: var(--shadow-lg);
+      transform: rotate(2.2deg); z-index: 1;
+    }
+    .id-sticker {
+      position: absolute; top: -4px; right: 6px; z-index: 5;
+      background: var(--accent-2); color: var(--accent-2-ink);
+      border: 2.5px solid var(--border); box-shadow: 4px 4px 0 var(--border);
+      padding: 0.25rem 0.62rem; font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 800;
+      animation: floatStamp 3.4s ease-in-out infinite;
+    }
+    .dev-card {
+      position: relative; z-index: 2;
+      background: #111114; color: #f4f4f5; border: 3px solid var(--border); box-shadow: 7px 7px 0 var(--accent);
       padding: 1.25rem 1.35rem;
     }
-    .stats-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.65rem; }
-    .stat-box {
-      background: #111114; border: 2px solid #3f3f46; padding: 0.75rem 0.8rem;
+    .dev-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.7rem;
+      padding-bottom: 0.8rem; margin-bottom: 0.85rem; border-bottom: 2px dashed #3f3f46;
     }
-    .stat-box strong {
-      display: block; font-family: 'Archivo Black', sans-serif; font-size: 1.55rem; line-height: 1.05; color: var(--accent);
+    .dev-id-top { display: flex; align-items: center; gap: 0.85rem; }
+    .dev-avatar {
+      width: 68px; height: 68px; flex-shrink: 0; background: var(--accent); border: 3px solid #ffffff;
+      box-shadow: 4px 4px 0 var(--accent-2); display: grid; place-items: center;
     }
-    .stat-box span {
-      display: block; margin-top: 0.2rem; font-family: 'Space Mono', monospace; font-size: 0.66rem; font-weight: 700; color: #d4d4d8;
-    }
+    .steam { animation: steamRise 1.5s ease-in-out infinite; }
+    .dev-name { font-family: 'Archivo Black', sans-serif; font-size: 1.25rem; line-height: 1.1; color: #ffffff; }
+    .dev-handle { font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; color: var(--accent); font-weight: 700; }
+    .dev-role { font-family: 'Space Mono', monospace; font-size: 0.66rem; color: #a1a1aa; margin-top: 0.2rem; }
 
-    /* MAIN CONTENT */
-    main { flex: 1; padding: 2.2rem 0 3.5rem; }
-    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.35rem; margin-bottom: 1.35rem; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.15rem; margin-bottom: 1.35rem; }
-    @media (max-width: 860px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+    .meter-box { background: #1c1c22; border: 2px solid #3f3f46; padding: 0.72rem 0.82rem; margin-bottom: 0.85rem; }
+    .meter-top { display: flex; justify-content: space-between; font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 800; margin-bottom: 0.4rem; }
+    .meter-track { height: 14px; background: #09090c; border: 2px solid #52525b; overflow: hidden; }
+    .meter-fill { height: 100%; width: 65%; background: linear-gradient(90deg, var(--accent-5), var(--accent), var(--accent-2)); transition: width 240ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .meter-mood { margin-top: 0.42rem; font-family: 'JetBrains Mono', monospace; font-size: 0.73rem; color: #e4e4e7; }
+
+    .dev-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .dev-btn {
+      padding: 0.42rem 0.78rem; font-family: 'Space Mono', monospace; font-size: 0.7rem; font-weight: 800;
+      border: 2.5px solid #ffffff; background: var(--accent); color: #111111; box-shadow: 3px 3px 0 var(--accent-2);
+      text-decoration: none; display: inline-flex; align-items: center; gap: 0.35rem; transition: transform 90ms ease;
+    }
+    .dev-btn:hover { transform: translate(-1px, -1px); }
+    .dev-btn:active { transform: translate(2px, 2px); }
+    .dev-btn.ghost { background: #23232c; color: #ffffff; box-shadow: 3px 3px 0 var(--accent); }
+
+    /* SECCIONES */
+    main { flex: 1; }
+    .sec { padding: 2.5rem 0; border-bottom: 3px solid var(--border); }
+    .sec.dark-sec { background: var(--dark-band); color: #ffffff; }
+    .sec-head { margin-bottom: 1.4rem; display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; flex-wrap: wrap; }
+    .sec-tag {
+      display: inline-block; padding: 0.18rem 0.58rem; background: var(--accent); color: var(--accent-ink);
+      border: 2px solid var(--border); font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 800; margin-bottom: 0.45rem;
+    }
+    .sec.dark-sec .sec-tag { border-color: #ffffff; }
+    .sec-title { font-family: 'Archivo Black', 'Syne', sans-serif; font-size: clamp(1.45rem, 3.2vw, 2.2rem); line-height: 1.06; margin: 0; text-transform: uppercase; }
+
+    /* COMPARADOR INTERACTIVO ANTES VS DESPUÉS */
+    .vs-tabs { display: flex; gap: 0.55rem; flex-wrap: wrap; margin-bottom: 0.9rem; }
+    .vs-tab {
+      padding: 0.48rem 0.9rem; border: 2.5px solid #ffffff; background: #1d1d24; color: #d4d4d8;
+      font-family: 'Space Mono', monospace; font-size: 0.74rem; font-weight: 800; box-shadow: 4px 4px 0 #000000;
+    }
+    .vs-tab.active { background: var(--accent); color: #111111; box-shadow: 4px 4px 0 var(--accent-2); }
+    .vs-stage {
+      background: #18181f; border: 3px solid #ffffff; box-shadow: 8px 8px 0 var(--accent-5);
+      padding: 1.25rem; display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 1.15rem; align-items: center;
+    }
+    @media (max-width: 820px) { .vs-stage { grid-template-columns: 1fr; } }
+    .vs-screen {
+      background: #0d0d11; border: 2px solid #3f3f46; padding: 1rem 1.1rem;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.79rem; line-height: 1.55; white-space: pre-wrap; color: #f4f4f5;
+    }
+    .vs-screen.boring { background: #e5e5e5; color: #333333; font-family: Georgia, serif; border-color: #999999; }
+    .vs-caption { display: flex; flex-direction: column; gap: 0.65rem; }
+    .vs-badge { width: fit-content; padding: 0.18rem 0.55rem; font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 800; background: var(--accent-2); color: #ffffff; }
+    .vs-badge.good { background: var(--accent); color: #111111; }
+    .vs-caption h3 { margin: 0; font-family: 'Archivo Black', sans-serif; font-size: 1.2rem; color: #ffffff; }
+    .vs-caption p { margin: 0; font-size: 0.9rem; color: #d4d4d8; }
+
+    /* BENTO CARDS */
+    .bento-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+    .bento-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.15rem; }
+    @media (max-width: 860px) { .bento-2, .bento-3 { grid-template-columns: 1fr; } }
 
     .ab-card {
       background: var(--surface); border: 3px solid var(--border); box-shadow: var(--shadow-md);
-      padding: 1.4rem 1.5rem; display: flex; flex-direction: column; gap: 0.65rem;
+      padding: 1.35rem 1.45rem; display: flex; flex-direction: column; gap: 0.65rem;
+      transition: transform 120ms ease, box-shadow 120ms ease;
     }
-    .card-tag {
-      width: fit-content; padding: 0.18rem 0.56rem;
-      background: var(--accent); color: var(--accent-ink); border: 2px solid var(--border);
-      font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 800; text-transform: uppercase;
-    }
-    .card-tag.hot { background: var(--accent-2); color: var(--accent-2-ink); }
-    .card-tag.pur { background: var(--accent-4); color: #111111; }
-    .card-tag.teal { background: var(--accent-5); color: #111111; }
+    .ab-card:hover { transform: translate(-2px, -2px); box-shadow: var(--shadow-lg); }
+    .ab-card.accent-card { background: var(--accent-3); color: #111111; }
+    body[data-theme="dark"] .ab-card.accent-card { background: #222228; color: #f7f7f7; border-left: 6px solid var(--accent-3); }
+    .ab-card.accent-card p, .ab-card.accent-card li { color: inherit; }
 
-    .ab-card h2 {
-      font-family: 'Archivo Black', 'Syne', sans-serif; font-size: 1.3rem; line-height: 1.12;
-      margin: 0.15rem 0 0; text-transform: uppercase;
+    .card-pill {
+      width: fit-content; padding: 0.16rem 0.54rem; border: 2px solid var(--border);
+      font-family: 'Space Mono', monospace; font-size: 0.67rem; font-weight: 800; text-transform: uppercase;
+      background: var(--accent); color: var(--accent-ink);
     }
-    .ab-card h3 {
-      font-family: 'Archivo Black', 'Syne', sans-serif; font-size: 1.05rem; line-height: 1.15;
-      margin: 0.1rem 0 0;
-    }
-    .ab-card p { margin: 0; font-size: 0.93rem; color: var(--ink-muted); }
-    .ab-card ul { margin: 0.2rem 0 0; padding-left: 1.15rem; font-size: 0.9rem; color: var(--ink-muted); display: grid; gap: 0.35rem; }
+    .card-pill.hot { background: var(--accent-2); color: var(--accent-2-ink); }
+    .card-pill.pur { background: var(--accent-4); color: #111111; }
+    .card-pill.teal { background: var(--accent-5); color: #111111; }
+
+    .ab-card h3 { margin: 0.1rem 0 0; font-family: 'Archivo Black', sans-serif; font-size: 1.16rem; line-height: 1.15; }
+    .ab-card p { margin: 0; font-size: 0.91rem; color: var(--ink-muted); }
+    .ab-card ul { margin: 0.15rem 0 0; padding-left: 1.15rem; font-size: 0.88rem; color: var(--ink-muted); display: grid; gap: 0.35rem; }
     .ab-card strong { color: var(--ink); }
+    .ab-card.accent-card strong { color: inherit; }
     .ab-card code {
       font-family: 'JetBrains Mono', monospace; font-size: 0.82em;
-      background: var(--surface-alt); color: var(--ink); border: 1.5px solid var(--border); padding: 0.04rem 0.32rem;
+      background: var(--surface-alt); color: var(--ink); border: 1.5px solid var(--border); padding: 0.04rem 0.3rem;
     }
 
-    .cta-row { display: flex; gap: 0.65rem; flex-wrap: wrap; margin-top: auto; padding-top: 0.55rem; }
+    /* DIAGRAMA VISUAL DEL PIPELINE DE ARQUITECTURA */
+    .arch-flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.85rem; margin-top: 0.8rem; }
+    @media (max-width: 860px) { .arch-flow { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 520px) { .arch-flow { grid-template-columns: 1fr; } }
+    .arch-step {
+      background: var(--surface); border: 3px solid var(--border); box-shadow: 5px 5px 0 var(--border);
+      padding: 1rem; display: flex; flex-direction: column; gap: 0.4rem; position: relative;
+    }
+    .arch-num {
+      width: 30px; height: 30px; display: grid; place-items: center;
+      background: #111111; color: var(--accent); border: 2px solid var(--border);
+      font-family: 'Archivo Black', sans-serif; font-size: 0.85rem;
+    }
+    .arch-step h4 { margin: 0.2rem 0 0; font-family: 'Archivo Black', sans-serif; font-size: 0.96rem; }
+    .arch-step p { margin: 0; font-size: 0.83rem; color: var(--ink-muted); }
+
+    /* SELLO EDUCACIONAL + ARCADE DE EXCUSAS */
+    .fun-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 1.25rem; }
+    @media (max-width: 860px) { .fun-grid { grid-template-columns: 1fr; } }
+
+    .excuse-box {
+      background: #111114; color: #f4f4f5; border: 3px solid var(--border); box-shadow: 8px 8px 0 var(--accent-2);
+      padding: 1.35rem 1.45rem; display: flex; flex-direction: column; gap: 0.8rem;
+    }
+    .excuse-screen {
+      background: #1c1c22; border: 2.5px dashed var(--accent); padding: 1rem 1.1rem; min-height: 86px;
+      display: flex; align-items: center; font-family: 'JetBrains Mono', monospace; font-size: 0.88rem; color: #ffffff;
+    }
+    .excuse-btns { display: flex; gap: 0.55rem; flex-wrap: wrap; align-items: center; }
+
+    .seal-card {
+      background: var(--surface); border: 3px solid var(--border); box-shadow: 8px 8px 0 var(--accent);
+      padding: 1.35rem 1.45rem; position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 0.65rem;
+    }
+    .seal-stamp {
+      position: absolute; right: 14px; top: 14px;
+      border: 3px solid var(--accent-2); color: var(--accent-2);
+      padding: 0.2rem 0.52rem; font-family: 'Archivo Black', sans-serif; font-size: 0.68rem;
+      transform: rotate(9deg); opacity: 0.9; pointer-events: none;
+    }
     .cta-link {
-      display: inline-flex; align-items: center; gap: 0.4rem;
-      background: #111111; color: var(--accent);
-      border: 2.5px solid var(--border); box-shadow: 4px 4px 0 var(--accent-2);
+      display: inline-flex; align-items: center; gap: 0.4rem; width: fit-content;
+      background: #111111; color: var(--accent); border: 2.5px solid var(--border); box-shadow: 4px 4px 0 var(--accent-2);
       padding: 0.48rem 0.92rem; font-family: 'Space Mono', monospace; font-size: 0.74rem; font-weight: 800;
-      text-decoration: none; transition: transform 90ms ease, background 110ms ease;
+      text-decoration: none; transition: transform 90ms ease;
     }
-    .cta-link:hover { background: var(--accent); color: var(--accent-ink); box-shadow: 4px 4px 0 var(--border); transform: translate(-1px, -1px); }
-    .cta-link.alt { background: var(--surface-alt); color: var(--ink); box-shadow: 4px 4px 0 var(--border); }
-    .cta-link.alt:hover { background: var(--accent); color: var(--accent-ink); }
-    body[data-theme="dark"] .cta-link { background: var(--accent); color: var(--accent-ink); }
-    body[data-theme="dark"] .cta-link.alt { background: var(--surface-alt); color: var(--ink); }
-
-    .notice-band {
-      background: var(--accent-3); color: #111111;
-      border: 3px solid var(--border); box-shadow: var(--shadow-md);
-      padding: 1.35rem 1.5rem; margin-bottom: 1.35rem;
-    }
-    body[data-theme="dark"] .notice-band { background: #1e1e24; color: #f7f7f7; border-left: 6px solid var(--accent-3); }
-    .notice-band h2 {
-      font-family: 'Archivo Black', 'Syne', sans-serif; font-size: 1.18rem; margin: 0 0 0.45rem; text-transform: uppercase;
-    }
-    .notice-band p { margin: 0; font-size: 0.93rem; }
+    .cta-link:hover { background: var(--accent); color: #111111; transform: translate(-1px, -1px); }
 
     /* FOOTER */
     .mini-foot {
       background: #0c0c0f; color: #d4d4d8; border-top: 3px solid var(--border);
-      padding: 0.72rem 1.4rem; font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; font-weight: 700;
+      padding: 0.75rem 1.4rem; font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; font-weight: 700;
       display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap;
     }
     .mini-foot a { color: var(--accent); text-decoration: none; }
     .mini-foot a:hover { text-decoration: underline; }
 
+    /* MODO MINIMAL (calma rotaciones, sombras y colores estridentes) */
+    body[data-theme="minimal"] h1,
+    body[data-theme="minimal"] h2,
+    body[data-theme="minimal"] h3,
+    body[data-theme="minimal"] h4,
+    body[data-theme="minimal"] .h-word,
+    body[data-theme="minimal"] .dev-name,
+    body[data-theme="minimal"] .stat-stamp strong { font-family: 'IBM Plex Sans', system-ui, sans-serif; font-weight: 700; letter-spacing: -0.02em; }
+    body[data-theme="minimal"] .hazard-ribbon { height: 1px; background: #2d333b; border: none; }
+    body[data-theme="minimal"] .marquee-bar { background: #101318; border-bottom: 1px solid #2d333b; }
+    body[data-theme="minimal"] .marquee-track { animation-duration: 46s; }
+    body[data-theme="minimal"] .nav-wrap { border-bottom-width: 1px; background: rgba(20, 23, 28, 0.94); backdrop-filter: blur(8px); }
+    body[data-theme="minimal"] .sec, body[data-theme="minimal"] .about-hero { border-bottom-width: 1px; }
+    body[data-theme="minimal"] .h-word,
+    body[data-theme="minimal"] .hero-eyebrow,
+    body[data-theme="minimal"] .id-backplate,
+    body[data-theme="minimal"] .id-sticker,
+    body[data-theme="minimal"] .seal-stamp { transform: none !important; animation: none !important; }
+    body[data-theme="minimal"] .id-backplate { display: none; }
+    body[data-theme="minimal"] .back-btn,
+    body[data-theme="minimal"] .sw-pill,
+    body[data-theme="minimal"] .theme-switch,
+    body[data-theme="minimal"] .th-btn,
+    body[data-theme="minimal"] .h-word,
+    body[data-theme="minimal"] .hero-eyebrow,
+    body[data-theme="minimal"] .stat-stamp,
+    body[data-theme="minimal"] .dev-card,
+    body[data-theme="minimal"] .id-sticker,
+    body[data-theme="minimal"] .ab-card,
+    body[data-theme="minimal"] .arch-step,
+    body[data-theme="minimal"] .vs-tab,
+    body[data-theme="minimal"] .vs-stage,
+    body[data-theme="minimal"] .excuse-box,
+    body[data-theme="minimal"] .seal-card,
+    body[data-theme="minimal"] .cta-link,
+    body[data-theme="minimal"] .dev-btn,
+    body[data-theme="minimal"] .card-pill {
+      border-width: 1px !important; border-color: #2d333b !important; box-shadow: none !important; border-radius: 8px;
+    }
+    body[data-theme="minimal"] .hw-2, body[data-theme="minimal"] .hw-3 { background: #1c2128; color: #58a6ff; }
+    body[data-theme="minimal"] .ab-card.accent-card { background: #1c2128; color: #e6edf3; border-left: 3px solid #58a6ff !important; }
+    body[data-theme="minimal"] .card-pill, body[data-theme="minimal"] .sec-tag { background: #1d2d44; color: #58a6ff; border-color: #30496b !important; }
+    body[data-theme="minimal"] .th-btn.active, body[data-theme="minimal"] .vs-tab.active, body[data-theme="minimal"] .dev-btn { background: #58a6ff; color: #0d1117; }
+    body[data-theme="minimal"] .back-btn, body[data-theme="minimal"] .cta-link { background: #22272f; color: #e6edf3; }
+    body[data-theme="minimal"] .back-btn:hover, body[data-theme="minimal"] .cta-link:hover { background: #58a6ff; color: #0d1117; transform: none; }
+    body[data-theme="minimal"] .ab-card:hover { transform: none; border-color: #58a6ff !important; }
+
     @media (max-width: 640px) {
       .container { padding: 0 0.95rem; }
-      .nav-in { padding: 0.62rem 0.95rem; gap: 0.75rem; }
-      .about-hero { padding: 1.7rem 0 1.5rem; }
-      .ab-card { padding: 1.1rem; }
-      .notice-band { padding: 1.1rem; }
+      .nav-in { padding: 0.62rem 0.95rem; gap: 0.7rem; }
+      .about-hero { padding: 1.65rem 0 1.9rem; }
+      .ab-card, .dev-card, .excuse-box, .seal-card { padding: 1.05rem; }
+      .seal-stamp { position: static; width: fit-content; transform: none; margin-bottom: 0.35rem; }
     }
   </style>
 </head>
 <body data-theme="acid">
+  <div class="hazard-ribbon" aria-hidden="true"></div>
+  <div class="marquee-bar" aria-label="Frases del laboratorio DAM2">
+    <div class="marquee-track">
+      <span class="mq-item"><span class="mq-dot"></span><span class="mq-hot">SOBRE CUADERNO DAM2</span></span>
+      <span class="mq-item"><span class="mq-dot"></span>100 % EDUCATIVO · 0 € · SIN ANUNCIOS</span>
+      <span class="mq-item"><span class="mq-dot"></span><span class="mq-hot">HECHO CON IA + AUDITORÍA CONTRA DOCS OFICIALES</span></span>
+      <span class="mq-item"><span class="mq-dot"></span>SI COMPILA A LA PRIMERA, SOSPECHA</span>
+      <span class="mq-item"><span class="mq-dot"></span><span class="mq-hot">DAVID · @TypingRandomCode · 2.º DAM</span></span>
+      <span class="mq-item"><span class="mq-dot"></span>SOBRE CUADERNO DAM2</span>
+      <span class="mq-item"><span class="mq-dot"></span>100 % EDUCATIVO · 0 € · SIN ANUNCIOS</span>
+      <span class="mq-item"><span class="mq-dot"></span><span class="mq-hot">HECHO CON IA + AUDITORÍA CONTRA DOCS OFICIALES</span></span>
+      <span class="mq-item"><span class="mq-dot"></span>SI COMPILA A LA PRIMERA, SOSPECHA</span>
+      <span class="mq-item"><span class="mq-dot"></span><span class="mq-hot">DAVID · @TypingRandomCode · 2.º DAM</span></span>
+    </div>
+  </div>
+
   <header class="nav-wrap">
     <div class="nav-in">
       <div class="nav-left">
@@ -359,119 +473,209 @@
     </div>
   </header>
 
-  <section class="about-hero">
-    <div class="container">
-      <div class="hero-grid">
-        <div>
-          <span class="kicker">SOBRE EL PROYECTO · CUADERNO DAM2</span>
-          <h1>Hecho por un estudiante de DAM para estudiar mejor</h1>
-          <p class="hero-desc">
-            <strong>Cuaderno DAM2</strong> nace para convertir PDFs interminables, diapositivas dispersas y apuntes heredados en una plataforma clara, visual y práctica para todo <strong>2.º de Desarrollo de Aplicaciones Multiplataforma</strong>.
-          </p>
-          <div class="hero-pills">
-            <span class="pill-meta">USO 100 % EDUCATIVO</span>
-            <span class="pill-meta">SIN ÁNIMO DE LUCRO</span>
-            <span class="pill-meta">ASISTIDO POR IA + FUENTES PRIMARIAS</span>
-          </div>
-        </div>
-
-        <div class="hero-card">
-          <div class="stats-grid">
-            <div class="stat-box"><strong>05</strong><span>ASIGNATURAS DAM2</span></div>
-            <div class="stat-box"><strong>17</strong><span>RAs PUBLICADOS</span></div>
-            <div class="stat-box"><strong>39</strong><span>GUÍAS Y DOJOS</span></div>
-            <div class="stat-box"><strong>0 €</strong><span>GRATIS · SIN ANUNCIOS</span></div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <main>
-    <div class="container">
-
-      <div class="notice-band">
-        <h2>Aviso importante · Uso estrictamente educacional y no comercial</h2>
-        <p>
-          Esta web ha sido diseñada exclusivamente con <strong>fines educativos, personales y divulgativos</strong> como cuaderno de apoyo al estudio para el ciclo formativo de <strong>2.º DAM</strong>. Es totalmente gratuita, no contiene publicidad ni ánimo de lucro, y no sustituye a las clases, aulas virtuales oficiales ni a los criterios de evaluación de cada docente. Todas las marcas, lenguajes y especificaciones mencionadas pertenecen a sus respectivos propietarios.
-        </p>
-      </div>
-
-      <div class="grid-2">
-        <article class="ab-card">
-          <span class="card-tag">01 · LA MISIÓN</span>
-          <h2>Menos ruido, más comprensión real</h2>
-          <p>En 2.º DAM es habitual encontrarse con decenas de documentos por asignatura que mezclan versiones antiguas de Java, librerías deprecadas o explicaciones difíciles de visualizar.</p>
-          <ul>
-            <li><strong>Aprendizaje activo:</strong> cada RA combina teoría destilada, <strong>visualizadores interactivos</strong>, flashcards 3D, defensa oral y un <strong>Dojo de 20 ejercicios progresivos</strong>.</li>
-            <li><strong>Accesibilidad y foco:</strong> 4 paletas visuales —incluyendo el modo <strong>MINIMAL</strong> de baja estimulación con tipografía <em>IBM Plex</em>— más temporizador Pomodoro y Modo Enfoque.</li>
-            <li><strong>Sin barreras:</strong> funciona en ordenador y móvil sin cuentas obligatorias, guardando tu progreso y XP directamente en el navegador.</li>
-          </ul>
-        </article>
-
-        <article class="ab-card">
-          <span class="card-tag hot">02 · AUTORÍA</span>
-          <h2>Quién está detrás: David (@TypingRandomCode)</h2>
-          <p>Proyecto ideado, dirigido y mantenido por <strong>David</strong>, estudiante de <strong>2.º de Desarrollo de Aplicaciones Multiplataforma (DAM)</strong>, compartiendo su cuaderno de estudio de forma abierta para compañeros y futuros alumnos del ciclo.</p>
-          <p>El código fuente completo, los apuntes interactivos y los informes de verificación técnica están publicados abiertamente en GitHub para aprender también de la propia arquitectura de la web.</p>
-          <div class="cta-row">
-            <a class="cta-link" href="https://github.com/TypingRandomCode/DAM-estudios" target="_blank" rel="noopener noreferrer">VER REPOSITORIO EN GITHUB ↗</a>
-            <a class="cta-link alt" href="./index.html#asignaturas">EXPLORAR TEMARIO →</a>
+    <!-- 1. HERO + CARNÉ DEV INTERACTIVO -->
+    <section class="about-hero">
+      <div class="container">
+        <div class="hero-grid">
+          <div>
+            <div class="hero-eyebrow">⚡ EXPEDIENTE SECRETO · POR QUÉ EXISTE ESTA WEB</div>
+            <div class="hero-words">
+              <span class="h-word hw-1" id="hw-1" title="Pulsa para mutar">HECHO EN DAM,</span>
+              <span class="h-word hw-2" id="hw-2" title="Pulsa para mutar">SIN RELLENO</span>
+              <span class="h-word hw-3" id="hw-3" title="Pulsa para mutar">Y SIN COBRAR.</span>
+            </div>
+            <p class="hero-lead">
+              <strong>Cuaderno DAM2</strong> nació una noche intentando sobrevivir a diez PDFs distintos para un solo tema. La idea era simple: juntar todo <strong>2.º DAM</strong> en un sitio bonito, rápido, interactivo y verificado contra documentación oficial… con un Aim Lab por si el cerebro pide descanso.
+            </p>
+            <div class="hero-stats">
+              <div class="stat-stamp"><strong>05</strong><span>ASIGNATURAS</span></div>
+              <div class="stat-stamp"><strong>17</strong><span>RAs COMPLETOS</span></div>
+              <div class="stat-stamp"><strong>39</strong><span>GUÍAS Y DOJOS</span></div>
+              <div class="stat-stamp"><strong>0 €</strong><span>SIEMPRE GRATIS</span></div>
+            </div>
           </div>
-        </article>
-      </div>
 
-      <div class="grid-2">
-        <article class="ab-card">
-          <span class="card-tag pur">03 · TRANSPARENCIA IA</span>
-          <h2>Creación asistida por IA + auditoría primaria</h2>
-          <p>Este sitio web ha sido diseñado, maquetado y programado con <strong>asistencia de herramientas de Inteligencia Artificial</strong>, bajo curación y revisión continua sobre el temario real del curso.</p>
-          <ul>
-            <li><strong>Cero improvisación técnica:</strong> cada RA cuenta con un informe en <code>research/</code> donde se contrastan los PDFs de clase contra <strong>fuentes primarias oficiales</strong> (Oracle/OpenJDK, Microsoft Learn, Android/Kotlin Docs, W3C, Hibernate/Jakarta EE, MongoDB, BaseX, Odoo y Figma).</li>
-            <li><strong>Caza de erratas y obsoletos:</strong> se señalan explícitamente las APIs eliminadas o inseguras de apuntes antiguos para que aprendas tanto a aprobar el examen como a programar con estándares actuales.</li>
-          </ul>
-        </article>
+          <!-- CARNÉ DE ESTUDIANTE / DEV INTERACTIVO -->
+          <div class="id-stage">
+            <div class="id-backplate" aria-hidden="true"></div>
+            <div class="id-sticker">USO 100 % EDUCATIVO</div>
+            <div class="dev-card">
+              <div class="dev-head">
+                <div class="dev-id-top">
+                  <div class="dev-avatar" aria-hidden="true">
+                    <!-- Avatar SVG brutalista de dev + taza de café -->
+                    <svg width="54" height="54" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <rect x="14" y="14" width="36" height="32" fill="#111111" stroke="#111111" stroke-width="3"/>
+                      <rect x="18" y="20" width="28" height="22" fill="#f3efe4"/>
+                      <rect x="20" y="25" width="10" height="7" fill="#111111"/>
+                      <rect x="34" y="25" width="10" height="7" fill="#111111"/>
+                      <rect x="30" y="27" width="4" height="2" fill="#111111"/>
+                      <rect x="23" y="27" width="3" height="3" fill="#c6ff00"/>
+                      <rect x="37" y="27" width="3" height="3" fill="#c6ff00"/>
+                      <path d="M26 37H38" stroke="#111111" stroke-width="3" stroke-linecap="square"/>
+                      <rect x="44" y="45" width="14" height="12" fill="#ff4d1c" stroke="#111111" stroke-width="2.5"/>
+                      <path class="steam" d="M48 42V38M53 42V37" stroke="#111111" stroke-width="2.5" stroke-linecap="square"/>
+                    </svg>
+                  </div>
+                  <div>
+                    <div class="dev-name">DAVID</div>
+                    <div class="dev-handle">@TypingRandomCode</div>
+                    <div class="dev-role">ESTUDIANTE 2.º DAM · CREADOR &amp; CURADOR</div>
+                  </div>
+                </div>
+              </div>
 
-        <article class="ab-card">
-          <span class="card-tag teal">04 · ARQUITECTURA ABIERTA</span>
-          <h2>Cómo está construida esta web</h2>
-          <p>Sin frameworks pesados ni pasos de compilación complejos: una demostración práctica de lo que se puede construir combinando fundamentos web y servicios gratuitos en la nube.</p>
-          <ul>
-            <li><strong>Frontend estático:</strong> HTML5, CSS3 y JavaScript Vanilla con hoja de diseño compartida (<code>temas/dam2-neobrutal.css</code>) y 4 temas sincronizados.</li>
-            <li><strong>Edge Computing:</strong> alojada en <strong>Cloudflare Workers</strong>, con el endpoint <code>/api/radar</code> para agregar y traducir noticias tech/gaming con caché de 30 min.</li>
-            <li><strong>Persistencia ligera:</strong> progreso y XP en <code>localStorage</code> del usuario + <strong>Firebase Firestore</strong> únicamente para el marcador Top 10 de Aim Lab.</li>
-          </ul>
-        </article>
-      </div>
+              <div class="meter-box">
+                <div class="meter-top">
+                  <span>☕ NIVEL DE CAFEÍNA / COMPILACIÓN</span>
+                  <span id="caf-pct" style="color:var(--accent);">65 %</span>
+                </div>
+                <div class="meter-track"><div class="meter-fill" id="caf-fill"></div></div>
+                <div class="meter-mood" id="caf-mood">&gt; Estado: "Depurando un NullPointerException con dignidad."</div>
+              </div>
 
-      <div class="grid-3">
-        <article class="ab-card">
-          <span class="card-tag">PRIVACIDAD</span>
-          <h3>Sin rastreo ni cuentas</h3>
-          <p>No pedimos registro ni correo electrónico. Tu progreso de estudio (bloques dominados, flashcards y Dojo) se guarda únicamente en tu propio dispositivo mediante <code>localStorage</code>.</p>
-        </article>
-
-        <article class="ab-card">
-          <span class="card-tag hot">MEJORA CONTINUA</span>
-          <h3>¿Encontraste una errata?</h3>
-          <p>Si detectas algún fallo en una guía, un ejercicio o un enlace roto, puedes abrir un <em>Issue</em> o proponer una mejora directamente en el repositorio de GitHub.</p>
-        </article>
-
-        <article class="ab-card">
-          <span class="card-tag pur">SIGUIENTE PASO</span>
-          <h3>Empieza a estudiar ahora</h3>
-          <p>Entra en cualquiera de las 5 asignaturas de 2.º DAM, elige tu paleta preferida arriba a la derecha y marca tu primer bloque como dominado.</p>
-          <div class="cta-row">
-            <a class="cta-link" href="./asignatura.html?id=ad">IR A ACCESO A DATOS →</a>
+              <div class="dev-actions">
+                <button class="dev-btn" id="caf-btn" type="button">☕ INVITAR A UN CAFÉ (+15 %)</button>
+                <a class="dev-btn ghost" href="https://github.com/TypingRandomCode/DAM-estudios" target="_blank" rel="noopener noreferrer">GITHUB ↗</a>
+              </div>
+            </div>
           </div>
-        </article>
+        </div>
       </div>
+    </section>
 
-    </div>
+    <!-- 2. COMPARADOR DIVERTIDO: PDF DE 2016 VS CUADERNO DAM2 -->
+    <section class="sec dark-sec">
+      <div class="container">
+        <div class="sec-head">
+          <div>
+            <span class="sec-tag">01 · POR QUÉ EXISTE ESTO (EN 10 SEGUNDOS)</span>
+            <h2 class="sec-title">El antes y el después de estudiar un RA</h2>
+          </div>
+        </div>
+
+        <div class="vs-tabs">
+          <button class="vs-tab active" data-vs="old" type="button">😵 DIAPOSITIVAS CLÁSICAS DE 2016</button>
+          <button class="vs-tab" data-vs="new" type="button">🚀 EL MISMO TEMA EN CUADERNO DAM2</button>
+          <button class="vs-tab" data-vs="ia" type="button">🤖 CÓMO SE USA LA IA AQUÍ (SIN HUMO)</button>
+        </div>
+
+        <div class="vs-stage">
+          <div class="vs-screen boring" id="vs-screen"></div>
+          <div class="vs-caption">
+            <span class="vs-badge" id="vs-badge">CAOS ACADÉMICO</span>
+            <h3 id="vs-h3"></h3>
+            <p id="vs-p"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. BENTO DE MISIÓN, IA, USO EDUCATIVO Y PRIVACIDAD -->
+    <section class="sec">
+      <div class="container">
+        <div class="sec-head">
+          <div>
+            <span class="sec-tag">02 · REGLAS DE LA CASA</span>
+            <h2 class="sec-title">Misión, transparencia IA y código abierto</h2>
+          </div>
+        </div>
+
+        <div class="bento-2" style="margin-bottom:1.25rem;">
+          <article class="ab-card">
+            <span class="card-pill">LA MISIÓN</span>
+            <h3>Entender lo que haces, no memorizar a ciegas</h3>
+            <p>En DAM los temarios vuelan: pasas de <code>fork()</code> en C a <code>StateFlow</code> en Kotlin, XAML en C#, Odoo en Linux, Hibernate 7 y MongoDB 8 en pocos meses.</p>
+            <ul>
+              <li><strong>Visual antes que ladrillo:</strong> visualizadores animados para ver la memoria, los estados de entidades, pipelines y flujos sin tener que imaginarlos.</li>
+              <li><strong>Práctica real:</strong> cada RA trae flashcards 3D, defensa oral y un <strong>Dojo de 20 ejercicios</strong> desde cazar bugs hasta mini-labs completos.</li>
+              <li><strong>Modo MINIMAL incluido:</strong> si el neo-brutalismo tiene demasiados estímulos hoy, cambia arriba a <code>MINIMAL</code> y estudia en pizarra oscura sin distracciones.</li>
+            </ul>
+          </article>
+
+          <article class="ab-card">
+            <span class="card-pill pur">TRANSPARENCIA IA · 100 % HONESTIDAD</span>
+            <h3>¿Creada con Inteligencia Artificial? Sí. ¿Sin revisar? Jamás.</h3>
+            <p>El diseño, la maquetación, los simuladores y la organización pedagógica de esta web se han desarrollado <strong>con asistencia de herramientas de IA</strong> bajo dirección y revisión continua sobre los materiales reales del curso.</p>
+            <ul>
+              <li><strong>Auditoría primaria obligatoria:</strong> cada RA genera un informe en <code>research/</code> citando documentación oficial (Oracle/OpenJDK, Microsoft Learn, Android/Kotlin, W3C, Hibernate/Jakarta, MongoDB, BaseX, Odoo y Figma).</li>
+              <li><strong>Detector de fósiles:</strong> cazamos y marcamos APIs rotas o obsoletas de apuntes antiguos (<code>javax.persistence</code>, <code>mongo</code> legacy, <code>db:open</code>, etc.) para que sepas qué pide el examen y qué se usa hoy.</li>
+            </ul>
+          </article>
+        </div>
+
+        <!-- FLUJO VISUAL DE ARQUITECTURA -->
+        <div class="sec-head" style="margin-top:2rem;margin-bottom:0.75rem;">
+          <div>
+            <span class="sec-tag">03 · DETRÁS DE LAS CORTINAS</span>
+            <h2 class="sec-title">Cómo funciona la web (0 frameworks, 100 % velocidad)</h2>
+          </div>
+        </div>
+        <div class="arch-flow">
+          <div class="arch-step">
+            <span class="arch-num">01</span>
+            <h4>GitHub (main)</h4>
+            <p>Apuntes reales + informes <code>research/*.md</code> + HTML/CSS/JS puro sin build eterno ni <code>node_modules</code> de 800 MB.</p>
+          </div>
+          <div class="arch-step">
+            <span class="arch-num">02</span>
+            <h4>Cloudflare Workers</h4>
+            <p>Despliegue automático en el Edge al hacer <code>git push</code> + API <code>/api/radar</code> que agrega y traduce noticias tech/gaming.</p>
+          </div>
+          <div class="arch-step">
+            <span class="arch-num">03</span>
+            <h4>Tu Navegador</h4>
+            <p>Los 4 temas, tu XP, bloques dominados y checkboxes del Dojo se guardan en <code>localStorage</code>. Sin cuentas ni rastreadores.</p>
+          </div>
+          <div class="arch-step">
+            <span class="arch-num">04</span>
+            <h4>Firebase Firestore</h4>
+            <p>Usado únicamente para guardar el Top 10 global del <strong>Aim Lab Gridshot</strong> y mantener el pique sano de clase en directo.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. SELLO USO EDUCATIVO + GENERADOR DE EXCUSAS DE 2.º DAM -->
+    <section class="sec">
+      <div class="container">
+        <div class="fun-grid">
+          <div class="seal-card">
+            <div class="seal-stamp">NO COMERCIAL · 0 €</div>
+            <span class="card-pill hot">AVISO EDUCATIVO OFICIAL</span>
+            <h3>Uso estrictamente educacional y gratuito</h3>
+            <p>
+              <strong>Cuaderno DAM2</strong> es un proyecto personal con <strong>fines exclusivamente educativos y divulgativos</strong>, sin publicidad, sin muros de pago y sin ánimo de lucro.
+            </p>
+            <p>
+              No sustituye a las clases ni a los criterios oficiales de evaluación de cada profesor. Todas las marcas, logotipos y documentaciones citadas pertenecen a sus respectivos autores. Si encuentras una errata o quieres proponer mejoras, las puertas del repo están abiertas.
+            </p>
+            <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:auto;padding-top:0.4rem;">
+              <a class="cta-link" href="./index.html#asignaturas">VOLVER AL TEMARIO →</a>
+              <a class="cta-link" href="https://github.com/TypingRandomCode/DAM-estudios" target="_blank" rel="noopener noreferrer" style="background:var(--surface-alt);color:var(--ink);box-shadow:4px 4px 0 var(--border);">ABRIR ISSUE EN GITHUB ↗</a>
+            </div>
+          </div>
+
+          <div class="excuse-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+              <span class="card-pill teal">MINI-EXTRA · SUPERVIVENCIA DAM2</span>
+              <span style="font-family:'Space Mono',monospace;font-size:0.68rem;color:#a1a1aa;">GENERADOR DE EXCUSAS</span>
+            </div>
+            <h3 style="margin:0;font-family:'Archivo Black',sans-serif;font-size:1.18rem;color:#ffffff;">¿Se rompió justo antes de la defensa oral?</h3>
+            <div class="excuse-screen" id="excuse-out">Pulsa el botón para generar una excusa técnicamente irrefutable de 2.º DAM...</div>
+            <div class="excuse-btns">
+              <button class="dev-btn" id="excuse-btn" type="button">🎲 GENERAR EXCUSA</button>
+              <button class="dev-btn ghost" id="respect-btn" type="button">🫡 PULSA F (<span id="f-count">0</span>)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="mini-foot">
-    <span>CUADERNO DAM2 · DAVID (@TypingRandomCode) · USO EDUCATIVO Y NO COMERCIAL</span>
+    <span>CUADERNO DAM2 · DAVID (@TypingRandomCode) · 100 % EDUCATIVO Y NO COMERCIAL</span>
     <span>
       <a href="./index.html">INICIO</a> ·
       <a href="./asignatura.html?id=ad">ASIGNATURAS</a> ·
@@ -481,6 +685,7 @@
 
   <script>
     (function () {
+      // 1. Sincronización de los 4 temas con index.html y asignatura.html
       const LS_THEME = 'dam2_theme_v1';
       const thBtns = Array.from(document.querySelectorAll('.th-btn[data-th]'));
       function applyTheme(t) {
@@ -493,6 +698,116 @@
       let saved = 'acid';
       try { saved = localStorage.getItem(LS_THEME) || 'acid'; } catch (e) {}
       applyTheme(saved);
+
+      // 2. Palabras del hero clicables (easter egg divertido)
+      const swaps = {
+        'hw-1': ['HECHO EN DAM,', 'FORJADO A CAFÉ,', 'SIN COPIAR A CIEGAS,'],
+        'hw-2': ['SIN RELLENO', 'CON DOCS REALES', 'A PRUEBA DE EXAMEN'],
+        'hw-3': ['Y SIN COBRAR.', 'Y CON AIM LAB.', 'Y 0 ANUNCIOS.']
+      };
+      const idx = { 'hw-1': 0, 'hw-2': 0, 'hw-3': 0 };
+      Object.keys(swaps).forEach(id => {
+        const el = document.getElementById(id);
+        el.addEventListener('click', () => {
+          idx[id] = (idx[id] + 1) % swaps[id].length;
+          el.textContent = swaps[id][idx[id]];
+        });
+      });
+
+      // 3. Medidor de cafeína interactivo en el Carné Dev
+      let caf = 65;
+      const moods = [
+        [20, '> Estado: "Mirando la pantalla sin entender ni un println()."'],
+        [50, '> Estado: "Calentando motores... arrancando Docker Desktop."'],
+        [75, '> Estado: "Depurando un NullPointerException con dignidad."'],
+        [95, '> Estado: "Modo Hibernate 7 + MongoDB 8 activado. Imparable."'],
+        [100, '> Estado: "100 % CAFEÍNA: veo los punteros de memoria en Matrix."']
+      ];
+      const cafFill = document.getElementById('caf-fill');
+      const cafPct = document.getElementById('caf-pct');
+      const cafMood = document.getElementById('caf-mood');
+      document.getElementById('caf-btn').addEventListener('click', () => {
+        caf = caf >= 100 ? 20 : Math.min(100, caf + 15);
+        cafFill.style.width = caf + '%';
+        cafPct.textContent = caf + ' %';
+        const hit = moods.find(m => caf <= m[0]) || moods[moods.length - 1];
+        cafMood.textContent = hit[1];
+      });
+
+      // 4. Comparador Antes vs Después vs IA
+      const VS = {
+        old: {
+          boring: true,
+          badge: 'ANTES · PDF CLÁSICO DE 2016',
+          good: false,
+          h3: '85 diapositivas, 0 contexto y APIs que ya no compilan',
+          p: 'Estudias 3 horas, copias el ejemplo en Eclipse y revienta con ClassNotFoundException porque usaba javax.persistence o mongo-java-driver 3.x.',
+          screen: `Diapositiva 47 de 85 — Hibernate 5.2 (Times New Roman 11pt)\n\nimport javax.persistence.*; // <-- YA NO COMPILA EN HIBERNATE 7\nsession.save(entidad);      // <-- ELIMINADO EN HIBERNATE 7\n\nNota: conectarse a BaseX con admin/admin.\n(Spoiler: Access denied desde BaseX 12.0)`
+        },
+        new: {
+          boring: false,
+          badge: 'AHORA · CUADERNO DAM2',
+          good: true,
+          h3: 'Bloques cortos, visualizadores vivos y código Java 21 verificado',
+          p: 'Cada tema explica el porqué en 2 minutos, te enseña qué está obsoleto, te deja probarlo en un visualizador y te entrena con 20 ejercicios y defensa oral.',
+          screen: `✓ AD · RA-3 (Hibernate ORM 7.4 + Jakarta Persistence 3.2)\n\nimport jakarta.persistence.*; // Verificado contra Jakarta 3.2\nsession.persist(entidad);     // Dirty checking + Unit of Work\n\n[⚡ Viz #3 activo]  [🃏 6 Flashcards]  [🎯 Examen 20 Q]  [🏋️ Dojo]`
+        },
+        ia: {
+          boring: false,
+          badge: 'MÉTODO · IA + FUENTES PRIMARIAS',
+          good: true,
+          h3: 'La IA acelera; las especificaciones oficiales mandan',
+          p: 'Usamos IA para construir los visualizadores, redactar claro y cruzar fuentes, pero cada dato técnico se valida contra Oracle, W3C, Microsoft, MongoDB y BaseX en research/.',
+          screen: `1. Entran PDFs de clase + enlaces del profesor\n2. Agente de auditoría contrasta cada claim contra Docs Oficiales\n3. Se catalogan las erratas (14–16 por RA) en research/*.md\n4. Se publica la Guía + Complemento + Dojo + Validación automática`
+        }
+      };
+      const vsScreen = document.getElementById('vs-screen');
+      const vsBadge = document.getElementById('vs-badge');
+      const vsH3 = document.getElementById('vs-h3');
+      const vsP = document.getElementById('vs-p');
+      function setVS(k) {
+        const d = VS[k];
+        document.querySelectorAll('.vs-tab').forEach(b => b.classList.toggle('active', b.dataset.vs === k));
+        vsScreen.classList.toggle('boring', d.boring);
+        vsScreen.textContent = d.screen;
+        vsBadge.textContent = d.badge;
+        vsBadge.classList.toggle('good', d.good);
+        vsH3.textContent = d.h3;
+        vsP.textContent = d.p;
+      }
+      document.querySelectorAll('.vs-tab').forEach(b => b.addEventListener('click', () => setVS(b.dataset.vs)));
+      setVS('old');
+
+      // 5. Generador de excusas de 2.º DAM + Contador F
+      const EXCUSES = [
+        '«Profe, te juro que ayer a las 2 de la mañana en mi casa compilaba sin un solo warning.»',
+        '«No era un bug, era una demostración en vivo de LazyInitializationException.»',
+        '«Se me olvidó pasar ClientSession al primer insertOne... pero oye, la transacción abortó precioso.»',
+        '«Docker Desktop decidió actualizarse justo 4 minutos antes de abrir el aula.»',
+        '«Puse admin/admin en BaseX 12.4 porque lo ponía un PDF de 2018 y me echó.»',
+        '«El problema no es mi código, es que Windows cambió LF por CRLF y le dio ansiedad a Git.»',
+        '«No faltaba el $elemMatch, es que mi consulta era filosóficamente optimista con los arrays.»',
+        '«Me dio error 121 porque mandé un Long donde $jsonSchema pedía int32. BSON no perdona.»',
+        '«Hice un Maven Update Project (Alt+F5) tres veces y recé, debería haber funcionado.»'
+      ];
+      let lastEx = -1;
+      document.getElementById('excuse-btn').addEventListener('click', () => {
+        let i;
+        do { i = Math.floor(Math.random() * EXCUSES.length); } while (i === lastEx);
+        lastEx = i;
+        document.getElementById('excuse-out').textContent = EXCUSES[i];
+      });
+
+      const LS_F = 'dam2_about_respect_f';
+      let fCnt = 0;
+      try { fCnt = Number(localStorage.getItem(LS_F) || '0') || 0; } catch (e) {}
+      const fEl = document.getElementById('f-count');
+      fEl.textContent = fCnt;
+      document.getElementById('respect-btn').addEventListener('click', () => {
+        fCnt++;
+        fEl.textContent = fCnt;
+        try { localStorage.setItem(LS_F, String(fCnt)); } catch (e) {}
+      });
     })();
   </script>
 </body>
