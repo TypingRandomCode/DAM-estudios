@@ -1,0 +1,1666 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DI · RA-2 — Creación de Interfaces: C#/.NET Moderno, WinForms, WPF, JavaFX, Swing y XAML/MVVM (.NET MAUI)</title>
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg?v=2" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../dam2-neobrutal.css" />
+  <script src="../dam2-neobrutal.js" data-back="../../asignatura.html?id=di" data-back-label="← VOLVER A DI (RA-2)" data-tag="DI · RA-2 · C# / WINFORMS / WPF / JAVAFX / XAML"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html { font-size: 16px; scroll-behavior: smooth; }
+    body { margin: 0; line-height: 1.6; min-height: 100vh; }
+    button, input, select { font-family: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 3px solid var(--nb-accent-2); outline-offset: 2px; }
+
+    .app-frame { display: grid; grid-template-columns: 276px minmax(0, 1fr); min-height: calc(100vh - 46px); }
+    body.focus-mode .app-frame { grid-template-columns: minmax(0, 1fr); }
+    body.focus-mode .rail { display: none; }
+    body.focus-mode .stage-inner { max-width: 900px; }
+
+    .rail {
+      position: sticky; top: 46px; height: calc(100vh - 46px); overflow-y: auto;
+      padding: 1.1rem 0.95rem 1.5rem; display: flex; flex-direction: column; gap: 1rem; z-index: 30;
+    }
+    .rail-brand { display: flex; align-items: center; gap: 0.65rem; padding: 0.3rem; }
+    .rail-logo {
+      width: 38px; height: 38px; display: grid; place-items: center;
+      background: var(--nb-accent); color: #111111; border: 2.5px solid var(--nb-border);
+      box-shadow: 3px 3px 0 var(--nb-accent-2); font-family: 'Archivo Black', sans-serif; font-size: 0.88rem;
+    }
+    .rail-title { font-family: 'Archivo Black', sans-serif; font-size: 0.92rem; line-height: 1.1; }
+    .rail-sub { font-family: 'Space Mono', monospace; font-size: 0.67rem; color: var(--text-muted); }
+
+    .xp-card {
+      background: var(--nb-surface-alt); border: 2.5px solid var(--nb-border); box-shadow: 4px 4px 0 var(--nb-border);
+      padding: 0.75rem; display: flex; flex-direction: column; gap: 0.45rem;
+    }
+    .xp-top { display: flex; justify-content: space-between; align-items: baseline; font-family: 'Space Mono', monospace; font-weight: 800; font-size: 0.78rem; }
+    .xp-bar { height: 12px; border: 2px solid var(--nb-border); background: var(--nb-bg); overflow: hidden; }
+    .xp-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--nb-accent-2), var(--nb-accent)); transition: width 260ms ease; }
+    .xp-sub { font-family: 'Space Mono', monospace; font-size: 0.66rem; color: var(--text-muted); }
+
+    .rail-label { font-family: 'Space Mono', monospace; font-size: 0.66rem; font-weight: 800; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.35rem; }
+    .nav-list { display: flex; flex-direction: column; gap: 0.34rem; }
+    .nav-item {
+      width: 100%; display: flex; align-items: center; gap: 0.55rem; padding: 0.48rem 0.6rem;
+      background: transparent; color: var(--text); text-align: left; font-size: 0.82rem; font-weight: 700;
+      transition: transform 90ms ease;
+    }
+    .nav-badge {
+      width: 24px; height: 24px; flex-shrink: 0; display: grid; place-items: center;
+      background: var(--nb-ink); color: var(--nb-accent); font-family: 'Space Mono', monospace; font-size: 0.7rem; font-weight: 800;
+    }
+    .nav-text { flex: 1; min-width: 0; line-height: 1.2; }
+    .nav-stat { font-family: 'Space Mono', monospace; font-size: 0.66rem; opacity: 0.8; }
+
+    .main-col { min-width: 0; display: flex; flex-direction: column; }
+    .topbar {
+      position: sticky; top: 46px; z-index: 25;
+      padding: 0.62rem 1.2rem; display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap;
+    }
+    .search-box { position: relative; flex: 1; min-width: 200px; max-width: 440px; }
+    .search-box input { width: 100%; padding: 0.46rem 0.75rem; font-size: 0.84rem; font-weight: 600; }
+    .search-results {
+      position: absolute; top: calc(100% + 6px); left: 0; right: 0; max-height: 300px; overflow-y: auto;
+      background: var(--nb-surface); border: 2.5px solid var(--nb-border); box-shadow: 6px 6px 0 var(--nb-border);
+      display: none; z-index: 60;
+    }
+    .search-results.open { display: block; }
+    .search-hit {
+      width: 100%; text-align: left; padding: 0.55rem 0.75rem; background: transparent; color: var(--text);
+      border: 0; border-bottom: 1.5px solid var(--nb-border); display: flex; justify-content: space-between; gap: 0.5rem; font-size: 0.8rem;
+    }
+    .search-hit:hover { background: var(--nb-accent); color: #111111; }
+
+    .tb-actions { display: flex; align-items: center; gap: 0.45rem; margin-left: auto; flex-wrap: wrap; }
+    .pill-btn {
+      padding: 0.36rem 0.68rem; font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 800;
+      text-transform: uppercase; background: var(--nb-surface); color: var(--nb-ink);
+    }
+    .pill-btn.running { background: var(--nb-accent-2) !important; color: #ffffff !important; }
+
+    .stage { padding: 1.5rem 1.35rem 4rem; min-width: 0; }
+    .stage-inner { max-width: 1020px; margin: 0 auto; min-width: 0; }
+    .view { display: none; animation: fadeIn 180ms ease; }
+    .view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .hero-panel { padding: 1.7rem 1.85rem; margin-bottom: 1.4rem; }
+    .hero-panel h1 { margin: 0.45rem 0 0.55rem; font-size: clamp(1.55rem, 3.1vw, 2.3rem); line-height: 1.05; }
+    .hero-panel p { margin: 0; font-size: 0.96rem; max-width: 68ch; }
+    .chips { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+    .chip { padding: 0.18rem 0.55rem; font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 800; }
+
+    .bento { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin-top: 1.2rem; }
+    .bento-card { padding: 1.15rem; display: flex; flex-direction: column; gap: 0.5rem; text-align: left; color: var(--text); }
+    .bento-card h3 { margin: 0; font-family: 'Archivo Black', sans-serif; font-size: 1.02rem; }
+    .bento-card p { margin: 0; font-size: 0.85rem; color: var(--text-soft); flex: 1; }
+    .bento-foot { display: flex; justify-content: space-between; align-items: center; font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 800; margin-top: 0.4rem; }
+
+    .chunk { padding: 1.35rem 1.45rem; margin-bottom: 1.2rem; min-width: 0; }
+    .chunk-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.8rem; flex-wrap: wrap; margin-bottom: 0.8rem; }
+    .chunk-kicker { font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 800; text-transform: uppercase; color: var(--text-muted); display: block; }
+    .chunk-title { margin: 0.15rem 0 0; font-size: 1.22rem; line-height: 1.15; }
+    .done-btn {
+      padding: 0.34rem 0.68rem; font-family: 'Space Mono', monospace; font-size: 0.7rem; font-weight: 800;
+      background: var(--nb-surface-alt); color: var(--nb-ink); border: 2px solid var(--nb-border); box-shadow: 2px 2px 0 var(--nb-border);
+    }
+    .done-btn.is-done { background: var(--nb-accent); color: #111111; }
+
+    .g2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.9rem; margin: 0.75rem 0; }
+    .g3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.8rem; margin: 0.75rem 0; }
+    .card-sm { padding: 0.95rem 1rem; min-width: 0; }
+    .card-sm h4 { margin: 0 0 0.35rem; font-family: 'Archivo Black', sans-serif; font-size: 0.94rem; }
+    .card-sm p, .card-sm li { margin: 0; font-size: 0.86rem; color: var(--text-soft); }
+    .card-sm ul { margin: 0.35rem 0 0; padding-left: 1.1rem; }
+
+    .alert { padding: 0.85rem 1rem; margin: 0.85rem 0; font-size: 0.88rem; }
+    .alert strong { font-weight: 800; }
+
+    .code-win { margin: 0.85rem 0; overflow: hidden; }
+    .code-bar {
+      padding: 0.45rem 0.85rem; display: flex; justify-content: space-between; align-items: center;
+      font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 700; color: #f4f4f0;
+    }
+    .copy-btn {
+      padding: 0.2rem 0.55rem; background: var(--nb-accent); color: #111111;
+      border: 2px solid #000000; font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 800;
+    }
+    .code-win pre {
+      margin: 0; padding: 0.95rem 1rem; overflow-x: auto; font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem; line-height: 1.55; color: #f4f4f0;
+    }
+
+    .tbl-wrap { overflow-x: auto; margin: 0.85rem 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { padding: 0.58rem 0.72rem; text-align: left; border: 2px solid var(--nb-border); vertical-align: top; }
+
+    .lab { padding: 1.05rem; margin: 0.9rem 0; }
+    .lab-head { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.7rem; }
+    .lab-title { font-family: 'Space Mono', monospace; font-size: 0.74rem; font-weight: 800; text-transform: uppercase; background: #111111; color: var(--nb-accent); padding: 0.2rem 0.55rem; }
+    .lab-btns { display: flex; gap: 0.45rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+    .btn { padding: 0.42rem 0.78rem; font-size: 0.76rem; background: var(--nb-surface); color: var(--nb-ink); }
+    .lab-out {
+      padding: 0.9rem 1rem; background: #111111; color: #f4f4f0; border: 2.5px solid var(--nb-border);
+      font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; line-height: 1.55; white-space: pre-wrap;
+    }
+    .lab-out .hi { color: #c6ff00; font-weight: 700; }
+    .lab-out .err { color: #ff6b4a; font-weight: 700; }
+    .lab-out .ok { color: #4ade80; font-weight: 700; }
+
+    /* Visualizadores específicos DI RA-2 */
+    .wf-mock {
+      border: 2.5px solid #ffffff; background: #18181f; padding: 0.7rem; color: #f4f4f5;
+      font-family: 'Space Mono', monospace; font-size: 0.74rem; transition: all 240ms ease;
+    }
+    .wf-titlebar {
+      background: #27272a; padding: 0.35rem 0.6rem; border-bottom: 2px solid #52525b;
+      display: flex; justify-content: space-between; align-items: center; margin: -0.7rem -0.7rem 0.65rem;
+      font-weight: 800; color: #c6ff00;
+    }
+    .wf-tlp { display: grid; grid-template-columns: 35% 65%; gap: 0.45rem; align-items: center; }
+    .wf-tlp.bad-abs { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+    .wf-lbl { color: #a1a1aa; font-size: 0.72rem; }
+    .wf-inp {
+      background: #111115; border: 2px solid #52525b; color: #f4f4f5; padding: 0.28rem 0.45rem;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; width: 100%;
+    }
+    .wf-inp.hi-ctrl { border-color: #c6ff00; color: #c6ff00; }
+    .wf-flow {
+      grid-column: 1 / -1; display: flex; gap: 0.45rem; padding-top: 0.5rem; margin-top: 0.25rem;
+      border-top: 2px dashed #52525b; justify-content: flex-end; flex-direction: row-reverse;
+    }
+    .wf-flow.ltr { flex-direction: row; justify-content: flex-start; }
+    .wf-btn {
+      padding: 0.28rem 0.65rem; border: 2px solid #ffffff; background: #27272a; color: #ffffff;
+      font-family: 'Space Mono', monospace; font-size: 0.7rem; font-weight: 800;
+    }
+    .wf-btn.acc { background: #c6ff00; color: #111111; border-color: #111111; }
+    .wf-btn.can { background: #ff4d1c; color: #ffffff; }
+
+    .xaml-grid-demo {
+      display: grid; gap: 6px; padding: 0.65rem; background: #18181f; border: 2.5px solid #52525b;
+      min-height: 155px; transition: all 260ms ease;
+    }
+    .xg-cell {
+      padding: 0.5rem; border: 2px solid #ffffff; font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem; font-weight: 800; display: flex; flex-direction: column; justify-content: center;
+      transition: all 260ms ease;
+    }
+    .xg-auto { background: #ffd60a; color: #111111; border-color: #111111; }
+    .xg-star { background: #c6ff00; color: #111111; border-color: #111111; }
+    .xg-2star { background: #38bdf8; color: #111111; border-color: #111111; }
+    .xg-ora { background: #ff4d1c; color: #ffffff; border-color: #ffffff; }
+
+    .oral-nav { display: flex; gap: 0.35rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+    .oral-pill { padding: 0.28rem 0.48rem; border: 2px solid var(--nb-border); background: var(--nb-surface); color: var(--nb-ink); font-family: 'Space Mono', monospace; font-size: 0.7rem; font-weight: 800; }
+    .oral-pill.active { background: var(--nb-accent); color: #111111; }
+
+    .fc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.85rem; margin: 0.85rem 0; }
+    .fc { perspective: 900px; height: 168px; cursor: pointer; background: transparent; border: 0; padding: 0; text-align: left; }
+    .fc-inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 380ms cubic-bezier(.2,.8,.2,1); }
+    .fc.flipped .fc-inner { transform: rotateY(180deg); }
+    .fc-face {
+      position: absolute; inset: 0; backface-visibility: hidden; padding: 0.9rem;
+      display: flex; flex-direction: column; justify-content: space-between;
+      border: 2.5px solid var(--nb-border); box-shadow: 4px 4px 0 var(--nb-border);
+    }
+    .fc-front { background: var(--nb-surface); color: var(--nb-ink); }
+    .fc-back { background: #111111; color: #f4f4f0; transform: rotateY(180deg); }
+    .fc-tag { font-family: 'Space Mono', monospace; font-size: 0.64rem; font-weight: 800; text-transform: uppercase; opacity: 0.75; }
+    .fc-q { font-weight: 800; font-size: 0.86rem; line-height: 1.3; }
+    .fc-a { font-size: 0.8rem; line-height: 1.38; color: var(--nb-accent); font-weight: 700; }
+
+    .quiz-box { display: flex; flex-direction: column; gap: 0.85rem; margin-top: 0.7rem; }
+    .q-card { padding: 1rem; border: 2.5px solid var(--nb-border); background: var(--nb-surface); box-shadow: 4px 4px 0 var(--nb-border); }
+    .q-stem { font-weight: 800; font-size: 0.92rem; margin: 0 0 0.65rem; }
+    .q-opts { display: grid; gap: 0.45rem; }
+    .q-opt {
+      width: 100%; text-align: left; padding: 0.55rem 0.75rem; font-size: 0.84rem; font-weight: 600;
+      background: var(--nb-surface-alt); color: var(--nb-ink); border: 2px solid var(--nb-border);
+    }
+    .q-opt:hover:not(:disabled) { background: var(--nb-accent); color: #111111; }
+    .q-opt.ok { background: #c6ff00 !important; color: #111111 !important; font-weight: 800; }
+    .q-opt.bad { background: #ff4500 !important; color: #ffffff !important; }
+    .q-fb { margin-top: 0.55rem; font-size: 0.82rem; font-weight: 700; display: none; padding: 0.48rem 0.65rem; border-left: 4px solid var(--nb-border); background: var(--nb-surface-alt); }
+    .q-fb.show { display: block; }
+
+    .mod-footer { display: flex; justify-content: space-between; align-items: center; gap: 0.7rem; flex-wrap: wrap; margin-top: 1.4rem; padding-top: 1rem; border-top: 2.5px solid var(--nb-border); }
+    .mob-menu-btn { display: none; }
+    .sr-ref { font-size: 0.76rem; color: var(--text-muted); margin-top: 0.75rem; border-top: 1.5px dashed var(--nb-border); padding-top: 0.55rem; }
+    .sr-ref a { color: inherit; font-weight: 700; }
+
+    @media (max-width: 900px) {
+      .app-frame { grid-template-columns: minmax(0, 1fr); }
+      .rail { position: fixed; left: 0; top: 46px; bottom: 0; width: 280px; transform: translateX(-105%); transition: transform 180ms ease; z-index: 60; }
+      .rail.open { transform: translateX(0); }
+      .mob-menu-btn { display: inline-flex; }
+      .stage { padding: 1rem 0.85rem 3.5rem; }
+      .hero-panel { padding: 1.2rem; }
+      .chunk { padding: 1.05rem; }
+      .wf-tlp { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-frame">
+    <aside class="rail" id="rail" aria-label="Navegación de módulos DI RA-2">
+      <div class="rail-brand">
+        <div class="rail-logo">R2</div>
+        <div>
+          <div class="rail-title">DI · RA-2</div>
+          <div class="rail-sub">C# · WINFORMS · WPF · JAVAFX · MAUI</div>
+        </div>
+      </div>
+
+      <div class="xp-card">
+        <div class="xp-top"><span>PROGRESO RA-2</span><span id="xp-val">0 XP</span></div>
+        <div class="xp-bar"><div class="xp-fill" id="xp-fill"></div></div>
+        <div class="xp-sub" id="xp-sub">0 de 24 bloques dominados</div>
+      </div>
+
+      <div>
+        <div class="rail-label">Mapa de Módulos (0–7)</div>
+        <div class="nav-list">
+          <button class="nav-item active" data-view="home" type="button"><span class="nav-badge">0</span><span class="nav-text">Panel Bento RA-2</span></button>
+          <button class="nav-item" data-view="m1" type="button"><span class="nav-badge">1</span><span class="nav-text">C# Parte 1 + Erratas Java</span><span class="nav-stat" data-stat="m1">0/4</span></button>
+          <button class="nav-item" data-view="m2" type="button"><span class="nav-badge">2</span><span class="nav-text">C# Parte 2: POO, LINQ y JSON</span><span class="nav-stat" data-stat="m2">0/4</span></button>
+          <button class="nav-item" data-view="m3" type="button"><span class="nav-badge">3</span><span class="nav-text">Windows Forms Profesional</span><span class="nav-stat" data-stat="m3">0/4</span></button>
+          <button class="nav-item" data-view="m4" type="button"><span class="nav-badge">4</span><span class="nav-text">WPF, JavaFX (FXML) y Swing</span><span class="nav-stat" data-stat="m4">0/4</span></button>
+          <button class="nav-item" data-view="m5" type="button"><span class="nav-badge">5</span><span class="nav-text">XAML y Xamarin → .NET MAUI</span><span class="nav-stat" data-stat="m5">0/4</span></button>
+          <button class="nav-item" data-view="m6" type="button"><span class="nav-badge">6</span><span class="nav-text">MVVM + Entrenador 30 Q</span><span class="nav-stat" data-stat="m6">0/4</span></button>
+          <button class="nav-item" data-view="m7" type="button"><span class="nav-badge">7</span><span class="nav-text">Chuleta + Examen 20 Q</span></button>
+        </div>
+      </div>
+
+      <div style="margin-top:auto;">
+        <a class="btn primary" href="./ra2-ejercicios.html" style="display:block;text-align:center;text-decoration:none;width:100%;">⚡ IR A 20 EJERCICIOS →</a>
+      </div>
+    </aside>
+
+    <div class="main-col">
+      <header class="topbar">
+        <button class="pill-btn mob-menu-btn" id="btn-menu" type="button">☰ MÓDULOS</button>
+        <div class="search-box">
+          <input id="search-input" type="search" placeholder="Buscar en DI RA-2 (pulsa /): virtual, BinaryFormatter, BAML, FXML, Grid..." autocomplete="off" />
+          <div class="search-results" id="search-results"></div>
+        </div>
+        <div class="tb-actions">
+          <button class="pill-btn" id="btn-pomo" type="button" title="Clic inicia/pausa · Doble clic reinicia">🍅 <span id="pomo-txt">10:00</span></button>
+          <button class="pill-btn" id="btn-focus" type="button">🎯 FOCO</button>
+          <button class="pill-btn" id="btn-resume" type="button">▶ SEGUIR</button>
+        </div>
+      </header>
+
+      <main class="stage">
+        <div class="stage-inner">
+
+          <!-- ==================== HOME: BENTO ==================== -->
+          <section class="view active" id="view-home">
+            <div class="hero-panel">
+              <div class="chips">
+                <span class="chip">DI · RA-2</span>
+                <span class="chip">9 ARCHIVOS UNIFICADOS</span>
+                <span class="chip">.NET 8/10 LTS · C# 12–14 · JAVAFX · MAUI</span>
+                <span class="chip">4 VISUALIZADORES + 30 Q + EXAMEN 20 Q</span>
+              </div>
+              <h1>Creación de Interfaces de Usuario: C#/.NET sin Ruido, WinForms, WPF, JavaFX y XAML/MVVM</h1>
+              <p>Todos los materiales del RA-2 destilados al grano: el manual de 327 págs. de C# reducido a lo <strong>esencial y moderno (Partes 1 y 2)</strong> sin APIs obsoletas ni inseguras, las <strong>5 erratas graves de «C# vs Java» corregidas</strong>, <strong>Windows Forms</strong>, <strong>WPF</strong>, <strong>JavaFX/Maven</strong>, <strong>Swing</strong> y la transición <strong>Xamarin.Forms → .NET MAUI</strong> verificada contra documentación oficial.</p>
+            </div>
+
+            <div class="alert warn">
+              <strong>🧹 Filtro anti-ruido aplicado al PDF de 327 págs. (Nacho Cabanes, 2012):</strong> hemos eliminado paja histórica (Mono, SharpDevelop, Windows XP, Tao.SDL, Chapin, <code>goto</code>, punteros <code>unsafe</code>) y sustituido APIs prohibidas o peligrosas (<code>BinaryFormatter</code>, <code>ArrayList</code>, <code>WebClient</code>, SQL concatenado) por el estándar <strong>.NET 8/10 LTS</strong> (<code>System.Text.Json</code>, <code>List&lt;T&gt;</code> + LINQ, <code>HttpClient</code>, <code>Microsoft.Data.Sqlite</code> parametrizado).
+            </div>
+
+            <div class="bento">
+              <button class="bento-card" data-view="m1" type="button">
+                <span class="chip">MÓDULO 01 · C# PARTE 1</span>
+                <h3>C# Moderno desde Java + 5 Erratas</h3>
+                <p>Tipos exactos (<code>decimal</code>), <code>string ==</code>, NRT (<code>?</code>, <code>?.</code>, <code>??</code>), <code>TryParse</code>, <code>ref/out/params</code> y traductor interactivo que caza las 5 erratas del PDF de clase.</p>
+                <div class="bento-foot"><span>4 bloques + Viz #1</span><span data-stat="m1">0/4</span></div>
+              </button>
+              <button class="bento-card" data-view="m2" type="button">
+                <span class="chip">MÓDULO 02 · C# PARTE 2</span>
+                <h3>POO, Propiedades, LINQ, JSON y SQLite</h3>
+                <p>Propiedades nativas, <code>virtual/override</code> vs <code>new</code>, Eventos (<code>+=</code>), <code>List&lt;T&gt;</code> + LINQ, <code>using</code> determinista, <code>System.Text.Json</code>, SQLite seguro y debug VS.</p>
+                <div class="bento-foot"><span>4 bloques + Viz #2</span><span data-stat="m2">0/4</span></div>
+              </button>
+              <button class="bento-card" data-view="m3" type="button">
+                <span class="chip">MÓDULO 03 · WINFORMS</span>
+                <h3>Windows Forms y RegistroJugador</h3>
+                <p><code>TableLayoutPanel</code> (35 % / 65 %), <code>FlowLayoutPanel</code> (<code>RightToLeft</code>), <code>AcceptButton</code>/<code>CancelButton</code>, prefijos, controles validados y <code>ShowDialog()</code> con <code>using</code>.</p>
+                <div class="bento-foot"><span>4 bloques + Viz #3</span><span data-stat="m3">0/4</span></div>
+              </button>
+              <button class="bento-card" data-view="m4" type="button">
+                <span class="chip">MÓDULO 04 · ESCRITORIO</span>
+                <h3>WPF (BAML), JavaFX (FXML+Maven) y Swing</h3>
+                <p>Comparativa práctica de los 4 frameworks: WPF .NET 9/10 (Fluent Theme) vs WinUI 3, OpenJFX (<code>Stage→Scene</code>, <code>fx:id</code>, <code>@FXML</code>, Maven vs Ant) y Swing (regla del EDT).</p>
+                <div class="bento-foot"><span>4 bloques + Tabla 4×</span><span data-stat="m4">0/4</span></div>
+              </button>
+              <button class="bento-card" data-view="m5" type="button">
+                <span class="chip">MÓDULO 05 · XAML &amp; MAUI</span>
+                <h3>XAML a Fondo y Xamarin → .NET MAUI</h3>
+                <p>Fin de soporte Xamarin (1 mayo 2024) → .NET MAUI. Playground animado de <code>Grid</code> (<code>Auto</code>/<code>*</code>/<code>2*</code>), <code>VerticalStackLayout</code>, <code>CollectionView</code> y Estilos.</p>
+                <div class="bento-foot"><span>4 bloques + Viz #4</span><span data-stat="m5">0/4</span></div>
+              </button>
+              <button class="bento-card" data-view="m6" type="button">
+                <span class="chip">MÓDULO 06 · MVVM + 30 Q</span>
+                <h3>Data Binding, MVVM, Shell y 30 Preguntas</h3>
+                <p><code>BindingContext</code>, <code>ObservableCollection</code>, <code>ICommand</code>, <code>CommunityToolkit.Mvvm</code>, Shell Flyout, <code>sqlite-net-pcl</code>, entrenador de 30 Q de Configurar IU y 6 flashcards 3D.</p>
+                <div class="bento-foot"><span>4 bloques + 30 Q</span><span data-stat="m6">0/4</span></div>
+              </button>
+              <button class="bento-card" data-view="m7" type="button">
+                <span class="chip">MÓDULO 07 · EXAMEN</span>
+                <h3>Top 12 Trampas + Simulacro Global (20 Q)</h3>
+                <p>Tabla definitiva Examen vs Industria 2026 con las 12 trampas críticas y simulacro barajable de 20 preguntas con explicación inmediata.</p>
+                <div class="bento-foot"><span>Chuleta + 20 Q</span><span>★</span></div>
+              </button>
+              <a class="bento-card" href="./ra2-ejercicios.html" style="text-decoration:none;background:var(--nb-accent);color:#111111;">
+                <span class="chip" style="background:#111;color:#c6ff00;">DOJO PRÁCTICO</span>
+                <h3>20 Ejercicios Progresivos DI RA-2</h3>
+                <p style="color:#111111;">5 niveles: caza bugs en C#/SQLite/WPF, completa sintaxis WinForms/FXML/XAML, corrige erratas y resuelve 8 prácticas/labs con código moderno.</p>
+                <div class="bento-foot"><span>20 Retos · 1000 XP</span><span>ABRIR →</span></div>
+              </a>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 1: C# PARTE 1 + ERRATAS JAVA ==================== -->
+          <section class="view" id="view-m1">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 01</span><span class="chip">C# PARTE 1 (CABANES SIN RUIDO)</span><span class="chip">AUDITORÍA C# VS JAVA</span></div>
+              <h1>C# Moderno desde Java (Parte 1) y las 5 Erratas Corregidas</h1>
+              <p>Si ya sabes Java en 2.º DAM, no necesitas leer 327 páginas de bucles básicos de 2012. Aquí tienes exactamente <strong>en qué estado está .NET en 2026</strong>, la sintaxis C# que sí importa y las <strong>5 afirmaciones falsas de los PDFs de clase</strong> que no puedes repetir en un examen ni en empresa.</p>
+            </div>
+
+            <article class="chunk" data-block="m1:1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 1.1 · MAPA .NET 2026 VS MANUAL 2012</span><h2 class="chunk-title">Qué plataforma usar hoy y qué ruido descartar del manual</h2></div>
+                <button class="done-btn" data-done="m1:1" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <p>El libro de Nacho Cabanes (Rev. 0.99, dic. 2012) fue escrito para <strong>.NET Framework 4.x</strong>, <strong>Mono</strong> y <strong>SharpDevelop</strong>. Hoy Microsoft unificó todo en el ecosistema <strong>.NET moderno</strong> (multiplataforma, open-source y con lanzamientos anuales cada noviembre: pares = <strong>LTS 3 años</strong>, impares = <strong>STS 24 meses</strong>).</p>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Tecnología</th><th>Estado oficial (2025–2026)</th><th>Veredicto para DAM2 e Industria</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>.NET 10 LTS (C# 14)</strong></td><td>Lanzado nov. 2025 · Soporte hasta <strong>14 nov. 2028</strong></td><td><strong>Estándar recomendado</strong> para todo proyecto nuevo (palabra clave <code>field</code>, miembros de extensión, <code>obj?.Prop = val</code>).</td></tr>
+                    <tr><td><strong>.NET 8 LTS (C# 12) / .NET 9 STS (C# 13)</strong></td><td>Fin de soporte oficial: <strong>10 nov. 2026</strong></td><td>Muy presentes en aulas/empresas; .NET 9 eliminó <code>BinaryFormatter</code> del runtime y añadió <code>System.Threading.Lock</code> y Fluent Theme a WPF.</td></tr>
+                    <tr><td><strong>.NET Framework 4.8 / 4.8.1</strong></td><td><strong>Congelado</strong> (componente de Windows, solo parches seguridad)</td><td>Solo mantenimiento legado o plantillas antiguas del profesor (p. ej. <code>RegistroJugador_VB</code>). No usar en proyectos nuevos.</td></tr>
+                    <tr><td><strong>Mono / SharpDevelop</strong></td><td><strong>Archivados</strong> (Mono transferido a WineHQ en 2024; SharpDevelop discontinuado)</td><td><strong>Ruido histórico:</strong> usar <strong>Visual Studio</strong>, <strong>VS Code + C# Dev Kit</strong> o <strong>JetBrains Rider</strong> sobre .NET 8/10.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m1:2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 1.2 · TIPOS, CADENAS Y NULABILIDAD</span><h2 class="chunk-title">Fundamentos C# clave si vienes de Java</h2></div>
+                <button class="done-btn" data-done="m1:2" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4>1. Numéricos: <code>decimal</code> vs <code>double</code> / <code>float</code></h4>
+                  <ul>
+                    <li><strong><code>decimal</code> (128 bits, sufijo <code>m</code>):</strong> base 10 exacta (28–29 dígitos). <strong>Obligatorio para dinero, precios e IVA</strong> (evita <code>0.1 + 0.2 != 0.3</code>).</li>
+                    <li><strong><code>double</code> (64 bits)</strong> y <strong><code>float</code> (32 bits, sufijo <code>f</code>):</strong> binarios IEEE 754 aproximados (cálculo científico o gráficos).</li>
+                  </ul>
+                </div>
+                <div class="card-sm">
+                  <h4>2. <code>string</code>, interpolación y <code>StringBuilder</code></h4>
+                  <ul>
+                    <li><code>string</code> es inmutable, pero en C# <strong><code>==</code> compara contenido (valor)</strong>, a diferencia de Java donde exige <code>.equals()</code>.</li>
+                    <li>Interpolación: <code>$"Total: {precio:F2} €"</code>. Verbatim (sin escapar barras): <code>@"C:\DAM\datos.txt"</code>.</li>
+                    <li>Dentro de bucles con muchas concatenaciones: usar <strong><code>StringBuilder</code></strong>.</li>
+                  </ul>
+                </div>
+                <div class="card-sm">
+                  <h4>3. Nullable Reference Types (NRT)</h4>
+                  <ul>
+                    <li>Con <code>&lt;Nullable&gt;enable&lt;/Nullable&gt;</code> (por defecto), <code>string</code> no acepta <code>null</code>; <strong><code>string?</code></strong> sí.</li>
+                    <li><strong><code>?.</code></strong> (condicional nulo) y <strong><code>??</code></strong> (valor por defecto si es <code>null</code>) evitan <code>NullReferenceException</code>.</li>
+                  </ul>
+                </div>
+                <div class="card-sm">
+                  <h4>4. Control, <code>TryParse</code> y parámetros</h4>
+                  <ul>
+                    <li><strong><code>TryParse</code></strong> (<code>decimal.TryParse(txt, out var n)</code>) valida entrada de usuario <strong>sin lanzar excepciones</strong>.</li>
+                    <li><strong><code>ref</code></strong> (entra inicializada y puede mutar), <strong><code>out</code></strong> (se asigna dentro), <strong><code>params</code></strong> (n argumentos variables).</li>
+                    <li><code>foreach (var x in lista)</code>, <code>switch</code> con <code>string</code> y <em>switch expressions</em> (<code>=&gt;</code>).</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="code-win">
+                <div class="code-bar"><span>C# 12–14 · Entrada segura, dinero exacto, NRT y switch expression</span><button class="copy-btn" type="button">COPIAR</button></div>
+                <pre><code>string? entrada = Console.ReadLine();
+string nombre = entrada?.Trim() ?? "Invitado";
+
+if (decimal.TryParse("19.95", out decimal precio))
+{
+    decimal total = precio * 1.21m; // sufijo 'm' = decimal exacto (base 10)
+    string nivel = total switch
+    {
+        &gt;= 100m =&gt; "VIP",
+        &gt;= 20m  =&gt; "Estándar",
+        _       =&gt; "Básico"
+    };
+    Console.WriteLine($"Cliente: {nombre} | Total: {total:F2} € ({nivel})");
+}</code></pre>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m1:3">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 1.3 · AUDITORÍA OFICIAL (JLS SE 21 &amp; MICROSOFT LEARN)</span><h2 class="chunk-title">Las 5 Erratas Graves de los PDFs «C# vs Java» (¡Corregidas!)</h2></div>
+                <button class="done-btn" data-done="m1:3" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="alert bad">
+                <strong>🚨 ¡Cuidado en examen y entrevistas!</strong> Los PDFs comparativos de clase contienen 5 afirmaciones directamente falsas o desfasadas. Aprende la realidad verificada contra la <em>Java Language Specification (SE 21)</em> y <em>Microsoft Learn</em>:
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>#</th><th>Qué dice el PDF de clase ❌</th><th>Realidad oficial verificada ✅</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>1</strong></td><td><em>«En Java existe la herencia múltiple mientras que en C# no»</em></td><td><strong>FALSO.</strong> Ni Java ni C# permiten herencia múltiple de <strong>clases</strong>. <strong>Ambos</strong> permiten implementar múltiples <strong>interfaces</strong> (con métodos por defecto desde Java 8 y C# 8).</td></tr>
+                    <tr><td><strong>2</strong></td><td><em>«En Java <code>switch</code> solo admite enteros, caracteres y booleanos»</em></td><td><strong>DOBLE ERROR.</strong> Java <strong>nunca</strong> admitió <code>boolean</code> en <code>switch</code> (JLS §14.11), y sí admite <code>enum</code> (Java 5), <code>String</code> (Java 7) y <em>Pattern Matching</em> (Java 21, JEP 441).</td></tr>
+                    <tr><td><strong>3</strong></td><td><em>«En C# un método no se declara <code>virtual</code>...»</em> (confuso)</td><td><strong>Al revés de Java:</strong> en Java los métodos de instancia son <strong>virtuales por defecto</strong>; en C# son <strong>no virtuales por defecto</strong> (necesitas <code>virtual</code> en base + <code>override</code> en hija; <code>new</code> solo oculta).</td></tr>
+                    <tr><td><strong>4</strong></td><td><em>«<code>struct</code> (inmutables)»</em> en C#</td><td><strong>FALSO.</strong> Un <code>struct</code> en C# es tipo por valor, pero <strong>mutable por defecto</strong>. Solo es inmutable si se declara explícitamente <strong><code>readonly struct</code></strong> (o <code>readonly record struct</code>).</td></tr>
+                    <tr><td><strong>5</strong></td><td><em>«En Java un archivo solo contiene una clase»</em></td><td><strong>IMPRECISO.</strong> Según JLS §7.6 puede contener varias clases (no públicas o anidadas); el límite es <strong>como máximo 1 clase <code>public</code> de nivel superior</strong> que coincida con el nombre del archivo. <em>(Además, la slide 2 escribe <code>Int[]</code> en mayúscula: lo correcto es <code>int[]</code>).</em></td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p><strong>Extra clave:</strong> en C# existen <code>const</code> (constante de compilación, implícitamente <code>static</code>) y <code>readonly</code> (asignable en constructor en ejecución), ambos cubiertos en Java por <code>final</code>. Además, <code>Object.finalize()</code> en Java está <strong>deprecado para eliminación (JEP 421)</strong>: usa <code>try-with-resources</code> (Java) o <code>using</code> + <code>IDisposable</code> (C#).</p>
+            </article>
+
+            <article class="chunk" data-block="m1:4">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 1.4 · VISUALIZADOR #1 + MINI-QUIZ</span><h2 class="chunk-title">Traductor Interactivo Java ↔ C# y Detector de Trampas</h2></div>
+                <button class="done-btn" data-done="m1:4" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="viz-lab">
+                <div class="viz-head"><span class="viz-tag">⚡ VISUALIZADOR #1 · JAVA ↔ C# LIVE</span><span style="font-family:'Space Mono',monospace;font-size:.7rem;opacity:.8;">Pulsa cada caso para comparar y cazar erratas</span></div>
+                <div class="viz-controls" id="v1-btns">
+                  <button class="btn primary" data-v1="str" type="button">String ==</button>
+                  <button class="btn" data-v1="her" type="button">Herencia / Interfaces</button>
+                  <button class="btn" data-v1="sw" type="button">switch (Errata #2)</button>
+                  <button class="btn" data-v1="con" type="button">final vs const/readonly</button>
+                  <button class="btn" data-v1="res" type="button">Recursos (using / try)</button>
+                </div>
+                <div class="viz-stage">
+                  <div class="viz-grid-2">
+                    <div class="viz-box" id="v1-jbox">
+                      <span class="viz-box-title">JAVA 21 (JLS SE 21)</span>
+                      <pre id="v1-java" style="margin:0;white-space:pre-wrap;font-size:.75rem;"></pre>
+                    </div>
+                    <div class="viz-box lit" id="v1-cbox">
+                      <span class="viz-box-title">C# 12–14 (.NET 8/10)</span>
+                      <pre id="v1-cs" style="margin:0;white-space:pre-wrap;font-size:.75rem;"></pre>
+                    </div>
+                  </div>
+                  <div class="viz-caption" id="v1-cap"></div>
+                </div>
+              </div>
+
+              <div class="quiz-box" id="quiz-m1"></div>
+              <div class="sr-ref">Fuentes primarias verificadas: <a href="https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core" target="_blank" rel="noopener">Microsoft .NET Support Policy</a> · <a href="https://learn.microsoft.com/en-us/dotnet/csharp/whats-new/csharp-14" target="_blank" rel="noopener">C# 14 Docs</a> · <a href="https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html" target="_blank" rel="noopener">Oracle JLS SE 21 §14.11</a> · <a href="https://openjdk.org/jeps/441" target="_blank" rel="noopener">JEP 441</a> · <a href="https://openjdk.org/jeps/421" target="_blank" rel="noopener">JEP 421</a>.</div>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-goto="home" type="button">← PANEL BENTO</button>
+              <button class="btn primary" data-goto="m2" type="button">SIGUIENTE: M2 C# PARTE 2 →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 2: C# PARTE 2 ==================== -->
+          <section class="view" id="view-m2">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 02</span><span class="chip">C# PARTE 2 (CABANES CAP. 6–14 MODERNIZADOS)</span><span class="chip">VISUALIZADOR #2</span></div>
+              <h1>POO en C#, Propiedades, Colecciones + LINQ, JSON y SQLite Seguro</h1>
+              <p>Segunda mitad destilada del manual de C#: todo lo que de verdad vas a escribir al programar interfaces en WinForms, WPF y .NET MAUI, sustituyendo cada API peligrosa de 2012 por el estándar actual.</p>
+            </div>
+
+            <article class="chunk" data-block="m2:1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 2.1 · POO IDIOMÁTICA EN C#</span><h2 class="chunk-title">Propiedades, <code>virtual/override</code> vs <code>new</code>, <code>record</code> y Eventos</h2></div>
+                <button class="done-btn" data-done="m2:1" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4>Propiedades nativas (adiós getters/setters verbosos)</h4>
+                  <ul>
+                    <li>Auto-propiedad: <code>public string Nombre { get; set; } = "";</code></li>
+                    <li>Solo inicializable al crear: <code>{ get; init; }</code> o <code>required</code>.</li>
+                    <li>Herencia con <code>:</code> y constructor padre con <code>: base(...)</code>.</li>
+                  </ul>
+                </div>
+                <div class="card-sm">
+                  <h4>Polimorfismo real vs ocultación</h4>
+                  <ul>
+                    <li><strong><code>virtual</code> + <code>override</code>:</strong> polimorfismo real (una referencia de clase base llama a la versión de la hija).</li>
+                    <li><strong><code>new</code>:</strong> oculta el método; si llamas desde variable de tipo base, ejecuta el código del padre.</li>
+                    <li><strong><code>record</code>:</strong> tipo inmutable con igualdad por valor ideal para DTOs/modelos.</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="code-win">
+                <div class="code-bar"><span>C# · Propiedades, virtual/override y Eventos (+= / -=)</span><button class="copy-btn" type="button">COPIAR</button></div>
+                <pre><code>public class BotonBase
+{
+    public string Texto { get; set; } = "Aceptar";
+    public event EventHandler? Pulsado; // Solo esta clase puede invocarlo
+
+    public virtual string Describir() =&gt; $"Botón base: {Texto}";
+    public void SimularClic() =&gt; Pulsado?.Invoke(this, EventArgs.Empty);
+}
+
+public class BotonPrimario : BotonBase
+{
+    public override string Describir() =&gt; $"[CTA] {Texto}"; // Polimorfismo real
+}</code></pre>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m2:2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 2.2 · COLECCIONES GENÉRICAS + LINQ</span><h2 class="chunk-title"><code>List&lt;T&gt;</code>, <code>Dictionary&lt;K,V&gt;</code> y el LINQ que Cabanes omitió</h2></div>
+                <button class="done-btn" data-done="m2:2" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <p>Olvida <code>ArrayList</code> y <code>Hashtable</code> de <code>System.Collections</code>: no son tipados y sufren <em>boxing/unboxing</em> costoso. Usa siempre <strong><code>System.Collections.Generic</code></strong> (<code>List&lt;T&gt;</code>, <code>Dictionary&lt;TKey, TValue&gt;</code>, <code>Queue&lt;T&gt;</code>, <code>Stack&lt;T&gt;</code>) junto con <strong>LINQ</strong> (que el manual de 2012 dejó fuera en el §13.8 pero es imprescindible en C# real).</p>
+              <div class="code-win">
+                <div class="code-bar"><span>C# Moderno · Collection expressions (C# 12) + LINQ (Where / OrderBy / Select)</span><button class="copy-btn" type="button">COPIAR</button></div>
+                <pre><code>public record Producto(string Nombre, decimal Precio, bool Activo);
+
+List&lt;Producto&gt; catalogo = [
+    new("Teclado", 89.90m, true),
+    new("Ratón", 24.50m, true),
+    new("Cable viejo", 4.00m, false)
+];
+
+// LINQ: filtra activos, ordena por precio y proyecta solo nombres
+var disponibles = catalogo
+    .Where(p =&gt; p.Activo &amp;&amp; p.Precio &lt; 100m)
+    .OrderBy(p =&gt; p.Precio)
+    .Select(p =&gt; $"{p.Nombre} ({p.Precio:F2} €)")
+    .ToList();</code></pre>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m2:3">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 2.3 · FICHEROS, JSON, SQLITE SEGURO Y DEBUG VS</span><h2 class="chunk-title">Purga de APIs peligrosas de 2012 + Depuración en Visual Studio</h2></div>
+                <button class="done-btn" data-done="m2:3" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>API de Cabanes (2012) ❌</th><th>Por qué NO usarla hoy</th><th>Reemplazo oficial .NET moderno ✅</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>BinaryFormatter</code> / <code>SoapFormatter</code></td><td><strong><code>SYSLIB0011</code></strong> · Vulnerabilidad crítica <strong>RCE (CWE-502)</strong>. Eliminado del runtime en .NET 9.</td><td><strong><code>System.Text.Json</code></strong> (<code>JsonSerializer.Serialize</code> / <code>Deserialize</code>).</td></tr>
+                    <tr><td><code>WebClient</code> / <code>Dns.Resolve</code></td><td><strong><code>SYSLIB0014</code></strong> · Obsoleto desde .NET 6, síncrono bloqueante.</td><td><strong><code>HttpClient</code></strong> (<code>GetFromJsonAsync</code>) y <code>Dns.GetHostAddresses</code>.</td></tr>
+                    <tr><td>Finalizador <code>~Clase()</code> o <code>.Close()</code> manual</td><td>El GC ejecuta finalizadores tarde y de forma no determinista.</td><td><strong><code>using var sr = new StreamReader(...)</code></strong> (<code>IDisposable</code> determinista).</td></tr>
+                    <tr><td>SQLite con <code>"INSERT ... '" + txt + "'"</code></td><td><strong>SQL Injection (SQLi)</strong> crítica + DLLs manuales x86 legadas.</td><td>NuGet <strong><code>Microsoft.Data.Sqlite</code></strong> + parámetros <strong><code>@nombre</code></strong>.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="code-win">
+                <div class="code-bar"><span>C# Seguro · System.Text.Json + Microsoft.Data.Sqlite parametrizado</span><button class="copy-btn" type="button">COPIAR</button></div>
+                <pre><code>// 1) Serialización moderna (adiós BinaryFormatter)
+string json = JsonSerializer.Serialize(catalogo, new JsonSerializerOptions { WriteIndented = true });
+File.WriteAllText("catalogo.json", json);
+
+// 2) SQLite seguro contra SQL Injection + cierre determinista con 'using'
+using var conn = new SqliteConnection("Data Source=app.db");
+conn.Open();
+using var cmd = conn.CreateCommand();
+cmd.CommandText = "INSERT INTO usuarios(nombre, email) VALUES (@nombre, @email)";
+cmd.Parameters.AddWithValue("@nombre", nombreUsuario); // Vinculado como DATO, nunca SQL
+cmd.Parameters.AddWithValue("@email", correoUsuario);
+cmd.ExecuteNonQuery();</code></pre>
+              </div>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4>Atajos de depuración (Visual Studio)</h4>
+                  <ul>
+                    <li><strong><code>F9</code>:</strong> poner/quitar <em>breakpoint</em>.</li>
+                    <li><strong><code>F5</code>:</strong> iniciar/continuar depuración.</li>
+                    <li><strong><code>F10</code>:</strong> <em>Step Over</em> (siguiente línea sin entrar).</li>
+                    <li><strong><code>F11</code>:</strong> <em>Step Into</em> (entrar en el método).</li>
+                  </ul>
+                </div>
+                <div class="card-sm">
+                  <h4>Documentación XML (<code>///</code>)</h4>
+                  <p>Escribir <code>///</code> encima de una clase o método genera <code>&lt;summary&gt;</code>, <code>&lt;param&gt;</code> y <code>&lt;returns&gt;</code>, alimentando automáticamente IntelliSense para tu equipo.</p>
+                </div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m2:4">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 2.4 · VISUALIZADOR #2 + MINI-QUIZ</span><h2 class="chunk-title">Simulador <code>virtual/override</code> vs <code>new</code> y Auditor de Seguridad .NET</h2></div>
+                <button class="done-btn" data-done="m2:4" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="viz-lab">
+                <div class="viz-head"><span class="viz-tag">⚡ VISUALIZADOR #2 · POLIMORFISMO Y SEGURIDAD C#</span><span style="font-family:'Space Mono',monospace;font-size:.7rem;opacity:.8;">Compara ejecución real en memoria</span></div>
+                <div class="viz-controls" id="v2-btns">
+                  <button class="btn primary" data-v2="ovr" type="button">virtual + override</button>
+                  <button class="btn" data-v2="new" type="button">Ocultación con new</button>
+                  <button class="btn" data-v2="bin" type="button">BinaryFormatter ❌ vs JSON ✅</button>
+                  <button class="btn" data-v2="sqli" type="button">SQL Concat ❌ vs @param ✅</button>
+                </div>
+                <div class="viz-stage">
+                  <div class="viz-grid-2">
+                    <div class="viz-box" id="v2-left">
+                      <span class="viz-box-title">CÓDIGO EJECUTADO</span>
+                      <pre id="v2-code" style="margin:0;white-space:pre-wrap;font-size:.74rem;"></pre>
+                    </div>
+                    <div class="viz-box lit" id="v2-right">
+                      <span class="viz-box-title">RESULTADO EN RUNTIME</span>
+                      <div id="v2-res" style="font-family:'JetBrains Mono',monospace;font-size:.76rem;line-height:1.5;"></div>
+                    </div>
+                  </div>
+                  <div class="viz-caption" id="v2-cap"></div>
+                </div>
+              </div>
+
+              <div class="quiz-box" id="quiz-m2"></div>
+              <div class="sr-ref">Fuentes primarias: <a href="https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/classes-and-structs/knowing-when-to-use-override-and-new-keywords" target="_blank" rel="noopener">override vs new (Microsoft Learn)</a> · <a href="https://learn.microsoft.com/en-us/dotnet/standard/serialization/binaryformatter-security-guide" target="_blank" rel="noopener">BinaryFormatter Security Guide</a> · <a href="https://learn.microsoft.com/en-us/dotnet/standard/data/sqlite/" target="_blank" rel="noopener">Microsoft.Data.Sqlite</a> · <a href="https://sqlite.org/c3ref/bind_blob.html" target="_blank" rel="noopener">SQLite Bind Values</a>.</div>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-goto="m1" type="button">← M1 C# PARTE 1</button>
+              <button class="btn primary" data-goto="m3" type="button">SIGUIENTE: M3 WINDOWS FORMS →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 3: WINDOWS FORMS ==================== -->
+          <section class="view" id="view-m3">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 03</span><span class="chip">WINDOWS FORMS · REGISTRO JUGADOR</span><span class="chip">VISUALIZADOR #3</span></div>
+              <h1>Windows Forms Profesional: Contenedores, Propiedades y Controles</h1>
+              <p>Cómo construir formularios limpios y escalables en Visual Studio (C# o VB.NET) sin colocar controles «a ojo» con coordenadas fijas, integrando la práctica completa <strong><code>RegistroJugador</code></strong> y la guía de configuración de IU.</p>
+            </div>
+
+            <article class="chunk" data-block="m3:1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 3.1 · FORMULARIO Y NOMENCLATURA</span><h2 class="chunk-title">Propiedades esenciales del <code>Form</code> y prefijos estándar</h2></div>
+                <button class="done-btn" data-done="m3:1" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4>Configuración base de <code>FrmRegistroJugador</code></h4>
+                  <ul>
+                    <li><strong><code>Text</code>:</strong> <code>"Registro de Jugador"</code> (barra de título).</li>
+                    <li><strong><code>StartPosition</code>:</strong> <code>CenterScreen</code> (o <code>CenterParent</code> en diálogos).</li>
+                    <li><strong><code>FormBorderStyle</code>:</strong> <code>FixedDialog</code> + <code>MaximizeBox = False</code> (evita deformar diálogos).</li>
+                    <li><strong><code>Font</code>:</strong> <code>Segoe UI, 10 pt</code> (heredada por los controles hijos).</li>
+                    <li><strong><code>AcceptButton = btnRegistrar</code></strong> (tecla <strong>Enter</strong>) y <strong><code>CancelButton = btnCancelar</code></strong> (tecla <strong>Esc</strong>).</li>
+                  </ul>
+                </div>
+                <div class="card-sm">
+                  <h4>Prefijos estándar de nombres (propiedad <code>Name</code>)</h4>
+                  <ul>
+                    <li><strong><code>frm</code>:</strong> Form (<code>FrmRegistroJugador</code>).</li>
+                    <li><strong><code>lbl</code>:</strong> Label (<code>lblNombre</code>, <code>AutoSize = True</code>).</li>
+                    <li><strong><code>txt</code>:</strong> TextBox (<code>txtNombre</code>, <code>txtCorreo</code>, <code>txtClave</code>).</li>
+                    <li><strong><code>cbo</code>:</strong> ComboBox (<code>cboSexo</code>).</li>
+                    <li><strong><code>num</code>:</strong> NumericUpDown (<code>numEdad</code>).</li>
+                    <li><strong><code>btn</code>:</strong> Button (<code>btnRegistrar</code>, <code>btnCancelar</code>).</li>
+                  </ul>
+                </div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m3:2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 3.2 · MAQUETACIÓN RESPONSIVE</span><h2 class="chunk-title"><code>TableLayoutPanel</code> + <code>FlowLayoutPanel</code> (Cero desajustes)</h2></div>
+                <button class="done-btn" data-done="m3:2" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <p>Colocar controles con coordenadas absolutas rompe el formulario al cambiar de resolución o escala DPI de Windows. La pareja ganadora en WinForms combina dos contenedores anidados:</p>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4><code>TableLayoutPanel</code> (Rejilla principal)</h4>
+                  <ul>
+                    <li><strong><code>Dock = Fill</code></strong> y <strong><code>Padding = 10, 10, 10, 10</code></strong>.</li>
+                    <li><strong>2 columnas:</strong> Columna 0 (<code>Percent 35 %</code> para etiquetas) y Columna 1 (<code>Percent 65 %</code> para inputs).</li>
+                    <li><strong>Filas de campos:</strong> <code>SizeType.AutoSize</code> (se adaptan a la fuente).</li>
+                    <li><strong>Última fila (botones):</strong> <code>Absolute, 60 px</code> con <code>ColumnSpan = 2</code>.</li>
+                  </ul>
+                </div>
+                <div class="card-sm">
+                  <h4><code>FlowLayoutPanel</code> (Barra inferior de botones)</h4>
+                  <ul>
+                    <li>Colocado en la última fila abarcando las 2 columnas (<code>Dock = Fill</code>).</li>
+                    <li><strong><code>FlowDirection = RightToLeft</code></strong>: alinea automáticamente los botones a la derecha al estilo estándar de Windows.</li>
+                    <li><strong><code>WrapContents = False</code></strong>: impide que los botones salten a otra línea.</li>
+                  </ul>
+                </div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m3:3">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 3.3 · CONTROLES VALIDADOS Y DIÁLOGOS</span><h2 class="chunk-title">Controles a prueba de errores y <code>ShowDialog()</code> vs <code>Show()</code></h2></div>
+                <button class="done-btn" data-done="m3:3" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Control / Método</th><th>Propiedad o patrón clave</th><th>Por qué evita errores de usuario</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>cboSexo</code> (<code>ComboBox</code>)</td><td><code>DropDownStyle = DropDownList</code></td><td>Impide escribir texto libre; obliga a elegir una opción cerrada de la lista.</td></tr>
+                    <tr><td><code>numEdad</code> (<code>NumericUpDown</code>)</td><td><code>Minimum = 0</code>, <code>Maximum = 120</code></td><td>Solo permite números dentro de un rango válido sin escribir validadores de letras.</td></tr>
+                    <tr><td><code>txtClave</code> / <code>txtConfirmar</code></td><td><code>UseSystemPasswordChar = True</code></td><td>Enmascara la contraseña respetando el símbolo nativo del sistema operativo Windows.</td></tr>
+                    <tr><td><code>MessageBox.Show(...)</code></td><td>Texto + Título + Botones + Icono</td><td>Muestra alertas claras de validación (ej. <code>MessageBoxIcon.Warning</code>) o confirmación.</td></tr>
+                    <tr><td><strong><code>ShowDialog()</code> vs <code>Show()</code></strong></td><td><strong>Modal</strong> (bloquea padre + devuelve <code>DialogResult</code>) vs <strong>No modal</strong></td><td><strong>⚠️ Trampa oficial:</strong> <code>ShowDialog()</code> <strong>no llama a <code>Dispose()</code></strong> al cerrar; envuélvelo siempre en <strong><code>using var dlg = new Frm...();</code></strong>.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="code-win">
+                <div class="code-bar"><span>C# WinForms · Validación de registro + apertura segura de diálogo modal</span><button class="copy-btn" type="button">COPIAR</button></div>
+                <pre><code>// Abrir un formulario modal liberando recursos correctamente
+using var dlg = new FrmRegistroJugador();
+if (dlg.ShowDialog(this) == DialogResult.OK)
+{
+    MessageBox.Show("Jugador registrado correctamente.", "Registro",
+        MessageBoxButtons.OK, MessageBoxIcon.Information);
+}</code></pre>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m3:4">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 3.4 · VISUALIZADOR #3 + MINI-QUIZ</span><h2 class="chunk-title">Simulador Interactivo WinForms (<code>FrmRegistroJugador</code>)</h2></div>
+                <button class="done-btn" data-done="m3:4" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="viz-lab">
+                <div class="viz-head"><span class="viz-tag">⚡ VISUALIZADOR #3 · LAYOUT Y PROPIEDADES WINFORMS</span><span style="font-family:'Space Mono',monospace;font-size:.7rem;opacity:.8;">Inspecciona cada decisión de diseño en vivo</span></div>
+                <div class="viz-controls" id="v3-btns">
+                  <button class="btn primary" data-v3="ok" type="button">✓ Layout Profesional (35/65 + RTL)</button>
+                  <button class="btn" data-v3="keys" type="button">⌨ AcceptButton / CancelButton</button>
+                  <button class="btn" data-v3="ctrl" type="button">🛡 DropDownList + PasswordChar</button>
+                  <button class="btn" data-v3="bad" type="button">✗ Error: Posición absoluta + LTR</button>
+                </div>
+                <div class="viz-stage">
+                  <div class="wf-mock" id="v3-form">
+                    <div class="wf-titlebar"><span>Registro de Jugador (FixedDialog · CenterScreen)</span><span style="font-size:.66rem;color:#a1a1aa;">[—] [✕]</span></div>
+                    <div class="wf-tlp" id="v3-tlp">
+                      <span class="wf-lbl">lblNombre (35%):</span><div class="wf-inp" id="v3-i1">txtNombre · Anchor: Left/Right</div>
+                      <span class="wf-lbl">lblSexo (35%):</span><div class="wf-inp" id="v3-i2">cboSexo · DropDownList ▼</div>
+                      <span class="wf-lbl">lblEdad (35%):</span><div class="wf-inp" id="v3-i3">numEdad · [ 21 ] ▲▼ (0–120)</div>
+                      <span class="wf-lbl">lblClave (35%):</span><div class="wf-inp" id="v3-i4">txtClave · •••••••• (UseSystemPasswordChar)</div>
+                      <div class="wf-flow" id="v3-flow">
+                        <span class="wf-btn acc" id="v3-b1">Registrar (Enter)</span>
+                        <span class="wf-btn can" id="v3-b2">Cancelar (Esc)</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="viz-caption" id="v3-cap"></div>
+                </div>
+              </div>
+
+              <div class="quiz-box" id="quiz-m3"></div>
+              <div class="sr-ref">Fuentes primarias: <a href="https://learn.microsoft.com/en-us/dotnet/desktop/winforms/" target="_blank" rel="noopener">Windows Forms for .NET</a> · <a href="https://learn.microsoft.com/en-us/dotnet/desktop/winforms/controls/tablelayoutpanel-control-overview" target="_blank" rel="noopener">TableLayoutPanel Overview</a> · <a href="https://learn.microsoft.com/en-us/dotnet/api/system.windows.forms.form.showdialog" target="_blank" rel="noopener">Form.ShowDialog()</a>.</div>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-goto="m2" type="button">← M2 C# PARTE 2</button>
+              <button class="btn primary" data-goto="m4" type="button">SIGUIENTE: M4 WPF, JAVAFX Y SWING →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 4: WPF, JAVAFX Y SWING ==================== -->
+          <section class="view" id="view-m4">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 04</span><span class="chip">T2 + 40 FICHAS UD2</span><span class="chip">WPF · JAVAFX (FXML+MAVEN) · SWING</span></div>
+              <h1>Arquitectura de Escritorio: WPF, JavaFX (FXML + Maven) y Swing</h1>
+              <p>Unificamos las diapositivas de <em>Creación de Interfaces</em> y las 40 fichas del glosario UD2 para que domines cómo separan <strong>vista declarativa</strong> y <strong>lógica</strong> tanto en Visual Studio (.NET) como en NetBeans (Java).</p>
+            </div>
+
+            <article class="chunk" data-block="m4:1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 4.1 · WPF EN VISUAL STUDIO</span><h2 class="chunk-title"><code>App.xaml</code>, <code>MainWindow.xaml/.cs</code>, BAML y WPF .NET 9/10 vs WinUI 3</h2></div>
+                <button class="done-btn" data-done="m4:1" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4>Anatomía de un proyecto WPF</h4>
+                  <ul>
+                    <li><strong><code>App.xaml</code> + <code>App.xaml.cs</code>:</strong> hereda de <code>Application</code>, guarda recursos globales (<code>Application.Resources</code>) y define <code>StartupUri="MainWindow.xaml"</code>.</li>
+                    <li><strong><code>MainWindow.xaml</code>:</strong> interfaz declarativa vectorial (DirectX), conectada a C# con <strong><code>x:Class</code></strong>.</li>
+                    <li><strong><code>MainWindow.xaml.cs</code>:</strong> <em>code-behind</em> en <code>partial class</code>; llama a <strong><code>InitializeComponent()</code></strong> y accede a controles marcados con <strong><code>x:Name</code></strong>.</li>
+                    <li><strong>Compilación a BAML:</strong> MSBuild compila el XAML a <strong>BAML</strong> (<em>Binary Application Markup Language</em>) incrustado en el binario para carga ultrarrápida.</li>
+                    <li><strong>Ventana Propiedades VS:</strong> icono de <strong>llave inglesa</strong> = propiedades; icono de <strong>rayo</strong> = eventos.</li>
+                  </ul>
+                </div>
+                <div class="card-sm">
+                  <h4>Evolución 2026 (más allá de las slides de .NET Framework)</h4>
+                  <ul>
+                    <li><strong>WPF (.NET Framework 4.8):</strong> congelado; solo legado.</li>
+                    <li><strong>WPF moderno (.NET 8 / 9 / 10):</strong> open-source, rápido y con <strong>Fluent Theme nativo</strong> desde .NET 9 (<code>ThemeMode="System"</code>, modo claro/oscuro y acento de Windows 11).</li>
+                    <li><strong>WinUI 3 (Windows App SDK):</strong> framework nativo más nuevo para apps Windows 11 <em>greenfield</em> (Mica/Acrylic).</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="code-win">
+                <div class="code-bar"><span>WPF (.NET 9/10) · MainWindow.xaml + MainWindow.xaml.cs</span><button class="copy-btn" type="button">COPIAR</button></div>
+                <pre><code>&lt;!-- MainWindow.xaml --&gt;
+&lt;Window x:Class="MiApp.MainWindow" ThemeMode="System" Title="Saludo WPF" Height="220" Width="380"&gt;
+    &lt;StackPanel Margin="20"&gt;
+        &lt;TextBox x:Name="TxtNombre" Margin="0,0,0,10" /&gt;
+        &lt;Button Content="Saludar" Click="BtnSaludar_Click" /&gt;
+        &lt;TextBlock x:Name="LblResultado" Margin="0,12,0,0" FontWeight="Bold" /&gt;
+    &lt;/StackPanel&gt;
+&lt;/Window&gt;
+
+// MainWindow.xaml.cs (code-behind)
+public partial class MainWindow : Window
+{
+    public MainWindow() =&gt; InitializeComponent();
+    private void BtnSaludar_Click(object sender, RoutedEventArgs e)
+        =&gt; LblResultado.Text = $"Hola, {TxtNombre.Text}!";
+}</code></pre>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m4:2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 4.2 · JAVAFX (OPENJFX) EN NETBEANS</span><h2 class="chunk-title"><code>Stage → Scene → Scene Graph</code>, FXML, Scene Builder y Maven vs Ant</h2></div>
+                <button class="done-btn" data-done="m4:2" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <p>Desde Java 11, <strong>JavaFX (OpenJFX, con LTS 21 y LTS 25)</strong> se añade como dependencias modulares. En NetBeans se crea con la plantilla <strong><code>FXML JavaFX Maven Archetype (Gluon)</code></strong>:</p>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4>Flujo arquitectónico JavaFX + FXML</h4>
+                  <ul>
+                    <li><strong><code>App.java</code>:</strong> hereda de <code>Application</code>; <code>main()</code> llama a <code>launch(args)</code> → ejecuta <code>start(Stage)</code>.</li>
+                    <li><strong>Metáfora teatral:</strong> <code>Stage</code> (ventana) → <code>Scene</code> (escena/CSS) → <strong>Scene Graph</strong> (árbol de nodos).</li>
+                    <li><strong><code>primary.fxml</code>:</strong> vista XML editable a mano o arrastrando en <strong>Gluon Scene Builder</strong>.</li>
+                    <li><strong><code>PrimaryController.java</code>:</strong> enlazado con <code>fx:controller</code>; inyecta controles <strong><code>fx:id</code></strong> y eventos <code>onAction="#..."</code> usando <strong><code>@FXML</code></strong>.</li>
+                  </ul>
+                </div>
+                <div class="card-sm">
+                  <h4>Apache Maven (<code>pom.xml</code>) vs Apache Ant (<code>build.xml</code>)</h4>
+                  <ul>
+                    <li><strong>Maven (declarativo):</strong> convención sobre configuración, ciclo estándar (<code>compile → test → package → install</code>) y descarga automática/transitiva de <code>javafx-controls</code> y <code>javafx-fxml</code> (ejecutas con <code>mvn javafx:run</code>).</li>
+                    <li><strong>Ant (procedimental):</strong> exige escribir paso a paso cada tarea XML y gestionar JARs a mano.</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="code-win">
+                <div class="code-bar"><span>JavaFX · primary.fxml + PrimaryController.java</span><button class="copy-btn" type="button">COPIAR</button></div>
+                <pre><code>&lt;!-- primary.fxml --&gt;
+&lt;VBox spacing="10" xmlns:fx="http://javafx.com/fxml" fx:controller="com.dam.PrimaryController"&gt;
+    &lt;TextField fx:id="txtNombre" promptText="Tu nombre" /&gt;
+    &lt;Button text="Saludar" onAction="#saludar" /&gt;
+    &lt;Label fx:id="lblSalida" /&gt;
+&lt;/VBox&gt;
+
+// PrimaryController.java
+public class PrimaryController {
+    @FXML private TextField txtNombre;
+    @FXML private Label lblSalida;
+
+    @FXML private void saludar() {
+        lblSalida.setText("Hola, " + txtNombre.getText());
+    }
+}</code></pre>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m4:3">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 4.3 · JAVA SWING Y COMPARATIVA 4×</span><h2 class="chunk-title">Swing en NetBeans (Matisse + Regla del EDT) y Tabla de Decisión</h2></div>
+                <button class="done-btn" data-done="m4:3" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <p>En NetBeans también puedes crear formularios clásicos con <strong><code>New File → JFrame Form</code></strong> (diseñador visual <strong>Matisse</strong> basado en <code>GroupLayout</code>, con <em>Palette</em> de <code>JLabel</code>, <code>JButton</code>, <code>JPanel</code>, <code>JTextField</code> y ventana <em>Properties</em>).</p>
+              <div class="alert warn">
+                <strong>🧵 Regla de oro de Swing (Oracle Official Docs):</strong> Swing <strong>NO es <em>thread-safe</em></strong>. Toda creación o actualización de la interfaz debe ejecutarse en el <strong>Event Dispatch Thread (EDT)</strong> usando <code>SwingUtilities.invokeLater(...)</code> (o <code>EventQueue.invokeLater</code>), y las tareas lentas de BD/red deben ir en un <code>SwingWorker</code> para no congelar la ventana.
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Dimensión</th><th>WinForms (.NET)</th><th>WPF (.NET 9/10)</th><th>JavaFX (OpenJFX)</th><th>Java Swing</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>Lenguaje vista</strong></td><td>Código generado (<code>.Designer.cs</code>)</td><td><strong>XAML</strong> (compila a <strong>BAML</strong>)</td><td><strong>FXML</strong> + CSS</td><td>Java puro (Matisse <code>GroupLayout</code>)</td></tr>
+                    <tr><td><strong>Enlace vista-código</strong></td><td><code>Name</code> + eventos <code>+=</code></td><td><code>x:Class</code> + <code>x:Name</code> / Binding</td><td><code>fx:controller</code> + <code>fx:id</code> + <code>@FXML</code></td><td>Campos directos + <code>ActionListener</code></td></tr>
+                    <tr><td><strong>Diseñador visual</strong></td><td>Visual Studio Designer</td><td>Visual Studio XAML Designer</td><td><strong>Gluon Scene Builder</strong></td><td>NetBeans Matisse</td></tr>
+                    <tr><td><strong>Sistema operativo</strong></td><td>Windows</td><td>Windows (Fluent Theme en .NET 9+)</td><td>Multiplataforma (Win/Mac/Linux)</td><td>Multiplataforma (legacy)</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m4:4">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 4.4 · COMPROBACIÓN M4</span><h2 class="chunk-title">Mini-Quiz: WPF, JavaFX, Maven y Swing</h2></div>
+                <button class="done-btn" data-done="m4:4" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="quiz-box" id="quiz-m4"></div>
+              <div class="sr-ref">Fuentes primarias: <a href="https://learn.microsoft.com/en-us/dotnet/desktop/wpf/xaml/" target="_blank" rel="noopener">XAML &amp; BAML en WPF</a> · <a href="https://learn.microsoft.com/en-us/dotnet/desktop/wpf/whats-new/net90" target="_blank" rel="noopener">WPF .NET 9 Fluent Theme</a> · <a href="https://openjfx.io/openjfx-docs/" target="_blank" rel="noopener">OpenJFX Docs</a> · <a href="https://maven.apache.org/guides/introduction/introduction-to-the-lifecycle.html" target="_blank" rel="noopener">Apache Maven Lifecycle</a> · <a href="https://docs.oracle.com/javase/tutorial/uiswing/concurrency/dispatch.html" target="_blank" rel="noopener">Swing EDT (Oracle)</a>.</div>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-goto="m3" type="button">← M3 WINDOWS FORMS</button>
+              <button class="btn primary" data-goto="m5" type="button">SIGUIENTE: M5 XAML Y .NET MAUI →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 5: XAML Y XAMARIN -> .NET MAUI ==================== -->
+          <section class="view" id="view-m5">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 05</span><span class="chip">FUNDAMENTOS DE XAML</span><span class="chip">XAMARIN → .NET MAUI</span><span class="chip">VISUALIZADOR #4</span></div>
+              <h1>XAML a Fondo y Transición Oficial Xamarin.Forms → .NET MAUI</h1>
+              <p>El PDF de 35 páginas usa sintaxis de <strong>Xamarin.Forms</strong>, pero el 90 % de los conceptos de XAML (Layouts, Controles, Estilos, Binding y MVVM) se transfieren directamente a <strong>.NET MAUI</strong> y <strong>WPF</strong>.</p>
+            </div>
+
+            <article class="chunk" data-block="m5:1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 5.1 · ACTUALIZACIÓN CRÍTICA 2024–2026</span><h2 class="chunk-title">Fin de soporte de Xamarin (1 mayo 2024) y mapa hacia .NET MAUI</h2></div>
+                <button class="done-btn" data-done="m5:1" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="alert bad">
+                <strong>📅 Dato oficial de Microsoft:</strong> el soporte para <strong>Xamarin.Forms, Xamarin.Android, Xamarin.iOS y Xamarin.Essentials finalizó el 1 de mayo de 2024</strong> (congelado en Android API 34 y Xcode 15). Su sucesor directo en .NET 8/9/10 es <strong>.NET MAUI</strong> (<em>Multi-platform App UI</em>: proyecto único para Android, iOS, macOS y Windows).
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Apuntes de clase (Xamarin.Forms)</th><th>Estándar 2026 (.NET MAUI)</th><th>Qué ha mejorado</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>StackLayout</code> (vertical/horizontal)</td><td><strong><code>VerticalStackLayout</code> / <code>HorizontalStackLayout</code></strong></td><td>Más ligeros y rápidos (evitan recálculos genéricos de orientación).</td></tr>
+                    <tr><td><code>ListView</code></td><td><strong><code>CollectionView</code></strong></td><td>Virtualización moderna, rejillas/scroll horizontal y <code>EmptyView</code>.</td></tr>
+                    <tr><td><code>Xamarin.Essentials</code> (NuGet externo)</td><td><strong><code>Microsoft.Maui.Essentials</code></strong></td><td>Integrado de serie en el SDK (sensores, almacenamiento, red).</td></tr>
+                    <tr><td><code>DependencyService</code></td><td><strong>DI estándar en <code>MauiProgram.cs</code></strong></td><td><code>builder.Services.AddSingleton/AddTransient</code> con inyección por constructor.</td></tr>
+                    <tr><td><code>MvvmHelpers</code> (deprecado)</td><td><strong><code>CommunityToolkit.Mvvm</code></strong></td><td>Source Generators en compilación (<code>[ObservableProperty]</code>, <code>[RelayCommand]</code>).</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m5:2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 5.2 · LAYOUTS EN XAML</span><h2 class="chunk-title"><code>Grid</code> (<code>Auto</code>, <code>*</code>, <code>2*</code>), Stack, Absolute y Relative</h2></div>
+                <button class="done-btn" data-done="m5:2" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4><code>Grid</code> (El rey del diseño responsive)</h4>
+                  <ul>
+                    <li><strong><code>Auto</code>:</strong> la fila/columna ocupa exactamente lo que mide su contenido.</li>
+                    <li><strong><code>*</code> y <code>2*</code> (estrella):</strong> reparten el espacio sobrante proporcionalmente (<code>2*</code> recibe el doble que <code>*</code>).</li>
+                    <li><strong>Propiedades adjuntas:</strong> <code>Grid.Row</code>, <code>Grid.Column</code>, <code>Grid.RowSpan</code>, <code>Grid.ColumnSpan</code>.</li>
+                    <li>Atajo MAUI: <code>RowDefinitions="Auto,*,60"</code>.</li>
+                  </ul>
+                </div>
+                <div class="card-sm">
+                  <h4>Otros Layouts del temario</h4>
+                  <ul>
+                    <li><strong><code>VerticalStackLayout</code> / <code>HorizontalStackLayout</code>:</strong> apilan hijos en 1 eje con <code>Spacing</code>.</li>
+                    <li><strong><code>AbsoluteLayout</code>:</strong> posiciona con coordenadas exactas o proporcionales (<code>LayoutBounds</code>) — útil para superponer badges/overlays.</li>
+                    <li><strong><code>RelativeLayout</code>:</strong> legado en Xamarin (evitar en MAUI; sustituir por <code>Grid</code>).</li>
+                  </ul>
+                </div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m5:3">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 5.3 · CONTROLES, ESTILOS Y CODE-BEHIND</span><h2 class="chunk-title">Controles esenciales, <code>Style</code> (<code>TargetType</code> / <code>x:Key</code>) y recursos</h2></div>
+                <button class="done-btn" data-done="m5:3" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4>Controles XAML clave (MAUI / Xamarin)</h4>
+                  <ul>
+                    <li><strong><code>Label</code>:</strong> texto solo lectura.</li>
+                    <li><strong><code>Entry</code> vs <code>Editor</code>:</strong> <code>Entry</code> es 1 línea (con <code>IsPassword="True"</code>); <code>Editor</code> es multilínea.</li>
+                    <li><strong><code>Button</code> / <code>Image</code>:</strong> acción clicable e imagen.</li>
+                    <li><strong><code>CollectionView</code>:</strong> listas optimizadas con <code>DataTemplate</code>.</li>
+                  </ul>
+                </div>
+                <div class="card-sm">
+                  <h4>Estilos implícitos vs explícitos</h4>
+                  <ul>
+                    <li><strong>Estilo implícito:</strong> solo lleva <code>TargetType="Button"</code> → se aplica a <strong>todos</strong> los botones del ámbito.</li>
+                    <li><strong>Estilo explícito:</strong> lleva <code>x:Key="BtnPrimario"</code> → se aplica donde pongas <code>Style="{StaticResource BtnPrimario}"</code>.</li>
+                    <li><strong>Code-behind:</strong> usa <code>x:Name</code> y suscribe/desuscribe eventos con <code>+=</code> / <code>-=</code>.</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="code-win">
+                <div class="code-bar"><span>XAML (.NET MAUI) · Recursos con Style + Grid moderno</span><button class="copy-btn" type="button">COPIAR</button></div>
+                <pre><code>&lt;ContentPage.Resources&gt;
+    &lt;Style x:Key="BtnCTA" TargetType="Button"&gt;
+        &lt;Setter Property="BackgroundColor" Value="#C6FF00" /&gt;
+        &lt;Setter Property="TextColor" Value="#111111" /&gt;
+        &lt;Setter Property="FontAttributes" Value="Bold" /&gt;
+    &lt;/Style&gt;
+&lt;/ContentPage.Resources&gt;
+
+&lt;Grid RowDefinitions="Auto,*,Auto" ColumnDefinitions="*,2*" Padding="16" RowSpacing="10" ColumnSpacing="10"&gt;
+    &lt;Label Grid.Row="0" Grid.ColumnSpan="2" Text="Panel de Tareas" FontSize="22" /&gt;
+    &lt;VerticalStackLayout Grid.Row="1" Grid.Column="0"&gt;...&lt;/VerticalStackLayout&gt;
+    &lt;CollectionView Grid.Row="1" Grid.Column="1" ItemsSource="{Binding Tareas}" /&gt;
+    &lt;Button Grid.Row="2" Grid.ColumnSpan="2" Text="Guardar" Style="{StaticResource BtnCTA}" /&gt;
+&lt;/Grid&gt;</code></pre>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m5:4">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 5.4 · VISUALIZADOR #4 + MINI-QUIZ</span><h2 class="chunk-title">Playground Interactivo de <code>Grid</code> XAML (<code>Auto</code>, <code>*</code>, <code>2*</code>)</h2></div>
+                <button class="done-btn" data-done="m5:4" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="viz-lab">
+                <div class="viz-head"><span class="viz-tag">⚡ VISUALIZADOR #4 · GRID XAML EN VIVO</span><span style="font-family:'Space Mono',monospace;font-size:.7rem;opacity:.8;">Cambia las definiciones y observa el reparto real</span></div>
+                <div class="viz-controls" id="v4-btns">
+                  <button class="btn primary" data-v4="app" type="button">App: Auto / * / Auto</button>
+                  <button class="btn" data-v4="split" type="button">Maestro-Detalle: * / 2*</button>
+                  <button class="btn" data-v4="form" type="button">Formulario: 35% / 65% + Span 2</button>
+                  <button class="btn" data-v4="stack" type="button">VerticalStackLayout</button>
+                </div>
+                <div class="viz-stage">
+                  <div class="xaml-grid-demo" id="v4-grid"></div>
+                  <div class="viz-caption" id="v4-cap"></div>
+                </div>
+              </div>
+
+              <div class="quiz-box" id="quiz-m5"></div>
+              <div class="sr-ref">Fuentes primarias: <a href="https://dotnet.microsoft.com/en-us/platform/support/policy/xamarin" target="_blank" rel="noopener">Xamarin End of Support (May 1, 2024)</a> · <a href="https://learn.microsoft.com/en-us/dotnet/maui/migration/" target="_blank" rel="noopener">Upgrade Xamarin to .NET MAUI</a> · <a href="https://learn.microsoft.com/en-us/dotnet/maui/user-interface/layouts/" target="_blank" rel="noopener">.NET MAUI Layouts</a>.</div>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-goto="m4" type="button">← M4 WPF / JAVAFX / SWING</button>
+              <button class="btn primary" data-goto="m6" type="button">SIGUIENTE: M6 MVVM + 30 Q →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 6: MVVM, SHELL Y ENTRENADOR 30 Q ==================== -->
+          <section class="view" id="view-m6">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 06</span><span class="chip">DATA BINDING &amp; MVVM</span><span class="chip">ENTRENADOR 30 Q CONFIGURAR IU</span><span class="chip">6 FLASHCARDS</span></div>
+              <h1>Data Binding, MVVM Moderno, Navegación Shell y Entrenador 30 Q</h1>
+              <p>Domina el enlace reactivo entre vista y ViewModel con <strong><code>CommunityToolkit.Mvvm</code></strong>, navegación <strong>Shell</strong> y persistencia SQLite, y repasa las <strong>30 preguntas oficiales de Configurar IU</strong>.</p>
+            </div>
+
+            <article class="chunk" data-block="m6:1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 6.1 · DATA BINDING Y MVVM</span><h2 class="chunk-title"><code>BindingContext</code>, <code>INotifyPropertyChanged</code>, <code>ObservableCollection</code> y <code>ICommand</code></h2></div>
+                <button class="done-btn" data-done="m6:1" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="g3">
+                <div class="card-sm">
+                  <h4>Model</h4>
+                  <p>Entidades de dominio y acceso a datos (SQLite/API). Sin referencias a controles UI.</p>
+                </div>
+                <div class="card-sm">
+                  <h4>View (XAML)</h4>
+                  <p>Interfaz declarativa enlazada mediante <code>BindingContext</code> (MAUI) o <code>DataContext</code> (WPF) y <code>{Binding ...}</code>.</p>
+                </div>
+                <div class="card-sm">
+                  <h4>ViewModel</h4>
+                  <p>Expone estado observable (<code>INotifyPropertyChanged</code>, <code>ObservableCollection&lt;T&gt;</code>) y acciones (<code>ICommand</code>: <code>Execute</code>, <code>CanExecute</code>, <code>CommandParameter</code>).</p>
+                </div>
+              </div>
+              <div class="code-win">
+                <div class="code-bar"><span>C# · CommunityToolkit.Mvvm (sustituto oficial del deprecado MvvmHelpers)</span><button class="copy-btn" type="button">COPIAR</button></div>
+                <pre><code>using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using System.Collections.ObjectModel;
+
+public partial class TareasViewModel : ObservableObject
+{
+    [ObservableProperty] // Genera propiedad 'NuevoTitulo' + OnPropertyChanged en compilación
+    private string nuevoTitulo = "";
+
+    public ObservableCollection&lt;string&gt; Tareas { get; } = [];
+
+    [RelayCommand] // Genera 'AgregarCommand' (ICommand) enlazable desde XAML
+    private void Agregar()
+    {
+        if (string.IsNullOrWhiteSpace(NuevoTitulo)) return;
+        Tareas.Add(NuevoTitulo.Trim());
+        NuevoTitulo = "";
+    }
+}</code></pre>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m6:2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 6.2 · NAVEGACIÓN, PERSISTENCIA Y DI</span><h2 class="chunk-title">Shell Flyout, <code>Preferences</code>, <code>sqlite-net-pcl</code> y <code>MauiProgram.cs</code></h2></div>
+                <button class="done-btn" data-done="m6:2" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4>Navegación: clásica vs Shell</h4>
+                  <ul>
+                    <li><strong>Pila jerárquica:</strong> <code>NavigationPage</code> (<code>PushAsync</code>, <code>PopAsync</code>, <code>PopToRootAsync</code>).</li>
+                    <li><strong>Pestañas y Modales:</strong> <code>TabbedPage</code> y <code>PushModalAsync</code>.</li>
+                    <li><strong>Estándar MAUI (<code>Shell</code>):</strong> <code>AppShell.xaml</code> con <code>FlyoutItem</code>, <code>Tab</code> y rutas URI (<code>Shell.Current.GoToAsync("detalle?id=5")</code>).</li>
+                  </ul>
+                </div>
+                <div class="card-sm">
+                  <h4>Persistencia local y servicios nativos</h4>
+                  <ul>
+                    <li><strong><code>Preferences</code>:</strong> pares clave-valor ligeros (tema, idioma, flags).</li>
+                    <li><strong><code>sqlite-net-pcl</code>:</strong> ORM ligero oficial en MAUI (<code>SQLiteAsyncConnection</code> + <code>FileSystem.AppDataDirectory</code>).</li>
+                    <li><strong><code>MauiProgram.cs</code>:</strong> inyección de dependencias nativa en lugar del obsoleto <code>DependencyService</code>.</li>
+                  </ul>
+                </div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m6:3">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 6.3 · ENTRENADOR OFICIAL · 30 PREGUNTAS</span><h2 class="chunk-title">Entrenador Interactivo: 30 Preguntas de Configurar IU</h2></div>
+                <button class="done-btn" data-done="m6:3" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="lab">
+                <div class="lab-head">
+                  <span class="lab-title">GUÍA CONFIGURAR IU · 30 Q&amp;A</span>
+                  <button class="btn primary" id="q30-rnd" type="button">🎲 PREGUNTA ALEATORIA</button>
+                </div>
+                <div class="oral-nav" id="q30-nav"></div>
+                <div class="lab-out" id="q30-out"></div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m6:4">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 6.4 · 6 FLASHCARDS 3D + MINI-QUIZ</span><h2 class="chunk-title">Repaso Activo RA-2 (Haz clic en cada tarjeta para girar)</h2></div>
+                <button class="done-btn" data-done="m6:4" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="fc-grid">
+                <button class="fc" type="button"><div class="fc-inner"><div class="fc-face fc-front"><span class="fc-tag">C# · DINERO</span><span class="fc-q">¿Qué tipo numérico de C# es obligatorio para precios/IVA y qué sufijo lleva?</span><span class="fc-tag">GIRAR ↻</span></div><div class="fc-face fc-back"><span class="fc-tag">RESPUESTA</span><span class="fc-a">decimal (128 bits, base 10 exacta) con sufijo m/M (ej. 19.95m). Evita los errores binarios de float/double.</span></div></div></button>
+                <button class="fc" type="button"><div class="fc-inner"><div class="fc-face fc-front"><span class="fc-tag">SEGURIDAD .NET</span><span class="fc-q">¿Por qué está prohibido BinaryFormatter (SYSLIB0011) y qué se usa hoy?</span><span class="fc-tag">GIRAR ↻</span></div><div class="fc-face fc-back"><span class="fc-tag">RESPUESTA</span><span class="fc-a">Sufre deserialización insegura RCE (CWE-502) y fue eliminado en .NET 9. Se reemplaza por System.Text.Json.</span></div></div></button>
+                <button class="fc" type="button"><div class="fc-inner"><div class="fc-face fc-front"><span class="fc-tag">WINFORMS</span><span class="fc-q">¿Qué diferencia a ShowDialog() de Show() y qué exige al cerrarse?</span><span class="fc-tag">GIRAR ↻</span></div><div class="fc-face fc-back"><span class="fc-tag">RESPUESTA</span><span class="fc-a">ShowDialog() es modal y retorna DialogResult, pero NO invoca Dispose() al cerrar: úsalo siempre dentro de using.</span></div></div></button>
+                <button class="fc" type="button"><div class="fc-inner"><div class="fc-face fc-front"><span class="fc-tag">WPF / BAML</span><span class="fc-q">¿Qué es BAML y qué hace InitializeComponent() en MainWindow.xaml.cs?</span><span class="fc-tag">GIRAR ↻</span></div><div class="fc-face fc-back"><span class="fc-tag">RESPUESTA</span><span class="fc-a">BAML es el XAML compilado a binario incrustado. InitializeComponent() lo carga, crea el árbol visual y conecta x:Name y eventos.</span></div></div></button>
+                <button class="fc" type="button"><div class="fc-inner"><div class="fc-face fc-front"><span class="fc-tag">JAVAFX / SWING</span><span class="fc-q">¿Qué conecta un control FXML con Java y qué hilo manda en Swing?</span><span class="fc-tag">GIRAR ↻</span></div><div class="fc-face fc-back"><span class="fc-tag">RESPUESTA</span><span class="fc-a">En JavaFX: fx:controller + fx:id + anotación @FXML. En Swing: toda la UI debe correr en el EDT (SwingUtilities.invokeLater).</span></div></div></button>
+                <button class="fc" type="button"><div class="fc-inner"><div class="fc-face fc-front"><span class="fc-tag">MAUI / MVVM</span><span class="fc-q">¿Cuándo finalizó el soporte de Xamarin y qué toolkit MVVM es el estándar hoy?</span><span class="fc-tag">GIRAR ↻</span></div><div class="fc-face fc-back"><span class="fc-tag">RESPUESTA</span><span class="fc-a">Xamarin terminó soporte el 1 de mayo de 2024 → sucesor .NET MAUI. Estándar MVVM: CommunityToolkit.Mvvm ([ObservableProperty], [RelayCommand]).</span></div></div></button>
+              </div>
+
+              <div class="quiz-box" id="quiz-m6"></div>
+              <div class="sr-ref">Fuentes primarias: <a href="https://learn.microsoft.com/en-us/dotnet/communitytoolkit/mvvm/" target="_blank" rel="noopener">CommunityToolkit.Mvvm</a> · <a href="https://learn.microsoft.com/en-us/dotnet/maui/fundamentals/shell/" target="_blank" rel="noopener">.NET MAUI Shell</a> · <a href="https://learn.microsoft.com/en-us/dotnet/maui/data-cloud/database-sqlite" target="_blank" rel="noopener">.NET MAUI SQLite (sqlite-net-pcl)</a>.</div>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-goto="m5" type="button">← M5 XAML Y .NET MAUI</button>
+              <button class="btn primary" data-goto="m7" type="button">SIGUIENTE: M7 CHULETA + EXAMEN 20 Q →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 7: CHULETA + EXAMEN 20 Q ==================== -->
+          <section class="view" id="view-m7">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 07</span><span class="chip">TOP 12 TRAMPAS Y CORRECCIONES</span><span class="chip">EXAMEN GLOBAL 20 Q</span></div>
+              <h1>Chuleta Examen vs Industria 2026 + Simulacro Global DI RA-2</h1>
+              <p>Repasa en 2 minutos las 12 trampas donde cae la mayoría (incluidas todas las erratas de los PDFs y modernizaciones 2026) y ponte a prueba con 20 preguntas equilibradas y barajables.</p>
+            </div>
+
+            <article class="chunk">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">CHULETA RÁPIDA · MEMORIZAR ANTES DEL EXAMEN</span><h2 class="chunk-title">Top 12 Trampas y Correcciones de DI · RA-2</h2></div>
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>#</th><th>Trampa frecuente</th><th>Respuesta exacta que te da el 10</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>1</strong></td><td>«Java tiene herencia múltiple y C# no»</td><td><strong>FALSO:</strong> ninguno admite herencia múltiple de clases; ambos admiten múltiples <strong>interfaces</strong> (con métodos por defecto).</td></tr>
+                    <tr><td><strong>2</strong></td><td>«<code>switch</code> en Java admite <code>boolean</code>»</td><td><strong>DOBLE ERROR:</strong> nunca admitió <code>boolean</code>; sí admite <code>int/char</code>, <code>enum</code> (Java 5), <code>String</code> (Java 7) y patrones (Java 21, JEP 441).</td></tr>
+                    <tr><td><strong>3</strong></td><td><code>override</code> vs <code>new</code> en C#</td><td>En C# los métodos son no virtuales por defecto: <code>virtual</code> + <code>override</code> = polimorfismo real; <code>new</code> solo oculta el método.</td></tr>
+                    <tr><td><strong>4</strong></td><td>«<code>struct</code> en C# es inmutable»</td><td><strong>FALSO:</strong> es tipo por valor pero <strong>mutable</strong> salvo que se declare <strong><code>readonly struct</code></strong> (o <code>readonly record struct</code>).</td></tr>
+                    <tr><td><strong>5</strong></td><td>«Solo cabe 1 clase por archivo <code>.java</code>»</td><td>Caben varias (paquete/anidadas); el límite real (JLS §7.6) es <strong>máximo 1 clase <code>public</code> de nivel superior</strong> con el nombre del archivo.</td></tr>
+                    <tr><td><strong>6</strong></td><td><code>BinaryFormatter</code> y <code>WebClient</code> (Cabanes)</td><td><code>BinaryFormatter</code> eliminado en .NET 9 por RCE (<code>SYSLIB0011</code>) → <strong><code>System.Text.Json</code></strong>. <code>WebClient</code> (<code>SYSLIB0014</code>) → <strong><code>HttpClient</code></strong>.</td></tr>
+                    <tr><td><strong>7</strong></td><td>SQLite concatenando cadenas con <code>+</code></td><td>Vulnerabilidad crítica <strong>SQL Injection</strong> → usar <strong><code>Microsoft.Data.Sqlite</code></strong> + parámetros <strong><code>@p</code></strong> y <code>using</code>.</td></tr>
+                    <tr><td><strong>8</strong></td><td><code>decimal</code> vs <code>double</code> para dinero</td><td>Dinero/IVA siempre en <strong><code>decimal</code></strong> (128 bits, base 10 exacta, sufijo <code>m</code>), nunca <code>float</code>/<code>double</code>.</td></tr>
+                    <tr><td><strong>9</strong></td><td>WinForms <code>ShowDialog()</code> sin <code>using</code></td><td><code>ShowDialog()</code> (modal) NO ejecuta <code>Dispose()</code> automáticamente al cerrarse; siempre con <code>using</code>.</td></tr>
+                    <tr><td><strong>10</strong></td><td><code>AcceptButton</code> / <code>DropDownList</code> / <code>RightToLeft</code></td><td><code>AcceptButton</code> = Enter, <code>CancelButton</code> = Esc; <code>DropDownList</code> impide escritura libre; <code>FlowDirection.RightToLeft</code> alinea botones a la derecha.</td></tr>
+                    <tr><td><strong>11</strong></td><td>WPF BAML vs JavaFX FXML vs Swing EDT</td><td>WPF compila XAML a <strong>BAML</strong> (<code>x:Name</code>); JavaFX usa <strong>FXML</strong> + Maven (<code>fx:id</code> + <code>@FXML</code>); Swing exige hilo <strong>EDT</strong> (<code>invokeLater</code>).</td></tr>
+                    <tr><td><strong>12</strong></td><td>Xamarin.Forms + <code>MvvmHelpers</code> en 2026</td><td>Xamarin murió el <strong>1 mayo 2024</strong> → <strong>.NET MAUI</strong> (<code>VerticalStackLayout</code>, <code>CollectionView</code>, Shell, DI en <code>MauiProgram.cs</code>, <strong><code>CommunityToolkit.Mvvm</code></strong>).</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="chunk">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">SIMULACRO BARAJABLE · 20 PREGUNTAS</span><h2 class="chunk-title">Examen Global DI · RA-2</h2></div>
+                <div style="display:flex;gap:.45rem;align-items:center;flex-wrap:wrap;">
+                  <span class="chip" id="exam-score">0 / 20</span>
+                  <button class="btn" id="exam-shuffle" type="button">🔀 MEZCLAR</button>
+                  <button class="btn" id="exam-reset" type="button">↺ REINICIAR</button>
+                </div>
+              </div>
+              <div class="quiz-box" id="exam-container"></div>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-goto="m6" type="button">← M6 MVVM + 30 Q</button>
+              <a class="btn primary" href="./ra2-ejercicios.html" style="text-decoration:none;">PASAR A LOS 20 EJERCICIOS →</a>
+            </div>
+          </section>
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const STORE = 'dam2_di_ra2_v1';
+      const loadState = () => { try { return JSON.parse(localStorage.getItem(STORE)) || { done: {}, last: 'home' }; } catch { return { done: {}, last: 'home' }; } };
+      const saveState = (s) => { try { localStorage.setItem(STORE, JSON.stringify(s)); } catch {} };
+      const state = loadState();
+
+      const views = Array.from(document.querySelectorAll('.view'));
+      const navItems = Array.from(document.querySelectorAll('.nav-item[data-view]'));
+      const rail = document.getElementById('rail');
+
+      function showView(id, pushUrl = true) {
+        const target = document.getElementById('view-' + id) ? id : 'home';
+        views.forEach(v => v.classList.toggle('active', v.id === 'view-' + target));
+        navItems.forEach(n => n.classList.toggle('active', n.dataset.view === target));
+        rail.classList.remove('open');
+        state.last = target;
+        saveState(state);
+        if (pushUrl && history.replaceState) {
+          const u = new URL(location.href);
+          if (target === 'home') u.searchParams.delete('view'); else u.searchParams.set('view', target);
+          history.replaceState(null, '', u);
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      document.querySelectorAll('[data-view]').forEach(el => el.addEventListener('click', () => showView(el.dataset.view)));
+      document.querySelectorAll('[data-goto]').forEach(el => el.addEventListener('click', () => showView(el.dataset.goto)));
+      document.getElementById('btn-menu').addEventListener('click', () => rail.classList.toggle('open'));
+      document.getElementById('btn-focus').addEventListener('click', () => document.body.classList.toggle('focus-mode'));
+      document.getElementById('btn-resume').addEventListener('click', () => showView(state.last || 'm1'));
+
+      const initView = new URLSearchParams(location.search).get('view');
+      if (initView && document.getElementById('view-' + initView)) showView(initView, false);
+
+      // ===== XP Y PROGRESO (24 BLOQUES) =====
+      const blocks = Array.from(document.querySelectorAll('.chunk[data-block]'));
+      function syncProgress() {
+        let total = 0;
+        const perMod = { m1: 0, m2: 0, m3: 0, m4: 0, m5: 0, m6: 0 };
+        blocks.forEach(b => {
+          const key = b.dataset.block;
+          const ok = Boolean(state.done[key]);
+          const btn = b.querySelector('.done-btn');
+          if (btn) { btn.classList.toggle('is-done', ok); btn.textContent = ok ? '[✓] DOMINADO' : '[ ] MARCAR DOMINADO'; }
+          if (ok) { total++; const m = key.split(':')[0]; if (perMod[m] !== undefined) perMod[m]++; }
+        });
+        const pct = Math.round((total / blocks.length) * 100);
+        document.getElementById('xp-val').textContent = (total * 50) + ' XP';
+        document.getElementById('xp-fill').style.width = pct + '%';
+        document.getElementById('xp-sub').textContent = `${total} de ${blocks.length} bloques dominados (${pct}%)`;
+        Object.keys(perMod).forEach(m => {
+          document.querySelectorAll(`[data-stat="${m}"]`).forEach(el => { el.textContent = `${perMod[m]}/4`; });
+        });
+      }
+      document.querySelectorAll('.done-btn[data-done]').forEach(btn => btn.addEventListener('click', () => {
+        state.done[btn.dataset.done] = !state.done[btn.dataset.done];
+        saveState(state); syncProgress();
+      }));
+      syncProgress();
+
+      // ===== POMODORO 10 MIN =====
+      let pomoSec = 600, pomoTimer = null;
+      const pomoBtn = document.getElementById('btn-pomo'), pomoTxt = document.getElementById('pomo-txt');
+      const paintPomo = () => {
+        pomoTxt.textContent = `${String(Math.floor(pomoSec / 60)).padStart(2, '0')}:${String(pomoSec % 60).padStart(2, '0')}`;
+      };
+      pomoBtn.addEventListener('click', () => {
+        if (pomoTimer) { clearInterval(pomoTimer); pomoTimer = null; pomoBtn.classList.remove('running'); return; }
+        pomoBtn.classList.add('running');
+        pomoTimer = setInterval(() => {
+          if (pomoSec > 0) { pomoSec--; paintPomo(); }
+          else { clearInterval(pomoTimer); pomoTimer = null; pomoBtn.classList.remove('running'); pomoTxt.textContent = '¡SPRINT!'; }
+        }, 1000);
+      });
+      pomoBtn.addEventListener('dblclick', () => { clearInterval(pomoTimer); pomoTimer = null; pomoBtn.classList.remove('running'); pomoSec = 600; paintPomo(); });
+
+      // ===== BUSCADOR INSTANTÁNEO (/) =====
+      const searchIn = document.getElementById('search-input'), searchRes = document.getElementById('search-results');
+      const index = [
+        { t: 'C# Parte 1: .NET 8/10, decimal, NRT, TryParse y 5 Erratas Java vs C#', v: 'm1', k: 'csharp dotnet 8 10 lts decimal float string nullable nrt tryparse ref out params erratas java herencia multiple switch boolean struct readonly finalize' },
+        { t: 'C# Parte 2: Propiedades, virtual/override vs new, LINQ, JSON y SQLite', v: 'm2', k: 'poo propiedades get set init virtual override new record event delegate list dictionary linq binaryformatter syslib0011 system.text.json webclient httpclient sqlite sqli using idisposable debug f5 f9 f10 f11' },
+        { t: 'Windows Forms: TableLayoutPanel, FlowLayoutPanel, RegistroJugador y ShowDialog', v: 'm3', k: 'winforms registrojugador form startposition centerscreen fixeddialog acceptbutton cancelbutton tablelayoutpanel flowlayoutpanel righttoleft dropdownlist numericupdown usesystempasswordchar messagebox showdialog show' },
+        { t: 'WPF (XAML/BAML), JavaFX (FXML + Scene Builder + Maven) y Swing (EDT)', v: 'm4', k: 'wpf mainwindow app.xaml x:class x:name initializecomponent baml fluent theme winui 3 javafx openjfx stage scene fxml scene builder fx:controller fx:id @fxml maven pom ant swing jframe matisse edt invokelater' },
+        { t: 'XAML a Fondo y Transición Xamarin.Forms → .NET MAUI (Grid, Layouts, Styles)', v: 'm5', k: 'xaml xamarin fin soporte 2024 maui grid auto estrella verticalstacklayout horizontalstacklayout absolutelayout entry editor collectionview listview style targettype x:key staticresource' },
+        { t: 'Data Binding, MVVM (CommunityToolkit), Shell, SQLite y 30 Preguntas Configurar IU', v: 'm6', k: 'binding bindingcontext datacontext inotifypropertychanged observablecollection icommand communitytoolkit mvvm mvvmhelpers shell flyout preferences sqlite-net-pcl mauiprogram di 30 preguntas configurar iu flashcards' },
+        { t: 'Top 12 Trampas de Examen vs Industria 2026 + Simulacro Global (20 Q)', v: 'm7', k: 'chuleta trampas erratas examen 20 preguntas simulacro repaso' }
+      ];
+      searchIn.addEventListener('input', () => {
+        const q = searchIn.value.trim().toLowerCase();
+        if (!q) { searchRes.classList.remove('open'); return; }
+        const hits = index.filter(it => (it.t + ' ' + it.k).toLowerCase().includes(q));
+        searchRes.innerHTML = hits.length
+          ? hits.map(h => `<button class="search-hit" type="button" data-go="${h.v}"><span>${h.t}</span><strong>${h.v.toUpperCase()}</strong></button>`).join('')
+          : '<div class="search-hit"><span>Sin resultados en DI RA-2</span></div>';
+        searchRes.classList.add('open');
+        searchRes.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => {
+          showView(b.dataset.go); searchRes.classList.remove('open'); searchIn.value = '';
+        }));
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === '/' && document.activeElement !== searchIn && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) {
+          e.preventDefault(); searchIn.focus();
+        } else if (e.key === 'Escape') { searchRes.classList.remove('open'); searchIn.blur(); }
+      });
+
+      document.querySelectorAll('.copy-btn').forEach(btn => {
+        const win = btn.closest('.code-win');
+        if (!win) return;
+        btn.addEventListener('click', () => {
+          const pre = win.querySelector('pre');
+          if (pre && navigator.clipboard) navigator.clipboard.writeText(pre.textContent).catch(() => {});
+          const old = btn.textContent; btn.textContent = '¡COPIADO!';
+          setTimeout(() => { btn.textContent = old; }, 1200);
+        });
+      });
+      document.querySelectorAll('.fc').forEach(fc => fc.addEventListener('click', () => fc.classList.toggle('flipped')));
+
+      // ===== VISUALIZADOR #1: TRADUCTOR JAVA <-> C# + DETECTOR ERRATAS =====
+      (() => {
+        const jEl = document.getElementById('v1-java'), cEl = document.getElementById('v1-cs');
+        const cap = document.getElementById('v1-cap'), btns = Array.from(document.querySelectorAll('#v1-btns .btn'));
+        const data = {
+          str: {
+            j: 'String a = new String("DAM");\nString b = "DAM";\nboolean eq = a.equals(b); // true\nboolean ref = (a == b);   // false (referencias)',
+            c: 'string a = new string("DAM");\nstring b = "DAM";\nbool eq = (a == b); // true (compara contenido)\nstring msg = $"Módulo: {a}";',
+            m: '<strong>Diferencia clave real:</strong> en C# el operador <code>==</code> está sobrecargado en <code>string</code> para comparar <strong>contenido</strong>; en Java <code>==</code> compara direcciones de memoria y obliga a usar <code>.equals()</code>.'
+          },
+          her: {
+            j: '// ❌ ERRATA PDF: Java NO tiene herencia múltiple de clases\npublic class Repo extends Base\n    implements Guardable, Exportable {\n    // Sí permite múltiples interfaces (con default desde Java 8)\n}',
+            c: '// ✅ Igual que Java: 1 sola clase base + N interfaces\npublic class Repo : Base, IGuardable, IExportable\n{\n    // Por convención las interfaces C# empiezan por "I"\n}',
+            m: '<strong>Errata #1 cazada:</strong> ni Java ni C# permiten herencia múltiple de clases (evita el problema del diamante). <strong>Ambos</strong> permiten múltiples interfaces.'
+          },
+          sw: {
+            j: '// ❌ ERRATA PDF: Java NUNCA permitió boolean en switch\n// ✅ Sí admite int, char, enum (J5), String (J7) y patrones (J21)\nString txt = switch (obj) {\n    case String s -&gt; "Texto: " + s;\n    case Integer i when i &gt; 0 -&gt; "Positivo";\n    default -&gt; "Otro";\n};',
+            c: '// C# admite patrones avanzados y switch expressions\nstring txt = obj switch {\n    string s =&gt; $"Texto: {s}",\n    int i when i &gt; 0 =&gt; "Positivo",\n    _ =&gt; "Otro"\n};',
+            m: '<strong>Errata #2 cazada:</strong> el PDF afirmaba que Java solo acepta enteros, caracteres y booleanos. En realidad <code>boolean</code> jamás fue válido (JLS §14.11) y Java 21 soporta <code>String</code>, <code>enum</code> y JEP 441.'
+          },
+          con: {
+            j: 'public static final double IVA = 0.21; // compilación\nprivate final String id; // asignable en constructor\npublic final class Util {} // no heredable',
+            c: 'public const decimal IVA = 0.21m; // compilación (static)\nprivate readonly string _id; // asignable en constructor\npublic sealed class Util {} // no heredable',
+            m: '<strong>Precisión semántica:</strong> Java concentra todo en <code>final</code>; C# separa <code>const</code> (compilación), <code>readonly</code> (constructor en ejecución) y <code>sealed</code> (clase/método cerrado).'
+          },
+          res: {
+            j: '// ⚠️ finalize() deprecado para eliminación (JEP 421)\ntry (var br = Files.newBufferedReader(ruta)) {\n    System.out.println(br.readLine());\n} // Cierre automático (AutoCloseable)',
+            c: '// ✅ Cierre determinista sin depender del finalizador ~Clase()\nusing var sr = new StreamReader(ruta);\nConsole.WriteLine(sr.ReadLine());\n// Al salir del ámbito llama automáticamente a Dispose()',
+            m: '<strong>Gestión determinista de recursos:</strong> nunca confíes en <code>finalize()</code> (Java) ni en <code>~Clase()</code> (C#) para cerrar ficheros o conexiones BD.'
+          }
+        };
+        function show(k) {
+          btns.forEach(b => b.classList.toggle('primary', b.dataset.v1 === k));
+          jEl.innerHTML = data[k].j; cEl.innerHTML = data[k].c; cap.innerHTML = data[k].m;
+        }
+        btns.forEach(b => b.addEventListener('click', () => show(b.dataset.v1)));
+        show('str');
+      })();
+
+      // ===== VISUALIZADOR #2: POLIMORFISMO Y SEGURIDAD .NET =====
+      (() => {
+        const code = document.getElementById('v2-code'), res = document.getElementById('v2-res');
+        const right = document.getElementById('v2-right'), cap = document.getElementById('v2-cap');
+        const btns = Array.from(document.querySelectorAll('#v2-btns .btn'));
+        const data = {
+          ovr: {
+            cls: 'lit',
+            c: 'class Base { public virtual string Info() =&gt; "Base"; }\nclass Hija : Base { public override string Info() =&gt; "Hija"; }\n\nBase x = new Hija();\nConsole.WriteLine(x.Info());',
+            r: '<span style="color:#c6ff00;font-weight:800;">Salida: "Hija"</span><br/>• Tabla virtual (vtable) consulta el tipo REAL en memoria.<br/>• Polimorfismo auténtico en ejecución.',
+            m: '<strong><code>virtual</code> + <code>override</code>:</strong> en C# debes opt-in explícitamente al polimorfismo (al contrario que en Java, donde es el comportamiento por defecto).'
+          },
+          new: {
+            cls: 'warn',
+            c: 'class Base { public string Info() =&gt; "Base"; }\nclass Hija : Base { public new string Info() =&gt; "Hija"; }\n\nBase x = new Hija();\nConsole.WriteLine(x.Info());',
+            r: '<span style="color:#ffd60a;font-weight:800;">Salida: "Base" ⚠️</span><br/>• <code>new</code> solo oculta el método.<br/>• Como la variable <code>x</code> es de tipo <code>Base</code>, NO llama a <code>Hija</code>.',
+            m: '<strong>Trampa clásica de examen:</strong> con <code>new</code> el compilador resuelve la llamada según el tipo de la variable declarada (<code>Base</code>), rompiendo el polimorfismo.'
+          },
+          bin: {
+            cls: 'err',
+            c: '// ❌ Cabanes 2012 (ELIMINADO en .NET 9)\nvar bf = new BinaryFormatter(); // SYSLIB0011 → RCE\n\n// ✅ Estándar .NET 8/10\nstring json = JsonSerializer.Serialize(obj);',
+            r: '<span style="color:#ff6b4a;font-weight:800;">BinaryFormatter → PlatformNotSupportedException</span><br/><span style="color:#4ade80;font-weight:800;">System.Text.Json → Seguro, rápido y legible (UTF-8)</span>',
+            m: '<strong>Seguridad CWE-502:</strong> <code>BinaryFormatter</code> puede ejecutar código arbitrario al deserializar flujos no confiables. Usa siempre <code>System.Text.Json</code>.'
+          },
+          sqli: {
+            cls: 'lit',
+            c: '// ❌ Vulnerable a:  \' OR 1=1 --\ncmd.CommandText = "SELECT * FROM u WHERE n=\'" + txt + "\'";\n\n// ✅ Parametrizado (Microsoft.Data.Sqlite)\ncmd.CommandText = "SELECT * FROM u WHERE n=@n";\ncmd.Parameters.AddWithValue("@n", txt);',
+            r: '<span style="color:#4ade80;font-weight:800;">✓ BLINDADO CONTRA SQL INJECTION</span><br/>• <code>sqlite3_bind_*</code> trata el valor como texto literal.<br/>• Las comillas del atacante jamás alteran la sentencia SQL.',
+            m: '<strong>Regla inviolable de BD:</strong> jamás concatenes entrada de usuario en consultas SQL; parametriza el 100 % de valores con <code>@param</code>.'
+          }
+        };
+        function show(k) {
+          btns.forEach(b => b.classList.toggle('primary', b.dataset.v2 === k));
+          const d = data[k];
+          right.className = 'viz-box ' + d.cls; code.innerHTML = d.c; res.innerHTML = d.r; cap.innerHTML = d.m;
+        }
+        btns.forEach(b => b.addEventListener('click', () => show(b.dataset.v2)));
+        show('ovr');
+      })();
+
+      // ===== VISUALIZADOR #3: SIMULADOR WINFORMS =====
+      (() => {
+        const tlp = document.getElementById('v3-tlp'), flow = document.getElementById('v3-flow');
+        const i1 = document.getElementById('v3-i1'), i2 = document.getElementById('v3-i2'), i3 = document.getElementById('v3-i3'), i4 = document.getElementById('v3-i4');
+        const b1 = document.getElementById('v3-b1'), b2 = document.getElementById('v3-b2'), cap = document.getElementById('v3-cap');
+        const btns = Array.from(document.querySelectorAll('#v3-btns .btn'));
+        function clearHi() { [i1, i2, i3, i4].forEach(x => x.classList.remove('hi-ctrl')); b1.style.boxShadow = ''; b2.style.boxShadow = ''; }
+        const modes = {
+          ok: () => {
+            clearHi(); tlp.className = 'wf-tlp'; flow.className = 'wf-flow';
+            cap.innerHTML = '<strong>Diseño profesional (<code>FrmRegistroJugador</code>):</strong> <code>TableLayoutPanel</code> con columnas 35 % / 65 %, filas <code>AutoSize</code> y <code>FlowLayoutPanel</code> (<code>RightToLeft</code>, <code>WrapContents=False</code>) en la fila inferior de 60 px.';
+          },
+          keys: () => {
+            clearHi(); tlp.className = 'wf-tlp'; flow.className = 'wf-flow';
+            b1.style.boxShadow = '0 0 0 3px #ffffff'; b2.style.boxShadow = '0 0 0 3px #ffd60a';
+            cap.innerHTML = '<strong>Accesibilidad de teclado:</strong> <code>AcceptButton = btnRegistrar</code> dispara el registro al pulsar <strong>Enter</strong>; <code>CancelButton = btnCancelar</code> cierra el diálogo al pulsar <strong>Esc</strong>.';
+          },
+          ctrl: () => {
+            clearHi(); tlp.className = 'wf-tlp'; flow.className = 'wf-flow';
+            [i2, i3, i4].forEach(x => x.classList.add('hi-ctrl'));
+            cap.innerHTML = '<strong>Prevención de errores en origen:</strong> <code>cboSexo</code> en modo <code>DropDownList</code> (lista cerrada), <code>numEdad</code> con <code>Minimum/Maximum</code> (0–120) y <code>txtClave</code> con <code>UseSystemPasswordChar = True</code>.';
+          },
+          bad: () => {
+            clearHi(); tlp.className = 'wf-tlp bad-abs'; flow.className = 'wf-flow ltr';
+            cap.innerHTML = '<strong>❌ Anti-patrón de principiante:</strong> arrastrar controles con coordenadas absolutas sin <code>TableLayoutPanel</code> provoca desalineaciones y solapes al cambiar DPI o redimensionar la ventana.';
+          }
+        };
+        btns.forEach(b => b.addEventListener('click', () => {
+          btns.forEach(x => x.classList.toggle('primary', x === b));
+          modes[b.dataset.v3]();
+        }));
+        modes.ok();
+      })();
+
+      // ===== VISUALIZADOR #4: PLAYGROUND GRID XAML =====
+      (() => {
+        const g = document.getElementById('v4-grid'), cap = document.getElementById('v4-cap');
+        const btns = Array.from(document.querySelectorAll('#v4-btns .btn'));
+        const presets = {
+          app: {
+            style: 'grid-template-columns: 1fr; grid-template-rows: auto 1fr auto;',
+            html: '<div class="xg-cell xg-auto">Row 0 · Auto → Cabecera (mide solo lo que ocupa el título)</div><div class="xg-cell xg-star">Row 1 · * → Contenido principal (ocupa TODO el alto sobrante)</div><div class="xg-cell xg-ora">Row 2 · Auto → Barra inferior de botones</div>',
+            m: '<strong><code>RowDefinitions="Auto,*,Auto"</code>:</strong> la plantilla universal de cualquier pantalla WPF o .NET MAUI (cabecera fija al contenido + cuerpo expandible + pie fijo).'
+          },
+          split: {
+            style: 'grid-template-columns: 1fr 2fr; grid-template-rows: 1fr;',
+            html: '<div class="xg-cell xg-star">Col 0 · 1* (33 %)<br/><span style="font-weight:500;">Lista lateral (CollectionView)</span></div><div class="xg-cell xg-2star">Col 1 · 2* (66 %)<br/><span style="font-weight:500;">Panel detalle (recibe el doble de espacio que 1*)</span></div>',
+            m: '<strong><code>ColumnDefinitions="*,2*"</code>:</strong> el ancho disponible se divide en 3 partes (1+2); la columna 0 recibe 1/3 y la columna 1 recibe 2/3 automáticamente en cualquier pantalla.'
+          },
+          form: {
+            style: 'grid-template-columns: 35% 65%; grid-template-rows: auto auto auto;',
+            html: '<div class="xg-cell xg-auto">R0, C0 · Label</div><div class="xg-cell xg-star">R0, C1 · Entry Nombre</div><div class="xg-cell xg-auto">R1, C0 · Label</div><div class="xg-cell xg-star">R1, C1 · Entry Password</div><div class="xg-cell xg-ora" style="grid-column:1 / -1;">R2, ColumnSpan="2" · Botón Guardar (abarca ambas columnas)</div>',
+            m: '<strong><code>Grid.ColumnSpan="2"</code>:</strong> permite que un botón o cabecera atraviese varias columnas manteniendo una sola rejilla limpia sin anidar layouts innecesarios.'
+          },
+          stack: {
+            style: 'grid-template-columns: 1fr; grid-auto-rows: max-content;',
+            html: '<div class="xg-cell xg-auto">Hijo 1 · Label Título</div><div class="xg-cell xg-star">Hijo 2 · Entry Usuario</div><div class="xg-cell xg-2star">Hijo 3 · Entry Clave</div><div class="xg-cell xg-ora">Hijo 4 · Button Entrar</div>',
+            m: '<strong><code>VerticalStackLayout</code> (.NET MAUI):</strong> apila elementos uno debajo de otro con <code>Spacing</code> uniforme. Más ligero que el antiguo <code>StackLayout</code> de Xamarin.Forms.'
+          }
+        };
+        function show(k) {
+          btns.forEach(b => b.classList.toggle('primary', b.dataset.v4 === k));
+          g.setAttribute('style', presets[k].style);
+          g.innerHTML = presets[k].html;
+          cap.innerHTML = presets[k].m;
+        }
+        btns.forEach(b => b.addEventListener('click', () => show(b.dataset.v4)));
+        show('app');
+      })();
+
+      // ===== ENTRENADOR 30 PREGUNTAS: GUÍA CONFIGURAR IU =====
+      (() => {
+        const q30 = [
+          { q: 'Q1. ¿Qué plantilla de proyecto se crea para el formulario Windows Forms en VB?', a: 'Windows Forms App (.NET Framework) – Visual Basic (en proyectos modernos equivaldría a Windows Forms App sobre .NET 8/10), nombrando el proyecto RegistroJugador_VB.' },
+          { q: 'Q2. ¿Por qué renombrar Form1 a FrmRegistroJugador desde el inicio?', a: 'Para dar identidad clara al formulario dentro del Explorador de Soluciones y código, siguiendo la convención de prefijo Frm.' },
+          { q: 'Q3. ¿Qué hace la propiedad Text del formulario?', a: 'Define el título visible en la barra superior de la ventana (ej. "Registro de Jugador").' },
+          { q: 'Q4. ¿Para qué sirve StartPosition = CenterScreen?', a: 'Garantiza que la ventana aparezca centrada automáticamente en el monitor del usuario al abrirse.' },
+          { q: 'Q5. ¿Qué logran FormBorderStyle = FixedDialog y MaximizeBox = False?', a: 'Convierten la ventana en un diálogo de tamaño fijo que el usuario no puede maximizar ni deformar accidentalmente.' },
+          { q: 'Q6. ¿Por qué configurar Font = Segoe UI, 10 pt en el Form padre?', a: 'Porque los controles hijos heredan la fuente del formulario, asegurando tipografía nativa de Windows, legible y uniforme sin configurarla control por control.' },
+          { q: 'Q7. ¿Qué función cumple AcceptButton = btnRegistrar?', a: 'Permite enviar o confirmar el formulario pulsando la tecla Enter desde cualquier campo de texto.' },
+          { q: 'Q8. ¿Qué función cumple CancelButton = btnCancelar?', a: 'Permite cancelar o cerrar el formulario instantáneamente pulsando la tecla Esc.' },
+          { q: 'Q9. ¿Por qué usar TableLayoutPanel en lugar de colocar controles libres?', a: 'Organiza etiquetas y campos en filas y columnas alineadas que se adaptan con limpieza al tamaño de fuente, DPI y cambios de ventana.' },
+          { q: 'Q10. ¿Qué hace Dock = Fill en el TableLayoutPanel?', a: 'Hace que la rejilla ocupe todo el espacio interior disponible del formulario automáticamente.' },
+          { q: 'Q11. ¿Para qué se añade Padding = 10, 10, 10, 10 al contenedor?', a: 'Crea un margen interior uniforme alrededor de todo el contenido para que los controles no queden pegados a los bordes de la ventana.' },
+          { q: 'Q12. ¿Cómo se configuran las 2 columnas del TableLayoutPanel en la práctica?', a: 'Columna 0 en Percent 35 % (para las etiquetas descriptivas) y Columna 1 en Percent 65 % (para los controles de entrada).' },
+          { q: 'Q13. ¿Por qué las filas de campos llevan SizeType = AutoSize y la última Absolute 60 px?', a: 'AutoSize ajusta cada fila a la altura exacta de sus controles y fuente; la última fila reserva una altura fija cómoda (60 px) para la barra de botones.' },
+          { q: 'Q14. ¿Qué significa poner ColumnSpan = 2 al panel de botones?', a: 'Hace que el contenedor inferior abarque el ancho combinado de las dos columnas de la rejilla.' },
+          { q: 'Q15. ¿Por qué colocar los botones dentro de un FlowLayoutPanel?', a: 'Ordena los botones en fila automáticamente con separación uniforme sin calcular coordenadas X/Y a mano.' },
+          { q: 'Q16. ¿Para qué sirve FlowDirection = RightToLeft en el FlowLayoutPanel?', a: 'Alinea los botones de acción a la esquina inferior derecha siguiendo la convención estándar de diálogos de Windows.' },
+          { q: 'Q17. ¿Qué evita WrapContents = False en el FlowLayoutPanel?', a: 'Impide que los botones salten a una segunda fila si el espacio horizontal se ajusta.' },
+          { q: 'Q18. ¿Qué prefijos estándar se usan en los nombres de controles WinForms?', a: 'lbl (Label), txt (TextBox), cbo (ComboBox), num (NumericUpDown), btn (Button) y frm (Form).' },
+          { q: 'Q19. ¿Qué propiedad evita que el texto de una Label quede recortado?', a: 'AutoSize = True, para que la etiqueta se ensanche automáticamente al largo del texto.' },
+          { q: 'Q20. ¿Cómo se alinean los campos de texto dentro de su celda?', a: 'Ajustando Anchor (por ejemplo Left o Left, Right) y Dock/Margin para mantener simetría vertical.' },
+          { q: 'Q21. ¿Qué propiedad impide escribir texto inventado en cboSexo?', a: 'DropDownStyle = DropDownList: obliga al usuario a elegir exclusivamente una de las opciones cargadas en Items.' },
+          { q: 'Q22. ¿Por qué usar NumericUpDown (numEdad) en vez de un TextBox para la edad?', a: 'Restringe la entrada a números dentro de Minimum (0) y Maximum (120), previniendo letras y valores imposibles desde la propia UI.' },
+          { q: 'Q23. ¿Cómo se ocultan las contraseñas en txtClave y txtConfirmar?', a: 'Activando UseSystemPasswordChar = True (recomendado por usar el carácter nativo de Windows) o asignando PasswordChar = "•".' },
+          { q: 'Q24. ¿Qué validaciones básicas se comprueban al pulsar btnRegistrar?', a: 'Campos obligatorios no vacíos (String.IsNullOrWhiteSpace), formato de correo válido, coincidencia entre txtClave y txtConfirmar y selección en cboSexo.' },
+          { q: 'Q25. ¿Cómo se muestra un aviso al usuario en WinForms?', a: 'Con MessageBox.Show("Mensaje", "Título", MessageBoxButtons.OK, MessageBoxIcon.Warning / Information).' },
+          { q: 'Q26. ¿Qué diferencia práctica existe entre ShowDialog() y Show()?', a: 'ShowDialog() abre una ventana modal que bloquea la ventana padre hasta cerrarse y devuelve DialogResult; Show() abre una ventana no modal paralela.' },
+          { q: 'Q27. ¿Qué cuidado de memoria exige ShowDialog() en .NET?', a: 'A diferencia de Show(), cerrar un diálogo modal no invoca Dispose() automáticamente; debe crearse dentro de un bloque using.' },
+          { q: 'Q28. ¿Para qué sirve el TabIndex / TabOrder en un formulario de registro?', a: 'Garantiza que al pulsar Tab el foco recorra Nombre → Apellido → Sexo → Edad → Correo → Clave → Confirmar → Registrar en orden lógico.' },
+          { q: 'Q29. ¿Cómo se enlaza un evento Click en Visual Studio?', a: 'Haciendo doble clic sobre el botón en el diseñador o desde la pestaña de Eventos (icono del rayo) en la Ventana de Propiedades.' },
+          { q: 'Q30. ¿Por qué separar las validaciones en métodos claros en vez de mezclar todo?', a: 'Facilita mantener el formulario, reutilizar reglas de negocio y dar el salto después hacia arquitecturas limpias como MVVM en WPF o .NET MAUI.' }
+        ];
+        const nav = document.getElementById('q30-nav'), out = document.getElementById('q30-out');
+        nav.innerHTML = q30.map((_, i) => `<button class="oral-pill${i === 0 ? ' active' : ''}" data-qi="${i}" type="button">Q${i + 1}</button>`).join('');
+        function show(idx) {
+          const it = q30[idx];
+          out.innerHTML = `<span class="hi">CONFIGURAR IU · ${it.q}</span>\n────────────────────────────────────────────────────────\n<span class="ok">RESPUESTA MODELO:</span>\n${it.a}`;
+          nav.querySelectorAll('.oral-pill').forEach((b, i) => b.classList.toggle('active', i === idx));
+        }
+        nav.querySelectorAll('.oral-pill').forEach(b => b.addEventListener('click', () => show(Number(b.dataset.qi))));
+        document.getElementById('q30-rnd').addEventListener('click', () => show(Math.floor(Math.random() * q30.length)));
+        show(0);
+      })();
+
+      // ===== MOTOR DE QUIZZES + EXAMEN GLOBAL 20 Q (OPCIONES EQUILIBRADAS) =====
+      function renderQuiz(containerId, list, onAnswer) {
+        const el = document.getElementById(containerId);
+        el.innerHTML = list.map((q, qi) => `
+          <div class="q-card" data-qi="${qi}">
+            <p class="q-stem">${qi + 1}. ${q.q}</p>
+            <div class="q-opts">${q.opts.map((o, oi) => `<button class="q-opt" type="button" data-oi="${oi}">${o}</button>`).join('')}</div>
+            <div class="q-fb"></div>
+          </div>`).join('');
+        el.querySelectorAll('.q-card').forEach(card => {
+          const qi = Number(card.dataset.qi), q = list[qi];
+          const btns = Array.from(card.querySelectorAll('.q-opt'));
+          const fb = card.querySelector('.q-fb');
+          btns.forEach(btn => btn.addEventListener('click', () => {
+            if (card.dataset.done) return;
+            card.dataset.done = '1';
+            const oi = Number(btn.dataset.oi), ok = oi === q.ans;
+            btns.forEach((b, idx) => { b.disabled = true; if (idx === q.ans) b.classList.add('ok'); else if (idx === oi) b.classList.add('bad'); });
+            fb.textContent = (ok ? '✓ CORRECTO: ' : '✗ FALLO: ') + q.exp;
+            fb.classList.add('show');
+            if (onAnswer) onAnswer(ok);
+          }));
+        });
+      }
+
+      renderQuiz('quiz-m1', [
+        { q: 'Corrigiendo la Errata #1 del PDF «C# vs Java», ¿cuál es la realidad sobre herencia múltiple?', opts: ['Java permite herencia múltiple de clases y C# no', 'C# permite herencia múltiple de clases y Java no', 'Ninguno permite varias clases pero ambos interfaces', 'Ambos prohíben implementar más de una interfaz'], ans: 2, exp: 'Ni Java ni C# permiten heredar de varias clases; ambos permiten implementar múltiples interfaces (con métodos por defecto).' },
+        { q: '¿Qué tipo numérico de C# evita errores binarios de redondeo al calcular precios e IVA?', opts: ['float de 32 bits con el sufijo literal f', 'double de 64 bits en coma flotante IEEE', 'decimal de 128 bits base 10 con sufijo m', 'int de 32 bits sin parte decimal exacta'], ans: 2, exp: 'decimal representa números exactamente en base 10 (128 bits, sufijo m) y es obligatorio para importes monetarios.' }
+      ]);
+
+      renderQuiz('quiz-m2', [
+        { q: 'Si una clase hija en C# declara un método con `new` en lugar de `override`, ¿qué ocurre al llamarlo desde una referencia de la clase base?', opts: ['Ejecuta el método de la hija por polimorfismo', 'Ejecuta el método de la clase base sin polimorfismo', 'Lanza siempre una excepción InvalidCastException', 'Impide compilar cualquier clase derivada en .NET'], ans: 1, exp: 'new solo oculta el método; el enlace es estático al tipo de la variable (Base). Para polimorfismo real hace falta virtual + override.' },
+        { q: '¿Qué API moderna sustituye al eliminado `BinaryFormatter` (SYSLIB0011) en .NET 8/9/10?', opts: ['SoapFormatter de System.Runtime antiguo', 'System.Text.Json mediante JsonSerializer', 'WebClient síncrono de System.Net clásico', 'ArrayList no genérico de System.Collections'], ans: 1, exp: 'BinaryFormatter fue eliminado en .NET 9 por vulnerabilidades RCE (CWE-502); el estándar oficial es System.Text.Json.' }
+      ]);
+
+      renderQuiz('quiz-m3', [
+        { q: 'En Windows Forms, ¿qué propiedad de `ComboBox` impide al usuario escribir texto libre no válido?', opts: ['StartPosition ajustado a CenterScreen', 'DropDownStyle ajustado a DropDownList', 'FlowDirection ajustado a RightToLeft', 'FormBorderStyle ajustado a FixedDialog'], ans: 1, exp: 'ComboBoxStyle.DropDownList convierte el desplegable en una lista cerrada sin edición manual.' },
+        { q: '¿Qué precaución obligatoria requiere abrir un diálogo modal con `ShowDialog()` en WinForms?', opts: ['Llamar a Show() justo antes de mostrarlo', 'Envolver la instancia en un bloque using', 'Desactivar siempre la propiedad AcceptButton', 'Evitar devolver valores de tipo DialogResult'], ans: 1, exp: 'ShowDialog() no llama a Dispose() al cerrarse la ventana modal; usar using garantiza liberar los recursos del SO.' }
+      ]);
+
+      renderQuiz('quiz-m4', [
+        { q: 'Durante la compilación de un proyecto WPF en Visual Studio, ¿a qué formato binario se compila el XAML?', opts: ['A un archivo FXML interpretado por Gluon', 'A BAML incrustado como recurso del ensamblado', 'A un script XML ejecutado por Apache Ant', 'A clases Java generadas por el motor Matisse'], ans: 1, exp: 'MSBuild compila XAML a BAML (Binary Application Markup Language) para acelerar el análisis y la carga con InitializeComponent().' },
+        { q: 'En JavaFX con FXML, ¿qué anotación permite inyectar en el controlador un control marcado con `fx:id`?', opts: ['La anotación @Override del lenguaje Java', 'La anotación @FXML en el campo del controlador', 'La directiva x:Name de los archivos XAML', 'El método SwingUtilities.invokeLater del EDT'], ans: 1, exp: 'FXMLLoader enlaza el fx:controller e inyecta los nodos marcados con fx:id en campos anotados con @FXML.' }
+      ]);
+
+      renderQuiz('quiz-m5', [
+        { q: '¿Cuál es el estado oficial de soporte de Xamarin.Forms y cuál es su sucesor directo en Microsoft?', opts: ['Sigue vigente hasta 2028 junto a Mono', 'Finalizó el 1 mayo 2024 y le sucede .NET MAUI', 'Se fusionó con JavaFX dentro de OpenJFX', 'Fue reemplazado por SharpDevelop en Windows'], ans: 1, exp: 'Xamarin alcanzó End of Support el 1 de mayo de 2024; el sucesor oficial multiplataforma es .NET MAUI.' },
+        { q: 'En un `Grid` XAML con `ColumnDefinitions="*,2*"`, ¿cómo se reparte el ancho disponible?', opts: ['Mitad y mitad exactamente para cada columna', 'Un tercio a la primera y dos tercios a la segunda', 'Ambas columnas miden lo mismo que su texto', 'La segunda columna ocupa 2 píxeles absolutos'], ans: 1, exp: 'Las definiciones estrella suman 1+2=3 partes proporcionales: * recibe 1/3 y 2* recibe 2/3 del espacio sobrante.' }
+      ]);
+
+      renderQuiz('quiz-m6', [
+        { q: '¿Qué paquete oficial sustituye hoy al deprecado `MvvmHelpers` usando Source Generators en C#?', opts: ['CommunityToolkit.Mvvm con atributos', 'Xamarin.Essentials versión legado', 'BinaryFormatter de .NET Framework', 'DependencyService con registro manual'], ans: 0, exp: 'CommunityToolkit.Mvvm genera propiedades y comandos en compilación ([ObservableProperty], [RelayCommand]) sin reflexión.' },
+        { q: 'En .NET MAUI, ¿qué colección notifica automáticamente a un `CollectionView` cuando añades o borras elementos?', opts: ['Un array clásico de tamaño fijo T[]', 'ArrayList no genérico de System.Collections', 'ObservableCollection<T> con eventos de cambio', 'Hashtable antiguo basado en tipo object'], ans: 2, exp: 'ObservableCollection<T> implementa INotifyCollectionChanged para refrescar la UI automáticamente al añadir o quitar ítems.' }
+      ]);
+
+      const globalExam = [
+        { q: 'Según la política oficial de soporte de Microsoft (2025–2026), ¿qué versión LTS de .NET es el estándar vigente hasta noviembre de 2028?', opts: ['.NET Framework 4.8 con Windows XP', '.NET 10 LTS acompañado de C# 14', 'Mono 2.10 mantenido en SharpDevelop', '.NET 9 STS sin soporte tras 2026'], ans: 1, exp: '.NET 10 (lanzado en nov. 2025 con C# 14) es la LTS vigente hasta el 14 de noviembre de 2028.' },
+        { q: '¿Cuál es el error doble en la afirmación del PDF: «En Java `switch` solo admite enteros, caracteres y booleanos»?', opts: ['Java solo admite float y double en switch', 'Nunca admitió boolean y sí enum, String y patrones', 'Java prohíbe usar char y String en switch', 'El switch en Java solo funciona con objetos null'], ans: 1, exp: 'JLS §14.11 nunca permitió boolean en switch, y Java sí admite enum (J5), String (J7) y Pattern Matching (Java 21, JEP 441).' },
+        { q: 'En C#, ¿qué afirmación describe correctamente a un `struct` frente a la errata de los apuntes?', opts: ['Es tipo por referencia siempre inmutable', 'Es tipo por valor mutable salvo readonly struct', 'Es idéntico a una interfaz con métodos abstract', 'Solo puede almacenar cadenas de texto string'], ans: 1, exp: 'Los struct en C# son tipos por valor mutables por defecto; solo son inmutables si se declaran como readonly struct.' },
+        { q: 'Según JLS §7.6, ¿cuál es la regla real sobre el número de clases en un mismo archivo `.java`?', opts: ['Solo puede existir exactamente una clase total', 'Máximo una clase public top-level con el nombre', 'Todas las clases deben declararse como public', 'Un archivo .java no puede tener clases anidadas'], ans: 1, exp: 'Puede haber varias clases no públicas o anidadas en un .java, pero como máximo una clase public de nivel superior coincidiendo con el archivo.' },
+        { q: '¿Por qué es peligroso en producción construir una consulta SQLite concatenando texto con `+`?', opts: ['Porque SQLite no soporta cadenas Unicode', 'Porque abre una brecha crítica de SQL Injection', 'Porque consume el doble de memoria RAM', 'Porque impide usar claves primarias enteras'], ans: 1, exp: 'Concatenar entrada de usuario permite inyectar sintaxis SQL maliciosa; usa siempre parámetros (@param) con Microsoft.Data.Sqlite.' },
+        { q: '¿Por qué `using var conn = new SqliteConnection(...)` es muy superior a cerrar conexiones en un finalizador `~Clase()`?', opts: ['Porque el finalizador nunca puede compilarse', 'Porque using libera deterministamente al salir', 'Porque using desactiva el Garbage Collector', 'Porque los finalizadores borran la base de datos'], ans: 1, exp: 'using compila a un try/finally que invoca Dispose() exactamente al salir del bloque, sin esperar al GC no determinista.' },
+        { q: '¿Cómo se compara el contenido de dos cadenas `string` en C# frente a Java?', opts: ['En C# == compara valor y en Java referencias', 'En ambos lenguajes == compara solo referencias', 'En C# exige .equals() y en Java usa == siempre', 'En C# los string son mutables con el operador =='], ans: 0, exp: 'En C# string sobrecarga == para comparar contenido carácter a carácter; en Java == compara referencias y se usa .equals().' },
+        { q: 'En C#, ¿qué diferencia a `const` de `readonly`?', opts: ['const se evalúa en compilación y readonly en constructor', 'readonly se evalúa en compilación y const en ejecución', 'Ambos pueden modificarse libremente en cualquier método', 'const solo funciona en Java y readonly solo en VB'], ans: 0, exp: 'const es constante de tiempo de compilación (implícitamente static); readonly puede asignarse en la declaración o en el constructor.' },
+        { q: '¿Qué combinación de contenedores WinForms logra un formulario responsive sin coordenadas fijas?', opts: ['Dos botones libres con Location fija en píxeles', 'TableLayoutPanel (35%/65%) y FlowLayoutPanel RTL', 'Un Panel vacío con MaximizeBox activado', 'Un ListView antiguo dentro de un MessageBox'], ans: 1, exp: 'TableLayoutPanel alinea etiquetas/inputs por porcentaje y AutoSize; FlowLayoutPanel (RightToLeft) alinea la fila de botones.' },
+        { q: 'En WinForms, ¿qué tecla activa automáticamente el botón asignado a `CancelButton`?', opts: ['La tecla Enter del teclado principal', 'La tecla Escape (Esc) en cualquier foco', 'La combinación Ctrl + Alt + Supr siempre', 'La tecla F9 reservada para breakpoints'], ans: 1, exp: 'AcceptButton responde a Enter y CancelButton responde a Esc.' },
+        { q: '¿Qué hace `InitializeComponent()` en el constructor de `MainWindow.xaml.cs` en WPF?', opts: ['Compila el proyecto JavaFX con Apache Maven', 'Carga el BAML, crea el árbol visual y enlaza x:Name', 'Abre una conexión directa con Microsoft.Data.Sqlite', 'Elimina los estilos globales de App.xaml'], ans: 1, exp: 'InitializeComponent() carga la definición BAML compilada, instancia los controles del árbol visual y conecta los campos x:Name y eventos.' },
+        { q: '¿Qué novedad destacada incorporó WPF en .NET 9 y amplió en .NET 10 para modernizar apps Windows?', opts: ['Reemplazo total de XAML por código HTML puro', 'Soporte nativo de Fluent Theme (ThemeMode=System)', 'Eliminación completa de Data Binding y MVVM', 'Ejecución nativa directa sobre teléfonos iOS'], ans: 1, exp: 'WPF en .NET 9/10 integra Fluent Theme nativo con modo claro/oscuro y color de acento de Windows 11.' },
+        { q: 'En la arquitectura de JavaFX (OpenJFX), ¿cuál es la jerarquía visual correcta desde la ventana hasta los controles?', opts: ['Scene → Stage → Application → Controller', 'Application → Stage → Scene → Scene Graph', 'JFrame → Matisse → BAML → TableLayoutPanel', 'Maven → Ant → FXML → BinaryFormatter'], ans: 1, exp: 'Application arranca start(Stage): Stage es la ventana, Scene es la escena con CSS y dentro vive el Scene Graph de nodos.' },
+        { q: '¿Qué ventaja clave ofrece Apache Maven (`pom.xml`) frente a Apache Ant (`build.xml`) en proyectos JavaFX?', opts: ['Obliga a copiar todos los archivos JAR manualmente', 'Ciclo estándar y gestión automática de dependencias', 'Elimina la necesidad de compilar archivos Java', 'Solo funciona en proyectos de Visual Basic .NET'], ans: 1, exp: 'Maven aporta convención sobre configuración, ciclo compile/test/package y resolución automática de artefactos (como OpenJFX).' },
+        { q: '¿Qué regla de concurrencia es obligatoria al modificar componentes visuales en Java Swing?', opts: ['Ejecutar todo cambio UI en el hilo EDT (invokeLater)', 'Modificar botones siempre desde hilos secundarios', 'Bloquear el EDT durante consultas SQL de 10 segundos', 'Desactivar EventQueue en todos los JFrame Form'], ans: 0, exp: 'Swing no es thread-safe: cualquier acceso o actualización visual debe ir al Event Dispatch Thread mediante SwingUtilities.invokeLater.' },
+        { q: 'En .NET MAUI, ¿qué par de layouts reemplaza al genérico `StackLayout` de Xamarin para mejor rendimiento?', opts: ['AbsoluteLayout y RelativeLayout legados', 'VerticalStackLayout y HorizontalStackLayout', 'TableLayoutPanel y FlowLayoutPanel de WinForms', 'GroupLayout y BorderLayout de Java Swing'], ans: 1, exp: 'VerticalStackLayout y HorizontalStackLayout están optimizados para un único eje y sustituyen al antiguo StackLayout.' },
+        { q: 'En XAML, ¿qué diferencia a un `Style` sin `x:Key` de un `Style` que sí define `x:Key`?', opts: ['Sin x:Key es implícito global; con x:Key es explícito', 'Sin x:Key provoca error de compilación en XAML', 'Con x:Key se aplica automáticamente a todo el proyecto', 'x:Key solo sirve para declarar bases de datos SQLite'], ans: 0, exp: 'Un estilo solo con TargetType es implícito (afecta a todos los controles de ese tipo); con x:Key se aplica explícitamente vía StaticResource.' },
+        { q: 'En MVVM, ¿qué propiedad conecta la Vista con su ViewModel en .NET MAUI frente a WPF?', opts: ['BindingContext en MAUI y DataContext en WPF', 'DataContext en MAUI y fx:controller en WPF', 'x:Class en MAUI y StartupUri en WPF', 'DependencyService en MAUI y BAML en WPF'], ans: 0, exp: 'Ambas cumplen exactamente la misma función de Data Binding: BindingContext en MAUI/Xamarin y DataContext en WPF.' },
+        { q: '¿Qué mecanismo reemplaza al obsoleto `DependencyService` al migrar de Xamarin.Forms a .NET MAUI?', opts: ['Variables globales estáticas en App.xaml', 'Inyección de dependencias estándar en MauiProgram.cs', 'Uso obligatorio de BinaryFormatter en disco', 'Llamadas directas a Win32 desde cada Label'], ans: 1, exp: '.NET MAUI usa el contenedor estándar de DI de .NET en MauiProgram.cs (builder.Services.AddSingleton/AddTransient).' },
+        { q: 'En Visual Studio, ¿qué atajos permiten poner un breakpoint y avanzar línea a línea sin entrar en los métodos?', opts: ['F5 para breakpoint y F11 para saltar métodos', 'F9 para breakpoint y F10 para Step Over', 'F1 para breakpoint y F12 para cerrar ventana', 'Esc para breakpoint y Enter para Step Into'], ans: 1, exp: 'En Visual Studio: F9 pone/quita breakpoint, F5 inicia/continúa, F10 hace Step Over y F11 hace Step Into.' }
+      ];
+
+      let examOrder = globalExam.map((_, i) => i);
+      let examScore = 0;
+      const scoreEl = document.getElementById('exam-score');
+      function mountExam() {
+        examScore = 0;
+        scoreEl.textContent = `0 / ${globalExam.length}`;
+        const ordered = examOrder.map(i => globalExam[i]);
+        renderQuiz('exam-container', ordered, (ok) => {
+          if (ok) examScore++;
+          scoreEl.textContent = `${examScore} / ${globalExam.length}`;
+        });
+      }
+      document.getElementById('exam-shuffle').addEventListener('click', () => {
+        for (let i = examOrder.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [examOrder[i], examOrder[j]] = [examOrder[j], examOrder[i]];
+        }
+        mountExam();
+      });
+      document.getElementById('exam-reset').addEventListener('click', () => {
+        examOrder = globalExam.map((_, i) => i);
+        mountExam();
+      });
+      mountExam();
+    })();
+  </script>
+</body>
+</html>

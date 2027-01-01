@@ -36,11 +36,11 @@ window.DAM2_ASIGNATURAS = {
     order: '02',
     short: 'DI',
     name: 'Desarrollo de Interfaces',
-    tagline: 'UX/UI · WCAG 2.2 · PROTOTIPADO · C# / WPF',
+    tagline: 'UX/UI · WCAG 2.2 · C#/.NET · WPF · JAVAFX · MAUI',
     accentVar: '--accent-3',
     badgeBg: '#ffd60a',
     badgeInk: '#111111',
-    description: 'Planificación y programación de interfaces gráficas: UX vs UI, usabilidad, HCI, accesibilidad W3C WCAG 2.2, sistemas de diseño, prototipado (Figma/Penpot) y desarrollo con C#, WPF y XAML.',
+    description: 'Planificación y creación de interfaces gráficas: UX vs UI, usabilidad, WCAG 2.2, prototipado (Figma/Penpot), C# moderno (.NET 8/10), Windows Forms, WPF/BAML, JavaFX (FXML+Maven), Swing y XAML/MVVM (.NET MAUI).',
     ras: [
       {
         id: 'RA-1',
@@ -110,6 +110,77 @@ window.DAM2_ASIGNATURAS = {
             summary: '5 niveles progresivos: caza fallos WCAG/UI, completa cifras estándar, diagnóstico de casos reales (60 Q), 5 auditorías del Cuestionario DAM2 y 3 labs prácticos de Tokens CSS, HTML semántico y Figma/Penpot.',
             keywords: ['20 Ejercicios', 'Auditorías DAM2', 'Labs WCAG/Tokens'],
             href: './temas/di/ra1-ejercicios.html'
+          }
+        ]
+      },
+      {
+        id: 'RA-2',
+        title: 'Creación de Interfaces de Usuario: C#/.NET Moderno, WinForms, WPF, JavaFX, Swing y XAML/MVVM',
+        summary: 'Destilación moderna de los 9 materiales de clase (incluyendo el manual de 327 págs. de C# sin ruido ni APIs inseguras), con las 5 erratas de «C# vs Java» corregidas y verificadas contra Microsoft Learn, Oracle JLS 21, OpenJFX, Maven y .NET MAUI.',
+        topics: [
+          {
+            id: 'di-ra2-t1',
+            tag: 'TEMA 01 · C# PARTE 1',
+            title: 'C# Moderno desde Java (.NET 8/10) + 5 Erratas Corregidas',
+            summary: 'Ecosistema .NET 10 LTS vs manual 2012, decimal/NRT/TryParse/ref-out-params, tabla con las 5 erratas graves del PDF «C# vs Java» y traductor interactivo Java ↔ C#.',
+            keywords: ['C# 12–14 / .NET 10', 'decimal / NRT', '5 Erratas Java', 'Viz #1'],
+            href: './temas/di/ra2-guia.html?view=m1'
+          },
+          {
+            id: 'di-ra2-t2',
+            tag: 'TEMA 02 · C# PARTE 2',
+            title: 'POO, Propiedades, LINQ, System.Text.Json y SQLite Seguro',
+            summary: 'Propiedades nativas, virtual/override vs new, Eventos (+=), List<T> + LINQ, purga de BinaryFormatter/WebClient/SQLi, Microsoft.Data.Sqlite parametrizado, debug VS (F5–F11) y Viz #2.',
+            keywords: ['override vs new', 'LINQ', 'System.Text.Json', 'SQLite @param'],
+            href: './temas/di/ra2-guia.html?view=m2'
+          },
+          {
+            id: 'di-ra2-t3',
+            tag: 'TEMA 03 · WINFORMS',
+            title: 'Windows Forms Profesional y Práctica RegistroJugador',
+            summary: 'Form (CenterScreen, FixedDialog, Accept/CancelButton), TableLayoutPanel (35%/65%), FlowLayoutPanel RightToLeft, prefijos, DropDownList, NumericUpDown, ShowDialog() con using y Viz #3.',
+            keywords: ['TableLayoutPanel', 'FlowLayoutPanel', 'DropDownList', 'ShowDialog()'],
+            href: './temas/di/ra2-guia.html?view=m3'
+          },
+          {
+            id: 'di-ra2-t4',
+            tag: 'TEMA 04 · ESCRITORIO',
+            title: 'WPF (XAML/BAML), JavaFX (FXML + Maven) y Swing (EDT)',
+            summary: 'App.xaml, MainWindow.xaml/.cs, BAML, WPF .NET 9/10 Fluent Theme vs WinUI 3, OpenJFX (Stage→Scene, fx:id, @FXML, Scene Builder), Maven vs Ant, Swing Matisse + regla EDT.',
+            keywords: ['WPF / BAML', 'JavaFX / FXML', 'Maven vs Ant', 'Swing EDT'],
+            href: './temas/di/ra2-guia.html?view=m4'
+          },
+          {
+            id: 'di-ra2-t5',
+            tag: 'TEMA 05 · XAML & MAUI',
+            title: 'XAML a Fondo y Transición Xamarin.Forms → .NET MAUI',
+            summary: 'Fin de soporte Xamarin (1 mayo 2024) → .NET MAUI, playground interactivo de Grid (Auto/*/2*), VerticalStackLayout, CollectionView, Entry/Editor y Styles (TargetType/x:Key).',
+            keywords: ['Xamarin → MAUI', 'Grid Auto/*/2*', 'CollectionView', 'Viz #4'],
+            href: './temas/di/ra2-guia.html?view=m5'
+          },
+          {
+            id: 'di-ra2-t6',
+            tag: 'TEMA 06 · MVVM + 30 Q',
+            title: 'Data Binding, MVVM (CommunityToolkit), Shell y 30 Preguntas',
+            summary: 'BindingContext/DataContext, ObservableCollection, ICommand, CommunityToolkit.Mvvm, Shell Flyout, sqlite-net-pcl, DI en MauiProgram.cs, entrenador de 30 Q Configurar IU y 6 flashcards 3D.',
+            keywords: ['CommunityToolkit', 'Shell / SQLite', '30 Preguntas IU', '6 Flashcards'],
+            href: './temas/di/ra2-guia.html?view=m6'
+          },
+          {
+            id: 'di-ra2-t7',
+            tag: 'TEMA 07 · REPASO GLOBAL',
+            title: 'Top 12 Trampas (Examen vs Industria 2026) + Examen 20 Q',
+            summary: 'Tabla resumen con las 12 trampas, erratas corregidas y modernizaciones obligatorias de DI RA-2 junto a un simulacro interactivo barajable de 20 preguntas.',
+            keywords: ['Top 12 Trampas', 'Erratas Corregidas', 'Examen 20 Q'],
+            href: './temas/di/ra2-guia.html?view=m7'
+          },
+          {
+            id: 'di-ra2-t8',
+            tag: 'TEMA 08 · PRÁCTICA + LABS',
+            title: '20 Ejercicios Progresivos: C#, WinForms, WPF, JavaFX y MAUI',
+            summary: '5 niveles progresivos: caza bugs (override/SQLi/BinaryFormatter/DropDownList), completa sintaxis, corrige erratas y resuelve 8 prácticas y mini-labs con código listo para copiar.',
+            keywords: ['20 Ejercicios', 'Refactor Seguro', 'Labs C#/XAML/FXML'],
+            href: './temas/di/ra2-ejercicios.html'
           }
         ]
       }

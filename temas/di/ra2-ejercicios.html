@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DI · RA-2 — 20 Ejercicios Progresivos: C#/.NET, WinForms, WPF, JavaFX, Swing y XAML/MVVM</title>
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg?v=2" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../dam2-neobrutal.css" />
+  <script src="../dam2-neobrutal.js" data-back="../../asignatura.html?id=di" data-back-label="← VOLVER A DI (RA-2)" data-tag="DI · RA-2 · 20 EJERCICIOS"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; line-height: 1.58; min-height: 100vh; }
+    button, input, select { font-family: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 3px solid var(--nb-accent-2); outline-offset: 2px; }
+
+    .topbar {
+      position: sticky; top: 46px; z-index: 30;
+      padding: 0.65rem 1.25rem; display: flex; justify-content: space-between; align-items: center; gap: 0.7rem; flex-wrap: wrap;
+    }
+    .tb-brand { font-family: 'Archivo Black', sans-serif; font-size: 0.96rem; }
+    .tb-stats { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; font-family: 'Space Mono', monospace; font-size: 0.74rem; font-weight: 800; }
+    .stat-pill { padding: 0.3rem 0.65rem; background: var(--nb-surface-alt); border: 2.5px solid var(--nb-border); }
+    .prog-track { height: 5px; background: #27272a; }
+    .prog-fill { height: 100%; width: 0%; transition: width 260ms ease; }
+
+    .wrap { max-width: 1060px; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; min-width: 0; }
+    .hero { padding: 1.65rem 1.8rem; margin-bottom: 1.35rem; }
+    .hero h1 { margin: 0.45rem 0 0.5rem; font-size: clamp(1.5rem, 3vw, 2.2rem); line-height: 1.06; }
+    .hero p { margin: 0; max-width: 68ch; font-size: 0.95rem; }
+    .chips { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+    .chip { padding: 0.18rem 0.55rem; font-family: 'Space Mono', monospace; font-size: 0.67rem; font-weight: 800; }
+
+    .filters { display: flex; gap: 0.45rem; flex-wrap: wrap; margin-bottom: 1.3rem; }
+    .filter-btn { padding: 0.38rem 0.72rem; background: var(--nb-surface); color: var(--nb-ink); font-size: 0.72rem; }
+
+    .level-banner {
+      padding: 0.85rem 1.15rem; margin: 1.6rem 0 0.9rem;
+      background: #111111; color: #ffffff;
+      display: flex; justify-content: space-between; align-items: center; gap: 0.7rem; flex-wrap: wrap;
+    }
+    .level-banner h2 { margin: 0; font-size: 1.12rem; color: var(--nb-accent); text-transform: uppercase; }
+    .level-banner span { font-family: 'Space Mono', monospace; font-size: 0.7rem; color: #d4d4d8; }
+
+    .ex-card { padding: 1.25rem 1.35rem; margin-bottom: 1rem; transition: transform 110ms ease; min-width: 0; }
+    .ex-card.hidden { display: none; }
+    .ex-top { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 0.55rem; }
+    .ex-badge {
+      padding: 0.16rem 0.55rem; background: var(--nb-accent); color: #111111;
+      border: 2px solid var(--nb-border); font-family: 'Space Mono', monospace; font-size: 0.67rem; font-weight: 800;
+    }
+    .ex-status { font-family: 'Space Mono', monospace; font-size: 0.7rem; font-weight: 800; padding: 0.16rem 0.5rem; border: 2px solid var(--nb-border); background: var(--nb-surface-alt); }
+    .ex-status.ok { background: var(--nb-accent); color: #111111; }
+    .ex-card h3 { margin: 0.2rem 0 0.45rem; font-family: 'Archivo Black', sans-serif; font-size: 1.08rem; }
+    .ex-prompt { margin: 0 0 0.75rem; font-size: 0.89rem; color: var(--text-soft); }
+
+    .bug-code { border: 2.5px solid var(--nb-border); background: #111111; padding: 0.5rem 0; margin: 0.6rem 0; overflow-x: auto; }
+    .bug-line {
+      width: 100%; text-align: left; display: flex; gap: 0.75rem; align-items: baseline;
+      padding: 0.34rem 0.85rem; background: transparent; border: 0; color: #f4f4f0;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.8rem;
+    }
+    .bug-line:hover { background: rgba(198,255,0,0.14); }
+    .bug-line.ok { background: #c6ff00 !important; color: #111111 !important; font-weight: 800; }
+    .bug-line.bad { background: #ff4500 !important; color: #ffffff !important; }
+    .ln { opacity: 0.45; min-width: 18px; user-select: none; }
+
+    .fill-box {
+      padding: 0.9rem 1rem; background: #111111; color: #f4f4f0; border: 2.5px solid var(--nb-border);
+      font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; line-height: 1.85; overflow-x: auto; white-space: pre-wrap;
+    }
+    .fill-in {
+      width: 138px; padding: 0.16rem 0.42rem; border: 2px solid var(--nb-accent); background: #1c1c20; color: #c6ff00;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; font-weight: 700;
+    }
+
+    .opts { display: grid; gap: 0.45rem; margin: 0.6rem 0; }
+    .opt-btn {
+      width: 100%; text-align: left; padding: 0.55rem 0.75rem; font-size: 0.84rem; font-weight: 600;
+      background: var(--nb-surface-alt); color: var(--nb-ink); border: 2px solid var(--nb-border);
+    }
+    .opt-btn:hover:not(:disabled) { background: var(--nb-accent); color: #111111; }
+    .opt-btn.ok { background: #c6ff00 !important; color: #111111 !important; font-weight: 800; }
+    .opt-btn.bad { background: #ff4500 !important; color: #ffffff !important; }
+
+    .ex-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.75rem; }
+    .btn { padding: 0.42rem 0.78rem; font-size: 0.75rem; background: var(--nb-surface); color: var(--nb-ink); }
+    .fb { margin-top: 0.65rem; padding: 0.6rem 0.8rem; font-size: 0.84rem; font-weight: 700; display: none; border-left: 4px solid var(--nb-border); background: var(--nb-surface-alt); }
+    .fb.show { display: block; }
+
+    .sol-box { display: none; margin-top: 0.75rem; border: 2.5px solid var(--nb-border); background: #111111; color: #f4f4f0; }
+    .sol-box.open { display: block; }
+    .sol-bar { padding: 0.42rem 0.8rem; background: #1c1c20; display: flex; justify-content: space-between; align-items: center; font-family: 'Space Mono', monospace; font-size: 0.7rem; color: var(--nb-accent); font-weight: 800; }
+    .sol-box pre { margin: 0; padding: 0.85rem 1rem; overflow-x: auto; font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; line-height: 1.5; white-space: pre-wrap; }
+    .copy-sol { padding: 0.18rem 0.5rem; background: var(--nb-accent); color: #111; border: 2px solid #000; font-family: 'Space Mono', monospace; font-size: 0.66rem; font-weight: 800; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="tb-brand">DI · RA-2 · DOJO 20 EJERCICIOS</div>
+    <div class="tb-stats">
+      <span class="stat-pill" id="stat-done">0 / 20 RESUELTOS</span>
+      <span class="stat-pill" id="stat-xp">0 XP</span>
+      <a class="btn" href="./ra2-guia.html" style="text-decoration:none;">← VOLVER A GUÍA RA-2</a>
+    </div>
+  </header>
+  <div class="prog-track"><div class="prog-fill" id="prog-fill"></div></div>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="chips">
+        <span class="chip">5 NIVELES PROGRESIVOS</span>
+        <span class="chip">C# 12–14 · WINFORMS · WPF · JAVAFX · .NET MAUI</span>
+        <span class="chip">SEGURIDAD + ERRATAS + LABS DE CÓDIGO</span>
+      </div>
+      <h1>20 Ejercicios Progresivos DI RA-2 (C#/.NET, Escritorio y XAML/MVVM)</h1>
+      <p>Caza fallos de <strong>polimorfismo, SQL Injection, <code>BinaryFormatter</code> y WinForms</strong>, completa sintaxis clave de <strong>C#, FXML y XAML</strong>, desmonta las erratas de los PDFs y practica con <strong>8 soluciones y mini-labs listos para compilar</strong>.</p>
+    </section>
+
+    <div class="filters">
+      <button class="btn filter-btn active" data-lvl="all" type="button">TODOS (20)</button>
+      <button class="btn filter-btn" data-lvl="1" type="button">N1 · CAZA EL BUG (4)</button>
+      <button class="btn filter-btn" data-lvl="2" type="button">N2 · COMPLETA SINTAXIS (4)</button>
+      <button class="btn filter-btn" data-lvl="3" type="button">N3 · DIAGNÓSTICO (4)</button>
+      <button class="btn filter-btn" data-lvl="4" type="button">N4 · PRÁCTICAS GUIADAS (5)</button>
+      <button class="btn filter-btn" data-lvl="5" type="button">N5 · MINI-LABS CÓDIGO (3)</button>
+    </div>
+
+    <!-- ==================== NIVEL 1 ==================== -->
+    <div class="level-banner" data-lvl="1">
+      <h2>Nivel 1 · Caza el Bug en C#, SQLite, .NET y WinForms</h2>
+      <span>HAZ CLIC EN LA LÍNEA CULPABLE</span>
+    </div>
+
+    <article class="ex-card" data-ex="e01" data-lvl="1">
+      <div class="ex-top"><span class="ex-badge">E01 · C# POLIMORFISMO</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>El botón primario no ejecuta su versión sobrescrita</h3>
+      <p class="ex-prompt">Un compañero declara <code>BotonBase b = new BotonPrimario(); b.Pintar();</code> pero siempre se imprime <code>"Base"</code>. Haz clic en la línea que rompe el polimorfismo en C#.</p>
+      <div class="bug-code" data-bug="e01" data-ok="3" data-exp="En C# 'new' solo oculta el método en vez de sobrescribirlo. Para polimorfismo real la línea 3 debe usar 'override' (con 'virtual' en la base).">
+        <button class="bug-line" data-ln="1" type="button"><span class="ln">1</span><span>public class BotonBase { public virtual void Pintar() =&gt; Console.WriteLine("Base"); }</span></button>
+        <button class="bug-line" data-ln="2" type="button"><span class="ln">2</span><span>public class BotonPrimario : BotonBase {</span></button>
+        <button class="bug-line" data-ln="3" type="button"><span class="ln">3</span><span>    public new void Pintar() =&gt; Console.WriteLine("Primario");</span></button>
+        <button class="bug-line" data-ln="4" type="button"><span class="ln">4</span><span>}</span></button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e02" data-lvl="1">
+      <div class="ex-top"><span class="ex-badge">E02 · SEGURIDAD SQLITE</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Brecha crítica de SQL Injection heredada del manual 2012</h3>
+      <p class="ex-prompt">Alguien introdujo <code>' OR '1'='1</code> en el campo de usuario y vio todos los registros. Haz clic en la línea vulnerable.</p>
+      <div class="bug-code" data-bug="e02" data-ok="3" data-exp="Concatenar entrada de usuario con '+' abre SQL Injection crítica. Debe usarse '@nombre' con cmd.Parameters.AddWithValue('@nombre', txtUsuario.Text).">
+        <button class="bug-line" data-ln="1" type="button"><span class="ln">1</span><span>using var conn = new SqliteConnection("Data Source=dam.db");</span></button>
+        <button class="bug-line" data-ln="2" type="button"><span class="ln">2</span><span>conn.Open(); using var cmd = conn.CreateCommand();</span></button>
+        <button class="bug-line" data-ln="3" type="button"><span class="ln">3</span><span>cmd.CommandText = "SELECT * FROM alumnos WHERE nombre = '" + txtUsuario.Text + "'";</span></button>
+        <button class="bug-line" data-ln="4" type="button"><span class="ln">4</span><span>using var reader = cmd.ExecuteReader();</span></button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e03" data-lvl="1">
+      <div class="ex-top"><span class="ex-badge">E03 · SERIALIZACIÓN .NET 9/10</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Crash <code>PlatformNotSupportedException</code> y riesgo RCE</h3>
+      <p class="ex-prompt">Al migrar un proyecto viejo de Cabanes a .NET 9/10, la app lanza error de compilación <code>SYSLIB0011</code>. Haz clic en la línea prohibida por Microsoft.</p>
+      <div class="bug-code" data-bug="e03" data-ok="2" data-exp="BinaryFormatter sufre deserialización insegura RCE (CWE-502) y fue eliminado del runtime en .NET 9. Usa System.Text.Json (JsonSerializer).">
+        <button class="bug-line" data-ln="1" type="button"><span class="ln">1</span><span>using var fs = File.Create("datos.dat");</span></button>
+        <button class="bug-line" data-ln="2" type="button"><span class="ln">2</span><span>var bf = new BinaryFormatter(); bf.Serialize(fs, jugador);</span></button>
+        <button class="bug-line" data-ln="3" type="button"><span class="ln">3</span><span>Console.WriteLine("Guardado");</span></button>
+        <button class="bug-line" data-ln="4" type="button"><span class="ln">4</span><span>// Necesita migrarse a System.Text.Json</span></button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e04" data-lvl="1">
+      <div class="ex-top"><span class="ex-badge">E04 · WINFORMS COMBOBOX</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Los usuarios escriben «Marciano» en el desplegable de Sexo</h3>
+      <p class="ex-prompt">En <code>FrmRegistroJugador</code>, el ComboBox debería aceptar solo las opciones predefinidas, pero deja escribir texto libre. Señala la línea mal configurada.</p>
+      <div class="bug-code" data-bug="e04" data-ok="2" data-exp="ComboBoxStyle.DropDown permite escribir texto arbitrario. Para lista cerrada obligatoria debe ser ComboBoxStyle.DropDownList.">
+        <button class="bug-line" data-ln="1" type="button"><span class="ln">1</span><span>cboSexo.Items.AddRange(new object[] { "Femenino", "Masculino", "Otro" });</span></button>
+        <button class="bug-line" data-ln="2" type="button"><span class="ln">2</span><span>cboSexo.DropDownStyle = ComboBoxStyle.DropDown;</span></button>
+        <button class="bug-line" data-ln="3" type="button"><span class="ln">3</span><span>numEdad.Minimum = 0; numEdad.Maximum = 120;</span></button>
+        <button class="bug-line" data-ln="4" type="button"><span class="ln">4</span><span>txtClave.UseSystemPasswordChar = true;</span></button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <!-- ==================== NIVEL 2 ==================== -->
+    <div class="level-banner" data-lvl="2">
+      <h2>Nivel 2 · Completa la Sintaxis Clave (C#, WinForms, JavaFX y XAML)</h2>
+      <span>ESCRIBE LAS PALABRAS EXACTAS Y COMPRUEBA</span>
+    </div>
+
+    <article class="ex-card" data-ex="e05" data-lvl="2">
+      <div class="ex-top"><span class="ex-badge">E05 · C# MODERNO</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Dinero exacto, conversión segura y cierre determinista</h3>
+      <p class="ex-prompt">Completa el tipo exacto para precios, el método sin excepciones y la palabra clave que llama a <code>Dispose()</code> al salir del ámbito.</p>
+      <div class="fill-box">if (<input class="fill-in" data-ans="decimal" placeholder="tipo dinero" />.<input class="fill-in" data-ans="TryParse" placeholder="método seguro" />(txtPrecio.Text, out var precio)) {
+    <input class="fill-in" data-ans="using" placeholder="cierre auto" /> var sw = new StreamWriter("ticket.txt");
+    sw.WriteLine($"Total IVA: {precio * 1.21m:F2}");
+}</div>
+      <div class="ex-actions"><button class="btn primary check-fill" type="button">COMPROBAR RESPUESTA</button></div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e06" data-lvl="2">
+      <div class="ex-top"><span class="ex-badge">E06 · WINFORMS LAYOUT</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Configura <code>FrmRegistroJugador</code> como en la práctica</h3>
+      <p class="ex-prompt">Completa la dirección del <code>FlowLayoutPanel</code> para alinear botones a la derecha, la propiedad que liga la tecla Enter y el método para abrir un diálogo modal.</p>
+      <div class="fill-box">flowBotones.FlowDirection = FlowDirection.<input class="fill-in" data-ans="RightToLeft" placeholder="dirección" />;
+this.<input class="fill-in" data-ans="AcceptButton" placeholder="tecla Enter" /> = btnRegistrar;
+using var dlg = new FrmRegistroJugador();
+DialogResult r = dlg.<input class="fill-in" data-ans="ShowDialog|ShowDialog()" placeholder="método modal" />();</div>
+      <div class="ex-actions"><button class="btn primary check-fill" type="button">COMPROBAR RESPUESTA</button></div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e07" data-lvl="2">
+      <div class="ex-top"><span class="ex-badge">E07 · JAVAFX + MAVEN</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Enlace FXML ↔ Controlador y archivo de proyecto Maven</h3>
+      <p class="ex-prompt">Completa el atributo XML que identifica el control, la anotación Java que lo inyecta y el archivo central de dependencias Maven.</p>
+      <div class="fill-box">&lt;!-- primary.fxml --&gt;
+&lt;TextField <input class="fill-in" data-ans="fx:id" placeholder="atributo XML" />="txtNombre" /&gt;
+
+// PrimaryController.java
+<input class="fill-in" data-ans="@FXML" placeholder="anotación" /> private TextField txtNombre;
+// Dependencias OpenJFX declaradas en: <input class="fill-in" data-ans="pom.xml" placeholder="archivo Maven" /></div>
+      <div class="ex-actions"><button class="btn primary check-fill" type="button">COMPROBAR RESPUESTA</button></div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e08" data-lvl="2">
+      <div class="ex-top"><span class="ex-badge">E08 · XAML + MVVM MAUI</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Rejilla proporcional, lista reactiva y enlace de contexto</h3>
+      <p class="ex-prompt">Completa la colección observable, la propiedad de contexto en .NET MAUI y el atributo del <code>CommunityToolkit.Mvvm</code> que genera un <code>ICommand</code>.</p>
+      <div class="fill-box">public <input class="fill-in" data-ans="ObservableCollection" placeholder="lista reactiva" />&lt;string&gt; Tareas { get; } = [];
+// En la página MAUI:
+<input class="fill-in" data-ans="BindingContext" placeholder="contexto MAUI" /> = new TareasViewModel();
+// Atributo moderno para comandos en ViewModel:
+[<input class="fill-in" data-ans="RelayCommand" placeholder="atributo cmd" />] private void Guardar() { }</div>
+      <div class="ex-actions"><button class="btn primary check-fill" type="button">COMPROBAR RESPUESTA</button></div>
+      <div class="fb"></div>
+    </article>
+
+    <!-- ==================== NIVEL 3 ==================== -->
+    <div class="level-banner" data-lvl="3">
+      <h2>Nivel 3 · Diagnóstico de Erratas y Decisiones de Arquitectura</h2>
+      <span>ELIGE LA RESPUESTA TÉCNICA VERIFICADA</span>
+    </div>
+
+    <article class="ex-card" data-ex="e09" data-lvl="3">
+      <div class="ex-top"><span class="ex-badge">E09 · AUDITORÍA JAVA VS C#</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Detecta la única afirmación 100 % verdadera sobre Java y C#</h3>
+      <p class="ex-prompt">Tres de estas opciones repiten erratas literales de los PDFs de clase; solo una concuerda con JLS SE 21 y Microsoft Learn:</p>
+      <div class="opts" data-quiz="e09" data-ok="2" data-exp="Los struct en C# son tipos por valor mutables salvo que se declaren readonly struct. Las otras 3 son erratas verificadas de los PDFs.">
+        <button class="opt-btn" data-i="0" type="button">Java permite herencia múltiple de clases y C# únicamente de interfaces</button>
+        <button class="opt-btn" data-i="1" type="button">En Java la sentencia switch admite solo enteros, caracteres y booleanos</button>
+        <button class="opt-btn" data-i="2" type="button">Un struct en C# es mutable salvo que se declare como readonly struct</button>
+        <button class="opt-btn" data-i="3" type="button">Un archivo .java jamás puede contener más de una clase aunque sea privada</button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e10" data-lvl="3">
+      <div class="ex-top"><span class="ex-badge">E10 · SWING CONCURRENCIA</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Una app Swing se congela 8 segundos al consultar la BD</h3>
+      <p class="ex-prompt">El botón «Cargar informes» ejecuta la consulta SQL directamente dentro de <code>actionPerformed</code> y la ventana deja de responder. ¿Cuál es la solución oficial de Oracle?</p>
+      <div class="opts" data-quiz="e10" data-ok="1" data-exp="Swing no es thread-safe: el EDT pinta y atiende eventos, así que el trabajo pesado va en SwingWorker y los cambios visuales vuelven al EDT.">
+        <button class="opt-btn" data-i="0" type="button">Aumentar la prioridad del hilo principal y bloquear el ratón</button>
+        <button class="opt-btn" data-i="1" type="button">Mover la consulta a SwingWorker y actualizar la UI en el EDT</button>
+        <button class="opt-btn" data-i="2" type="button">Modificar los JLabel directamente desde un hilo raw Thread</button>
+        <button class="opt-btn" data-i="3" type="button">Llamar a Object.finalize() justo antes de lanzar el SELECT</button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e11" data-lvl="3">
+      <div class="ex-top"><span class="ex-badge">E11 · XAMARIN → .NET MAUI</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Migración real de una app móvil corporativa en 2026</h3>
+      <p class="ex-prompt">Debes iniciar una app móvil C#/XAML para Android e iOS con menú lateral, listado largo de productos y servicios nativos. ¿Qué stack cumple el estándar Microsoft 2026?</p>
+      <div class="opts" data-quiz="e11" data-ok="3" data-exp="Xamarin terminó soporte el 1 mayo 2024. El estándar 2026 es .NET MAUI con Shell, CollectionView, DI en MauiProgram.cs y CommunityToolkit.Mvvm.">
+        <button class="opt-btn" data-i="0" type="button">Xamarin.Forms + ListView + DependencyService + MvvmHelpers</button>
+        <button class="opt-btn" data-i="1" type="button">Mono 2.10 en SharpDevelop + BinaryFormatter + StackLayout</button>
+        <button class="opt-btn" data-i="2" type="button">Windows Forms .NET Framework 4.8 compilado para iOS</button>
+        <button class="opt-btn" data-i="3" type="button">.NET MAUI + Shell + CollectionView + DI + CommunityToolkit.Mvvm</button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e12" data-lvl="3">
+      <div class="ex-top"><span class="ex-badge">E12 · WPF MODERNO VS WINUI 3</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Actualización estética de una aplicación WPF empresarial</h3>
+      <p class="ex-prompt">Tu empresa mantiene una gran app WPF con MVVM y quiere adoptar modo claro/oscuro y estética Windows 11 sin reescribirla desde cero. ¿Qué opción oficial encaja mejor?</p>
+      <div class="opts" data-quiz="e12" data-ok="0" data-exp="WPF sobre .NET 9/10 incorpora Fluent Theme nativo (ThemeMode='System') manteniendo intacta la base XAML/MVVM.">
+        <button class="opt-btn" data-i="0" type="button">Migrar a WPF sobre .NET 9/10 y activar Fluent Theme nativo</button>
+        <button class="opt-btn" data-i="1" type="button">Quedarse en .NET Framework 4.8 porque recibe Fluent nuevo</button>
+        <button class="opt-btn" data-i="2" type="button">Portar todos los XAML a Apache Ant con NetBeans Matisse</button>
+        <button class="opt-btn" data-i="3" type="button">Desactivar InitializeComponent() y quitar los archivos BAML</button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <!-- ==================== NIVEL 4 ==================== -->
+    <div class="level-banner" data-lvl="4">
+      <h2>Nivel 4 · 5 Prácticas Guiadas (WinForms, WPF, JavaFX, MVVM y Refactor Seguro)</h2>
+      <span>INTENTA RESOLVERLO ANTES DE DESPLEGAR LA SOLUCIÓN</span>
+    </div>
+
+    <article class="ex-card" data-ex="e13" data-lvl="4">
+      <div class="ex-top"><span class="ex-badge">E13 · PRÁCTICA WINFORMS</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Checklist y validación completa de <code>FrmRegistroJugador</code></h3>
+      <p class="ex-prompt">Enumera la configuración exacta del <code>Form</code>, el <code>TableLayoutPanel</code> + <code>FlowLayoutPanel</code> y el código de validación del evento <code>btnRegistrar_Click</code> (sin dejar campos vacíos ni contraseñas distintas).</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER SOLUCIÓN MODELO</button>
+        <button class="btn primary mark-done" type="button">MARCAR HECHO ✓</button>
+      </div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>WINFORMS · FrmRegistroJugador (DISEÑO + VALIDACIÓN)</span><button class="copy-sol" type="button">COPIAR</button></div>
+        <pre>// 1. Propiedades del Form:
+// Text = "Registro de Jugador" | StartPosition = CenterScreen | FormBorderStyle = FixedDialog
+// MaximizeBox = false | Font = Segoe UI, 10pt | AcceptButton = btnRegistrar | CancelButton = btnCancelar
+
+// 2. Contenedores:
+// TableLayoutPanel: Dock=Fill, Padding=10, Cols=[35% Percent, 65% Percent], Rows=AutoSize + última Absolute 60px
+// FlowLayoutPanel (Row última, ColumnSpan=2): Dock=Fill, FlowDirection=RightToLeft, WrapContents=false
+
+// 3. Validación en btnRegistrar_Click (C#):
+private void btnRegistrar_Click(object sender, EventArgs e)
+{
+    if (string.IsNullOrWhiteSpace(txtNombre.Text) || string.IsNullOrWhiteSpace(txtCorreo.Text))
+    {
+        MessageBox.Show("Nombre y correo son obligatorios.", "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        return;
+    }
+    if (cboSexo.SelectedIndex &lt; 0)
+    {
+        MessageBox.Show("Selecciona una opción de sexo.", "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        return;
+    }
+    if (txtClave.Text.Length &lt; 6 || txtClave.Text != txtConfirmar.Text)
+    {
+        MessageBox.Show("La contraseña debe tener ≥ 6 caracteres y coincidir.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        return;
+    }
+    DialogResult = DialogResult.OK;
+    Close();
+}</pre>
+      </div>
+    </article>
+
+    <article class="ex-card" data-ex="e14" data-lvl="4">
+      <div class="ex-top"><span class="ex-badge">E14 · PRÁCTICA WPF</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Calculadora de IVA en WPF (.NET 9/10) con <code>MainWindow.xaml/.cs</code></h3>
+      <p class="ex-prompt">Diseña una ventana WPF con <code>ThemeMode="System"</code>, un <code>TextBox</code> (<code>x:Name="TxtImporte"</code>), botón «Calcular IVA 21 %» y un <code>TextBlock</code> de salida usando <code>decimal.TryParse</code>.</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER SOLUCIÓN MODELO</button>
+        <button class="btn primary mark-done" type="button">MARCAR HECHO ✓</button>
+      </div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>WPF (.NET 9/10) · MainWindow.xaml + MainWindow.xaml.cs</span><button class="copy-sol" type="button">COPIAR</button></div>
+        <pre>&lt;!-- MainWindow.xaml --&gt;
+&lt;Window x:Class="IvaWpf.MainWindow" ThemeMode="System" Title="Calculadora IVA" Width="360" Height="220"&gt;
+    &lt;Grid Margin="16" RowDefinitions="Auto,Auto,Auto" RowSpacing="10"&gt;
+        &lt;TextBox x:Name="TxtImporte" Grid.Row="0" /&gt;
+        &lt;Button Grid.Row="1" Content="Calcular IVA 21 %" Click="BtnCalcular_Click" /&gt;
+        &lt;TextBlock x:Name="LblTotal" Grid.Row="2" FontSize="16" FontWeight="Bold" /&gt;
+    &lt;/Grid&gt;
+&lt;/Window&gt;
+
+// MainWindow.xaml.cs
+public partial class MainWindow : Window
+{
+    public MainWindow() =&gt; InitializeComponent();
+
+    private void BtnCalcular_Click(object sender, RoutedEventArgs e)
+    {
+        if (decimal.TryParse(TxtImporte.Text, out decimal baseImp) &amp;&amp; baseImp &gt;= 0m)
+            LblTotal.Text = $"Total con IVA: {baseImp * 1.21m:F2} €";
+        else
+            LblTotal.Text = "Introduce un importe numérico válido.";
+    }
+}</pre>
+      </div>
+    </article>
+
+    <article class="ex-card" data-ex="e15" data-lvl="4">
+      <div class="ex-top"><span class="ex-badge">E15 · PRÁCTICA JAVAFX</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Vista <code>primary.fxml</code> + <code>PrimaryController.java</code> en NetBeans</h3>
+      <p class="ex-prompt">Escribe un formulario mínimo JavaFX con campo de email, botón de envío y etiqueta de feedback enlazados mediante <code>fx:controller</code>, <code>fx:id</code> y <code>@FXML</code>.</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER SOLUCIÓN MODELO</button>
+        <button class="btn primary mark-done" type="button">MARCAR HECHO ✓</button>
+      </div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>JAVAFX · primary.fxml + PrimaryController.java</span><button class="copy-sol" type="button">COPIAR</button></div>
+        <pre>&lt;!-- src/main/resources/com/dam/primary.fxml --&gt;
+&lt;VBox spacing="12" alignment="CENTER" xmlns:fx="http://javafx.com/fxml" fx:controller="com.dam.PrimaryController"&gt;
+    &lt;TextField fx:id="txtEmail" promptText="correo@instituto.es" maxWidth="260" /&gt;
+    &lt;Button text="Validar correo" onAction="#validar" /&gt;
+    &lt;Label fx:id="lblEstado" /&gt;
+&lt;/VBox&gt;
+
+// src/main/java/com/dam/PrimaryController.java
+package com.dam;
+import javafx.fxml.FXML;
+import javafx.scene.control.Label;
+import javafx.scene.control.TextField;
+
+public class PrimaryController {
+    @FXML private TextField txtEmail;
+    @FXML private Label lblEstado;
+
+    @FXML
+    private void validar() {
+        String mail = txtEmail.getText().trim();
+        lblEstado.setText(mail.contains("@") ? "✓ Correo válido" : "✗ Falta el símbolo @");
+    }
+}</pre>
+      </div>
+    </article>
+
+    <article class="ex-card" data-ex="e16" data-lvl="4">
+      <div class="ex-top"><span class="ex-badge">E16 · PRÁCTICA MVVM</span><span class="ex-status">PENDIENTE</span></div>
+      <h3><code>LoginViewModel</code> moderno con <code>CommunityToolkit.Mvvm</code></h3>
+      <p class="ex-prompt">Implementa un ViewModel con propiedades observables <code>Usuario</code> y <code>Mensaje</code>, y un comando <code>EntrarCommand</code> con <code>CanExecute</code> que solo se habilite si el usuario no está vacío.</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER SOLUCIÓN MODELO</button>
+        <button class="btn primary mark-done" type="button">MARCAR HECHO ✓</button>
+      </div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>C# · LoginViewModel (CommunityToolkit.Mvvm)</span><button class="copy-sol" type="button">COPIAR</button></div>
+        <pre>using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+
+public partial class LoginViewModel : ObservableObject
+{
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(EntrarCommand))]
+    private string usuario = "";
+
+    [ObservableProperty]
+    private string mensaje = "";
+
+    private bool PuedeEntrar() =&gt; !string.IsNullOrWhiteSpace(Usuario);
+
+    [RelayCommand(CanExecute = nameof(PuedeEntrar))]
+    private void Entrar()
+    {
+        Mensaje = $"Bienvenido, {Usuario.Trim()}";
+    }
+}
+// En XAML: &lt;Button Text="Entrar" Command="{Binding EntrarCommand}" /&gt;</pre>
+      </div>
+    </article>
+
+    <article class="ex-card" data-ex="e17" data-lvl="4">
+      <div class="ex-top"><span class="ex-badge">E17 · REFACTOR CABANES 2012 → 2026</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Moderniza y blinda código legado de ficheros y SQLite</h3>
+      <p class="ex-prompt">Transforma un flujo antiguo con <code>ArrayList</code>, <code>BinaryFormatter</code> y SQL concatenado en código seguro .NET 8/10 con <code>List&lt;T&gt;</code>, <code>System.Text.Json</code> y <code>Microsoft.Data.Sqlite</code> parametrizado.</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER SOLUCIÓN MODELO</button>
+        <button class="btn primary mark-done" type="button">MARCAR HECHO ✓</button>
+      </div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>C# .NET 8/10 · Refactor Seguro (JSON + SQLite parametrizado)</span><button class="copy-sol" type="button">COPIAR</button></div>
+        <pre>using System.Text.Json;
+using Microsoft.Data.Sqlite;
+
+public record Jugador(string Nick, int Puntos);
+
+List&lt;Jugador&gt; ranking = [new("David", 12500), new("Ana", 14200)];
+
+// 1. Exportar JSON seguro (reemplaza BinaryFormatter)
+File.WriteAllText("ranking.json", JsonSerializer.Serialize(ranking, new JsonSerializerOptions { WriteIndented = true }));
+
+// 2. Guardar en SQLite blindado contra SQL Injection + using determinista
+using var conn = new SqliteConnection("Data Source=juego.db");
+conn.Open();
+using var cmd = conn.CreateCommand();
+cmd.CommandText = "INSERT INTO ranking(nick, puntos) VALUES (@nick, @puntos)";
+cmd.Parameters.AddWithValue("@nick", ranking[0].Nick);
+cmd.Parameters.AddWithValue("@puntos", ranking[0].Puntos);
+cmd.ExecuteNonQuery();</pre>
+      </div>
+    </article>
+
+    <!-- ==================== NIVEL 5 ==================== -->
+    <div class="level-banner" data-lvl="5">
+      <h2>Nivel 5 · 3 Mini-Labs Completos (Listos para Copiar y Probar)</h2>
+      <span>PROYECTOS MINI REALISTAS DE EXAMEN Y PORTFOLIO</span>
+    </div>
+
+    <article class="ex-card" data-ex="e18" data-lvl="5">
+      <div class="ex-top"><span class="ex-badge">LAB 01 · C# CONSOLA + LINQ + JSON</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Gestor de catálogo con <code>decimal</code>, LINQ y persistencia JSON</h3>
+      <p class="ex-prompt">Programa de consola .NET 8/10 que filtra productos en stock por precio máximo con LINQ, calcula el total con IVA usando <code>decimal</code> y guarda el resumen en <code>resumen.json</code>.</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER SOLUCIÓN COMENTADA</button>
+        <button class="btn primary mark-done" type="button">MARCAR HECHO ✓</button>
+      </div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>Program.cs (.NET 8/10 · Top-Level Statements)</span><button class="copy-sol" type="button">COPIAR</button></div>
+        <pre>using System.Text.Json;
+
+List&lt;Item&gt; items = [
+    new("Monitor 27\"", 219.95m, true),
+    new("Teclado 75%", 89.50m, true),
+    new("Webcam agotada", 49.00m, false)
+];
+
+var filtrados = items
+    .Where(i =&gt; i.EnStock &amp;&amp; i.Precio &lt;= 250m)
+    .OrderBy(i =&gt; i.Precio)
+    .ToList();
+
+decimal totalConIva = filtrados.Sum(i =&gt; i.Precio) * 1.21m;
+Console.WriteLine($"Productos válidos: {filtrados.Count} | Total IVA incl.: {totalConIva:F2} €");
+
+File.WriteAllText("resumen.json", JsonSerializer.Serialize(filtrados, new JsonSerializerOptions { WriteIndented = true }));
+
+public record Item(string Nombre, decimal Precio, bool EnStock);</pre>
+      </div>
+    </article>
+
+    <article class="ex-card" data-ex="e19" data-lvl="5">
+      <div class="ex-top"><span class="ex-badge">LAB 02 · XAML GRID RESPONSIVE (.NET MAUI)</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Pantalla responsive con <code>Grid</code>, <code>Style</code> y <code>CollectionView</code></h3>
+      <p class="ex-prompt">Maqueta una página XAML de .NET MAUI usando <code>RowDefinitions="Auto,*,Auto"</code>, un estilo reutilizable con <code>x:Key</code> y una lista reactiva <code>CollectionView</code>.</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER SOLUCIÓN COMENTADA</button>
+        <button class="btn primary mark-done" type="button">MARCAR HECHO ✓</button>
+      </div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>TareasPage.xaml (.NET MAUI)</span><button class="copy-sol" type="button">COPIAR</button></div>
+        <pre>&lt;ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="MiApp.TareasPage" Title="Mis Tareas"&gt;
+    &lt;ContentPage.Resources&gt;
+        &lt;Style x:Key="BtnAccion" TargetType="Button"&gt;
+            &lt;Setter Property="BackgroundColor" Value="#C6FF00" /&gt;
+            &lt;Setter Property="TextColor" Value="#111111" /&gt;
+            &lt;Setter Property="FontAttributes" Value="Bold" /&gt;
+        &lt;/Style&gt;
+    &lt;/ContentPage.Resources&gt;
+
+    &lt;Grid RowDefinitions="Auto,*,Auto" Padding="16" RowSpacing="12"&gt;
+        &lt;Entry Grid.Row="0" Placeholder="Nueva tarea..." Text="{Binding NuevoTitulo}" /&gt;
+        &lt;CollectionView Grid.Row="1" ItemsSource="{Binding Tareas}" EmptyView="Sin tareas pendientes"&gt;
+            &lt;CollectionView.ItemTemplate&gt;
+                &lt;DataTemplate&gt;
+                    &lt;Label Text="{Binding .}" Padding="8" FontSize="16" /&gt;
+                &lt;/DataTemplate&gt;
+            &lt;/CollectionView.ItemTemplate&gt;
+        &lt;/CollectionView&gt;
+        &lt;Button Grid.Row="2" Text="Añadir tarea" Style="{StaticResource BtnAccion}" Command="{Binding AgregarCommand}" /&gt;
+    &lt;/Grid&gt;
+&lt;/ContentPage&gt;</pre>
+      </div>
+    </article>
+
+    <article class="ex-card" data-ex="e20" data-lvl="5">
+      <div class="ex-top"><span class="ex-badge">LAB 03 · MAUI DI + SQLITE-NET-PCL</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Registro de repositorio SQLite en <code>MauiProgram.cs</code> (sin <code>DependencyService</code>)</h3>
+      <p class="ex-prompt">Configura un repositorio asíncrono con <code>sqlite-net-pcl</code> usando <code>FileSystem.AppDataDirectory</code> y regístralo mediante inyección de dependencias moderna en <code>MauiProgram.cs</code>.</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER SOLUCIÓN COMENTADA</button>
+        <button class="btn primary mark-done" type="button">MARCAR HECHO ✓</button>
+      </div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>NotaDb.cs + MauiProgram.cs (.NET MAUI)</span><button class="copy-sol" type="button">COPIAR</button></div>
+        <pre>using SQLite;
+
+public class Nota
+{
+    [PrimaryKey, AutoIncrement] public int Id { get; set; }
+    public string Texto { get; set; } = "";
+}
+
+public class NotaDb
+{
+    private readonly SQLiteAsyncConnection _db;
+    public NotaDb()
+    {
+        string ruta = Path.Combine(FileSystem.AppDataDirectory, "notas.db3");
+        _db = new SQLiteAsyncConnection(ruta);
+    }
+    public async Task InitAsync() =&gt; await _db.CreateTableAsync&lt;Nota&gt;();
+    public Task&lt;List&lt;Nota&gt;&gt; ListarAsync() =&gt; _db.Table&lt;Nota&gt;().ToListAsync();
+    public Task&lt;int&gt; GuardarAsync(Nota n) =&gt; _db.InsertAsync(n);
+}
+
+// En MauiProgram.cs (sustituye al obsoleto DependencyService):
+// builder.Services.AddSingleton&lt;NotaDb&gt;();
+// builder.Services.AddTransient&lt;TareasViewModel&gt;();
+// builder.Services.AddTransient&lt;TareasPage&gt;();</pre>
+      </div>
+    </article>
+  </main>
+
+  <script>
+    (() => {
+      const STORE = 'dam2_di_ra2_ex_v1';
+      const state = (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch { return {}; } })();
+      const save = () => { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch {} };
+
+      const cards = Array.from(document.querySelectorAll('.ex-card[data-ex]'));
+      function syncStats() {
+        let ok = 0;
+        cards.forEach(c => {
+          const done = Boolean(state[c.dataset.ex]);
+          const st = c.querySelector('.ex-status');
+          if (st) { st.classList.toggle('ok', done); st.textContent = done ? 'RESUELTO ✓' : 'PENDIENTE'; }
+          if (done) ok++;
+        });
+        document.getElementById('stat-done').textContent = `${ok} / ${cards.length} RESUELTOS`;
+        document.getElementById('stat-xp').textContent = `${ok * 50} XP`;
+        document.getElementById('prog-fill').style.width = Math.round((ok / cards.length) * 100) + '%';
+      }
+      function markSolved(exId) { state[exId] = true; save(); syncStats(); }
+      syncStats();
+
+      // Filtros de nivel
+      const fBtns = Array.from(document.querySelectorAll('.filter-btn'));
+      const banners = Array.from(document.querySelectorAll('.level-banner'));
+      fBtns.forEach(b => b.addEventListener('click', () => {
+        const lvl = b.dataset.lvl;
+        fBtns.forEach(x => x.classList.toggle('active', x === b));
+        cards.forEach(c => c.classList.toggle('hidden', lvl !== 'all' && c.dataset.lvl !== lvl));
+        banners.forEach(bn => { bn.style.display = (lvl === 'all' || bn.dataset.lvl === lvl) ? '' : 'none'; });
+      }));
+
+      // Nivel 1: Caza el bug
+      document.querySelectorAll('.bug-code').forEach(box => {
+        const exId = box.dataset.bug, okLn = box.dataset.ok, exp = box.dataset.exp;
+        const fb = box.closest('.ex-card').querySelector('.fb');
+        box.querySelectorAll('.bug-line').forEach(btn => btn.addEventListener('click', () => {
+          const right = btn.dataset.ln === okLn;
+          box.querySelectorAll('.bug-line').forEach(l => l.classList.remove('ok', 'bad'));
+          btn.classList.add(right ? 'ok' : 'bad');
+          fb.textContent = (right ? '✓ ¡CAZADO! ' : '✗ Esa línea es correcta. Pista: revisa seguridad, polimorfismo o propiedades de control. ') + (right ? exp : '');
+          fb.classList.add('show');
+          if (right) markSolved(exId);
+        }));
+      });
+
+      // Nivel 2: Completa sintaxis
+      document.querySelectorAll('.check-fill').forEach(btn => btn.addEventListener('click', () => {
+        const card = btn.closest('.ex-card'), fb = card.querySelector('.fb');
+        const inputs = Array.from(card.querySelectorAll('.fill-in'));
+        let allOk = true;
+        inputs.forEach(inp => {
+          const val = inp.value.trim().toLowerCase().replace(/\s+/g, '');
+          const valid = inp.dataset.ans.toLowerCase().split('|').map(x => x.replace(/\s+/g, ''));
+          const ok = valid.includes(val);
+          inp.style.borderColor = ok ? '#c6ff00' : '#ff4500';
+          if (!ok) allOk = false;
+        });
+        fb.textContent = allOk ? '✓ ¡EXACTO! Sintaxis 100 % correcta.' : '✗ Revisa los campos marcados en rojo (puedes consultar la guía RA-2 y volver a probar).';
+        fb.classList.add('show');
+        if (allOk) markSolved(card.dataset.ex);
+      }));
+
+      // Nivel 3: Diagnóstico múltiple
+      document.querySelectorAll('.opts[data-quiz]').forEach(box => {
+        const exId = box.dataset.quiz, okIdx = Number(box.dataset.ok), exp = box.dataset.exp;
+        const fb = box.closest('.ex-card').querySelector('.fb');
+        const btns = Array.from(box.querySelectorAll('.opt-btn'));
+        btns.forEach(b => b.addEventListener('click', () => {
+          if (box.dataset.done) return;
+          box.dataset.done = '1';
+          const pick = Number(b.dataset.i), ok = pick === okIdx;
+          btns.forEach((x, idx) => { x.disabled = true; if (idx === okIdx) x.classList.add('ok'); else if (idx === pick) x.classList.add('bad'); });
+          fb.textContent = (ok ? '✓ CORRECTO: ' : '✗ FALLO: ') + exp;
+          fb.classList.add('show');
+          if (ok) markSolved(exId);
+        }));
+      });
+
+      // Niveles 4 y 5: Soluciones desplegables, copiar y marcar hecho
+      document.querySelectorAll('.toggle-sol').forEach(btn => btn.addEventListener('click', () => {
+        const box = btn.closest('.ex-card').querySelector('.sol-box');
+        const open = box.classList.toggle('open');
+        btn.textContent = open ? 'OCULTAR SOLUCIÓN' : 'VER SOLUCIÓN MODELO';
+      }));
+      document.querySelectorAll('.mark-done').forEach(btn => btn.addEventListener('click', () => {
+        markSolved(btn.closest('.ex-card').dataset.ex);
+      }));
+      document.querySelectorAll('.copy-sol').forEach(btn => btn.addEventListener('click', () => {
+        const pre = btn.closest('.sol-box').querySelector('pre');
+        if (pre && navigator.clipboard) navigator.clipboard.writeText(pre.textContent).catch(() => {});
+        const old = btn.textContent; btn.textContent = '¡COPIADO!';
+        setTimeout(() => { btn.textContent = old; }, 1200);
+      }));
+    })();
+  </script>
+</body>
+</html>
