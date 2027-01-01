@@ -2413,7 +2413,7 @@ public class Maraton {
     <canvas id="matrix-canvas"></canvas>
     <div class="matrix-hud" id="matrix-hud" role="toolbar" aria-label="Controles de visuales Matrix">
       <button class="mx-btn active" data-mx="holo" type="button">1 · HOLOGRAMA</button>
-      <button class="mx-btn" data-mx="torus" type="button">2 · TOROIDE 3D</button>
+      <button class="mx-btn" data-mx="earth" type="button">2 · TIERRA 3D</button>
       <button class="mx-btn" data-mx="tunnel" type="button">3 · VÓRTICE</button>
       <button class="mx-btn" data-mx="plasma" type="button">4 · PLASMA</button>
       <button class="mx-btn" data-mx="wave" type="button">5 · LLUVIA + ONDA</button>
@@ -4964,7 +4964,46 @@ public class Maraton {
       const mxPaletteBtn = document.getElementById('mx-palette');
       const mxAutoBtn = document.getElementById('mx-auto');
 
-      const MX_MODES = ['holo', 'torus', 'tunnel', 'plasma', 'wave'];
+      const MX_MODES = ['holo', 'earth', 'tunnel', 'plasma', 'wave'];
+      // Mapa equirectangular 72x36 de continentes para el modo Tierra 3D (# = tierra, . = océano)
+      const EARTH_MAP = [
+        '........................................................................',
+        '........................................................................',
+        '.........................#######........................................',
+        '.....######............##########..............##############...........',
+        '....#########..####...##########..........#######################.......',
+        '...################...########.......###############################....',
+        '....################...######......###################################..',
+        '......##############....####.....####################################...',
+        '........###########.............####################################....',
+        '.........##########.............###.###############################.....',
+        '..........#########............####..#############################......',
+        '...........########...........######..##########################.#......',
+        '............######............######...########################..#......',
+        '.............####...........########...#####.#################..........',
+        '..............###..........##########...####..####.##########...........',
+        '...............##..........###########...###...###..########............',
+        '................##.........############........##....#####..............',
+        '..................####.....#############.............###..#.............',
+        '...................######...############................#..##...........',
+        '....................#######..##########....................###..........',
+        '....................########..########..................................',
+        '.....................########.#######.......................####........',
+        '.....................#######..######.#.....................#######......',
+        '......................######..#####..#....................########......',
+        '......................#####...#####..#....................########......',
+        '.......................####....###.........................######.......',
+        '.......................###..................................###...#.....',
+        '.......................##.........................................#.....',
+        '.......................#................................................',
+        '........................................................................',
+        '........................................................................',
+        '........................................................................',
+        '...................#####################################................',
+        '.............################################################...........',
+        '........##########################################################......',
+        '........................................................................'
+      ];
       const MX_PALETTES = [
         { name: 'ÁCIDO',   bg: '#040804', fade: 'rgba(4, 8, 4, 0.16)',   main: [198, 255, 0],  head: '#ffffff', accent: '#ff4d1c' },
         { name: 'CLÁSICO', bg: '#020904', fade: 'rgba(2, 9, 4, 0.15)',   main: [0, 255, 102],  head: '#e6fff0', accent: '#00ff66' },
@@ -5134,70 +5173,130 @@ public class Maraton {
           }
         }
 
-        // 2. MODO TOROIDE 3D: donut 3D giratorio con proyección z-buffer y sombreado ASCII Matrix
-        else if (mxMode === 'torus') {
+        // 2. MODO TIERRA 3D: planeta Tierra girando en 3D con continentes, océanos, atmósfera y satélite
+        else if (mxMode === 'earth') {
           ctx.fillStyle = pal.bg;
           ctx.fillRect(0, 0, mxW, mxH);
 
-          // Estrellas/lluvia sutil de fondo
-          ctx.font = '700 13px "JetBrains Mono", monospace';
+          // Lluvia/estrellas sutiles en el espacio profundo
+          ctx.font = '700 12px "JetBrains Mono", monospace';
+          ctx.textBaseline = 'top';
           for (let i = 0; i < mxDrops.length; i += 2) {
             const d = mxDrops[i];
-            d.y += d.speed * 0.45 * dt;
+            d.y += d.speed * 0.35 * dt;
             if (d.y > mxH) d.y = -16;
-            ctx.fillStyle = `rgba(${cr},${cg},${cb},0.14)`;
+            ctx.fillStyle = `rgba(${cr},${cg},${cb},0.13)`;
             ctx.fillText(d.char, d.x, d.y);
           }
 
-          const cellX = mxW < 640 ? 10 : 12;
-          const cellY = mxW < 640 ? 13 : 15;
-          const cols = Math.floor(mxW / cellX);
-          const rows = Math.floor(mxH / cellY);
-          const size = cols * rows;
-          const zbuf = new Float32Array(size);
-          const lbuf = new Float32Array(size);
+          const cellX = mxW < 640 ? 9 : 11;
+          const cellY = mxW < 640 ? 12 : 14;
+          const cx = mxW * 0.5;
+          const cy = mxH * 0.47;
+          const R = Math.min(mxW * 0.38, mxH * 0.38);
 
-          const A = mxT * 0.95 + (mxMouse.y - 0.5) * 1.4;
-          const B = mxT * 0.62 + (mxMouse.x - 0.5) * 1.8;
-          const cosA = Math.cos(A), sinA = Math.sin(A);
-          const cosB = Math.cos(B), sinB = Math.sin(B);
-          const scaleX = Math.min(cols, rows * 1.55) * 0.52;
-          const scaleY = scaleX * 0.68;
+          const rotY = mxT * 0.48 + (mxMouse.x - 0.5) * 2.4;
+          const tiltX = 0.41 + (mxMouse.y - 0.5) * 0.7; // 23.4° inclinación axial + ratón
+          const cosT = Math.cos(tiltX), sinT = Math.sin(tiltX);
 
-          for (let theta = 0; theta < 6.283; theta += 0.09) {
-            const cost = Math.cos(theta), sint = Math.sin(theta);
-            for (let phi = 0; phi < 6.283; phi += 0.045) {
-              const cosp = Math.cos(phi), sinp = Math.sin(phi);
-              const h = cost + 2.05;
-              const D = 1 / (sinp * h * sinA + sint * cosA + 5.1);
-              const t = sinp * h * cosA - sint * sinA;
-              const x = Math.floor(cols * 0.5 + scaleX * D * (cosp * h * cosB - t * sinB));
-              const y = Math.floor(rows * 0.48 + scaleY * D * (cosp * h * sinB + t * cosB));
-              const L = (sint * sinA - sinp * cost * cosA) * cosB - sinp * cost * sinA - sint * cosA - cosp * cost * sinB;
-              if (y >= 0 && y < rows && x >= 0 && x < cols) {
-                const idx = x + cols * y;
-                if (D > zbuf[idx]) {
-                  zbuf[idx] = D;
-                  lbuf[idx] = Math.max(0.08, (L + 1.1) * 0.55);
+          // Dirección solar normalizada (luz desde arriba-izquierda-frente)
+          const lx = -0.58, ly = -0.34, lz = 0.74;
+
+          const startX = Math.max(0, Math.floor((cx - R * 1.16) / cellX) * cellX);
+          const endX   = Math.min(mxW, Math.ceil((cx + R * 1.16) / cellX) * cellX);
+          const startY = Math.max(0, Math.floor((cy - R * 1.16) / cellY) * cellY);
+          const endY   = Math.min(mxH, Math.ceil((cy + R * 1.16) / cellY) * cellY);
+
+          const mapH = EARTH_MAP.length;
+          const mapW = EARTH_MAP[0].length;
+          const landGlyphs = '@#%WM01KT{}';
+          const seaGlyphs  = '.:-~';
+
+          ctx.font = `700 ${cellY - 1}px "JetBrains Mono", monospace`;
+
+          for (let py = startY; py < endY; py += cellY) {
+            const ny = (py + cellY * 0.5 - cy) / R;
+            for (let px = startX; px < endX; px += cellX) {
+              const nx = (px + cellX * 0.5 - cx) / R;
+              const r2 = nx * nx + ny * ny;
+
+              // Halo atmosférico exterior
+              if (r2 > 1.0) {
+                if (r2 < 1.12) {
+                  const rim = 1 - (r2 - 1.0) / 0.12;
+                  if (rim > 0.28) {
+                    ctx.fillStyle = `rgba(${cr},${cg},${cb},${(rim * 0.42).toFixed(2)})`;
+                    ctx.fillText(rim > 0.65 ? '+' : '.', px, py);
+                  }
+                }
+                continue;
+              }
+
+              const nz = Math.sqrt(Math.max(0, 1.0 - r2));
+
+              // Inclinación axial alrededor del eje X
+              const ty = ny * cosT - nz * sinT;
+              const tz = ny * sinT + nz * cosT;
+              const tx = nx;
+
+              // Coordenadas esféricas (latitud / longitud rotada)
+              const lat = Math.asin(Math.max(-1, Math.min(1, ty)));
+              let lon = Math.atan2(tx, tz) + rotY;
+              lon = ((lon + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
+
+              const u = Math.floor(((lon + Math.PI) / (Math.PI * 2)) * mapW) % mapW;
+              const v = Math.max(0, Math.min(mapH - 1, Math.floor(((lat + Math.PI * 0.5) / Math.PI) * mapH)));
+              const isLand = EARTH_MAP[v][u] === '#';
+
+              // Iluminación Lambert + brillo de atmósfera en el borde
+              const dot = nx * lx + ny * ly + nz * lz;
+              const diffuse = Math.max(0, dot);
+              const fresnel = Math.pow(1 - nz, 2.3);
+              const hash = Math.abs((u * 17 + v * 31) ^ (u * 7));
+
+              if (isLand) {
+                if (diffuse < 0.08) {
+                  // Lado nocturno: silueta tenue + destellos de «luces de ciudad»
+                  const city = (hash % 11 === 0);
+                  ctx.fillStyle = city ? pal.head : `rgba(${cr},${cg},${cb},0.22)`;
+                  ctx.fillText(city ? '*' : ':', px, py);
+                } else {
+                  const gIdx = Math.min(landGlyphs.length - 1, Math.floor((1 - diffuse) * 4 + (hash % 4)));
+                  const ch = diffuse > 0.78
+                    ? MX_GLYPHS[(u * 5 + v * 7 + Math.floor(mxT * 4)) % MX_GLYPHS.length]
+                    : landGlyphs[gIdx];
+                  ctx.fillStyle = (diffuse > 0.86 || fresnel > 0.7)
+                    ? pal.head
+                    : `rgba(${cr},${cg},${cb},${(0.42 + diffuse * 0.58).toFixed(2)})`;
+                  ctx.fillText(ch, px, py);
+                }
+              } else {
+                // Océano con reflejo suave y sutiles meridianos
+                const isGrid = (u % 12 === 0 || v % 9 === 0);
+                if (fresnel > 0.62 && diffuse > 0.1) {
+                  ctx.fillStyle = `rgba(${cr},${cg},${cb},${(0.32 + fresnel * 0.45).toFixed(2)})`;
+                  ctx.fillText('+', px, py);
+                } else if (diffuse > 0.06 || isGrid) {
+                  const alpha = Math.min(0.46, 0.10 + diffuse * 0.24 + (isGrid ? 0.09 : 0));
+                  const ch = isGrid ? '+' : seaGlyphs[(hash + Math.floor(mxT * 2)) % seaGlyphs.length];
+                  ctx.fillStyle = `rgba(${cr},${cg},${cb},${alpha.toFixed(2)})`;
+                  ctx.fillText(ch, px, py);
+                } else {
+                  ctx.fillStyle = `rgba(${cr},${cg},${cb},0.07)`;
+                  ctx.fillText('.', px, py);
                 }
               }
             }
           }
 
-          ctx.font = `700 ${cellY - 1}px "JetBrains Mono", monospace`;
-          ctx.textBaseline = 'top';
-          for (let y = 0; y < rows; y++) {
-            for (let x = 0; x < cols; x++) {
-              const idx = x + cols * y;
-              if (zbuf[idx] <= 0) continue;
-              const lum = Math.min(1, lbuf[idx]);
-              const sIdx = Math.min(MX_SHADE.length - 1, Math.floor(lum * (MX_SHADE.length - 1)));
-              const ch = lum > 0.82
-                ? MX_GLYPHS[(x * 3 + y * 5 + Math.floor(mxT * 8)) % MX_GLYPHS.length]
-                : MX_SHADE[sIdx];
-              ctx.fillStyle = lum > 0.88 ? pal.head : `rgba(${cr},${cg},${cb},${(0.25 + lum * 0.75).toFixed(2)})`;
-              ctx.fillText(ch, x * cellX, y * cellY);
-            }
+          // Satélite DAM2 orbitando alrededor de la Tierra
+          const satAng = mxT * 1.15;
+          const satX = cx + Math.cos(satAng) * R * 1.24;
+          const satY = cy + Math.sin(satAng) * R * 0.42;
+          if (Math.sin(satAng) > -0.25 || Math.hypot(satX - cx, satY - cy) > R * 1.02) {
+            ctx.font = '800 12px "JetBrains Mono", monospace';
+            ctx.fillStyle = pal.head;
+            ctx.fillText('[SAT]', satX - 18, satY - 6);
           }
         }
 
