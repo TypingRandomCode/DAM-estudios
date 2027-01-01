@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AD · RA-4 (UT4) — 20 Ejercicios Progresivos: MongoDB 8.0 (Clubes), BaseX 12.4 (Festival) y XQuery</title>
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg?v=2" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../dam2-neobrutal.css" />
+  <script src="../dam2-neobrutal.js" data-back="../../asignatura.html?id=ad" data-back-label="← VOLVER A AD (RA-4)" data-tag="AD · RA-4 · 20 EJERCICIOS"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; line-height: 1.58; min-height: 100vh; }
+    button, input, select { font-family: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 3px solid var(--nb-accent-2); outline-offset: 2px; }
+
+    .topbar {
+      position: sticky; top: 46px; z-index: 30;
+      padding: 0.65rem 1.25rem; display: flex; justify-content: space-between; align-items: center; gap: 0.7rem; flex-wrap: wrap;
+    }
+    .tb-brand { font-family: 'Archivo Black', sans-serif; font-size: 0.96rem; }
+    .tb-stats { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; font-family: 'Space Mono', monospace; font-size: 0.74rem; font-weight: 800; }
+    .stat-pill { padding: 0.3rem 0.65rem; background: var(--nb-surface-alt); border: 2.5px solid var(--nb-border); }
+    .prog-track { height: 5px; background: #27272a; }
+    .prog-fill { height: 100%; width: 0%; transition: width 260ms ease; }
+
+    .wrap { max-width: 1060px; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; min-width: 0; }
+    .hero { padding: 1.65rem 1.8rem; margin-bottom: 1.35rem; }
+    .hero h1 { margin: 0.45rem 0 0.5rem; font-size: clamp(1.5rem, 3vw, 2.2rem); line-height: 1.06; }
+    .hero p { margin: 0; max-width: 72ch; font-size: 0.95rem; }
+    .chips { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+    .chip { padding: 0.18rem 0.55rem; font-family: 'Space Mono', monospace; font-size: 0.67rem; font-weight: 800; }
+
+    .filters { display: flex; gap: 0.45rem; flex-wrap: wrap; margin-bottom: 1.3rem; }
+    .filter-btn { padding: 0.38rem 0.72rem; background: var(--nb-surface); color: var(--nb-ink); font-size: 0.72rem; }
+
+    .level-banner {
+      padding: 0.85rem 1.15rem; margin: 1.6rem 0 0.9rem;
+      background: #111111; color: #ffffff;
+      display: flex; justify-content: space-between; align-items: center; gap: 0.7rem; flex-wrap: wrap;
+    }
+    .level-banner h2 { margin: 0; font-size: 1.12rem; color: var(--nb-accent); text-transform: uppercase; }
+    .level-banner span { font-family: 'Space Mono', monospace; font-size: 0.7rem; color: #d4d4d8; }
+
+    .ex-card { padding: 1.25rem 1.35rem; margin-bottom: 1rem; transition: transform 110ms ease; min-width: 0; }
+    .ex-card.hidden { display: none; }
+    .ex-top { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 0.55rem; }
+    .ex-badge {
+      padding: 0.16rem 0.55rem; background: var(--nb-accent); color: #111111;
+      border: 2px solid var(--nb-border); font-family: 'Space Mono', monospace; font-size: 0.67rem; font-weight: 800;
+    }
+    .ex-status { font-family: 'Space Mono', monospace; font-size: 0.7rem; font-weight: 800; padding: 0.16rem 0.5rem; border: 2px solid var(--nb-border); background: var(--nb-surface-alt); }
+    .ex-status.ok { background: var(--nb-accent); color: #111111; }
+    .ex-card h3 { margin: 0.2rem 0 0.45rem; font-family: 'Archivo Black', sans-serif; font-size: 1.08rem; }
+    .ex-prompt { margin: 0 0 0.75rem; font-size: 0.89rem; color: var(--text-soft); }
+
+    .bug-code { border: 2.5px solid var(--nb-border); background: #111111; padding: 0.5rem 0; margin: 0.6rem 0; overflow-x: auto; }
+    .bug-line {
+      width: 100%; text-align: left; display: flex; gap: 0.75rem; align-items: baseline;
+      padding: 0.34rem 0.85rem; background: transparent; border: 0; color: #f4f4f0;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.8rem;
+    }
+    .bug-line:hover { background: rgba(198,255,0,0.14); }
+    .bug-line.ok { background: #c6ff00 !important; color: #111111 !important; font-weight: 800; }
+    .bug-line.bad { background: #ff4500 !important; color: #ffffff !important; }
+    .ln { opacity: 0.45; min-width: 18px; user-select: none; }
+
+    .fill-box {
+      padding: 0.9rem 1rem; background: #111111; color: #f4f4f0; border: 2.5px solid var(--nb-border);
+      font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; line-height: 1.85; overflow-x: auto; white-space: pre-wrap;
+    }
+    .fill-in {
+      width: 190px; padding: 0.16rem 0.42rem; border: 2px solid var(--nb-accent); background: #1c1c20; color: #c6ff00;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; font-weight: 700;
+    }
+
+    .opts { display: grid; gap: 0.45rem; margin: 0.6rem 0; }
+    .opt-btn {
+      width: 100%; text-align: left; padding: 0.55rem 0.75rem; font-size: 0.84rem; font-weight: 600;
+      background: var(--nb-surface-alt); color: var(--nb-ink); border: 2px solid var(--nb-border);
+    }
+    .opt-btn:hover:not(:disabled) { background: var(--nb-accent); color: #111111; }
+    .opt-btn.ok { background: #c6ff00 !important; color: #111111 !important; font-weight: 800; }
+    .opt-btn.bad { background: #ff4500 !important; color: #ffffff !important; }
+
+    .ex-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.75rem; }
+    .btn { padding: 0.42rem 0.78rem; font-size: 0.75rem; background: var(--nb-surface); color: var(--nb-ink); text-decoration: none; }
+    .fb { margin-top: 0.65rem; padding: 0.6rem 0.8rem; font-size: 0.84rem; font-weight: 700; display: none; border-left: 4px solid var(--nb-border); background: var(--nb-surface-alt); }
+    .fb.show { display: block; }
+
+    .sol-box { display: none; margin-top: 0.75rem; border: 2.5px solid var(--nb-border); background: #111111; color: #f4f4f0; }
+    .sol-box.open { display: block; }
+    .sol-bar { padding: 0.42rem 0.8rem; background: #1c1c20; display: flex; justify-content: space-between; align-items: center; font-family: 'Space Mono', monospace; font-size: 0.7rem; color: var(--nb-accent); font-weight: 800; }
+    .sol-box pre { margin: 0; padding: 0.85rem 1rem; overflow-x: auto; font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; line-height: 1.5; white-space: pre-wrap; }
+    .copy-sol { padding: 0.18rem 0.5rem; background: var(--nb-accent); color: #111; border: 2px solid #000; font-family: 'Space Mono', monospace; font-size: 0.66rem; font-weight: 800; }
+
+    .check-list { list-style: none; padding: 0; margin: 0.5rem 0; display: grid; gap: 0.4rem; }
+    .check-list label { display: flex; gap: 0.55rem; align-items: flex-start; font-size: 0.86rem; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="tb-brand">AD · RA-4 (UT4) · DOJO 20 EJERCICIOS</div>
+    <div class="tb-stats">
+      <span class="stat-pill" id="stat-done">0 / 20 RESUELTOS</span>
+      <span class="stat-pill" id="stat-xp">0 XP</span>
+      <a class="btn" href="./ra4-guia.html">← GUÍA RA-4</a>
+      <a class="btn" href="./ra4-complemento.html">COMPLEMENTO RA-4 →</a>
+    </div>
+  </header>
+  <div class="prog-track"><div class="prog-fill" id="prog-fill"></div></div>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="chips">
+        <span class="chip">5 NIVELES PROGRESIVOS</span>
+        <span class="chip">MONGODB 8.0 · DRIVER 5.15 · BASEX 12.4 · XQUERY 3.1</span>
+        <span class="chip">PRÁCTICA 1 CLUBES + PRÁCTICA 2 FESTIVAL</span>
+      </div>
+      <h1>20 Ejercicios Progresivos AD RA-4 (UT4 / RA5): MongoDB + BaseX</h1>
+      <p>Entrena desde cazar bugs clásicos de tutoriales y apuntes hasta resolver los apartados clave de <strong>Clubes de visionado (MongoDB)</strong>, <strong>Festival de cine (BaseX)</strong>, <code>E02Migracion</code> y la defensa oral del criterio CE a).</p>
+    </section>
+
+    <div class="filters">
+      <button class="filter-btn active" data-f="all" type="button">TODOS (20)</button>
+      <button class="filter-btn" data-f="n1" type="button">NIVEL 1 · CAZA BUG (1–4)</button>
+      <button class="filter-btn" data-f="n2" type="button">NIVEL 2 · SINTAXIS (5–8)</button>
+      <button class="filter-btn" data-f="n3" type="button">NIVEL 3 · DIAGNÓSTICO (9–12)</button>
+      <button class="filter-btn" data-f="n4" type="button">NIVEL 4 · PRÁCTICAS (13–17)</button>
+      <button class="filter-btn" data-f="n5" type="button">NIVEL 5 · LABS + CHECKLIST (18–20)</button>
+    </div>
+
+    <!-- NIVEL 1 -->
+    <div class="level-banner" data-lvl="n1"><h2>Nivel 1 · Caza el Bug (Haz clic en la línea errónea)</h2><span>EJERCICIOS 1–4 · +30 XP</span></div>
+
+    <article class="ex-card" data-id="e1" data-lvl="n1">
+      <div class="ex-top"><span class="ex-badge">EJ 01 · CAZA EL BUG · MONGODB</span><span class="ex-status" id="st-e1">PENDIENTE</span></div>
+      <h3>Excepción equivocada en `insertMany`</h3>
+      <p class="ex-prompt">Haz clic en la línea que impide capturar el fallo de clave duplicada al insertar un lote en <code>resenas</code>:</p>
+      <div class="bug-code">
+        <button class="bug-line" data-ok="0" type="button"><span class="ln">1</span><span>try {</span></button>
+        <button class="bug-line" data-ok="0" type="button"><span class="ln">2</span><span>    resenas.insertMany(List.of(r1, rDuplicada, r3));</span></button>
+        <button class="bug-line" data-ok="1" type="button"><span class="ln">3</span><span>} catch (MongoWriteException e) {</span></button>
+        <button class="bug-line" data-ok="0" type="button"><span class="ln">4</span><span>    System.err.println("Duplicada: " + e.getMessage());</span></button>
+        <button class="bug-line" data-ok="0" type="button"><span class="ln">5</span><span>}</span></button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-id="e2" data-lvl="n1">
+      <div class="ex-top"><span class="ex-badge">EJ 02 · CAZA EL BUG · CLUBES AP. 4</span><span class="ex-status" id="st-e2">PENDIENTE</span></div>
+      <h3>Falso positivo en `dondeVota(contenidoId, usuarioId)`</h3>
+      <p class="ex-prompt">Omar (usuario 2) vota <em>Mareas</em> (4), NO <em>El Último Servidor</em> (5), pero esta consulta devuelve el club igualmente. Pulsa la línea culpable:</p>
+      <div class="bug-code">
+        <button class="bug-line" data-ok="0" type="button"><span class="ln">1</span><span>public List&lt;String&gt; dondeVota(ClientSession s, int contenidoId, int usuarioId) {</span></button>
+        <button class="bug-line" data-ok="1" type="button"><span class="ln">2</span><span>    Bson filtro = and(eq("propuestas.contenidoId", contenidoId), eq("propuestas.votos", usuarioId));</span></button>
+        <button class="bug-line" data-ok="0" type="button"><span class="ln">3</span><span>    return clubes.find(s, filtro).projection(fields(include("nombre"), excludeId()))</span></button>
+        <button class="bug-line" data-ok="0" type="button"><span class="ln">4</span><span>        .map(d -> d.getString("nombre")).into(new ArrayList&lt;&gt;());</span></button>
+        <button class="bug-line" data-ok="0" type="button"><span class="ln">5</span><span>}</span></button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-id="e3" data-lvl="n1">
+      <div class="ex-top"><span class="ex-badge">EJ 03 · CAZA EL BUG · TRANSACCIONES</span><span class="ex-status" id="st-e3">PENDIENTE</span></div>
+      <h3>Sesión fantasma al abortar `celebrar`</h3>
+      <p class="ex-prompt">La transacción se aborta con 422, pero aun así aparece un documento nuevo en <code>sesiones_club</code>. Pulsa la línea con el error silencioso:</p>
+      <div class="bug-code">
+        <button class="bug-line" data-ok="0" type="button"><span class="ln">1</span><span>try (ClientSession sesion = client.startSession()) {</span></button>
+        <button class="bug-line" data-ok="0" type="button"><span class="ln">2</span><span>    sesion.withTransaction(() -> {</span></button>
+        <button class="bug-line" data-ok="1" type="button"><span class="ln">3</span><span>        sesionesCol.insertOne(nuevaSesion);</span></button>
+        <button class="bug-line" data-ok="0" type="button"><span class="ln">4</span><span>        UpdateResult r = clubesCol.updateOne(sesion, filtro, combine(pull(...), inc("sesiones", 1)));</span></button>
+        <button class="bug-line" data-ok="0" type="button"><span class="ln">5</span><span>        if (r.getModifiedCount() == 0) throw new ReglaNegocioException("Sin propuesta");</span></button>
+        <button class="bug-line" data-ok="0" type="button"><span class="ln">6</span><span>        return null; }, OPCIONES); }</span></button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-id="e4" data-lvl="n1">
+      <div class="ex-top"><span class="ex-badge">EJ 04 · CAZA EL BUG · BASEX 12.4</span><span class="ex-status" id="st-e4">PENDIENTE</span></div>
+      <h3>BaseX no encuentra la carpeta `datos/basex`</h3>
+      <p class="ex-prompt">El programa no lanza error, pero crea las bases en <code>~/basex/data</code> en vez de <code>datos/basex</code>. Pulsa la línea mal ordenada:</p>
+      <div class="bug-code">
+        <button class="bug-line" data-ok="0" type="button"><span class="ln">1</span><span>public static synchronized Session local() {</span></button>
+        <button class="bug-line" data-ok="0" type="button"><span class="ln">2</span><span>    if (contexto == null) {</span></button>
+        <button class="bug-line" data-ok="0" type="button"><span class="ln">3</span><span>        contexto = new Context();</span></button>
+        <button class="bug-line" data-ok="1" type="button"><span class="ln">4</span><span>        System.setProperty("org.basex.DBPATH", Path.of("datos", "basex").toAbsolutePath().toString());</span></button>
+        <button class="bug-line" data-ok="0" type="button"><span class="ln">5</span><span>    } return new LocalSession(contexto); }</span></button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <!-- NIVEL 2 -->
+    <div class="level-banner" data-lvl="n2"><h2>Nivel 2 · Completa la Sintaxis Moderna (Java 5.15 &amp; BaseX 12.4)</h2><span>EJERCICIOS 5–8 · +40 XP</span></div>
+
+    <article class="ex-card" data-id="e5" data-lvl="n2">
+      <div class="ex-top"><span class="ex-badge">EJ 05 · SINTAXIS · CONEXIÓN MONGO</span><span class="ex-status" id="st-e5">PENDIENTE</span></div>
+      <h3>Conexión directa al replica set local y timeout de 2 segundos</h3>
+      <p class="ex-prompt">Completa el parámetro de URI para evitar redescubrimiento de hosts y el método de <code>ClusterSettings</code>:</p>
+      <div class="fill-box">String uri = "mongodb://localhost:27017/?<input class="fill-in" data-ans="directConnection=true" placeholder="parámetro URI" />";
+MongoClientSettings cfg = MongoClientSettings.builder()
+    .applyConnectionString(new ConnectionString(uri))
+    .applyToClusterSettings(c -> c.<input class="fill-in" data-ans="serverSelectionTimeout" placeholder="método timeout" />(2, TimeUnit.SECONDS))
+    .build();</div>
+      <div class="ex-actions"><button class="btn check-fill" type="button">COMPROBAR</button></div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-id="e6" data-lvl="n2">
+      <div class="ex-top"><span class="ex-badge">EJ 06 · SINTAXIS · CLUBES AP. 5 Y 6</span><span class="ex-status" id="st-e6">PENDIENTE</span></div>
+      <h3>Filtro atómico de tope de miembros y voto sin duplicar</h3>
+      <p class="ex-prompt">Completa el índice que comprueba que hay menos de 5 miembros (<code>MAX_MIEMBROS = 5</code>) y el operador de actualización que añade el voto sin repetir usando el posicional <code>$</code>:</p>
+      <div class="fill-box">// 1. Solo unir si no está completo (maximo = 5):
+Bson filtroUnir = and(eq("nombre", club), ne("miembros.usuarioId", uid), exists("<input class="fill-in" data-ans="miembros.4" placeholder="campo.índice" />", false));
+
+// 2. Votar la propuesta coincidente sin repetir el usuarioId:
+Bson cambioVoto = Updates.<input class="fill-in" data-ans="addToSet" placeholder="operador sin duplicados" />("propuestas.$.votos", usuarioId);</div>
+      <div class="ex-actions"><button class="btn check-fill" type="button">COMPROBAR</button></div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-id="e7" data-lvl="n2">
+      <div class="ex-top"><span class="ex-badge">EJ 07 · SINTAXIS · AGREGACIÓN</span><span class="ex-status" id="st-e7">PENDIENTE</span></div>
+      <h3>Desenrollar propuestas y cruzar con `contenidos`</h3>
+      <p class="ex-prompt">Completa los dos builders de <code>Aggregates</code> para pasar de un club con varias propuestas a una fila por propuesta y luego cruzar con <code>contenidos</code>:</p>
+      <div class="fill-box">List&lt;Bson&gt; pipeline = List.of(
+    Aggregates.<input class="fill-in" data-ans="unwind" placeholder="etapa array" />("$propuestas"),
+    Aggregates.group("$propuestas.contenidoId", Accumulators.sum("clubes", 1)),
+    Aggregates.<input class="fill-in" data-ans="lookup" placeholder="etapa LEFT JOIN" />("contenidos", "_id", "_id", "cat")
+);</div>
+      <div class="ex-actions"><button class="btn check-fill" type="button">COMPROBAR</button></div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-id="e8" data-lvl="n2">
+      <div class="ex-top"><span class="ex-badge">EJ 08 · SINTAXIS · BASEX 12.4</span><span class="ex-status" id="st-e8">PENDIENTE</span></div>
+      <h3>Consulta parametrizada segura y sustitución moderna en BaseX 12.4</h3>
+      <p class="ex-prompt">Completa el método de <code>Query</code> para enlazar <code>$anio</code> sin concatenar y la función moderna que sustituye a la eliminada <code>db:open</code>:</p>
+      <div class="fill-box">// 1. Enlazar variable externa de forma segura:
+q.<input class="fill-in" data-ans="bind" placeholder="método Query" />("$anio", "2026");
+
+// 2. Leer el documento sur.xml en BaseX 12.4 (db:open ya no existe):
+String xq = "<input class="fill-in" data-ans="db:get" placeholder="función BaseX" />('estrenos', 'sur.xml')/distribuidora";</div>
+      <div class="ex-actions"><button class="btn check-fill" type="button">COMPROBAR</button></div>
+      <div class="fb"></div>
+    </article>
+
+    <!-- NIVEL 3 -->
+    <div class="level-banner" data-lvl="n3"><h2>Nivel 3 · Diagnóstico de Errores y Defensa Oral</h2><span>EJERCICIOS 9–12 · +40 XP</span></div>
+
+    <article class="ex-card" data-id="e9" data-lvl="n3">
+      <div class="ex-top"><span class="ex-badge">EJ 09 · DIAGNÓSTICO · CÓDIGOS MONGO</span><span class="ex-status" id="st-e9">PENDIENTE</span></div>
+      <h3>Un `Long` de valor `4` rechazado con código 121</h3>
+      <p class="ex-prompt">El validador de <code>resenas</code> exige <code>"puntuacion": {"bsonType": "int", "minimum": 1, "maximum": 5}</code>. Tu programa guarda <code>4L</code> (<code>Long</code>) y MongoDB devuelve error <code>121</code>. ¿Por qué?</p>
+      <div class="opts">
+        <button class="opt-btn" data-ok="0" type="button">Porque 4 ya existe en otro documento y viola el índice único uq_usuario_contenido.</button>
+        <button class="opt-btn" data-ok="1" type="button">Porque $jsonSchema comprueba el tipo BSON exacto y un Long de Java es BSON long (64 bits), no int (32 bits).</button>
+        <button class="opt-btn" data-ok="0" type="button">Porque falta pasar ValidationOptions().validationAction(WARN) al llamar a insertOne.</button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-id="e10" data-lvl="n3">
+      <div class="ex-top"><span class="ex-badge">EJ 10 · DIAGNÓSTICO · EXPLAIN / ESR</span><span class="ex-status" id="st-e10">PENDIENTE</span></div>
+      <h3>¿Por qué antes de crear `ix_miembro_nombre` `explain()` mostraba `IXSCAN(uq_nombre)`?</h3>
+      <p class="ex-prompt">En Clubes Apartado 8, sin tu índice propio, <code>find(eq("miembros.usuarioId", 1)).sort(ascending("nombre")).explain()</code> usa <code>uq_nombre</code> pero examina los 3 clubes. ¿Por qué?</p>
+      <div class="opts">
+        <button class="opt-btn" data-ok="1" type="button">MongoDB aprovecha uq_nombre para evitar la etapa SORT en RAM, pero al no filtrar por usuarioId debe inspeccionar todos los clubes.</button>
+        <button class="opt-btn" data-ok="0" type="button">MongoDB siempre elige el último índice creado por orden alfabético ignorando los campos del filtro.</button>
+        <button class="opt-btn" data-ok="0" type="button">Porque los arrays de subdocumentos no admiten índices compuestos en MongoDB 8.0.</button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-id="e11" data-lvl="n3">
+      <div class="ex-top"><span class="ex-badge">EJ 11 · DIAGNÓSTICO · BASEX OPEN + XUST0001</span><span class="ex-status" id="st-e11">PENDIENTE</span></div>
+      <h3>`No database opened` tras un `OPEN` fallido</h3>
+      <p class="ex-prompt">Tienes abierta <code>festival</code>, intentas ejecutar <code>OPEN noexiste</code> (capturas la <code>BaseXException</code>) y a continuación ejecutas <code>PUT ediciones/2027.xml ...</code>. BaseX responde <code>No database opened</code>. ¿Por qué?</p>
+      <div class="opts">
+        <button class="opt-btn" data-ok="0" type="button">Porque PUT nunca opera sobre la base de datos abierta sino que exige db:put.</button>
+        <button class="opt-btn" data-ok="0" type="button">Porque cualquier BaseXException cierra automáticamente el socket TCP de ClientSession.</button>
+        <button class="opt-btn" data-ok="1" type="button">Porque OPEN cierra primero la base de datos actualmente abierta antes de intentar abrir la nueva; si falla, no queda ninguna abierta.</button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-id="e12" data-lvl="n3">
+      <div class="ex-top"><span class="ex-badge">EJ 12 · DIAGNÓSTICO · MEDIUM + DOCKER</span><span class="ex-status" id="st-e12">PENDIENTE</span></div>
+      <h3>Tutorial de Medium: `docker exec -it mongo-dam mongo` falla y `withTransaction` falla</h3>
+      <p class="ex-prompt">Seguiste un tutorial antiguo de Medium para arrancar <code>mongo:8.0</code> y obtienes <code>exec: "mongo": executable file not found</code> y código 20 al iniciar transacciones. ¿Cuál es la causa doble?</p>
+      <div class="opts">
+        <button class="opt-btn" data-ok="0" type="button">La imagen mongo:8.0 no trae shell y las transacciones solo existen en MongoDB Atlas de pago.</button>
+        <button class="opt-btn" data-ok="1" type="button">El binario mongo se eliminó en MongoDB 6.0 (hay que usar mongosh) y el contenedor arrancó sin --replSet rs0 ni rs.initiate.</button>
+        <button class="opt-btn" data-ok="0" type="button">Falta instalar org.mongodb:mongo-java-driver 3.12 en el contenedor Docker.</button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <!-- NIVEL 4 -->
+    <div class="level-banner" data-lvl="n4"><h2>Nivel 4 · Prácticas Guiadas CineVerso (Clubes MongoDB + Festival BaseX)</h2><span>EJERCICIOS 13–17 · +60 XP · SOLUCIONES COMENTADAS</span></div>
+
+    <article class="ex-card" data-id="e13" data-lvl="n4">
+      <div class="ex-top"><span class="ex-badge">EJ 13 · PRÁCTICA 1 CLUBES · AP. 1–3</span><span class="ex-status" id="st-e13">PENDIENTE</span></div>
+      <h3>Fundar un club: limpieza de nombre, `$jsonSchema` y traducción 11000 → 409</h3>
+      <p class="ex-prompt">Implementa mentalmente (o en Eclipse) <code>ClubServicio.fundar(String nombre, int fundadorId)</code>: valida longitud mínima tras <code>trim()</code> (422), verifica que el fundador existe en <code>CatalogoDao</code> (404), crea el POJO <code>Club</code> con el fundador como único miembro y captura <code>MongoWriteException</code> con <code>ErrorCategory.DUPLICATE_KEY</code> para lanzar <code>ConflictoException</code> (409).</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER SOLUCIÓN COMENTADA</button>
+        <button class="btn mark-lab" type="button">MARCAR HECHO EN IDE ✓</button>
+      </div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>SOLUCIÓN JAVA · ClubServicio.fundar()</span><button class="copy-sol" type="button">COPIAR</button></div>
+<pre>public ClubDetalleDto fundar(String nombreBruto, int fundadorId) {
+    String nombre = nombreBruto == null ? "" : nombreBruto.trim();
+    if (nombre.length() &lt; 3) {
+        throw new ReglaNegocioException("El nombre del club debe tener al menos 3 caracteres");
+    }
+    try (ClientSession s = cliente.startSession()) {
+        Usuario fundador = catalogo.usuarioPorId(s, fundadorId)
+            .orElseThrow(() -> new NoEncontradoException("No existe el usuario " + fundadorId));
+        Club nuevo = new Club(nombre, fundador.id(),
+            new ArrayList&lt;&gt;(List.of(new Miembro(fundador.id(), fundador.nombre()))),
+            new ArrayList&lt;&gt;(), 0);
+        try {
+            clubes.anadir(s, nuevo);
+        } catch (MongoWriteException e) {
+            if (e.getError().getCategory() == ErrorCategory.DUPLICATE_KEY) {
+                throw new ConflictoException("Ya existe un club llamado «" + nombre + "»");
+            }
+            throw e;
+        }
+        return ClubMapper.aDetalle(nuevo, fundador.nombre());
+    }
+}</pre>
+      </div>
+    </article>
+
+    <article class="ex-card" data-id="e14" data-lvl="n4">
+      <div class="ex-top"><span class="ex-badge">EJ 14 · PRÁCTICA 1 CLUBES · AP. 4–6</span><span class="ex-status" id="st-e14">PENDIENTE</span></div>
+      <h3>`dondeVota`, `anadirMiembro` atómico y `votar` con operador posicional `$`</h3>
+      <p class="ex-prompt">Escribe los tres métodos críticos de <code>ClubRepositorioMongo</code> evitando falsos positivos de arrays y condiciones de carrera.</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER SOLUCIÓN COMENTADA</button>
+        <button class="btn mark-lab" type="button">MARCAR HECHO EN IDE ✓</button>
+      </div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>SOLUCIÓN JAVA · ClubRepositorioMongo (Ap. 4, 5 y 6)</span><button class="copy-sol" type="button">COPIAR</button></div>
+<pre>// Ap. 4: dos condiciones sobre el MISMO subdocumento de propuestas
+public List&lt;String&gt; dondeVota(ClientSession s, int contenidoId, int usuarioId) {
+    Bson filtro = Filters.elemMatch("propuestas",
+        Filters.and(Filters.eq("contenidoId", contenidoId), Filters.eq("votos", usuarioId)));
+    return colDoc.find(s, filtro)
+        .projection(Projections.fields(Projections.include("nombre"), Projections.excludeId()))
+        .sort(Sorts.ascending("nombre"))
+        .map(d -> d.getString("nombre")).into(new ArrayList&lt;&gt;());
+}
+
+// Ap. 5: comprueba "no es miembro" y "hay plaza" en una sola escritura atómica
+public boolean anadirMiembro(ClientSession s, String club, Miembro m, int maximo) {
+    Bson filtro = Filters.and(
+        Filters.eq("nombre", club),
+        Filters.ne("miembros.usuarioId", m.getUsuarioId()),
+        Filters.exists("miembros." + (maximo - 1), false));
+    return col.updateOne(s, filtro, Updates.push("miembros", m)).getModifiedCount() == 1;
+}
+
+// Ap. 6: operador posicional $ + $addToSet (0 modificados si ya había votado)
+public boolean votar(ClientSession s, String club, int contenidoId, int usuarioId) {
+    Bson filtro = Filters.and(Filters.eq("nombre", club), Filters.eq("propuestas.contenidoId", contenidoId));
+    return col.updateOne(s, filtro, Updates.addToSet("propuestas.$.votos", usuarioId)).getModifiedCount() == 1;
+}</pre>
+      </div>
+    </article>
+
+    <article class="ex-card" data-id="e15" data-lvl="n4">
+      <div class="ex-top"><span class="ex-badge">EJ 15 · PRÁCTICA 1 CLUBES · AP. 7–10</span><span class="ex-status" id="st-e15">PENDIENTE</span></div>
+      <h3>Transacciones `celebrar` y `disolver` entre `clubes` y `sesiones_club`</h3>
+      <p class="ex-prompt">Implementa el bloque transaccional de <code>celebrar</code> (inserta sesión + retira propuesta e incrementa <code>sesiones</code>; aborta si la propuesta no existía) y <code>disolver</code> (solo fundador; borra sesiones + borra club).</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER SOLUCIÓN COMENTADA</button>
+        <button class="btn mark-lab" type="button">MARCAR HECHO EN IDE ✓</button>
+      </div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>SOLUCIÓN JAVA · ClubServicio.celebrar() y disolver()</span><button class="copy-sol" type="button">COPIAR</button></div>
+<pre>// En ClubServicio.celebrar(clubNombre, contenidoId, fecha):
+return sesion.withTransaction(() -> {
+    Sesion nueva = new Sesion(club.getNombre(), contenido.id(), contenido.titulo(), fecha, asistentesIds);
+    sesionesRepo.anadir(sesion, nueva); // 1. inserta en sesiones_club CON sesion
+    boolean cerrada = clubesRepo.cerrarPropuesta(sesion, club.getNombre(), contenido.id()); // 2. pull + inc CON sesion
+    if (!cerrada) {
+        throw new ReglaNegocioException("«" + club.getNombre() + "» no tiene propuesto «" + contenido.titulo() + "»");
+    }
+    return ClubMapper.aSesionDto(nueva);
+}, TX_OPCIONES);
+
+// En ClubServicio.disolver(clubNombre, solicitanteId):
+if (club.getFundador() != solicitanteId) {
+    throw new ReglaNegocioException("Solo el fundador puede disolver «" + club.getNombre() + "»");
+}
+sesion.withTransaction(() -> {
+    sesionesRepo.quitarDeClub(sesion, club.getNombre()); // deleteMany(sesion, eq("club", nombre))
+    clubesRepo.quitar(sesion, club.getNombre());         // deleteOne(sesion, eq("nombre", nombre))
+    return null;
+}, TX_OPCIONES);</pre>
+      </div>
+    </article>
+
+    <article class="ex-card" data-id="e16" data-lvl="n4">
+      <div class="ex-top"><span class="ex-badge">EJ 16 · PRÁCTICA 2 FESTIVAL · AP. 2–5</span><span class="ex-status" id="st-e16">PENDIENTE</span></div>
+      <h3>Consultas XPath y FLWOR en BaseX 12.4 (`buscar`, `programa`, `porPais`)</h3>
+      <p class="ex-prompt">Escribe las tres consultas XQuery parametrizadas de <code>FestivalRepositorioBaseX</code>: búsqueda insensible a mayúsculas en todas las ediciones, programa de un día cruzando sala y película <strong>dentro de la misma edición</strong>, e informe agrupado por país.</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER SOLUCIÓN COMENTADA</button>
+        <button class="btn mark-lab" type="button">MARCAR HECHO EN IDE ✓</button>
+      </div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>SOLUCIÓN XQUERY 3.1 · FestivalRepositorioBaseX (Ap. 3, 4 y 5)</span><button class="copy-sol" type="button">COPIAR</button></div>
+<pre>(: Ap. 3 · buscar insensible a mayúsculas, ordenado por año y título :)
+declare variable $q external;
+for $e in collection('festival')/edicion
+for $p in $e/peliculas/pelicula[contains(lower-case(titulo), lower-case($q))]
+order by number($e/@anio), $p/titulo
+return $e/@anio || '|' || $p/@id || '|' || $p/titulo || '|' || $p/@pais || '|' || $p/@duracion || '|' || $p/@seccion
+
+(: Ap. 4 · programa de un día: película y sala SIEMPRE desde $e (misma edición) :)
+declare variable $anio external;
+declare variable $dia external;
+let $e := collection('festival')/edicion[@anio = $anio]
+for $pase in $e/programa/pase[@dia = $dia]
+let $sala := $e/salas/sala[@id = $pase/@sala]/string()
+let $peli := $e/peliculas/pelicula[@id = $pase/@pelicula]/titulo/string()
+order by $pase/@hora, $sala
+return $pase/@hora || '|' || $sala || '|' || $peli
+
+(: Ap. 5 · group by por país, ordenado por nº películas DESC y país ASC :)
+declare variable $anio external;
+for $p in collection('festival')/edicion[@anio = $anio]/peliculas/pelicula
+group by $pais := $p/@pais/string()
+order by count($p) descending, $pais ascending
+return $pais || '|' || count($p) || '|' || sum($p/@duracion)</pre>
+      </div>
+    </article>
+
+    <article class="ex-card" data-id="e17" data-lvl="n4">
+      <div class="ex-top"><span class="ex-badge">EJ 17 · PRÁCTICA 2 FESTIVAL · AP. 6–8</span><span class="ex-status" id="st-e17">PENDIENTE</span></div>
+      <h3>XQuery Update (`anadirPase`, `cambiarHora`, `quitarPase`) y `PUT` con `OPEN`</h3>
+      <p class="ex-prompt">Escribe las tres actualizaciones W3C XQuery Update parametrizadas con <code>bind</code> y el método <code>guardar</code> que garantiza tener abierta la BD <code>festival</code> antes de invocar <code>Session.put</code>.</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER SOLUCIÓN COMENTADA</button>
+        <button class="btn mark-lab" type="button">MARCAR HECHO EN IDE ✓</button>
+      </div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>SOLUCIÓN XQUERY UPDATE + JAVA · FestivalRepositorioBaseX (Ap. 6, 7 y 8)</span><button class="copy-sol" type="button">COPIAR</button></div>
+<pre>(: Ap. 6 · insert node con constructor de elemento :)
+declare variable $anio external; declare variable $pelicula external;
+declare variable $sala external; declare variable $dia external; declare variable $hora external;
+insert node &lt;pase pelicula="{$pelicula}" sala="{$sala}" dia="{$dia}" hora="{$hora}"/&gt;
+as last into collection('festival')/edicion[@anio = $anio]/programa
+
+(: Ap. 7 · replace value of node y delete node (mismo predicado sobre el pase) :)
+replace value of node
+  collection('festival')/edicion[@anio = $anio]/programa/pase[@sala = $sala and @dia = $dia and @hora = $horaActual]/@hora
+with $horaNueva
+
+delete node
+  collection('festival')/edicion[@anio = $anio]/programa/pase[@sala = $sala and @dia = $dia and @hora = $hora]
+
+// Ap. 8 (Java) · guardar: OPEN obligatorio antes de put() por si otra operación cerró/cambió la BD abierta
+public void guardar(String ruta, Path fichero) throws IOException {
+    session.execute("OPEN festival");
+    try (InputStream in = Files.newInputStream(fichero)) {
+        session.put(ruta, in); // añade o sustituye sin duplicar
+    }
+}</pre>
+      </div>
+    </article>
+
+    <!-- NIVEL 5 -->
+    <div class="level-banner" data-lvl="n5"><h2>Nivel 5 · Mini-Labs, Valoración CE a) y Checklist de Entrega</h2><span>EJERCICIOS 18–20 · +80 XP</span></div>
+
+    <article class="ex-card" data-id="e18" data-lvl="n5">
+      <div class="ex-top"><span class="ex-badge">EJ 18 · MINI-LAB · E02Migracion</span><span class="ex-status" id="st-e18">PENDIENTE</span></div>
+      <h3>Migración limpia MariaDB → MongoDB (manejo de `wasNull`, `Decimal128` y `Europe/Madrid`)</h3>
+      <p class="ex-prompt">Combina JDBC + MongoDB en un mismo <code>try-with-resources</code> transformando <code>usuario LEFT JOIN plan</code> y <code>visualizacion</code> sin escribir campos <code>null</code> ni desfasar horas DST.</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER SOLUCIÓN COMENTADA</button>
+        <button class="btn mark-lab" type="button">MARCAR HECHO EN IDE ✓</button>
+      </div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>SOLUCIÓN JAVA · CONVERSIÓN SEGURA DE TIPOS SQL → BSON</span><button class="copy-sol" type="button">COPIAR</button></div>
+<pre>ZoneId MADRID = ZoneId.of("Europe/Madrid");
+
+// Usuario + plan (LEFT JOIN): solo añade plan si no es null; precio siempre Decimal128
+Document u = new Document("_id", rs.getInt("id_usuario"))
+    .append("email", rs.getString("email"))
+    .append("nombre", rs.getString("nombre"));
+LocalDate nac = rs.getObject("fecha_nac", LocalDate.class);
+if (nac != null) u.append("fechaNac", Date.from(nac.atStartOfDay(ZoneOffset.UTC).toInstant()));
+String plan = rs.getString("plan");
+if (plan != null) {
+    u.append("plan", new Document("nombre", plan)
+        .append("precioMensual", new Decimal128(rs.getBigDecimal("precio_mensual")))
+        .append("calidad", rs.getString("calidad")));
+}
+
+// Visualización: LocalDateTime sin zona -> atZone(MADRID) -> Instant UTC; valoración omitida si wasNull()
+LocalDateTime fh = rs.getObject("fecha_hora", LocalDateTime.class);
+Document v = new Document("_id", rs.getInt("id_visualizacion"))
+    .append("usuarioId", rs.getInt("id_usuario"))
+    .append("contenidoId", rs.getInt("id_contenido"))
+    .append("fechaHora", Date.from(fh.atZone(MADRID).toInstant()))
+    .append("minutos", rs.getInt("minutos"));
+int val = rs.getInt("valoracion");
+if (!rs.wasNull()) v.append("valoracion", val);</pre>
+      </div>
+    </article>
+
+    <article class="ex-card" data-id="e19" data-lvl="n5">
+      <div class="ex-top"><span class="ex-badge">EJ 19 · DEFENSA ORAL · APARTADO 10 CE a)</span><span class="ex-status" id="st-e19">PENDIENTE</span></div>
+      <h3>Guion de Valoración Escrita para los Apartados 10 de Clubes y Festival</h3>
+      <p class="ex-prompt">Prepara los argumentos sólidos exigidos en el Apartado 10 de ambas prácticas (valoración del modelo embebido/referenciado en Clubes y comparación BaseX vs MongoDB vs MariaDB en Festival).</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER GUION MODELO CE a)</button>
+        <button class="btn mark-lab" type="button">MARCAR PREPARADO ✓</button>
+      </div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>GUION DE DEFENSA ORAL · CE a)</span><button class="copy-sol" type="button">COPIAR</button></div>
+<pre>1) PRÁCTICA 1 (CLUBES EN MONGODB):
+- Miembros (máx. 5) y propuestas van EMBEBIDOS porque están acotados, se leen siempre con el club y permiten
+  operaciones atómicas de un solo documento (unirse con exists("miembros.4", false), votar con $.votos + $addToSet).
+- Sesiones van REFERENCIADAS en sesiones_club porque crecen sin límite; embebidas durante 2 años harían crecer el
+  documento (riesgo de 16 MiB), penalizarían cada lectura del club y complicarían paginar/filtrar sesiones históricas.
+- Frente a MariaDB (5 tablas + JOIN + FK + CHECK): MongoDB simplifica lecturas del agregado y evolución del esquema,
+  pero pierde integridad referencial nativa y exige transacciones Replica Set al tocar dos colecciones (celebrar/disolver).
+
+2) PRÁCTICA 2 (FESTIVAL EN BASEX):
+- Una edición encaja muy bien en XML/BaseX porque llega ya formateada en XML desde fuera, se publica/sustituye entera
+  con PUT y se generan salidas XML (&lt;palmares&gt;) directamente con FLWOR sin mapear a tablas ni JSON.
+- Si se guardara en MongoDB ganaríamos índices únicos nativos (evitar pases solapados sin condición de carrera) y
+  updates parciales más naturales en JSON, pero perderíamos la conservación literal del XML original y validación XSD.
+- Para cambios pequeños y muy concurrentes (pases), BaseX carece de restricciones UNIQUE compuestas y bloqueo fino por
+  fila/documento, donde MariaDB (InnoDB + UNIQUE) o MongoDB resultan más robustos.</pre>
+      </div>
+    </article>
+
+    <article class="ex-card" data-id="e20" data-lvl="n5">
+      <div class="ex-top"><span class="ex-badge">EJ 20 · CHECKLIST FINAL DE ENTREGA</span><span class="ex-status" id="st-e20">PENDIENTE</span></div>
+      <h3>Checklist de 10 Puntos antes de Subir los `.zip` de UT4</h3>
+      <p class="ex-prompt">Marca los 10 puntos cuando los hayas verificado en Eclipse antes de entregar <code>modulo-mongo-clubes-ut4practica-base</code> y <code>modulo-basex-festival-ut4practica-base</code>:</p>
+      <ul class="check-list" id="cl20">
+        <li><label><input type="checkbox" /> <span><code>mongo-dam</code> arrancado con <code>--replSet rs0</code>, <code>rs.initiate</code> hecho y <code>E02Migracion</code> ejecutado (8 contenidos, 8 usuarios, 14 visualizaciones).</span></label></li>
+        <li><label><input type="checkbox" /> <span><code>Arquitectura</code> pasa en la primera línea de ambos <code>main</code> (ningún DTO ni servicio expone POJO/Document/ObjectId/BaseX).</span></label></li>
+        <li><label><input type="checkbox" /> <span>Un único <code>MongoClient</code> / <code>Context</code> cerrado al final, y todos los <code>MongoCursor</code>, <code>ClientSession</code>, <code>Session</code> y <code>Query</code> en <code>try-with-resources</code>.</span></label></li>
+        <li><label><input type="checkbox" /> <span><code>$jsonSchema</code> de <code>clubes</code> rechaza código <code>121</code> y <code>uq_nombre</code> código <code>11000</code>; <code>dondeVota(5, 2)</code> devuelve <code>[]</code> (<code>$elemMatch</code>).</span></label></li>
+        <li><label><input type="checkbox" /> <span><code>anadirMiembro</code> es atómico (<code>exists("miembros.4", false)</code>), <code>votar</code> usa <code>propuestas.$.votos</code> + <code>$addToSet</code> y <code>ix_miembro_nombre</code> examina 1 doc.</span></label></li>
+        <li><label><input type="checkbox" /> <span><code>celebrar</code> y <code>disolver</code> pasan <code>sesion</code> a TODAS las operaciones dentro de <code>withTransaction</code>.</span></label></li>
+        <li><label><input type="checkbox" /> <span>En BaseX, <code>org.basex.DBPATH</code> se fija antes de <code>new Context()</code> y las sesiones local/servidor comparten el mismo <code>Context</code>.</span></label></li>
+        <li><label><input type="checkbox" /> <span>Cero concatenaciones en XQuery (todo con <code>external</code> + <code>bind</code>) y <code>nombreValido</code> bloquea <code>festival; DROP DB festival</code>.</span></label></li>
+        <li><label><input type="checkbox" /> <span><code>guardar</code> hace <code>OPEN festival</code> + <code>put</code>, y <code>palmares/2026.xml</code> no altera <code>porSeccion(2026)</code>.</span></label></li>
+        <li><label><input type="checkbox" /> <span>Ambos <code>.zip</code> entregados <strong>SIN las carpetas <code>target/</code> ni <code>datos/basex/</code></strong> y acompañados del texto de valoración del Apartado 10.</span></label></li>
+      </ul>
+      <div class="ex-actions"><button class="btn mark-lab" type="button">MARCAR CHECKLIST COMPLETO ✓</button></div>
+    </article>
+  </main>
+
+  <script>
+    (function () {
+      const STORE = 'dam2_ad_ra4_dojo_v1';
+      let done = [];
+      try { const s = JSON.parse(localStorage.getItem(STORE) || '[]'); if (Array.isArray(s)) done = s; } catch (e) {}
+      function save() { try { localStorage.setItem(STORE, JSON.stringify(done)); } catch (e) {} }
+
+      function updateStats() {
+        document.getElementById('stat-done').textContent = done.length + ' / 20 RESUELTOS';
+        document.getElementById('stat-xp').textContent = (done.length * 45) + ' XP';
+        document.getElementById('prog-fill').style.width = Math.round((done.length / 20) * 100) + '%';
+        done.forEach(id => {
+          const st = document.getElementById('st-' + id);
+          if (st) { st.textContent = '✓ RESUELTO'; st.classList.add('ok'); }
+        });
+      }
+      function markDone(id) {
+        if (!done.includes(id)) { done.push(id); save(); updateStats(); }
+      }
+
+      // Filters
+      document.querySelectorAll('.filter-btn').forEach(btn => btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const f = btn.dataset.f;
+        document.querySelectorAll('.ex-card').forEach(c => c.classList.toggle('hidden', f !== 'all' && c.dataset.lvl !== f));
+        document.querySelectorAll('.level-banner').forEach(b => b.style.display = (f === 'all' || b.dataset.lvl === f) ? '' : 'none');
+      }));
+
+      // Level 1: Bug hunt
+      const BUG_MSG = {
+        e1: '¡Cazado! insertMany() lanza MongoBulkWriteException (no hereda de MongoWriteException).',
+        e2: '¡Exacto! Sin Filters.elemMatch("propuestas", ...), las dos condiciones pueden cumplirse en propuestas distintas.',
+        e3: '¡Muy bien! Falta pasar sesion como primer parámetro a sesionesCol.insertOne(sesion, nuevaSesion).',
+        e4: '¡Bingo! System.setProperty("org.basex.DBPATH", ...) debe ejecutarse SIEMPRE ANTES de new Context().'
+      };
+      document.querySelectorAll('.bug-code').forEach(box => {
+        const card = box.closest('.ex-card');
+        const fb = card.querySelector('.fb');
+        box.querySelectorAll('.bug-line').forEach(line => line.addEventListener('click', () => {
+          const ok = line.dataset.ok === '1';
+          if (ok) {
+            box.querySelectorAll('.bug-line').forEach(l => l.disabled = true);
+            line.classList.add('ok');
+            fb.textContent = '✓ ' + BUG_MSG[card.dataset.id];
+            fb.classList.add('show');
+            markDone(card.dataset.id);
+          } else {
+            line.classList.add('bad');
+            fb.textContent = '✗ Esa línea es correcta. Busca la causa exacta del fallo y prueba otra línea.';
+            fb.classList.add('show');
+          }
+        }));
+      });
+
+      // Level 2: Fill in the blank
+      document.querySelectorAll('.check-fill').forEach(btn => btn.addEventListener('click', () => {
+        const card = btn.closest('.ex-card');
+        const ins = Array.from(card.querySelectorAll('.fill-in'));
+        const fb = card.querySelector('.fb');
+        let allOk = true;
+        ins.forEach(inp => {
+          const ok = inp.value.trim().toLowerCase() === inp.dataset.ans.toLowerCase();
+          inp.style.borderColor = ok ? '#c6ff00' : '#ff4500';
+          if (!ok) allOk = false;
+        });
+        if (allOk) {
+          fb.textContent = '✓ ¡Sintaxis perfecta! Todos los huecos coinciden con la API oficial.';
+          markDone(card.dataset.id);
+        } else {
+          fb.textContent = '✗ Revisa los huecos marcados en rojo. Respuestas esperadas: ' + ins.map(i => i.dataset.ans).join(' · ');
+        }
+        fb.classList.add('show');
+      }));
+
+      // Level 3: Multiple choice diagnostics
+      document.querySelectorAll('.opts').forEach(box => {
+        const card = box.closest('.ex-card');
+        const fb = card.querySelector('.fb');
+        box.querySelectorAll('.opt-btn').forEach(opt => opt.addEventListener('click', () => {
+          const ok = opt.dataset.ok === '1';
+          box.querySelectorAll('.opt-btn').forEach(o => { o.disabled = true; if (o.dataset.ok === '1') o.classList.add('ok'); });
+          if (!ok) opt.classList.add('bad');
+          else markDone(card.dataset.id);
+          fb.textContent = ok ? '✓ Diagnóstico correcto. ¡Preparado para la defensa oral!' : '✗ Incorrecto: revisa la explicación resaltada en lima.';
+          fb.classList.add('show');
+        }));
+      });
+
+      // Level 4 & 5: Toggle solution + mark lab done + copy
+      document.querySelectorAll('.toggle-sol').forEach(btn => btn.addEventListener('click', () => {
+        const sol = btn.closest('.ex-card').querySelector('.sol-box');
+        sol.classList.toggle('open');
+        btn.textContent = sol.classList.contains('open') ? 'OCULTAR SOLUCIÓN' : 'VER SOLUCIÓN COMENTADA';
+      }));
+      document.querySelectorAll('.mark-lab').forEach(btn => btn.addEventListener('click', () => {
+        const card = btn.closest('.ex-card');
+        markDone(card.dataset.id);
+        btn.textContent = '✓ COMPLETADO';
+      }));
+      document.querySelectorAll('.copy-sol').forEach(btn => btn.addEventListener('click', () => {
+        const pre = btn.closest('.sol-box').querySelector('pre');
+        navigator.clipboard.writeText(pre.textContent).then(() => {
+          const old = btn.textContent; btn.textContent = 'COPIADO ✓';
+          setTimeout(() => btn.textContent = old, 1200);
+        }).catch(() => {});
+      }));
+
+      updateStats();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AD · COMPLEMENTO RA-4 (UT4) — Binarios MongoDB, Docker, mongosh ↔ Java 5.15, POM Maestro, CSR y Glosario</title>
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg?v=2" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../dam2-neobrutal.css" />
+  <script src="../dam2-neobrutal.js" data-back="../../asignatura.html?id=ad" data-back-label="← VOLVER A AD (COMPLEMENTO)" data-tag="AD · COMPLEMENTO RA-4 · DOCKER · MONGOSH · CSR"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html { font-size: 16px; scroll-behavior: smooth; }
+    body { margin: 0; line-height: 1.6; min-height: 100vh; }
+    button, input, select { font-family: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 3px solid var(--nb-accent-2); outline-offset: 2px; }
+
+    .app-frame { display: grid; grid-template-columns: 276px minmax(0, 1fr); min-height: calc(100vh - 46px); }
+    body.focus-mode .app-frame { grid-template-columns: minmax(0, 1fr); }
+    body.focus-mode .rail { display: none; }
+    body.focus-mode .stage-inner { max-width: 900px; }
+
+    .rail {
+      position: sticky; top: 46px; height: calc(100vh - 46px); overflow-y: auto;
+      padding: 1.1rem 0.95rem 1.5rem; display: flex; flex-direction: column; gap: 1rem; z-index: 30;
+    }
+    .rail-brand { display: flex; align-items: center; gap: 0.65rem; padding: 0.3rem; }
+    .rail-logo {
+      width: 38px; height: 38px; display: grid; place-items: center;
+      background: var(--nb-accent); color: #111111; border: 2.5px solid var(--nb-border);
+      box-shadow: 3px 3px 0 var(--nb-accent-2); font-family: 'Archivo Black', sans-serif; font-size: 0.88rem;
+    }
+    .rail-title { font-family: 'Archivo Black', sans-serif; font-size: 0.92rem; line-height: 1.1; }
+    .rail-sub { font-family: 'Space Mono', monospace; font-size: 0.67rem; color: var(--text-muted); }
+
+    .xp-card {
+      background: var(--nb-surface-alt); border: 2.5px solid var(--nb-border); box-shadow: 4px 4px 0 var(--nb-border);
+      padding: 0.75rem; display: flex; flex-direction: column; gap: 0.45rem;
+    }
+    .xp-top { display: flex; justify-content: space-between; align-items: baseline; font-family: 'Space Mono', monospace; font-weight: 800; font-size: 0.78rem; }
+    .xp-bar { height: 12px; border: 2px solid var(--nb-border); background: var(--nb-bg); overflow: hidden; }
+    .xp-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--nb-accent-2), var(--nb-accent)); transition: width 260ms ease; }
+    .xp-sub { font-family: 'Space Mono', monospace; font-size: 0.66rem; color: var(--text-muted); }
+
+    .rail-label { font-family: 'Space Mono', monospace; font-size: 0.66rem; font-weight: 800; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.35rem; }
+    .nav-list { display: flex; flex-direction: column; gap: 0.34rem; }
+    .nav-item {
+      width: 100%; display: flex; align-items: center; gap: 0.55rem; padding: 0.48rem 0.6rem;
+      background: transparent; color: var(--text); text-align: left; font-size: 0.82rem; font-weight: 700;
+      text-decoration: none; transition: transform 90ms ease;
+    }
+    .nav-badge {
+      width: 24px; height: 24px; flex-shrink: 0; display: grid; place-items: center;
+      background: var(--nb-ink); color: var(--nb-accent); font-family: 'Space Mono', monospace; font-size: 0.7rem; font-weight: 800;
+    }
+    .nav-text { flex: 1; min-width: 0; line-height: 1.2; }
+    .nav-stat { font-family: 'Space Mono', monospace; font-size: 0.66rem; opacity: 0.8; }
+
+    .main-col { min-width: 0; display: flex; flex-direction: column; }
+    .topbar {
+      position: sticky; top: 46px; z-index: 25;
+      padding: 0.62rem 1.2rem; display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap;
+    }
+    .tb-actions { display: flex; align-items: center; gap: 0.45rem; margin-left: auto; flex-wrap: wrap; }
+    .pill-btn {
+      padding: 0.36rem 0.68rem; font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 800;
+      text-transform: uppercase; background: var(--nb-surface); color: var(--nb-ink); text-decoration: none;
+    }
+
+    .stage { padding: 1.5rem 1.35rem 4rem; min-width: 0; }
+    .stage-inner { max-width: 1020px; margin: 0 auto; min-width: 0; }
+    .view { display: none; animation: fadeIn 180ms ease; }
+    .view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .hero-panel { padding: 1.7rem 1.85rem; margin-bottom: 1.4rem; }
+    .hero-panel h1 { margin: 0.45rem 0 0.55rem; font-size: clamp(1.55rem, 3.1vw, 2.25rem); line-height: 1.05; }
+    .hero-panel p { margin: 0; font-size: 0.96rem; max-width: 72ch; }
+    .chips { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+    .chip { padding: 0.18rem 0.55rem; font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 800; }
+
+    .bento { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin-top: 1.2rem; }
+    .bento-card { padding: 1.15rem; display: flex; flex-direction: column; gap: 0.5rem; text-align: left; color: var(--text); text-decoration: none; }
+    .bento-card h3 { margin: 0; font-family: 'Archivo Black', sans-serif; font-size: 1.02rem; }
+    .bento-card p { margin: 0; font-size: 0.85rem; color: var(--text-soft); flex: 1; }
+    .bento-foot { display: flex; justify-content: space-between; align-items: center; font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 800; margin-top: 0.4rem; }
+
+    .chunk { padding: 1.35rem 1.45rem; margin-bottom: 1.2rem; min-width: 0; }
+    .chunk-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.8rem; flex-wrap: wrap; margin-bottom: 0.8rem; }
+    .chunk-kicker { font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 800; text-transform: uppercase; color: var(--text-muted); display: block; }
+    .chunk-title { margin: 0.15rem 0 0; font-size: 1.2rem; line-height: 1.15; }
+    .done-btn {
+      padding: 0.34rem 0.68rem; font-family: 'Space Mono', monospace; font-size: 0.7rem; font-weight: 800;
+      background: var(--nb-surface-alt); color: var(--nb-ink); border: 2px solid var(--nb-border); box-shadow: 2px 2px 0 var(--nb-border);
+    }
+    .done-btn.is-done { background: var(--nb-accent); color: #111111; }
+
+    .g2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.9rem; margin: 0.75rem 0; }
+    .card-sm { padding: 0.95rem 1rem; min-width: 0; }
+    .card-sm h4 { margin: 0 0 0.35rem; font-family: 'Archivo Black', sans-serif; font-size: 0.94rem; }
+    .card-sm p, .card-sm li { margin: 0; font-size: 0.86rem; color: var(--text-soft); }
+    .card-sm ul { margin: 0.35rem 0 0; padding-left: 1.1rem; }
+
+    .callout { padding: 0.9rem 1.05rem; margin: 0.85rem 0; font-size: 0.88rem; border-left: 5px solid var(--nb-border); background: var(--nb-surface-alt); }
+    .callout.warn { border-left-color: #ff4500; }
+    .callout.tip { border-left-color: #16a34a; }
+
+    .code-box { margin: 0.8rem 0; border: 2.5px solid var(--nb-border); background: #111111; color: #f4f4f0; overflow: hidden; }
+    .code-bar {
+      padding: 0.38rem 0.75rem; background: #1c1c20; display: flex; justify-content: space-between; align-items: center;
+      font-family: 'Space Mono', monospace; font-size: 0.68rem; color: #c6ff00; font-weight: 800; gap: 0.5rem;
+    }
+    .copy-btn {
+      padding: 0.16rem 0.5rem; background: #c6ff00; color: #111111; border: 2px solid #000;
+      font-family: 'Space Mono', monospace; font-size: 0.65rem; font-weight: 800;
+    }
+    .code-box pre { margin: 0; padding: 0.85rem 0.95rem; overflow-x: auto; font-family: 'JetBrains Mono', monospace; font-size: 0.79rem; line-height: 1.5; white-space: pre; }
+
+    .tbl-wrap { width: 100%; overflow-x: auto; margin: 0.8rem 0; border: 2.5px solid var(--nb-border); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; background: var(--nb-surface); }
+    th, td { padding: 0.56rem 0.7rem; text-align: left; border-bottom: 1.5px solid var(--nb-border); vertical-align: top; }
+    th { background: #111111; color: #c6ff00; font-family: 'Space Mono', monospace; font-size: 0.72rem; text-transform: uppercase; }
+    tr:last-child td { border-bottom: 0; }
+
+    .viz-box {
+      margin: 0.95rem 0; padding: 1.05rem 1.15rem; background: var(--nb-surface-alt);
+      border: 2.5px solid var(--nb-border); box-shadow: 5px 5px 0 var(--nb-border);
+    }
+    .viz-head { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 0.7rem; }
+    .viz-tag { padding: 0.15rem 0.5rem; background: #111111; color: #c6ff00; font-family: 'Space Mono', monospace; font-size: 0.66rem; font-weight: 800; }
+    .viz-btns { display: flex; gap: 0.42rem; flex-wrap: wrap; margin-bottom: 0.7rem; }
+    .viz-btn {
+      padding: 0.36rem 0.66rem; font-family: 'Space Mono', monospace; font-size: 0.71rem; font-weight: 800;
+      background: var(--nb-surface); color: var(--nb-ink); border: 2px solid var(--nb-border); box-shadow: 2px 2px 0 var(--nb-border);
+    }
+    .viz-btn.active { background: var(--nb-accent); color: #111111; }
+    .viz-out {
+      padding: 0.85rem 0.95rem; background: #111111; color: #f4f4f0; border: 2px solid var(--nb-border);
+      font-family: 'JetBrains Mono', monospace; font-size: 0.79rem; line-height: 1.52; overflow-x: auto; white-space: pre-wrap;
+    }
+    .viz-note { margin-top: 0.55rem; font-size: 0.84rem; color: var(--text-soft); }
+
+    .exam-card { padding: 0.95rem 1.05rem; margin-bottom: 0.75rem; border: 2.5px solid var(--nb-border); background: var(--nb-surface); }
+    .exam-card h4 { margin: 0 0 0.5rem; font-size: 0.92rem; }
+    .mq-opts { display: grid; gap: 0.4rem; }
+    .mq-opt {
+      width: 100%; text-align: left; padding: 0.46rem 0.7rem; font-size: 0.83rem; font-weight: 600;
+      background: var(--nb-surface-alt); color: var(--nb-ink); border: 2px solid var(--nb-border);
+    }
+    .mq-opt:hover:not(:disabled) { background: var(--nb-accent); color: #111111; }
+    .mq-opt.ok { background: #c6ff00 !important; color: #111111 !important; font-weight: 800; }
+    .mq-opt.bad { background: #ff4500 !important; color: #ffffff !important; }
+    .mq-fb { margin-top: 0.45rem; font-size: 0.82rem; font-weight: 700; display: none; }
+    .mq-fb.show { display: block; }
+    .exam-score { padding: 0.8rem 1rem; border: 2.5px solid var(--nb-border); background: #111111; color: #c6ff00; font-family: 'Space Mono', monospace; font-weight: 800; font-size: 0.86rem; margin-top: 0.75rem; }
+
+    .mod-nav { display: flex; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap; margin-top: 1.35rem; }
+    .drawer-btn { display: none; }
+
+    @media (max-width: 920px) {
+      .app-frame { grid-template-columns: minmax(0, 1fr); }
+      .rail { position: fixed; left: 0; top: 46px; bottom: 0; width: 280px; transform: translateX(-104%); transition: transform 200ms ease; background: var(--nb-surface); border-right: 3px solid var(--nb-border); }
+      .rail.open { transform: translateX(0); }
+      .drawer-btn { display: inline-flex; }
+    }
+    @media (max-width: 680px) {
+      .stage { padding: 1rem 0.78rem 3.5rem; }
+      .hero-panel { padding: 1.15rem 1rem; }
+      .chunk { padding: 1rem 0.95rem; }
+      .code-box pre { font-size: 0.74rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-frame">
+    <aside class="rail" id="rail" aria-label="Navegación Complemento RA-4">
+      <div class="rail-brand">
+        <div class="rail-logo">C4</div>
+        <div>
+          <div class="rail-title">COMPLEMENTO RA-4</div>
+          <div class="rail-sub">Docker · mongosh · POM · CSR</div>
+        </div>
+      </div>
+
+      <div class="xp-card">
+        <div class="xp-top"><span>PROGRESO COMP RA-4</span><span id="xp-val">0 XP</span></div>
+        <div class="xp-bar"><div class="xp-fill" id="xp-fill"></div></div>
+        <div class="xp-sub" id="xp-sub">0 / 12 bloques completados (0 %)</div>
+      </div>
+
+      <div>
+        <div class="rail-label">Módulos COMP 17–21</div>
+        <nav class="nav-list">
+          <button class="nav-item active" data-view="hub"><span class="nav-badge">0</span><span class="nav-text">Resumen Complemento</span><span class="nav-stat">Hub</span></button>
+          <button class="nav-item" data-view="c1"><span class="nav-badge">17</span><span class="nav-text">Binarios, Medium y Docker 8.0</span><span class="nav-stat" id="st-c1">0/3</span></button>
+          <button class="nav-item" data-view="c2"><span class="nav-badge">18</span><span class="nav-text">mongosh ↔ Java 5.15 y JSON Ext.</span><span class="nav-stat" id="st-c2">0/2</span></button>
+          <button class="nav-item" data-view="c3"><span class="nav-badge">19</span><span class="nav-text">POM Maestro UT4 y Capas CSR</span><span class="nav-stat" id="st-c3">0/3</span></button>
+          <button class="nav-item" data-view="c4"><span class="nav-badge">20</span><span class="nav-text">Codecs, java.time y Excepciones</span><span class="nav-stat" id="st-c4">0/2</span></button>
+          <button class="nav-item" data-view="c5"><span class="nav-badge">21</span><span class="nav-text">Glosario UT4 + Test 10 Q</span><span class="nav-stat" id="st-c5">0/2</span></button>
+        </nav>
+      </div>
+
+      <div>
+        <div class="rail-label">Volver al Temario</div>
+        <div class="nav-list">
+          <a class="nav-item" href="./ra4-guia.html"><span class="nav-badge">←</span><span class="nav-text">Guía Principal RA-4</span><span class="nav-stat">7 mód</span></a>
+          <a class="nav-item" href="./ra4-ejercicios.html"><span class="nav-badge">⚡</span><span class="nav-text">Dojo 20 Ejercicios RA-4</span><span class="nav-stat">20 ej</span></a>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-col">
+      <header class="topbar">
+        <button class="pill-btn drawer-btn" id="drawer-btn" type="button">☰ COMP</button>
+        <div class="tb-actions">
+          <button class="pill-btn" id="focus-btn" type="button">MODO ENFOQUE</button>
+          <a class="pill-btn" href="./ra4-guia.html">← GUÍA RA-4</a>
+          <a class="pill-btn" href="./ra4-ejercicios.html">DOJO 20 EJ →</a>
+        </div>
+      </header>
+
+      <main class="stage">
+        <div class="stage-inner">
+
+          <!-- ================= HUB ================= -->
+          <section class="view active" id="view-hub">
+            <div class="hero-panel">
+              <div class="chips">
+                <span class="chip">AD · COMPLEMENTO TÉCNICO RA-4 (UT4)</span>
+                <span class="chip">COMP 17 A COMP 21</span>
+                <span class="chip">SIN GAPS DE INFORMACIÓN</span>
+              </div>
+              <h1>Complemento RA-4: Binarios MongoDB, Docker 8.0, `mongosh`, POM Maestro y Capas CSR</h1>
+              <p>Todo el entorno auxiliar que rodea las prácticas de MongoDB y BaseX: qué hace cada binario del ecosistema MongoDB (<code>mongod</code>, <code>mongos</code>, <code>mongosh</code> vs <code>mongo</code>), los riesgos reales de los 5 enlaces de Medium, equivalencias exactas <code>mongosh</code> ↔ Java, POM listo para copiar, arquitectura CSR con códigos HTTP y mapa completo de paquetes Java.</p>
+            </div>
+            <div class="bento">
+              <button class="bento-card" data-go="c1" type="button"><span class="chip">COMP 17</span><h3>Binarios, 5 Medium y Docker 8.0</h3><p>mongod/mongos/mongosh vs mongo eliminado, volúmenes /data/db, --replSet rs0, credenciales y Viz #C1.</p><div class="bento-foot"><span>3 bloques + Viz #C1</span><span>ENTRAR →</span></div></button>
+              <button class="bento-card" data-go="c2" type="button"><span class="chip">COMP 18</span><h3>mongosh ↔ Java 5.15 y JSON Ext.</h3><p>Tabla completa de equivalencias, métodos deprecados del shell, JsonMode.RELAXED y Viz #C2 traductor.</p><div class="bento-foot"><span>2 bloques + Viz #C2</span><span>ENTRAR →</span></div></button>
+              <button class="bento-card" data-go="c3" type="button"><span class="chip">COMP 19</span><h3>POM Maestro UT4 + Capas CSR</h3><p>Dependencias 5.15/5.17 + BaseX 12.4 + MariaDB 4.0, aviso SLF4J, CSR en Clubes y Festival y códigos HTTP.</p><div class="bento-foot"><span>3 bloques</span><span>ENTRAR →</span></div></button>
+              <button class="bento-card" data-go="c4" type="button"><span class="chip">COMP 20</span><h3>Codecs, java.time y Excepciones</h3><p>PojoCodecProvider vs bson-record-codec, LocalDate UTC vs ZoneId Madrid y jerarquía MongoException vs IOException.</p><div class="bento-foot"><span>2 bloques</span><span>ENTRAR →</span></div></button>
+              <button class="bento-card" data-go="c5" type="button"><span class="chip">COMP 21</span><h3>Glosario UT4 + Test 10 Q</h3><p>Mapa de bolsillo de cada paquete/clase Java de UT4 y test rápido de 10 preguntas.</p><div class="bento-foot"><span>Glosario + 10 Q</span><span>ENTRAR →</span></div></button>
+            </div>
+          </section>
+
+          <!-- ================= C1 ================= -->
+          <section class="view" id="view-c1">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">COMP 17</span><span class="chip">BINARIOS MONGODB · DOCKER 8.0 · AUDITORÍA 5 MEDIUM</span></div>
+              <h1>17. Binarios (`mongod`, `mongos`, `mongosh` vs `mongo`) y Docker `mongo:8.0`</h1>
+              <p>Aclara de una vez por todas los 4 nombres casi idénticos de MongoDB y evita las trampas más frecuentes al seguir tutoriales de Medium con Docker.</p>
+            </div>
+
+            <article class="chunk" data-block="cb1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE C1.1 · ECOSISTEMA DE BINARIOS</span><h2 class="chunk-title">`mongod`, `mongos`, `mongosh` y Por Qué `mongo` Da `command not found`</h2></div>
+                <button class="done-btn" data-done="cb1" type="button">MARCAR DOMINADO</button>
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Binario</th><th>Función exacta</th><th>Estado en MongoDB 8.0</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>mongod</code></td><td><strong>Daemon / servidor</strong> principal de base de datos (motor WiredTiger, índices, replicación). Escucha en el puerto <strong>27017</strong> y guarda datos en <code>/data/db</code>.</td><td>Activo (proceso principal del contenedor).</td></tr>
+                    <tr><td><code>mongos</code></td><td><strong>Enrutador de consultas</strong> para <em>sharded clusters</em>: recibe peticiones de los clientes y las distribuye entre los <em>shards</em> consultando los <em>config servers</em>. No guarda datos.</td><td>Activo (solo en despliegues particionados).</td></tr>
+                    <tr><td><code>mongosh</code></td><td><strong>MongoDB Shell moderno</strong> (TypeScript / Node.js, proyecto con ciclo de versiones propio). Acepta JavaScript y escribe errores en <code>stderr</code>.</td><td><strong>Único shell oficial</strong> (incluido en <code>mongo:8.0</code>).</td></tr>
+                    <tr><td><code>mongo</code></td><td>Antiguo shell C++ (SpiderMonkey) de versiones 3.x–5.x.</td><td><strong>ELIMINADO desde MongoDB 6.0.</strong> No existe en <code>mongo:8.0</code>.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="cb2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE C1.2 · AUDITORÍA DE LOS 5 ENLACES DE MEDIUM</span><h2 class="chunk-title">Qué Aprovechar y Qué Corregir de los 5 Artículos de Medium del Temario</h2></div>
+                <button class="done-btn" data-done="cb2" type="button">MARCAR DOMINADO</button>
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Artículo Medium</th><th>Qué aporta</th><th>Qué corregir / ampliar para UT4</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>1. Datapath</strong> (NoSQL + MongoDB)</td><td>Visión general clara de NoSQL, documentos, sharding y agregación.</td><td>Habla de <em>schema-less</em> sin cubrir <code>$jsonSchema</code> (error 121), 16 MiB ni <code>Decimal128</code>.</td></tr>
+                    <tr><td><strong>2. @dcortesio</strong> (Intro MongoDB)</td><td>Buena equivalencia relacional → documental y enlace a MQL CRUD.</td><td>Enfocado a consola/Node.js; no cubre Driver Java 5.x, codecs ni UTC/<code>atZone</code>.</td></tr>
+                    <tr><td><strong>3. JS in Plain English</strong> (Tutorial)</td><td>Ejemplos rápidos de CRUD y consultas para empezar.</td><td>Cuidado: muchos tutoriales web mezclan métodos deprecados (<code>insert()</code>, <code>update()</code>, <code>remove()</code>) y <code>mongo</code> legacy.</td></tr>
+                    <tr><td><strong>4. Hello MongoDB + Docker</strong></td><td>Arranque rápido con <code>docker run</code> y <code>docker exec</code>.</td><td><strong>Trampa crítica:</strong> suele usar <code>mongo</code> en vez de <code>mongosh</code>, no monta volumen <code>/data/db</code> y omite <code>--replSet rs0</code> (sin el cual fallan las transacciones).</td></tr>
+                    <tr><td><strong>5. @luxmikaran75</strong> (4 binarios)</td><td>Distingue muy bien <code>mongod</code>, <code>mongos</code>, <code>mongosh</code> y <code>mongo</code>.</td><td>Recuerda que <code>mongo</code> no es opcional: está <strong>eliminado desde 6.0</strong>.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="cb3">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE C1.3 · DOCKER MONGO 8.0 · VISUALIZADOR #C1</span><h2 class="chunk-title">Docker `mongo:8.0` con Volumen, Replica Set y Autenticación</h2></div>
+                <button class="done-btn" data-done="cb3" type="button">MARCAR DOMINADO</button>
+              </div>
+              <div class="viz-box" id="vizc1">
+                <div class="viz-head">
+                  <strong>GENERADOR DE COMANDOS DOCKER `mongo:8.0` + `mongosh`</strong>
+                  <span class="viz-tag">VIZ #C1 · LISTO PARA POWERSHELL / CMD</span>
+                </div>
+                <div class="viz-btns">
+                  <button class="viz-btn active" data-vc1="aula" type="button">Contenedor Aula (rs0 sin clave)</button>
+                  <button class="viz-btn" data-vc1="vol" type="button">Con volumen persistente (/data/db)</button>
+                  <button class="viz-btn" data-vc1="auth" type="button">Producción (auth + authSource)</button>
+                  <button class="viz-btn" data-vc1="shell" type="button">Comandos útiles mongosh</button>
+                </div>
+                <div class="viz-out" id="vc1-out"></div>
+                <div class="viz-note" id="vc1-note"></div>
+              </div>
+            </article>
+
+            <div class="mod-nav">
+              <button class="pill-btn" data-go="hub" type="button">← HUB</button>
+              <button class="pill-btn" data-go="c2" type="button">SIGUIENTE: COMP 18 (MONGOSH ↔ JAVA) →</button>
+            </div>
+          </section>
+
+          <!-- ================= C2 ================= -->
+          <section class="view" id="view-c2">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">COMP 18</span><span class="chip">MONGOSH ↔ DRIVER JAVA 5.15 · JSON EXTENDIDO</span></div>
+              <h1>18. Equivalencias `mongosh` ↔ Driver Java 5.15 y JSON Extendido</h1>
+              <p>Comprueba en consola exactamente lo mismo que hace tu programa Java, evita los métodos deprecados del antiguo shell y entiende la salida <code>JsonMode.RELAXED</code>.</p>
+            </div>
+
+            <article class="chunk" data-block="cb4">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE C2.1 · EQUIVALENCIAS EXACTAS · VISUALIZADOR #C2</span><h2 class="chunk-title">Traductor Interactivo `mongosh` ↔ Java Sync Driver 5.15 ↔ SQL</h2></div>
+                <button class="done-btn" data-done="cb4" type="button">MARCAR DOMINADO</button>
+              </div>
+              <div class="viz-box" id="vizc2">
+                <div class="viz-head">
+                  <strong>TRADUCTOR INTERACTIVO MQL (`mongosh`) ↔ JAVA 5.15 ↔ SQL</strong>
+                  <span class="viz-tag">VIZ #C2 · ANEXO B UT4</span>
+                </div>
+                <div class="viz-btns">
+                  <button class="viz-btn active" data-vc2="find" type="button">find + proyección + sort</button>
+                  <button class="viz-btn" data-vc2="upd" type="button">updateOne ($inc / $addToSet)</button>
+                  <button class="viz-btn" data-vc2="agg" type="button">aggregate ($group + $lookup)</button>
+                  <button class="viz-btn" data-vc2="idx" type="button">createIndex + explain()</button>
+                </div>
+                <div class="viz-out" id="vc2-out"></div>
+                <div class="viz-note" id="vc2-note"></div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="cb5">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE C2.2 · DEPRECADOS DEL SHELL Y JSON EXTENDIDO</span><h2 class="chunk-title">Qué NO Copiar de Tutoriales Antiguos y `JsonMode.RELAXED`</h2></div>
+                <button class="done-btn" data-done="cb5" type="button">MARCAR DOMINADO</button>
+              </div>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4>Métodos deprecados en <code>mongosh</code></h4>
+                  <ul>
+                    <li><code>db.col.insert(...)</code> → usar <code>insertOne</code> / <code>insertMany</code>.</li>
+                    <li><code>db.col.update(f, doc)</code> → usar <code>updateOne</code> / <code>updateMany</code> (con <code>$set</code>) o <code>replaceOne</code>.</li>
+                    <li><code>db.col.remove(f)</code> → usar <code>deleteOne</code> / <code>deleteMany</code>.</li>
+                    <li><code>db.col.count()</code> → usar <code>countDocuments(filtro)</code> o <code>estimatedDocumentCount()</code>.</li>
+                  </ul>
+                </div>
+                <div class="card-sm">
+                  <h4>JSON Extendido (<code>RELAXED</code> vs <code>CANONICAL</code>)</h4>
+                  <ul>
+                    <li><code>JsonWriterSettings.builder().outputMode(JsonMode.RELAXED).build()</code> muestra enteros como <code>2024</code> y fechas como <code>{"$date": "2026-11-02T20:30:00Z"}</code> (legible como <code>mongosh</code>).</li>
+                    <li><code>Document.parse(...)</code> interpreta <code>$oid</code>, <code>$date</code> y <code>$numberDecimal</code> automáticamente al construir un <code>Document</code>.</li>
+                  </ul>
+                </div>
+              </div>
+            </article>
+
+            <div class="mod-nav">
+              <button class="pill-btn" data-go="c1" type="button">← COMP 17</button>
+              <button class="pill-btn" data-go="c3" type="button">SIGUIENTE: COMP 19 (POM MAESTRO Y CSR) →</button>
+            </div>
+          </section>
+
+          <!-- ================= C3 ================= -->
+          <section class="view" id="view-c3">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">COMP 19</span><span class="chip">POM MAESTRO UT4 · ARQUITECTURA CSR · HTTP STATUS</span></div>
+              <h1>19. POM Maestro UT4 y Arquitectura Controlador–Servicio–Repositorio</h1>
+              <p>Dependencias exactas de los módulos Maven de UT4 (MongoDB + BaseX + MariaDB), cómo silenciar el aviso de SLF4J y cómo se organiza la arquitectura CSR que exige el verificador <code>Arquitectura</code>.</p>
+            </div>
+
+            <article class="chunk" data-block="cb6">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE C3.1 · MAVEN POM MAESTRO UT4</span><h2 class="chunk-title">`pom.xml` Hijo de `maven-padre` (MongoDB 5.15/5.17 + BaseX 12.4)</h2></div>
+                <button class="done-btn" data-done="cb6" type="button">MARCAR DOMINADO</button>
+              </div>
+              <div class="code-box">
+                <div class="code-bar"><span>XML · DEPENDENCIAS MAESTRAS UT4 (AULA: 5.15.0 · ÚLTIMA VERIFICADA: 5.17.0)</span><button class="copy-btn" type="button">COPIAR</button></div>
+<pre>&lt;properties&gt;
+  &lt;mongodb.version&gt;5.15.0&lt;/mongodb.version&gt; &lt;!-- última 5.x en Maven Central: 5.17.0 --&gt;
+  &lt;basex.version&gt;12.4&lt;/basex.version&gt;       &lt;!-- Java 17+. BaseX 13.0 exige Java 21+ --&gt;
+  &lt;mariadb.version&gt;4.0.0&lt;/mariadb.version&gt;  &lt;!-- solo para E02Migracion --&gt;
+&lt;/properties&gt;
+
+&lt;dependencies&gt;
+  &lt;dependency&gt;
+    &lt;groupId&gt;org.mongodb&lt;/groupId&gt;
+    &lt;artifactId&gt;mongodb-driver-sync&lt;/artifactId&gt; &lt;!-- trae bson, bson-record-codec y driver-core --&gt;
+    &lt;version&gt;${mongodb.version}&lt;/version&gt;
+  &lt;/dependency&gt;
+  &lt;dependency&gt;
+    &lt;groupId&gt;org.basex&lt;/groupId&gt;
+    &lt;artifactId&gt;basex&lt;/artifactId&gt; &lt;!-- motor local + servidor TCP + cliente en un solo JAR --&gt;
+    &lt;version&gt;${basex.version}&lt;/version&gt;
+  &lt;/dependency&gt;
+  &lt;dependency&gt;
+    &lt;groupId&gt;org.mariadb.jdbc&lt;/groupId&gt;
+    &lt;artifactId&gt;mariadb-java-client&lt;/artifactId&gt;
+    &lt;version&gt;${mariadb.version}&lt;/version&gt;
+  &lt;/dependency&gt;
+&lt;/dependencies&gt;</pre>
+              </div>
+              <div class="callout tip">
+                <strong>Aviso <code>SLF4J not found on the classpath</code>:</strong> Al ejecutar los ejemplos de MongoDB aparece este mensaje informativo porque el driver usa SLF4J y el módulo de clase no añade un backend de logs (como <code>slf4j-simple</code> o <code>logback-classic</code>). <strong>No es un error</strong>: el driver desactiva sus logs internos y funciona normalmente.
+              </div>
+            </article>
+
+            <article class="chunk" data-block="cb7">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE C3.2 · ARQUITECTURA CSR EN PRÁCTICA 1 Y PRÁCTICA 2</span><h2 class="chunk-title">Aislamiento de Capas (Preparación RA6) y `FuenteSesiones`</h2></div>
+                <button class="done-btn" data-done="cb7" type="button">MARCAR DOMINADO</button>
+              </div>
+              <p>Tanto <strong>Clubes (MongoDB)</strong> como <strong>Festival (BaseX)</strong> incluyen una comprobación automática llamada <code>Arquitectura</code> al arrancar el <code>main</code>. Si un DTO filtra un POJO del modelo, un <code>Document</code>, un <code>ObjectId</code> o un tipo de BaseX, falla de inmediato.</p>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Capa</th><th>Paquete</th><th>Responsabilidad</th><th>Qué puede importar / conocer</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>Presentación</strong></td><td><code>controlador</code></td><td>Parsea texto/fechas/enteros (<code>400</code>) y traduce resultados y excepciones a <code>Respuesta</code> con código HTTP.</td><td>Solo <code>servicio</code> y <code>dto</code>.</td></tr>
+                    <tr><td><strong>Servicio</strong></td><td><code>servicio</code></td><td>1 método por caso de uso: reglas de negocio, abre <code>ClientSession</code> (o pide <code>Session</code> a <code>FuenteSesiones</code>), inicia <code>withTransaction</code> si hace falta y traduce <code>11000</code> → <code>ConflictoException</code>.</td><td><code>dao</code>, <code>repositorio</code>, <code>mapper</code>, <code>modelo</code>.</td></tr>
+                    <tr><td><strong>Acceso a datos</strong></td><td><code>dao</code>, <code>repositorio</code></td><td>Solo filtros/updates/pipelines MongoDB o consultas XQuery con <code>bind</code>. <strong>No decide reglas de negocio ni códigos HTTP.</strong></td><td>La BD/sesión y el <code>modelo</code>.</td></tr>
+                    <tr><td><strong>Transporte</strong></td><td><code>dto</code>, <code>mapper</code></td><td><code>record</code> inmutables que cruzan la frontera Servicio → Controlador (cero tipos de MongoDB/BaseX/modelo).</td><td>Solo tipos estándar de Java.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="cb8">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE C3.3 · MAPA DE CÓDIGOS DE RESPUESTA</span><h2 class="chunk-title">Cómo Traduce el Controlador Cada Error a Código HTTP</h2></div>
+                <button class="done-btn" data-done="cb8" type="button">MARCAR DOMINADO</button>
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Código</th><th>Origen en Java</th><th>Ejemplo real en Clubes / Festival</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>200 / 201 / 204</strong></td><td>Operación OK (consulta / creación / borrado)</td><td><code>GET /propuestas/ranking -> 200</code> · <code>POST /clubes -> 201</code> · <code>DELETE /ediciones/2027 -> 204</code></td></tr>
+                    <tr><td><strong>400</strong></td><td><code>NumberFormatException</code> / <code>DateTimeParseException</code> en el Controlador</td><td><code>GET /ediciones/dosmil/...</code> · fecha <code>10/12/2026</code> (no ISO) · hora <code>25:00</code></td></tr>
+                    <tr><td><strong>404</strong></td><td><code>NoEncontradoException</code> (recurso padre inexistente)</td><td>Usuario 99 no existe · Club fantasma · Edición 2030 · Pase inexistente</td></tr>
+                    <tr><td><strong>409</strong></td><td><code>ConflictoException</code> (colisión de unicidad/ocupación)</td><td>Nombre de club repetido (<code>11000</code>) · Sala ya ocupada a esa fecha y hora</td></tr>
+                    <tr><td><strong>422</strong></td><td><code>ReglaNegocioException</code> (regla de dominio incumplida)</td><td>Club lleno (5 miembros) · Fundador intenta abandonar · Segundo voto del mismo usuario · Buscar texto en blanco</td></tr>
+                    <tr><td><strong>500</strong></td><td>Fallo técnico no controlado (<code>MongoTimeoutException</code>, <code>IOException</code>, <code>LoginException</code>)</td><td>Puerto 27018 caído · BaseX remoto con clave incorrecta (<code>LoginException</code> hereda de <code>IOException</code> y el controlador devuelve 500 con mensaje genérico)</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <div class="mod-nav">
+              <button class="pill-btn" data-go="c2" type="button">← COMP 18</button>
+              <button class="pill-btn" data-go="c4" type="button">SIGUIENTE: COMP 20 (CODECS, FECHAS Y EXCEPCIONES) →</button>
+            </div>
+          </section>
+
+          <!-- ================= C4 ================= -->
+          <section class="view" id="view-c4">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">COMP 20</span><span class="chip">CODECS BSON · JAVA.TIME · JERARQUÍA DE EXCEPCIONES</span></div>
+              <h1>20. Internals Java: `CodecRegistry`, `java.time` UTC y Excepciones</h1>
+              <p>Entiende qué ocurre exactamente dentro del driver BSON y de BaseX para no perder horas depurando excepciones de conversión o zonas horarias.</p>
+            </div>
+
+            <article class="chunk" data-block="cb9">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE C4.1 · CODECS Y FECHAS</span><h2 class="chunk-title">`PojoCodecProvider` vs `bson-record-codec` y Fechas UTC</h2></div>
+                <button class="done-btn" data-done="cb9" type="button">MARCAR DOMINADO</button>
+              </div>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4>POJOs vs Java <code>record</code></h4>
+                  <ul>
+                    <li><strong>POJOs (<code>Club</code>, <code>Resena</code>):</strong> necesitan <code>PojoCodecProvider.builder().automatic(true).build()</code>, constructor público vacío y getters/setters (compatibles con JavaBeans de UT5).</li>
+                    <li><strong>Records (<code>VotosContenido</code>):</strong> el driver 5.15 incluye <code>bson-record-codec</code> por defecto; lee resultados de agregaciones directamente a un <code>record</code> inmutable sin setters.</li>
+                    <li>En ambos casos, el orden al escribir en BSON es <strong>alfabético</strong> por propiedad y los campos <code>null</code> se omiten.</li>
+                  </ul>
+                </div>
+                <div class="card-sm">
+                  <h4><code>LocalDate</code> vs <code>LocalDateTime</code> en BSON</h4>
+                  <ul>
+                    <li><strong>Fecha sin hora (<code>LocalDate</code>):</strong> el codec la guarda como instante a <strong>medianoche UTC</strong> (<code>2026-11-24T00:00:00Z</code>). Manualmente: <code>Date.from(ld.atStartOfDay(ZoneOffset.UTC).toInstant())</code>.</li>
+                    <li><strong>Fecha y hora local (<code>LocalDateTime</code>):</strong> carece de huso; antes de convertir a <code>Date</code>/<code>Instant</code> hay que fijar zona: <code>Date.from(ldt.atZone(ZoneId.of("Europe/Madrid")).toInstant())</code>.</li>
+                  </ul>
+                </div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="cb10">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE C4.2 · EXCEPCIONES CHECKED VS UNCHECKED</span><h2 class="chunk-title">Mapa Completo de Excepciones MongoDB vs BaseX</h2></div>
+                <button class="done-btn" data-done="cb10" type="button">MARCAR DOMINADO</button>
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Motor</th><th>Base / Tipo</th><th>Subclases que debes distinguir</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>MongoDB 5.15</strong></td><td><code>MongoException</code> (<em>unchecked</em> / <code>RuntimeException</code>)</td><td><code>MongoTimeoutException</code> (servidor caído/sin primario) · <code>MongoCommandException</code> (código 48, 20) · <code>MongoWriteException</code> (1 doc: 11000, 121) · <code>MongoBulkWriteException</code> (varios docs en <code>insertMany</code>) · <code>CodecConfigurationException</code> (POJO mal configurado o sin registro).</td></tr>
+                    <tr><td><strong>BaseX 12.4</strong></td><td><code>IOException</code> (<em>checked</em>)</td><td><code>BaseXException</code> (error de comando o sintaxis/ejecución XQuery: <code>XPST0003</code>, <code>XPST0017</code>, <code>XUST0001</code>) · <code>LoginException</code> (usuario/clave rechazados) · <code>ConnectException</code> (servidor TCP apagado).</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <div class="mod-nav">
+              <button class="pill-btn" data-go="c3" type="button">← COMP 19</button>
+              <button class="pill-btn" data-go="c5" type="button">SIGUIENTE: COMP 21 (GLOSARIO + TEST 10 Q) →</button>
+            </div>
+          </section>
+
+          <!-- ================= C5 ================= -->
+          <section class="view" id="view-c5">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">COMP 21</span><span class="chip">GLOSARIO DE PAQUETES/CLASES · TEST 10 Q</span></div>
+              <h1>21. Glosario de Clases de UT4 y Test Rápido (10 Preguntas)</h1>
+              <p>Referencia de bolsillo con todos los paquetes e interfaces usados en los ejemplos <code>E01</code>–<code>E10</code>, <code>X00</code>–<code>X04</code> y las dos prácticas.</p>
+            </div>
+
+            <article class="chunk" data-block="cb11">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE C5.1 · GLOSARIO DE BOLSILLO</span><h2 class="chunk-title">Mapa de Paquetes y Clases Clave de MongoDB 5.15 y BaseX 12.4</h2></div>
+                <button class="done-btn" data-done="cb11" type="button">MARCAR DOMINADO</button>
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Paquete</th><th>Clases / Interfaces principales</th><th>Para qué sirve</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>com.mongodb</code></td><td><code>ConnectionString</code>, <code>MongoClientSettings</code>, <code>MongoNamespace</code>, <code>ReadConcern</code>, <code>WriteConcern</code>, <code>TransactionOptions</code>, <code>ErrorCategory</code></td><td>Configuración del cliente, namespaces, opciones transaccionales y categorías de error.</td></tr>
+                    <tr><td><code>com.mongodb.client</code></td><td><code>MongoClients</code>, <code>MongoClient</code>, <code>MongoDatabase</code>, <code>MongoCollection</code>, <code>FindIterable</code>, <code>MongoCursor</code>, <code>ClientSession</code></td><td>API síncrona CRUD, cursores cerrables y sesiones transaccionales.</td></tr>
+                    <tr><td><code>com.mongodb.client.model</code></td><td><code>Filters</code>, <code>Projections</code>, <code>Sorts</code>, <code>Updates</code>, <code>Indexes</code>, <code>Aggregates</code>, <code>Accumulators</code>, <code>CreateCollectionOptions</code>, <code>ValidationOptions</code>, <code>UpdateOptions</code>, <code>InsertManyOptions</code>, <code>ReturnDocument</code></td><td>Builders tipados para filtros, proyecciones, actualizaciones, índices y agregación (no mezclar wildcard imports de <code>Updates.*</code> y <code>Accumulators.*</code>).</td></tr>
+                    <tr><td><code>org.bson</code> / <code>org.bson.types</code> / <code>org.bson.codecs</code></td><td><code>Document</code>, <code>Bson</code>, <code>BsonType</code>, <code>ObjectId</code>, <code>Decimal128</code>, <code>CodecRegistries</code>, <code>PojoCodecProvider</code>, <code>@BsonId</code>, <code>@BsonProperty</code>, <code>@BsonIgnore</code></td><td>Representación BSON, tipos de precisión y conversión automática POJO/record.</td></tr>
+                    <tr><td><code>org.basex.core</code> / <code>org.basex.api.client</code></td><td><code>Context</code>, <code>BaseXException</code>, <code>BaseXServer</code>, <code>Session</code>, <code>LocalSession</code>, <code>ClientSession</code>, <code>Query</code></td><td>Motor XML nativo, servidor TCP, sesiones polimórficas local/red y consultas parametrizadas con <code>bind</code>.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="cb12">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE C5.2 · TEST COMPLEMENTO (10 Q)</span><h2 class="chunk-title">Comprueba que No Queda Ningún Gap Técnico</h2></div>
+                <button class="done-btn" data-done="cb12" type="button">MARCAR DOMINADO</button>
+              </div>
+              <div id="comp-quiz"></div>
+              <div class="exam-score" id="comp-score">Responde las 10 preguntas del Complemento RA-4.</div>
+            </article>
+
+            <div class="mod-nav">
+              <button class="pill-btn" data-go="c4" type="button">← COMP 20</button>
+              <a class="pill-btn" href="./ra4-ejercicios.html">IR AL DOJO DE 20 EJERCICIOS →</a>
+            </div>
+          </section>
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORE = 'dam2_ad_ra4_comp_v1';
+      const TOTAL = 12;
+      const MODS = { c1: ['cb1','cb2','cb3'], c2: ['cb4','cb5'], c3: ['cb6','cb7','cb8'], c4: ['cb9','cb10'], c5: ['cb11','cb12'] };
+      let state = { done: [], xp: 0 };
+      try { const s = JSON.parse(localStorage.getItem(STORE) || '{}'); if (Array.isArray(s.done)) state = s; } catch (e) {}
+      function save() { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {} }
+
+      function showView(id, pushUrl) {
+        const t = document.getElementById('view-' + id) ? id : 'hub';
+        document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + t));
+        document.querySelectorAll('.nav-item[data-view]').forEach(n => n.classList.toggle('active', n.dataset.view === t));
+        document.getElementById('rail').classList.remove('open');
+        if (pushUrl) {
+          const u = new URL(location.href);
+          if (t === 'hub') u.searchParams.delete('view'); else u.searchParams.set('view', t);
+          history.replaceState(null, '', u);
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function renderProgress() {
+        const cnt = state.done.length;
+        const pct = Math.round((cnt / TOTAL) * 100);
+        document.getElementById('xp-val').textContent = (cnt * 30 + (state.xp || 0)) + ' XP';
+        document.getElementById('xp-fill').style.width = pct + '%';
+        document.getElementById('xp-sub').textContent = cnt + ' / ' + TOTAL + ' bloques completados (' + pct + ' %)';
+        document.querySelectorAll('.done-btn').forEach(b => {
+          const ok = state.done.includes(b.dataset.done);
+          b.classList.toggle('is-done', ok);
+          b.textContent = ok ? '✓ DOMINADO' : 'MARCAR DOMINADO';
+        });
+        Object.keys(MODS).forEach(m => {
+          const el = document.getElementById('st-' + m);
+          if (el) el.textContent = MODS[m].filter(x => state.done.includes(x)).length + '/' + MODS[m].length;
+        });
+      }
+
+      document.querySelectorAll('.nav-item[data-view]').forEach(b => b.addEventListener('click', () => showView(b.dataset.view, true)));
+      document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => showView(b.dataset.go, true)));
+      document.querySelectorAll('.done-btn').forEach(b => b.addEventListener('click', () => {
+        const id = b.dataset.done;
+        if (state.done.includes(id)) state.done = state.done.filter(x => x !== id);
+        else state.done.push(id);
+        save(); renderProgress();
+      }));
+      document.getElementById('focus-btn').addEventListener('click', () => document.body.classList.toggle('focus-mode'));
+      document.getElementById('drawer-btn').addEventListener('click', () => document.getElementById('rail').classList.toggle('open'));
+
+      document.querySelectorAll('.copy-btn').forEach(btn => btn.addEventListener('click', () => {
+        const pre = btn.closest('.code-box').querySelector('pre');
+        navigator.clipboard.writeText(pre.textContent).then(() => {
+          const old = btn.textContent; btn.textContent = 'COPIADO ✓';
+          setTimeout(() => btn.textContent = old, 1200);
+        }).catch(() => {});
+      }));
+
+      // Viz #C1
+      const VC1 = {
+        aula: {
+          out: `# 1. Crear contenedor MongoDB 8.0 como replica set de 1 nodo (solo primera vez)\ndocker run -d --name mongo-dam -p 27017:27017 mongo:8.0 --replSet rs0\n\n# 2. Inicializar replica set (espera 3-5 s tras docker run)\ndocker exec mongo-dam mongosh --quiet --eval "rs.initiate({_id: 'rs0', members: [{_id: 0, host: 'localhost:27017'}]})"\n\n# 3. Verificar ping (debe responder { ok: 1 })\ndocker exec mongo-dam mongosh --quiet --eval "db.runCommand({ ping: 1 })"\n\n# Días siguientes:\ndocker start mongo-dam`,
+          note: 'Configuración exacta de la guía UT4: permite transacciones ACID y evita que Compass o Java fallen al resolver el host.'
+        },
+        vol: {
+          out: `# Mismo entorno pero conservando /data/db en un volumen nombrado de Docker\ndocker run -d --name mongo-dam -p 27017:27017 -v mongo_dam_data:/data/db mongo:8.0 --replSet rs0\n\n# Si destruyes y recreas el contenedor, tus colecciones de /data/db siguen intactas.`,
+          note: 'En Docker, sin -v volumen:/data/db, borrar el contenedor destruye todos los archivos de WiredTiger.'
+        },
+        auth: {
+          out: `# Producción / entorno con credenciales (solo se aplican cuando /data/db está VACÍO)\ndocker run -d --name mongo-prod -p 27017:27017 -v mongo_prod:/data/db \\\n  -e MONGO_INITDB_ROOT_USERNAME=admin -e MONGO_INITDB_ROOT_PASSWORD=clave_segura \\\n  mongo:8.0\n\n# URI con autenticación:\nmongodb://admin:clave_segura@localhost:27017/cineverso?authSource=admin`,
+          note: 'Si además activas --replSet junto a autenticación, MongoDB exige un --keyFile con permisos chmod 400 y propietario UID 999.'
+        },
+        shell: {
+          out: `docker exec -it mongo-dam mongosh\n\nuse cineverso\nshow collections\ndb.contenidos.find({ tipo: "serie" }, { titulo: 1, _id: 0 })\ndb.clubes.getIndexes()\ndb.visualizaciones.find({ usuarioId: 1 }).explain("executionStats")\nexit`,
+          note: 'Recuerda: usa siempre mongosh (el binario mongo desapareció en MongoDB 6.0).'
+        }
+      };
+      function setVC1(k) {
+        document.querySelectorAll('[data-vc1]').forEach(b => b.classList.toggle('active', b.dataset.vc1 === k));
+        document.getElementById('vc1-out').textContent = VC1[k].out;
+        document.getElementById('vc1-note').textContent = VC1[k].note;
+      }
+      document.querySelectorAll('[data-vc1]').forEach(b => b.addEventListener('click', () => setVC1(b.dataset.vc1)));
+      setVC1('aula');
+
+      // Viz #C2
+      const VC2 = {
+        find: {
+          out: `[mongosh]\ndb.contenidos.find({ anio: { $gte: 2022 }, edadMinima: { $lte: 12 } }, { titulo: 1, anio: 1, _id: 0 }).sort({ anio: -1 }).limit(10)\n\n[Java Sync Driver 5.15]\ncontenidos.find(and(gte("anio", 2022), lte("edadMinima", 12)))\n    .projection(fields(include("titulo", "anio"), excludeId()))\n    .sort(descending("anio")).limit(10);\n\n[SQL equivalente]\nSELECT titulo, anio FROM contenido WHERE anio >= 2022 AND edad_minima <= 12 ORDER BY anio DESC LIMIT 10;`,
+          note: 'El driver siempre emite $and explícito; en mongosh se suele abreviar poniendo las claves separadas por coma.'
+        },
+        upd: {
+          out: `[mongosh]\ndb.resenas.updateMany({ puntuacion: { $lte: 2 } }, { $addToSet: { etiquetas: "revisar" } })\n\n[Java Sync Driver 5.15]\nUpdateResult r = resenas.updateMany(lte("puntuacion", 2), Updates.addToSet("etiquetas", "revisar"));\n\n[SQL equivalente]\n-- En SQL exigiría tabla N:M resena_etiqueta + INSERT IGNORE INTO ...`,
+          note: 'Usa siempre Updates.addToSet o imports explícitos para no chocar con Accumulators.addToSet.'
+        },
+        agg: {
+          out: `[mongosh]\ndb.visualizaciones.aggregate([\n  { $group: { _id: "$contenidoId", vistas: { $sum: 1 }, minutos: { $sum: "$minutos" } } },\n  { $lookup: { from: "contenidos", localField: "_id", foreignField: "_id", as: "c" } },\n  { $unwind: "$c" }\n])\n\n[Java Sync Driver 5.15]\nvis.aggregate(List.of(\n  Aggregates.group("$contenidoId", Accumulators.sum("vistas", 1), Accumulators.sum("minutos", "$minutos")),\n  Aggregates.lookup("contenidos", "_id", "_id", "c"),\n  Aggregates.unwind("$c")));`,
+          note: 'Los campos de entrada llevan prefijo "$" ("$minutos"); los nombres nuevos de salida no llevan "$".'
+        },
+        idx: {
+          out: `[mongosh]\ndb.clubes.createIndex({ "miembros.usuarioId": 1, nombre: 1 }, { name: "ix_miembro_nombre" })\ndb.clubes.find({ "miembros.usuarioId": 1 }).sort({ nombre: 1 }).explain()\n\n[Java Sync Driver 5.15]\nclubes.createIndex(Indexes.compoundIndex(Indexes.ascending("miembros.usuarioId"), Indexes.ascending("nombre")),\n                   new IndexOptions().name("ix_miembro_nombre"));\nDocument plan = clubes.find(eq("miembros.usuarioId", 1)).sort(ascending("nombre")).explain();`,
+          note: 'Comprueba siempre que el winningPlan muestre IXSCAN sin etapa SORT.'
+        }
+      };
+      function setVC2(k) {
+        document.querySelectorAll('[data-vc2]').forEach(b => b.classList.toggle('active', b.dataset.vc2 === k));
+        document.getElementById('vc2-out').textContent = VC2[k].out;
+        document.getElementById('vc2-note').textContent = VC2[k].note;
+      }
+      document.querySelectorAll('[data-vc2]').forEach(b => b.addEventListener('click', () => setVC2(b.dataset.vc2)));
+      setVC2('find');
+
+      // Quiz 10 Q
+      const CQ = [
+        { q: '1. ¿Qué binario de MongoDB actúa como enrutador de consultas en un clúster sharded?', opts: ['mongod', 'mongos', 'mongosh', 'mongo'], a: 1, exp: 'mongos enruta entre shards; mongod es el servidor de datos y mongosh es el shell.' },
+        { q: '2. ¿En qué versión de MongoDB fue eliminado definitivamente el antiguo shell `mongo`?', opts: ['En MongoDB 4.2', 'En MongoDB 5.0', 'En MongoDB 6.0', 'En MongoDB 8.0'], a: 2, exp: 'Deprecado en 5.0 y eliminado definitivamente en MongoDB 6.0.' },
+        { q: '3. ¿Cuándo procesa Docker las variables MONGO_INITDB_ROOT_USERNAME/PASSWORD?', opts: ['En cada docker start', 'Solo con /data/db vacío', 'Al ejecutar rs.initiate', 'Al abrir mongosh remoto'], a: 1, exp: 'El entrypoint oficial solo crea el usuario root la primera vez sobre un /data/db vacío.' },
+        { q: '4. ¿Qué pareja de métodos sustituye a los deprecados insert() y remove() en mongosh?', opts: ['addOne() y dropOne()', 'putOne() y eraseOne()', 'insertOne() y deleteOne()', 'saveOne() y purgeOne()'], a: 2, exp: 'insertOne/insertMany, updateOne/updateMany/replaceOne y deleteOne/deleteMany.' },
+        { q: '5. ¿Qué significa el aviso "SLF4J not found on the classpath" con mongodb-driver-sync 5.15?', opts: ['Falta una librería vital y falla al conectar', 'El driver desactiva su log interno sin error', 'La versión de Java es inferior a Java 17', 'El Replica Set rs0 no está inicializado'], a: 1, exp: 'Es un aviso benigno: el driver usa SLF4J opcionalmente y si no hay backend simplemente desactiva el logging.' },
+        { q: '6. ¿Qué capa de la arquitectura CSR (Clubes/Festival) puede importar `org.bson.Document` o `org.basex.api.client.Session`?', opts: ['La capa dto únicamente', 'La capa controlador', 'Las capas repositorio / dao', 'Todas las capas sin restricción'], a: 2, exp: 'Ni los DTO ni el controlador deben conocer tipos del motor de persistencia.' },
+        { q: '7. ¿A qué código HTTP traduce el Controlador una `LoginException` de BaseX o un servidor caído?', opts: ['400 Bad Request', '404 Not Found', '422 Unprocessable', '500 Internal Error'], a: 3, exp: 'Fallos de infraestructura/credenciales técnicas se encapsulan como 500 con mensaje genérico al usuario.' },
+        { q: '8. ¿Por qué `import static Updates.*` + `import static Accumulators.*` no compila en Java?', opts: ['Ambos declaran push() y addToSet()', 'Accumulators exige Java 21 obligatoriamente', 'Updates está deprecado desde el driver 5.15', 'Solo uno puede usarse dentro de try-with-resources'], a: 0, exp: 'Genera ambigüedad de compilación en push y addToSet; hay que importar por nombre o cualificar.' },
+        { q: '9. ¿Cómo serializa el driver MongoDB 5.15 un `LocalDate` de Java con codec por defecto?', opts: ['Como String ISO yyyy-MM-dd', 'Como fecha BSON medianoche UTC', 'Como entero int32 de días', 'Lanza CodecConfigurationException'], a: 1, exp: 'BSON solo tiene el tipo Date (instante UTC); LocalDate se guarda a las 00:00:00Z.' },
+        { q: '10. ¿Qué versión mínima de Java exige BaseX 13.0 frente a BaseX 12.4?', opts: ['BaseX 12.4 usa Java 11 y 13.0 Java 17', 'BaseX 12.4 usa Java 17 y 13.0 Java 21', 'Ambas ramas funcionan desde Java 8', 'BaseX 12.4 exige Java 21 y 13.0 Java 25'], a: 1, exp: 'BaseX 12.4 es la última compatible con Java 17; BaseX 13.0 sube a Java 21+ y elimina XML:DB.' }
+      ];
+      let cAns = {};
+      function renderCQ() {
+        const box = document.getElementById('comp-quiz');
+        box.innerHTML = CQ.map((item, idx) => {
+          const ch = cAns[idx], done = ch !== undefined;
+          return `<div class="exam-card" data-ci="${idx}">
+            <h4>${item.q}</h4>
+            <div class="mq-opts">${item.opts.map((o, oi) => {
+              let cls = 'mq-opt';
+              if (done) { if (oi === item.a) cls += ' ok'; else if (oi === ch) cls += ' bad'; }
+              return `<button class="${cls}" data-oi="${oi}" ${done ? 'disabled' : ''} type="button">${o}</button>`;
+            }).join('')}</div>
+            <div class="mq-fb ${done ? 'show' : ''}">${done ? (ch === item.a ? '✓ ' : '✗ ') + item.exp : ''}</div>
+          </div>`;
+        }).join('');
+        const tot = Object.keys(cAns).length;
+        const ok = Object.keys(cAns).filter(k => cAns[k] === CQ[k].a).length;
+        document.getElementById('comp-score').textContent = `Test Complemento RA-4: ${ok} / ${tot} aciertos (${tot}/10 respondidas).`;
+      }
+      document.getElementById('comp-quiz').addEventListener('click', e => {
+        const b = e.target.closest('.mq-opt[data-oi]');
+        if (!b || b.disabled) return;
+        const ci = Number(b.closest('.exam-card').dataset.ci);
+        const oi = Number(b.dataset.oi);
+        cAns[ci] = oi;
+        if (oi === CQ[ci].a) { state.xp = (state.xp || 0) + 10; save(); renderProgress(); }
+        renderCQ();
+      });
+
+      renderProgress();
+      renderCQ();
+      showView(new URLSearchParams(location.search).get('view') || 'hub', false);
+    })();
+  </script>
+</body>
+</html>

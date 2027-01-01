@@ -24,11 +24,11 @@ window.DAM2_ASIGNATURAS = {
     order: '01',
     short: 'AD',
     name: 'Acceso a Datos',
-    tagline: 'JAVA I/O · NIO.2 · XML/JSON · JDBC 4.3 · HIBERNATE 7 · JPA 3.2 · MAVEN',
+    tagline: 'JAVA I/O · JDBC 4.3 · HIBERNATE 7 · MONGODB 8 · BASEX 12.4 · MAVEN',
     accentVar: '--accent',
     badgeBg: '#111111',
     badgeInk: '#c6ff00',
-    description: 'Persistencia de datos en Java: manejo de ficheros (I/O, NIO.2, RandomAccessFile, XML/JDOM2/XPath, Jackson JSON/XML y OpenCSV), bases de datos relacionales con JDBC seguro, mapeo objeto-relacional con Hibernate / Jakarta Persistence y consultas avanzadas.',
+    description: 'Persistencia de datos en Java: ficheros (I/O, NIO.2, RandomAccessFile, XML/XPath, Jackson y OpenCSV), bases relacionales con JDBC seguro, ORM con Hibernate 7 / Jakarta Persistence 3.2 y bases documentales nativas con MongoDB 8.0 y BaseX 12.4 (XQuery).',
     ras: [
       {
         id: 'RA-1',
@@ -244,9 +244,80 @@ window.DAM2_ASIGNATURAS = {
         ]
       },
       {
+        id: 'RA-4',
+        title: 'UT4 (RA5 oficial DAM · 15 %): Bases de Datos Documentales Nativas — MongoDB 8.0 y BaseX 12.4',
+        summary: 'Unificación de los 4 materiales oficiales de UT4 (Guía CineVerso 71 págs., Presentación 48 diapositivas, Práctica 1 Clubes en MongoDB y Práctica 2 Festival en BaseX) más auditoría de los 5 enlaces de Medium frente a MongoDB 8.0, Java Sync Driver 5.15/5.17, BSON 1.1, BaseX 12.4/13.0 y W3C XQuery 3.1 / XQUF 1.0.',
+        topics: [
+          {
+            id: 'ad-ra4-t1',
+            tag: 'TEMA 01 · NOSQL Y MODELADO',
+            title: 'NoSQL (4 Familias), BSON (16 MiB / Decimal128 / UTC) y Embeber vs Referenciar',
+            summary: 'Documentales nativas vs CLOB, vocabulario relacional↔documental, ObjectId de 12 bytes, trampa de zona horaria DST (atZone Madrid), CineVerso en 3 colecciones + Clubes y Viz #1.',
+            keywords: ['BSON 16 MiB', 'Decimal128', 'Embeber vs Ref', 'Viz #1'],
+            href: './temas/ad/ra4-guia.html?view=m1'
+          },
+          {
+            id: 'ad-ra4-t2',
+            tag: 'TEMA 02 · CONEXIÓN Y $JSONSCHEMA',
+            title: 'Docker mongo:8.0 (--replSet rs0), Migración JDBC→Mongo y Validación $jsonSchema',
+            summary: 'directConnection=true, MongoClients.create perezoso, E02Migracion (wasNull/Decimal128/atZone), colecciones implícitas vs explícitas, idempotencia Mongo 8 (código 48), $jsonSchema (121/11000) y Viz #2.',
+            keywords: ['--replSet rs0', 'E02Migracion', '$jsonSchema 121', 'Viz #2'],
+            href: './temas/ad/ra4-guia.html?view=m2'
+          },
+          {
+            id: 'ad-ra4-t3',
+            tag: 'TEMA 03 · FILTERS E ÍNDICES',
+            title: 'insertMany (BulkWrite), Trampas $elemMatch/null, Proyecciones, ESR y explain()',
+            summary: 'Document/Document.parse, MongoWriteException vs MongoBulkWriteException, cierre de MongoCursor, dondeVota con $elemMatch, eq(null) vs exists(false), regla ESR (ix_miembro_nombre), explain() y Viz #3.',
+            keywords: ['$elemMatch', 'Regla ESR', 'explain() IXSCAN', 'Viz #3'],
+            href: './temas/ad/ra4-guia.html?view=m3'
+          },
+          {
+            id: 'ad-ra4-t4',
+            tag: 'TEMA 04 · UPDATES, AGG Y TX',
+            title: 'Updates Atómicos ($), Pipeline Aggregate, POJO/Record Codecs y Transacciones',
+            summary: 'Operador posicional $, filtro atómico miembros.4, UpdateResult (matched vs modified), pipeline ranking ($unwind/$group/$lookup), colisión Updates/Accumulators, PojoCodecProvider, ClientSession.withTransaction y Viz #4.',
+            keywords: ['Posicional $', 'Aggregate', 'PojoCodec', 'withTransaction'],
+            href: './temas/ad/ra4-guia.html?view=m4'
+          },
+          {
+            id: 'ad-ra4-t5',
+            tag: 'TEMA 05 · XML NATIVO Y BASEX',
+            title: 'Bases Nativas XML, BaseX 12.4 (Java 17) vs 13.0 (Java 21), Session y PUT vs ADD',
+            summary: 'CLOB/shredding/XML-enabled vs nativa XML, BaseX vs eXist-db vs MarkLogic, LocalSession/ClientSession, org.basex.DBPATH antes de Context, fin de admin/admin, PUT vs ADD, db:get (adiós db:open) y seguridad en comandos.',
+            keywords: ['BaseX 12.4', 'DBPATH', 'PUT vs ADD', 'db:get'],
+            href: './temas/ad/ra4-guia.html?view=m5'
+          },
+          {
+            id: 'ad-ra4-t6',
+            tag: 'TEMA 06 · XQUERY Y COMPARATIVA',
+            title: 'XQuery 3.1 (FLWOR/group by), bind Anti-Inyección, XQuery Update PUL y Comparativa',
+            summary: 'FLWOR completo, ||, xs:date, construcción <palmares>, declare variable external + bind, XQUF 1.0 (PUL atómica, XUST0001, eXist-db), comparativa MariaDB vs MongoDB vs BaseX, Viz #5 y 6 flashcards 3D.',
+            keywords: ['FLWOR / group by', 'Query.bind', 'XUST0001 PUL', 'Viz #5 + 6 FC'],
+            href: './temas/ad/ra4-guia.html?view=m6'
+          },
+          {
+            id: 'ad-ra4-t7',
+            tag: 'TEMA 07 · AUDITORÍA + EXAMEN',
+            title: '16 Erratas (PDFs + Medium), 12 Defensa Oral (Clubes/Festival) y Examen 20 Q',
+            summary: 'Catálogo auditado de 16 prácticas obsoletas y trampas reales, 12 preguntas literales de defensa oral desplegables y simulacro barajable de 20 preguntas sobre CE a–e.',
+            keywords: ['16 Erratas', '12 Defensa Oral', 'Examen 20 Q'],
+            href: './temas/ad/ra4-guia.html?view=m7'
+          },
+          {
+            id: 'ad-ra4-t8',
+            tag: 'TEMA 08 · DOJO CLUBES + FESTIVAL',
+            title: '20 Ejercicios Progresivos: MongoDB (Clubes), BaseX (Festival) y Migración',
+            summary: '5 niveles progresivos: caza el bug, sintaxis moderna 5.15/12.4, diagnósticos 121/ESR/OPEN/Docker, prácticas guiadas CineVerso Clubes y Festival, guion CE a) y checklist de entrega.',
+            keywords: ['20 Ejercicios', 'Clubes MongoDB', 'Festival BaseX'],
+            href: './temas/ad/ra4-ejercicios.html'
+          }
+        ]
+      },
+      {
         id: 'COMPLEMENTO',
-        title: 'Complemento Técnico: Maven, Docker MariaDB, Patrones (DAO/CSR/DTO), HikariCP, DBeaver y Java Base',
-        summary: 'Pestaña de refuerzo sin gaps de información para RA-1, RA-2 y RA-3, verificada contra Apache Maven, Oracle JLS/JDK 21, Docker Hub, Core J2EE Patterns, Martin Fowler PoEAA, HikariCP, Jakarta Data 1.0 y MySQL Connector/J.',
+        title: 'Complemento Técnico: Maven, Docker (MariaDB/Mongo), mongosh, Patrones CSR, HikariCP, DBeaver y Java Base',
+        summary: 'Pestaña de refuerzo sin gaps de información para RA-1, RA-2, RA-3 y RA-4, verificada contra Apache Maven, Oracle JDK 21, Docker Hub, MongoDB 8.0 / mongosh, BaseX 12.4, Fowler PoEAA, HikariCP y MySQL Connector/J.',
         topics: [
           {
             id: 'ad-comp-t1',
@@ -375,6 +446,46 @@ window.DAM2_ASIGNATURAS = {
             summary: 'Chuleta de bolsillo con las anotaciones y paquetes clave de jakarta.persistence, org.hibernate, HikariCP y MySQL/MariaDB junto a un test rápido de 10 preguntas sobre CSR, DTO, DBeaver y proxies.',
             keywords: ['Glosario JPA 3.2', 'Anotaciones', 'Test 10 Q'],
             href: './temas/ad/ra3-complemento.html?view=c5'
+          },
+          {
+            id: 'ad-comp-t17',
+            tag: 'COMP 17 · DOCKER + BINARIOS',
+            title: 'Binarios MongoDB (mongod/mongos/mongosh vs mongo), 5 Medium y Docker 8.0',
+            summary: 'Rol exacto de cada binario, eliminación de mongo en 6.0, auditoría de los 5 enlaces de Medium, volúmenes /data/db, --replSet rs0, credenciales de arranque y generador interactivo Docker/mongosh (Viz #C1).',
+            keywords: ['mongod/mongosh', '5 Medium', 'mongo:8.0 rs0', 'Viz #C1'],
+            href: './temas/ad/ra4-complemento.html?view=c1'
+          },
+          {
+            id: 'ad-comp-t18',
+            tag: 'COMP 18 · MONGOSH ↔ JAVA',
+            title: 'Equivalencias mongosh ↔ Driver Java 5.15, Deprecados del Shell y JSON Extendido',
+            summary: 'Traductor interactivo mongosh ↔ Java 5.15 ↔ SQL (Viz #C2), métodos deprecados del shell antiguo (insert/update/remove/count) y formato JsonMode.RELAXED vs CANONICAL.',
+            keywords: ['mongosh ↔ Java', 'Deprecados Shell', 'JsonMode.RELAXED', 'Viz #C2'],
+            href: './temas/ad/ra4-complemento.html?view=c2'
+          },
+          {
+            id: 'ad-comp-t19',
+            tag: 'COMP 19 · POM UT4 + CSR',
+            title: 'POM Maestro UT4 (Mongo 5.15/5.17 + BaseX 12.4) y Capas CSR (Clubes/Festival)',
+            summary: 'pom.xml listo para copiar, aviso benigno SLF4J, aislamiento de capas verificado por Arquitectura (preparación RA6), FuenteSesiones y tabla exacta de códigos HTTP 200/201/204/400/404/409/422/500.',
+            keywords: ['POM UT4', 'Arquitectura CSR', 'HTTP Status', 'SLF4J'],
+            href: './temas/ad/ra4-complemento.html?view=c3'
+          },
+          {
+            id: 'ad-comp-t20',
+            tag: 'COMP 20 · CODECS Y EXCEPCIONES',
+            title: 'Internals Java UT4: PojoCodec vs bson-record-codec, java.time UTC y Excepciones',
+            summary: 'Orden alfabético BSON, LocalDate medianoche UTC vs LocalDateTime.atZone(Europe/Madrid) y mapa completo de MongoException (unchecked) frente a IOException/BaseXException/LoginException (checked).',
+            keywords: ['bson-record-codec', 'ZoneId Madrid', 'MongoException', 'BaseXException'],
+            href: './temas/ad/ra4-complemento.html?view=c4'
+          },
+          {
+            id: 'ad-comp-t21',
+            tag: 'COMP 21 · GLOSARIO + TEST',
+            title: 'Glosario de Paquetes/Clases UT4 + Test Complemento RA-4 (10 Q)',
+            summary: 'Mapa de bolsillo de com.mongodb.client.*, com.mongodb.client.model.*, org.bson.* y org.basex.* junto a un test rápido de 10 preguntas sobre binarios, Docker, CSR, codecs y BaseX.',
+            keywords: ['Glosario UT4', 'Paquetes Java', 'Test 10 Q'],
+            href: './temas/ad/ra4-complemento.html?view=c5'
           }
         ]
       }
