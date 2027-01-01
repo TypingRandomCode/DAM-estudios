@@ -96,3 +96,10 @@ npx wrangler dev
 1. Edita [`actividades.json`](./actividades.json) añadiendo o modificando los eventos (examen, entrega o presentación).
 2. Haz `commit` y `push` a la rama `main`.
 3. Cloudflare Workers actualizará automáticamente la agenda y la marquesina superior **`DAM2 LIVE`**.
+
+---
+
+## Propósito educativo y desarrollo asistido por IA
+
+Este proyecto ha sido creado con **fines exclusivamente educativos** como herramienta personal de apoyo al estudio para 2.º de DAM. El diseño, la organización del temario, las pruebas y el despliegue se han desarrollado con **asistencia de herramientas de IA**, auditando y contrastando siempre el contenido técnico frente a **documentación oficial y fuentes primarias** (recogidas en la carpeta [`research/`](./research)).
+
