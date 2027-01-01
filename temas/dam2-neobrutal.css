@@ -421,6 +421,12 @@ table th {
   text-transform: uppercase !important;
   border-color: var(--nb-border) !important;
 }
+table th code:not(pre code) {
+  background: #23232c !important;
+  color: #ffffff !important;
+  border: 1.5px solid var(--nb-accent) !important;
+  text-transform: none !important;
+}
 .hero p, .hero-panel p { color: #d4d4d8 !important; }
 .hero .chip, .hero-panel .chip {
   border-radius: 0 !important;
@@ -1242,6 +1248,11 @@ html[data-dam2-theme="minimal"] table th {
   color: #e6edf3 !important;
   border-color: #2d333b !important;
   font-family: 'IBM Plex Mono', monospace !important;
+}
+html[data-dam2-theme="minimal"] table th code:not(pre code) {
+  background: #22272f !important;
+  color: #79c0ff !important;
+  border: 1px solid #30496b !important;
 }
 html[data-dam2-theme="minimal"] .prog-line,
 html[data-dam2-theme="minimal"] .prog-track {

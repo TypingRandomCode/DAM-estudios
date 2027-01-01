@@ -156,11 +156,11 @@
     .csr-pipe { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.45rem; margin-bottom: 0.75rem; }
     @media (max-width: 680px) { .csr-pipe { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     .csr-node {
-      padding: 0.55rem 0.6rem; border: 2px solid #52525b; background: #18181f; color: #a1a1aa;
+      padding: 0.55rem 0.6rem; border: 2px solid #52525b; background: #18181f; color: #d4d4d8;
       font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; text-align: center;
     }
-    .csr-node.pass { border-color: #4ade80; background: rgba(74,222,128,0.14); color: #f4f4f5; }
-    .csr-node.stop { border-color: #ff4d1c; background: rgba(255,77,28,0.2); color: #fca5a5; font-weight: 800; }
+    .csr-node.pass { border-color: #4ade80; background: #0f291c; color: #dcfce7; font-weight: 800; }
+    .csr-node.stop { border-color: #ff4d1c; background: #3b120c; color: #fecaca; font-weight: 800; }
 
     .quiz-box { display: flex; flex-direction: column; gap: 0.85rem; margin-top: 0.7rem; }
     .q-card { padding: 1rem; border: 2.5px solid var(--nb-border); background: var(--nb-surface); box-shadow: 4px 4px 0 var(--nb-border); }
@@ -429,6 +429,7 @@ public final class ResenaMapper {
                   <button class="btn" data-p="rango" type="button">3. valorar("6","1","7","Fuera rango")</button>
                   <button class="btn" data-p="noex" type="button">4. valorar("6","999","3","No existe")</button>
                   <button class="btn" data-p="mal" type="button">5. valorar("seis","1","3","Mal")</button>
+                  <button class="btn" data-p="bd" type="button">6. Caída BD (PersistenceException)</button>
                 </div>
                 <div class="lab-out" id="vizc1-out"></div>
               </div>
@@ -718,7 +719,8 @@ public final class ResenaMapper {
           edit: { st: ['pass', 'pass', 'pass', 'pass'], txt: `<span class="ok">✓ 2. MODIFICACIÓN SIN MÉTODO actualizar():</span>\nServicio encuentra Resena persistente con repo.de(6,1) → llama r.setPuntuacion(2) y r.setTexto(...) → Dirty Checking genera UPDATE al confirmar → Mapper.toDto(r) devuelve el DTO actualizado.` },
           rango: { st: ['pass', 'stop', '', ''], txt: `<span class="err">✗ 3. REGLA BARATA PRIMERO (puntuación = 7):</span>\nControlador crea NuevaResenaDto(6,1,7) → Servicio lanza ReglaNegocioException <span class="hi">ANTES de abrir la transacción</span> (0 viajes a MariaDB!) → Controlador devuelve "ERROR La puntuación va de 1 a 5".` },
           noex: { st: ['pass', 'pass', 'stop', ''], txt: `<span class="err">✗ 4. CONTENIDO 999 INEXISTENTE (rollback automático):</span>\nServicio abre fromTransaction → ContenidoDaoHibernate.buscar(999) devuelve Optional.empty() → lanza ReglaNegocioException → Hibernate hace ROLLBACK automático → Controlador muestra "ERROR No existe el contenido 999".` },
-          mal: { st: ['stop', '', '', ''], txt: `<span class="err">✗ 5. ENTRADA MAL FORMADA ("seis"):</span>\nControlador falla en Integer.parseInt("seis") → captura NumberFormatException y responde "ERROR petición mal formada". <span class="hi">Ni siquiera llama al Servicio</span>.` }
+          mal: { st: ['stop', '', '', ''], txt: `<span class="err">✗ 5. ENTRADA MAL FORMADA ("seis"):</span>\nControlador falla en Integer.parseInt("seis") → captura NumberFormatException y responde "ERROR petición mal formada". <span class="hi">Ni siquiera llama al Servicio</span>.` },
+          bd: { st: ['pass', 'pass', 'pass', 'stop'], txt: `<span class="err">✗ 6. FALLO TÉCNICO DE BASE DE DATOS (PersistenceException):</span>\nMariaDB está caída o falla la red → Hibernate lanza PersistenceException → el Controlador la captura y devuelve <span class="hi">"ERROR al guardar: inténtalo más tarde"</span> (oculta trazas SQL y detalles internos al usuario).` }
         };
         const names = ['1. Controlador (DTO)', '2. Servicio (Reglas/Tx)', '3. Repo / DAO (Session)', '4. MariaDB (SQL)'];
         function render(k) {
