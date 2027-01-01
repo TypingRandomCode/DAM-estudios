@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DI · RA-4 — 20 Ejercicios Progresivos: XAML/WPF, Data Binding, DataGrid, WinForms y XUL/SVG</title>
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg?v=2" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../dam2-neobrutal.css" />
+  <script src="../dam2-neobrutal.js" data-back="../../asignatura.html?id=di" data-back-label="← VOLVER A DI (RA-4)" data-tag="DI · RA-4 · 20 EJERCICIOS"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; line-height: 1.58; min-height: 100vh; }
+    button, input, select { font-family: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 3px solid var(--nb-accent-2); outline-offset: 2px; }
+
+    .topbar {
+      position: sticky; top: 46px; z-index: 30;
+      padding: 0.65rem 1.25rem; display: flex; justify-content: space-between; align-items: center; gap: 0.7rem; flex-wrap: wrap;
+    }
+    .tb-brand { font-family: 'Archivo Black', sans-serif; font-size: 0.96rem; }
+    .tb-stats { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; font-family: 'Space Mono', monospace; font-size: 0.74rem; font-weight: 800; }
+    .stat-pill { padding: 0.3rem 0.65rem; background: var(--nb-surface-alt); border: 2.5px solid var(--nb-border); }
+    .prog-track { height: 5px; background: #27272a; }
+    .prog-fill { height: 100%; width: 0%; transition: width 260ms ease; }
+
+    .wrap { max-width: 1060px; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; min-width: 0; }
+    .hero { padding: 1.65rem 1.8rem; margin-bottom: 1.35rem; }
+    .hero h1 { margin: 0.45rem 0 0.5rem; font-size: clamp(1.5rem, 3vw, 2.2rem); line-height: 1.06; }
+    .hero p { margin: 0; max-width: 68ch; font-size: 0.95rem; }
+    .chips { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+    .chip { padding: 0.18rem 0.55rem; font-family: 'Space Mono', monospace; font-size: 0.67rem; font-weight: 800; }
+
+    .filters { display: flex; gap: 0.45rem; flex-wrap: wrap; margin-bottom: 1.3rem; }
+    .filter-btn { padding: 0.38rem 0.72rem; background: var(--nb-surface); color: var(--nb-ink); font-size: 0.72rem; }
+
+    .level-banner {
+      padding: 0.85rem 1.15rem; margin: 1.6rem 0 0.9rem;
+      background: #111111; color: #ffffff;
+      display: flex; justify-content: space-between; align-items: center; gap: 0.7rem; flex-wrap: wrap;
+    }
+    .level-banner h2 { margin: 0; font-size: 1.12rem; color: var(--nb-accent); text-transform: uppercase; }
+    .level-banner span { font-family: 'Space Mono', monospace; font-size: 0.7rem; color: #d4d4d8; }
+
+    .ex-card { padding: 1.25rem 1.35rem; margin-bottom: 1rem; transition: transform 110ms ease; min-width: 0; }
+    .ex-card.hidden { display: none; }
+    .ex-top { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 0.55rem; }
+    .ex-badge {
+      padding: 0.16rem 0.55rem; background: var(--nb-accent); color: #111111;
+      border: 2px solid var(--nb-border); font-family: 'Space Mono', monospace; font-size: 0.67rem; font-weight: 800;
+    }
+    .ex-status { font-family: 'Space Mono', monospace; font-size: 0.7rem; font-weight: 800; padding: 0.16rem 0.5rem; border: 2px solid var(--nb-border); background: var(--nb-surface-alt); }
+    .ex-status.ok { background: var(--nb-accent); color: #111111; }
+    .ex-card h3 { margin: 0.2rem 0 0.45rem; font-family: 'Archivo Black', sans-serif; font-size: 1.08rem; }
+    .ex-prompt { margin: 0 0 0.75rem; font-size: 0.89rem; color: var(--text-soft); }
+
+    .bug-code { border: 2.5px solid var(--nb-border); background: #111111; padding: 0.5rem 0; margin: 0.6rem 0; overflow-x: auto; }
+    .bug-line {
+      width: 100%; text-align: left; display: flex; gap: 0.75rem; align-items: baseline;
+      padding: 0.34rem 0.85rem; background: transparent; border: 0; color: #f4f4f0;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.8rem;
+    }
+    .bug-line:hover { background: rgba(198,255,0,0.14); }
+    .bug-line.ok { background: #c6ff00 !important; color: #111111 !important; font-weight: 800; }
+    .bug-line.bad { background: #ff4500 !important; color: #ffffff !important; }
+    .ln { opacity: 0.45; min-width: 18px; user-select: none; }
+
+    .fill-box {
+      padding: 0.9rem 1rem; background: #111111; color: #f4f4f0; border: 2.5px solid var(--nb-border);
+      font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; line-height: 1.85; overflow-x: auto; white-space: pre-wrap;
+    }
+    .fill-in {
+      width: 146px; padding: 0.16rem 0.42rem; border: 2px solid var(--nb-accent); background: #1c1c20; color: #c6ff00;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; font-weight: 700;
+    }
+
+    .opts { display: grid; gap: 0.45rem; margin: 0.6rem 0; }
+    .opt-btn {
+      width: 100%; text-align: left; padding: 0.55rem 0.75rem; font-size: 0.84rem; font-weight: 600;
+      background: var(--nb-surface-alt); color: var(--nb-ink); border: 2px solid var(--nb-border);
+    }
+    .opt-btn:hover:not(:disabled) { background: var(--nb-accent); color: #111111; }
+    .opt-btn.ok { background: #c6ff00 !important; color: #111111 !important; font-weight: 800; }
+    .opt-btn.bad { background: #ff4500 !important; color: #ffffff !important; }
+
+    .ex-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.75rem; }
+    .btn { padding: 0.42rem 0.78rem; font-size: 0.75rem; background: var(--nb-surface); color: var(--nb-ink); }
+    .fb { margin-top: 0.65rem; padding: 0.6rem 0.8rem; font-size: 0.84rem; font-weight: 700; display: none; border-left: 4px solid var(--nb-border); background: var(--nb-surface-alt); }
+    .fb.show { display: block; }
+
+    .sol-box { display: none; margin-top: 0.75rem; border: 2.5px solid var(--nb-border); background: #111111; color: #f4f4f0; }
+    .sol-box.open { display: block; }
+    .sol-bar { padding: 0.42rem 0.8rem; background: #1c1c20; display: flex; justify-content: space-between; align-items: center; font-family: 'Space Mono', monospace; font-size: 0.7rem; color: var(--nb-accent); font-weight: 800; }
+    .sol-box pre { margin: 0; padding: 0.85rem 1rem; overflow-x: auto; font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; line-height: 1.5; white-space: pre-wrap; }
+    .copy-sol { padding: 0.18rem 0.5rem; background: var(--nb-accent); color: #111; border: 2px solid #000; font-family: 'Space Mono', monospace; font-size: 0.66rem; font-weight: 800; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="tb-brand">DI · RA-4 · DOJO 20 EJERCICIOS</div>
+    <div class="tb-stats">
+      <span class="stat-pill" id="stat-done">0 / 20 RESUELTOS</span>
+      <span class="stat-pill" id="stat-xp">0 XP</span>
+      <a class="btn" href="./ra4-guia.html" style="text-decoration:none;">← VOLVER A GUÍA RA-4</a>
+    </div>
+  </header>
+  <div class="prog-track"><div class="prog-fill" id="prog-fill"></div></div>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="chips">
+        <span class="chip">5 NIVELES PROGRESIVOS</span>
+        <span class="chip">XAML/WPF · ROUTED EVENTS · DATAGRID · WINFORMS · SVG/XUL</span>
+        <span class="chip">ERRATAS AUDITADAS + PRÁCTICAS Y MINI-LABS</span>
+      </div>
+      <h1>20 Ejercicios Progresivos DI RA-4 (XAML, Data Binding, DataGrid y XML)</h1>
+      <p>Caza errores reales de <strong>XAML (<code>{x:Null}</code>, <code>ItemsSource</code>, <code>Preview*</code>) y WinForms (<code>BindingList</code>)</strong>, completa sintaxis clave, desmonta las erratas de las 70 diapositivas y resuelve <strong>8 prácticas y mini-labs</strong>.</p>
+    </section>
+
+    <div class="filters">
+      <button class="btn filter-btn active" data-lvl="all" type="button">TODOS (20)</button>
+      <button class="btn filter-btn" data-lvl="1" type="button">N1 · CAZA EL BUG (4)</button>
+      <button class="btn filter-btn" data-lvl="2" type="button">N2 · COMPLETA SINTAXIS (4)</button>
+      <button class="btn filter-btn" data-lvl="3" type="button">N3 · DIAGNÓSTICO 2026 (4)</button>
+      <button class="btn filter-btn" data-lvl="4" type="button">N4 · PRÁCTICAS GUIADAS (5)</button>
+      <button class="btn filter-btn" data-lvl="5" type="button">N5 · MINI-LABS COMPLETOS (3)</button>
+    </div>
+
+    <!-- ==================== NIVEL 1 ==================== -->
+    <div class="level-banner" data-lvl="1">
+      <h2>Nivel 1 · Caza el Bug en XAML, Data Binding, Routed Events y WinForms</h2>
+      <span>HAZ CLIC EN LA LÍNEA CULPABLE</span>
+    </div>
+
+    <article class="ex-card" data-ex="e01" data-lvl="1">
+      <div class="ex-top"><span class="ex-badge">E01 · XAML {x:Null} Y PANELES</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Error de análisis XAML heredado de la Slide 13</h3>
+      <p class="ex-prompt">Al intentar anular el estilo implícito de un botón en WPF, el compilador XAML lanza error porque la extensión no se reconoce. Haz clic en la línea errónea.</p>
+      <div class="bug-code" data-bug="e01" data-ok="3" data-exp="En XAML WPF no existe {Null} sin prefijo. La sintaxis válida es Style='{x:Null}' (NullExtension).">
+        <button class="bug-line" data-ln="1" type="button"><span class="ln">1</span><span>&lt;Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"</span></button>
+        <button class="bug-line" data-ln="2" type="button"><span class="ln">2</span><span>      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"&gt;</span></button>
+        <button class="bug-line" data-ln="3" type="button"><span class="ln">3</span><span>    &lt;Button Content="Sin estilo" Style="{Null}" Background="{DynamicResource Accent}" /&gt;</span></button>
+        <button class="bug-line" data-ln="4" type="button"><span class="ln">4</span><span>&lt;/Grid&gt;</span></button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e02" data-lvl="1">
+      <div class="ex-top"><span class="ex-badge">E02 · XMLDATAPROVIDER (SLIDE 10)</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>El <code>ListBox</code> enlazado a XML no compila</h3>
+      <p class="ex-prompt">Este XAML repite el typo exacto de la diapositiva 10 de Enlace a Controles. Señala la línea con el nombre de propiedad mal escrito.</p>
+      <div class="bug-code" data-bug="e02" data-ok="2" data-exp="La propiedad oficial de ItemsControl/ListBox es ItemsSource (en plural, con 's'), nunca ItemSource.">
+        <button class="bug-line" data-ln="1" type="button"><span class="ln">1</span><span>&lt;ListBox x:Name="lbColor" IsSynchronizedWithCurrentItem="True"</span></button>
+        <button class="bug-line" data-ln="2" type="button"><span class="ln">2</span><span>         ItemSource="{Binding Source={StaticResource MoreColors}, XPath=color/@name}"&gt;</span></button>
+        <button class="bug-line" data-ln="3" type="button"><span class="ln">3</span><span>&lt;/ListBox&gt;</span></button>
+        <button class="bug-line" data-ln="4" type="button"><span class="ln">4</span><span>&lt;TextBlock Text="{Binding ElementName=lbColor, Path=SelectedItem.Value}" /&gt;</span></button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e03" data-lvl="1">
+      <div class="ex-top"><span class="ex-badge">E03 · ROUTED EVENTS (PREVIEW*)</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>El evento <code>Button.Click</code> jamás se dispara</h3>
+      <p class="ex-prompt">Alguien puso un manejador <code>PreviewMouseDown</code> en la ventana padre para registrar clics, pero ahora ningún botón de la ventana funciona. Señala la línea culpable.</p>
+      <div class="bug-code" data-bug="e03" data-ok="3" data-exp="Marcar e.Handled = true en un evento Tunneling (Preview*) suprime también la ejecución del evento Bubbling emparejado y el Click del botón.">
+        <button class="bug-line" data-ln="1" type="button"><span class="ln">1</span><span>private void Window_PreviewMouseDown(object sender, MouseButtonEventArgs e) {</span></button>
+        <button class="bug-line" data-ln="2" type="button"><span class="ln">2</span><span>    Debug.WriteLine("Clic detectado en: " + e.OriginalSource);</span></button>
+        <button class="bug-line" data-ln="3" type="button"><span class="ln">3</span><span>    e.Handled = true; // Supuestamente solo para que no siga logueando</span></button>
+        <button class="bug-line" data-ln="4" type="button"><span class="ln">4</span><span>}</span></button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e04" data-lvl="1">
+      <div class="ex-top"><span class="ex-badge">E04 · WINFORMS BINDINGLIST</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>El <code>DataGridView</code> no muestra los nuevos alumnos añadidos</h3>
+      <p class="ex-prompt">Al pulsar «Añadir alumno», el objeto se añade a la lista en memoria pero el <code>DataGridView</code> permanece congelado sin la nueva fila. Señala la línea culpable.</p>
+      <div class="bug-code" data-bug="e04" data-ok="1" data-exp="List<T> no implementa IBindingList ni dispara ListChanged. En WinForms debe usarse BindingList<Alumno> para refresco automático.">
+        <button class="bug-line" data-ln="1" type="button"><span class="ln">1</span><span>private readonly List&lt;Alumno&gt; _alumnos = new();</span></button>
+        <button class="bug-line" data-ln="2" type="button"><span class="ln">2</span><span>bindingSource1.DataSource = _alumnos;</span></button>
+        <button class="bug-line" data-ln="3" type="button"><span class="ln">3</span><span>dgvAlumnos.DataSource = bindingSource1;</span></button>
+        <button class="bug-line" data-ln="4" type="button"><span class="ln">4</span><span>_alumnos.Add(new Alumno { Nombre = "Laura" });</span></button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <!-- ==================== NIVEL 2 ==================== -->
+    <div class="level-banner" data-lvl="2">
+      <h2>Nivel 2 · Completa la Sintaxis Oficial (WPF, Binding, DataGrid y WinForms)</h2>
+      <span>ESCRIBE LOS IDENTIFICADORES EXACTOS Y COMPRUEBA</span>
+    </div>
+
+    <article class="ex-card" data-ex="e05" data-lvl="2">
+      <div class="ex-top"><span class="ex-badge">E05 · RECURSOS Y PANELES WPF</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Cambio de tema en caliente, anular estilo y <code>DockPanel</code></h3>
+      <p class="ex-prompt">Completa la extensión que reacciona a cambios de tema en ejecución, la extensión oficial para <code>null</code> y la propiedad de <code>DockPanel</code> que hace que el último hijo rellene el centro.</p>
+      <div class="fill-box">&lt;DockPanel <input class="fill-in" data-ans="LastChildFill" placeholder="propiedad Dock" />="True"&gt;
+    &lt;Button Background="{<input class="fill-in" data-ans="DynamicResource" placeholder="recurso vivo" /> TemaFondo}"
+            Style="{<input class="fill-in" data-ans="x:Null" placeholder="nulo XAML" />}" /&gt;
+&lt;/DockPanel&gt;</div>
+      <div class="ex-actions"><button class="btn primary check-fill" type="button">COMPROBAR RESPUESTA</button></div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e06" data-lvl="2">
+      <div class="ex-top"><span class="ex-badge">E06 · DATA BINDING REACTIVO</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Actualización tecla a tecla y valor de respaldo cuando el dato es <code>null</code></h3>
+      <p class="ex-prompt">Completa el disparador para que <code>TextBox.Text</code> actualice el origen en cada tecla y la propiedad de Binding que sustituye un valor <code>null</code>.</p>
+      <div class="fill-box">&lt;TextBox Text="{Binding Nombre, UpdateSourceTrigger=<input class="fill-in" data-ans="PropertyChanged" placeholder="tecla a tecla" />}" /&gt;
+&lt;TextBlock Text="{Binding Apodo, <input class="fill-in" data-ans="TargetNullValue" placeholder="si es null" />='Sin apodo',
+                          <input class="fill-in" data-ans="FallbackValue" placeholder="si falla ruta" />='Error'}" /&gt;</div>
+      <div class="ex-actions"><button class="btn primary check-fill" type="button">COMPROBAR RESPUESTA</button></div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e07" data-lvl="2">
+      <div class="ex-top"><span class="ex-badge">E07 · WPF DATAGRID</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Columnas manuales, fila vacía y plantilla personalizada</h3>
+      <p class="ex-prompt">Completa los 3 atributos/etiquetas oficiales del <code>DataGrid</code> de WPF.</p>
+      <div class="fill-box">&lt;DataGrid <input class="fill-in" data-ans="ItemsSource" placeholder="colección" />="{Binding Clientes}"
+          <input class="fill-in" data-ans="AutoGenerateColumns" placeholder="sin auto cols" />="False" CanUserAddRows="False"&gt;
+    &lt;DataGrid.Columns&gt;
+        &lt;<input class="fill-in" data-ans="DataGridTemplateColumn" placeholder="columna libre" /> Header="Acciones" /&gt;
+    &lt;/DataGrid.Columns&gt;
+&lt;/DataGrid&gt;</div>
+      <div class="ex-actions"><button class="btn primary check-fill" type="button">COMPROBAR RESPUESTA</button></div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e08" data-lvl="2">
+      <div class="ex-top"><span class="ex-badge">E08 · WINFORMS BINDING</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Mediador, lista reactiva y propiedades del <code>ComboBox</code></h3>
+      <p class="ex-prompt">Completa la colección notificadora de WinForms y las dos propiedades del <code>ComboBox</code> que separan el texto visible del ID interno.</p>
+      <div class="fill-box">var lista = new <input class="fill-in" data-ans="BindingList" placeholder="lista WinForms" />&lt;Cliente&gt;();
+bindingSource1.DataSource = lista;
+cboClientes.DataSource = bindingSource1;
+cboClientes.<input class="fill-in" data-ans="DisplayMember" placeholder="texto visible" /> = "Nombre";
+cboClientes.<input class="fill-in" data-ans="ValueMember" placeholder="valor interno" /> = "Id";</div>
+      <div class="ex-actions"><button class="btn primary check-fill" type="button">COMPROBAR RESPUESTA</button></div>
+      <div class="fb"></div>
+    </article>
+
+    <!-- ==================== NIVEL 3 ==================== -->
+    <div class="level-banner" data-lvl="3">
+      <h2>Nivel 3 · Diagnóstico de Erratas y Estado Real 2026</h2>
+      <span>ELIGE LA RESPUESTA VERIFICADA CONTRA FUENTES PRIMARIAS</span>
+    </div>
+
+    <article class="ex-card" data-ex="e09" data-lvl="3">
+      <div class="ex-top"><span class="ex-badge">E09 · SLIDES 5 &amp; 7 DE BINDING</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>¿Cuál es la verdad oficial de Microsoft Learn sobre <code>Mode=Default</code> y <code>UpdateSourceTrigger=Default</code>?</h3>
+      <p class="ex-prompt">Elige la única opción que corrige correctamente ambas simplificaciones de las diapositivas:</p>
+      <div class="opts" data-quiz="e09" data-ok="2" data-exp="Mode=Default depende de BindsTwoWayByDefault (TextBox/Slider son TwoWay); UpdateSourceTrigger=Default es PropertyChanged en general, con TextBox.Text como excepción (LostFocus).">
+        <button class="opt-btn" data-i="0" type="button">Mode=Default es siempre OneWay y UpdateSourceTrigger es siempre LostFocus</button>
+        <button class="opt-btn" data-i="1" type="button">Mode=Default es siempre OneTime y TextBox actualiza solo con Explicit</button>
+        <button class="opt-btn" data-i="2" type="button">Mode=Default depende del control (TextBox es TwoWay) y LostFocus es la excepción de TextBox</button>
+        <button class="opt-btn" data-i="3" type="button">Ambos atributos solo se aplican en Windows Forms y nunca en WPF</button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e10" data-lvl="3">
+      <div class="ex-top"><span class="ex-badge">E10 · LENGUAJES XML EN 2026</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Auditoría real de XUL, SVG, UIML y MXML frente a las diapositivas T4</h3>
+      <p class="ex-prompt">Solo una afirmación refleja con exactitud el estado oficial de los 4 lenguajes en 2026:</p>
+      <div class="opts" data-quiz="e10" data-ok="1" data-exp="SVG es Scalable Vector Graphics (W3C), UIML 4.0 lo aprobó OASIS en 2009, Firefox 57 eliminó extensiones XUL (UI → HTML/Lit) y Flash EOL 2020 → Apache Royale.">
+        <button class="opt-btn" data-i="0" type="button">XUL sigue impulsando extensiones Firefox, SVG es «Vectorial» y Flash vive en Chrome</button>
+        <button class="opt-btn" data-i="1" type="button">SVG (Vector) está vivo W3C, UIML 4.0 es OASIS (2009), XUL migró a HTML/Lit y MXML a Apache Royale</button>
+        <button class="opt-btn" data-i="2" type="button">UIML nunca llegó a OASIS y Apache Royale compila proyectos XAML a ficheros .swf</button>
+        <button class="opt-btn" data-i="3" type="button">W3C retiró SVG en 2020 para reemplazarlo por el contenedor &lt;deck&gt; de Mozilla XUL</button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e11" data-lvl="3">
+      <div class="ex-top"><span class="ex-badge">E11 · DATAGRID + COMBOBOX</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Cambiar un <code>ComboBox</code> en la fila 1 cambia las filas 2, 3 y 4 del <code>DataGrid</code></h3>
+      <p class="ex-prompt">Usas un <code>ComboBox</code> dentro de un <code>DataGridTemplateColumn</code> compartiendo la misma lista estática de categorías. ¿Qué propiedad debes fijar a <code>False</code>?</p>
+      <div class="opts" data-quiz="e11" data-ok="3" data-exp="Si IsSynchronizedWithCurrentItem es True sobre una colección compartida, mover la selección mueve el CurrentItem del ICollectionView en todas las filas.">
+        <button class="opt-btn" data-i="0" type="button">EnableRowVirtualization="False" en el DataGrid entero</button>
+        <button class="opt-btn" data-i="1" type="button">LastChildFill="False" en el StackPanel de la ventana</button>
+        <button class="opt-btn" data-i="2" type="button">AutoGenerateColumns="False" dentro del ComboBox</button>
+        <button class="opt-btn" data-i="3" type="button">IsSynchronizedWithCurrentItem="False" en el ComboBox de la plantilla</button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e12" data-lvl="3">
+      <div class="ex-top"><span class="ex-badge">E12 · STYLE VS TEMPLATES</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Rediseñar completamente la forma geométrica de un <code>Button</code> en WPF</h3>
+      <p class="ex-prompt">Quieres que un botón sea circular con borde doble y sombra manteniendo su comportamiento de foco y clic. ¿Qué mecanismo XAML necesitas?</p>
+      <div class="opts" data-quiz="e12" data-ok="0" data-exp="ControlTemplate reemplaza el árbol visual interno de un control conservando su lógica y eventos, usando <ContentPresenter /> para el contenido.">
+        <button class="opt-btn" data-i="0" type="button">Un ControlTemplate (con Ellipse/Border y &lt;ContentPresenter /&gt;)</button>
+        <button class="opt-btn" data-i="1" type="button">Un DataTemplate sin ningún ControlTemplate asociado</button>
+        <button class="opt-btn" data-i="2" type="button">Un XmlDataProvider con una consulta XPath="@Circle"</button>
+        <button class="opt-btn" data-i="3" type="button">Un BindingSource con DisplayMember igual a "Circle"</button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <!-- ==================== NIVEL 4 ==================== -->
+    <div class="level-banner" data-lvl="4">
+      <h2>Nivel 4 · 5 Prácticas Guiadas (WPF, DataGrid, XmlDataProvider, Converters y WinForms)</h2>
+      <span>INTENTA RESOLVERLO ANTES DE DESPLEGAR LA SOLUCIÓN</span>
+    </div>
+
+    <article class="ex-card" data-ex="e13" data-lvl="4">
+      <div class="ex-top"><span class="ex-badge">E13 · LAYOUT WPF + DYNAMICRESOURCE</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Ventana WPF con <code>DockPanel</code>, <code>Grid</code> y cambio de tema en caliente</h3>
+      <p class="ex-prompt">Maqueta una ventana con barra superior, barra de estado inferior y zona central en <code>Grid</code> usando <code>{DynamicResource}</code> para el color de fondo y una función C# que cambie el pincel en caliente.</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER SOLUCIÓN MODELO</button>
+        <button class="btn primary mark-done" type="button">MARCAR HECHO ✓</button>
+      </div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>WPF XAML + C# · DockPanel + {DynamicResource}</span><button class="copy-sol" type="button">COPIAR</button></div>
+        <pre>&lt;Window x:Class="TemaApp.MainWindow" Title="Tema Dinámico" Width="600" Height="380"&gt;
+    &lt;Window.Resources&gt;
+        &lt;SolidColorBrush x:Key="FondoTema" Color="#F4F4F0" /&gt;
+    &lt;/Window.Resources&gt;
+    &lt;DockPanel LastChildFill="True" Background="{DynamicResource FondoTema}"&gt;
+        &lt;StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="10"&gt;
+            &lt;Button Content="Cambiar a Oscuro" Click="BtnTema_Click" /&gt;
+        &lt;/StackPanel&gt;
+        &lt;StatusBar DockPanel.Dock="Bottom"&gt;&lt;TextBlock Text="Listo" /&gt;&lt;/StatusBar&gt;
+        &lt;Grid Margin="12"&gt;&lt;TextBlock Text="Zona central (LastChildFill=True)" /&gt;&lt;/Grid&gt;
+    &lt;/DockPanel&gt;
+&lt;/Window&gt;
+
+// En MainWindow.xaml.cs:
+private void BtnTema_Click(object sender, RoutedEventArgs e)
+    =&gt; Resources["FondoTema"] = new SolidColorBrush(Color.FromRgb(17, 17, 21));</pre>
+      </div>
+    </article>
+
+    <article class="ex-card" data-ex="e14" data-lvl="4">
+      <div class="ex-top"><span class="ex-badge">E14 · WPF DATAGRID COMPLETO</span><span class="ex-status">PENDIENTE</span></div>
+      <h3><code>DataGrid</code> de inventario con 4 tipos de columna y formato moneda</h3>
+      <p class="ex-prompt">Escribe el XAML de un <code>DataGrid</code> (sin autogenerar columnas, sin fila vacía al final y con virtualización activa) mostrando Nombre (texto), Precio (<code>StringFormat={}{0:C2}</code>), Disponible (checkbox) y Botón Borrar (<code>DataGridTemplateColumn</code>).</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER SOLUCIÓN MODELO</button>
+        <button class="btn primary mark-done" type="button">MARCAR HECHO ✓</button>
+      </div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>WPF XAML · DataGrid con columnas tipadas</span><button class="copy-sol" type="button">COPIAR</button></div>
+        <pre>&lt;DataGrid ItemsSource="{Binding Productos}" SelectedItem="{Binding ProductoActual}"
+          AutoGenerateColumns="False" CanUserAddRows="False" EnableRowVirtualization="True"&gt;
+    &lt;DataGrid.Columns&gt;
+        &lt;DataGridTextColumn Header="Producto" Binding="{Binding Nombre}" Width="*" /&gt;
+        &lt;DataGridTextColumn Header="Precio" Binding="{Binding Precio, StringFormat={}{0:C2}}" Width="110" /&gt;
+        &lt;DataGridCheckBoxColumn Header="Stock" Binding="{Binding EnStock}" Width="80" /&gt;
+        &lt;DataGridTemplateColumn Header="Acción" Width="100"&gt;
+            &lt;DataGridTemplateColumn.CellTemplate&gt;
+                &lt;DataTemplate&gt;
+                    &lt;Button Content="Eliminar"
+                            Command="{Binding DataContext.EliminarCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                            CommandParameter="{Binding}" /&gt;
+                &lt;/DataTemplate&gt;
+            &lt;/DataGridTemplateColumn.CellTemplate&gt;
+        &lt;/DataGridTemplateColumn&gt;
+    &lt;/DataGrid.Columns&gt;
+&lt;/DataGrid&gt;</pre>
+      </div>
+    </article>
+
+    <article class="ex-card" data-ex="e15" data-lvl="4">
+      <div class="ex-top"><span class="ex-badge">E15 · XMLDATAPROVIDER MAESTRO-DETALLE</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Lista de empleados XML sincronizada con panel detalle sin código C#</h3>
+      <p class="ex-prompt">Crea un <code>XmlDataProvider</code> con <code>&lt;x:XData&gt;</code>, un <code>ListBox</code> maestro con <code>IsSynchronizedWithCurrentItem="True"</code> y un <code>TextBlock</code> detalle que muestre el puesto del empleado seleccionado mediante <code>XPath</code>.</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER SOLUCIÓN MODELO</button>
+        <button class="btn primary mark-done" type="button">MARCAR HECHO ✓</button>
+      </div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>WPF XAML · XmlDataProvider + IsSynchronizedWithCurrentItem</span><button class="copy-sol" type="button">COPIAR</button></div>
+        <pre>&lt;Window.Resources&gt;
+    &lt;XmlDataProvider x:Key="EquipoXml" XPath="/Equipo/Miembro"&gt;
+        &lt;x:XData&gt;
+            &lt;Equipo xmlns=""&gt;
+                &lt;Miembro Nombre="Ana" Rol="UI Designer" /&gt;
+                &lt;Miembro Nombre="Luis" Rol="WPF Developer" /&gt;
+            &lt;/Equipo&gt;
+        &lt;/x:XData&gt;
+    &lt;/XmlDataProvider&gt;
+&lt;/Window.Resources&gt;
+
+&lt;StackPanel DataContext="{StaticResource EquipoXml}" Margin="16"&gt;
+    &lt;ListBox ItemsSource="{Binding}" IsSynchronizedWithCurrentItem="True" DisplayMemberPath="@Nombre" /&gt;
+    &lt;TextBlock Text="{Binding XPath=@Rol, TargetNullValue='Selecciona un miembro'}" Margin="0,10,0,0" FontWeight="Bold" /&gt;
+&lt;/StackPanel&gt;</pre>
+      </div>
+    </article>
+
+    <article class="ex-card" data-ex="e16" data-lvl="4">
+      <div class="ex-top"><span class="ex-badge">E16 · IVALUECONVERTER WPF</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Conversor <code>BoolToEstadoConverter</code> (<code>bool</code> → texto legible)</h3>
+      <p class="ex-prompt">Implementa la interfaz <code>IValueConverter</code> para mostrar <code>"Aprobado ✓"</code> o <code>"Pendiente"</code> en un <code>TextBlock</code> enlazado a una propiedad <code>bool</code>.</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER SOLUCIÓN MODELO</button>
+        <button class="btn primary mark-done" type="button">MARCAR HECHO ✓</button>
+      </div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>C# WPF · IValueConverter + uso en XAML</span><button class="copy-sol" type="button">COPIAR</button></div>
+        <pre>using System.Globalization;
+using System.Windows.Data;
+
+public class BoolToEstadoConverter : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+        =&gt; value is true ? "Aprobado ✓" : "Pendiente";
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+        =&gt; value?.ToString()?.StartsWith("Aprobado") == true;
+}
+// En XAML Resources: &lt;local:BoolToEstadoConverter x:Key="EstadoConv" /&gt;
+// En TextBlock:      &lt;TextBlock Text="{Binding Aprobado, Converter={StaticResource EstadoConv}}" /&gt;</pre>
+      </div>
+    </article>
+
+    <article class="ex-card" data-ex="e17" data-lvl="4">
+      <div class="ex-top"><span class="ex-badge">E17 · WINFORMS BINDINGSOURCE + ERRORPROVIDER</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Enlace WinForms con <code>BindingList&lt;T&gt;</code>, validación y diálogo modal seguro</h3>
+      <p class="ex-prompt">Escribe la estructura completa de <code>Form_Load</code>, el evento <code>Validating</code> con <code>ErrorProvider</code> y la apertura segura de un diálogo modal de edición usando un clon y <code>using</code>.</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER SOLUCIÓN MODELO</button>
+        <button class="btn primary mark-done" type="button">MARCAR HECHO ✓</button>
+      </div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>C# WinForms · BindingList + ErrorProvider + ShowDialog() con using</span><button class="copy-sol" type="button">COPIAR</button></div>
+        <pre>private readonly BindingList&lt;Alumno&gt; _alumnos = new();
+
+private void Form1_Load(object sender, EventArgs e)
+{
+    bindingSource1.DataSource = _alumnos;
+    txtNombre.DataBindings.Add("Text", bindingSource1, "Nombre", true, DataSourceUpdateMode.OnValidation);
+    dgvAlumnos.DataSource = bindingSource1;
+}
+
+private void txtNombre_Validating(object sender, CancelEventArgs e)
+{
+    bool invalido = string.IsNullOrWhiteSpace(txtNombre.Text);
+    e.Cancel = invalido;
+    errorProvider1.SetError(txtNombre, invalido ? "El nombre es obligatorio" : string.Empty);
+}
+
+private void btnEditar_Click(object sender, EventArgs e)
+{
+    if (bindingSource1.Current is not Alumno actual) return;
+    using var dlg = new FrmEditarAlumno(actual.Clonar());
+    if (dlg.ShowDialog(this) == DialogResult.OK)
+    {
+        actual.CopiarDesde(dlg.AlumnoEditado);
+        bindingSource1.ResetCurrentItem();
+    }
+}</pre>
+      </div>
+    </article>
+
+    <!-- ==================== NIVEL 5 ==================== -->
+    <div class="level-banner" data-lvl="5">
+      <h2>Nivel 5 · 3 Mini-Labs Completos (Listos para Copiar y Probar)</h2>
+      <span>EJERCICIOS INTEGRADORES DE ROUTED EVENTS, BINDING Y SVG DOM</span>
+    </div>
+
+    <article class="ex-card" data-ex="e18" data-lvl="5">
+      <div class="ex-top"><span class="ex-badge">LAB 01 · ROUTED EVENTS (TUNNEL + BUBBLE)</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Caja numérica con <code>PreviewTextInput</code> + barra de botones con Bubbling</h3>
+      <p class="ex-prompt">Combina las dos estrategias de Routed Events en una ventana WPF: filtra letras en fase <strong>Tunneling</strong> (<code>PreviewTextInput</code>) y maneja 3 botones en un solo <code>StackPanel</code> en fase <strong>Bubbling</strong> (<code>Button.Click</code>).</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER SOLUCIÓN COMENTADA</button>
+        <button class="btn primary mark-done" type="button">MARCAR HECHO ✓</button>
+      </div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>WPF · Tunneling (solo dígitos) + Bubbling centralizado</span><button class="copy-sol" type="button">COPIAR</button></div>
+        <pre>&lt;!-- MainWindow.xaml --&gt;
+&lt;StackPanel Margin="16" Button.Click="BarraBotones_Click"&gt;
+    &lt;TextBox x:Name="TxtEdad" PreviewTextInput="TxtEdad_PreviewTextInput" Margin="0,0,0,10" /&gt;
+    &lt;StackPanel Orientation="Horizontal"&gt;
+        &lt;Button x:Name="BtnGuardar" Content="Guardar" Margin="0,0,8,0" /&gt;
+        &lt;Button x:Name="BtnLimpiar" Content="Limpiar" Margin="0,0,8,0" /&gt;
+        &lt;Button x:Name="BtnSalir" Content="Salir" /&gt;
+    &lt;/StackPanel&gt;
+&lt;/StackPanel&gt;
+
+// MainWindow.xaml.cs
+private void TxtEdad_PreviewTextInput(object sender, TextCompositionEventArgs e)
+    =&gt; e.Handled = !e.Text.All(char.IsDigit); // Tunneling: bloquea caracteres no numéricos
+
+private void BarraBotones_Click(object sender, RoutedEventArgs e)
+{
+    if (e.Source is not FrameworkElement btn) return;
+    switch (btn.Name)
+    {
+        case "BtnLimpiar": TxtEdad.Clear(); break;
+        case "BtnSalir": Close(); break;
+    }
+    e.Handled = true; // Detiene propagación bubbling hacia Window
+}</pre>
+      </div>
+    </article>
+
+    <article class="ex-card" data-ex="e19" data-lvl="5">
+      <div class="ex-top"><span class="ex-badge">LAB 02 · BUSCADOR EN VIVO (ELEMENTNAME + PROPERTYCHANGED)</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Control de tamaño de fuente en vivo con <code>ElementName</code> y <code>TwoWay</code></h3>
+      <p class="ex-prompt">Enlaza un <code>Slider</code>, un <code>TextBox</code> (<code>UpdateSourceTrigger=PropertyChanged</code>) y un <code>TextBlock</code> de vista previa sin escribir una sola línea de C#.</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER SOLUCIÓN COMENTADA</button>
+        <button class="btn primary mark-done" type="button">MARCAR HECHO ✓</button>
+      </div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>WPF XAML PURO · ElementName + PropertyChanged + StringFormat</span><button class="copy-sol" type="button">COPIAR</button></div>
+        <pre>&lt;StackPanel Margin="20"&gt;
+    &lt;Slider x:Name="SldTam" Minimum="12" Maximum="48" Value="20" IsSnapToTickEnabled="True" /&gt;
+    &lt;TextBox Text="{Binding ElementName=SldTam, Path=Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+             Margin="0,10" /&gt;
+    &lt;TextBlock Text="{Binding ElementName=SldTam, Path=Value, StringFormat='Tamaño actual: {0:F0} px'}"
+               FontSize="{Binding ElementName=SldTam, Path=Value}" FontWeight="Bold" /&gt;
+&lt;/StackPanel&gt;</pre>
+      </div>
+    </article>
+
+    <article class="ex-card" data-ex="e20" data-lvl="5">
+      <div class="ex-top"><span class="ex-badge">LAB 03 · SVG AUTOCONTENIDO + SVG DOM</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Gráfico vectorial SVG autocontenido con <code>&lt;defs&gt;</code>, <code>&lt;g&gt;</code> y evento DOM</h3>
+      <p class="ex-prompt">Crea un documento SVG válido (W3C <em>Scalable Vector Graphics</em>) con un gradiente en <code>&lt;defs&gt;</code>, un grupo <code>&lt;g&gt;</code> transformable y un script DOM que rote la figura 45° en cada clic.</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER SOLUCIÓN COMENTADA</button>
+        <button class="btn primary mark-done" type="button">MARCAR HECHO ✓</button>
+      </div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>icono-interactivo.svg (W3C Scalable Vector Graphics)</span><button class="copy-sol" type="button">COPIAR</button></div>
+        <pre>&lt;svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200"&gt;
+  &lt;defs&gt;
+    &lt;linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"&gt;
+      &lt;stop offset="0%" stop-color="#c6ff00" /&gt;
+      &lt;stop offset="100%" stop-color="#ff4d1c" /&gt;
+    &lt;/linearGradient&gt;
+  &lt;/defs&gt;
+  &lt;g id="pieza" transform="rotate(0 100 100)" style="cursor:pointer"&gt;
+    &lt;rect x="55" y="55" width="90" height="90" fill="url(#g1)" stroke="#111" stroke-width="5" /&gt;
+    &lt;circle cx="100" cy="100" r="18" fill="#111" /&gt;
+  &lt;/g&gt;
+  &lt;script&gt;&lt;![CDATA[
+    let ang = 0;
+    const pieza = document.getElementById('pieza');
+    pieza.addEventListener('click', () =&gt; {
+      ang = (ang + 45) % 360;
+      pieza.setAttribute('transform', `rotate(${ang} 100 100)`);
+    });
+  ]]&gt;&lt;/script&gt;
+&lt;/svg&gt;</pre>
+      </div>
+    </article>
+  </main>
+
+  <script>
+    (() => {
+      const STORE = 'dam2_di_ra4_ex_v1';
+      const state = (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch { return {}; } })();
+      const save = () => { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch {} };
+
+      const cards = Array.from(document.querySelectorAll('.ex-card[data-ex]'));
+      function syncStats() {
+        let ok = 0;
+        cards.forEach(c => {
+          const done = Boolean(state[c.dataset.ex]);
+          const st = c.querySelector('.ex-status');
+          if (st) { st.classList.toggle('ok', done); st.textContent = done ? 'RESUELTO ✓' : 'PENDIENTE'; }
+          if (done) ok++;
+        });
+        document.getElementById('stat-done').textContent = `${ok} / ${cards.length} RESUELTOS`;
+        document.getElementById('stat-xp').textContent = `${ok * 50} XP`;
+        document.getElementById('prog-fill').style.width = Math.round((ok / cards.length) * 100) + '%';
+      }
+      function markSolved(exId) { state[exId] = true; save(); syncStats(); }
+      syncStats();
+
+      const fBtns = Array.from(document.querySelectorAll('.filter-btn'));
+      const banners = Array.from(document.querySelectorAll('.level-banner'));
+      fBtns.forEach(b => b.addEventListener('click', () => {
+        const lvl = b.dataset.lvl;
+        fBtns.forEach(x => x.classList.toggle('active', x === b));
+        cards.forEach(c => c.classList.toggle('hidden', lvl !== 'all' && c.dataset.lvl !== lvl));
+        banners.forEach(bn => { bn.style.display = (lvl === 'all' || bn.dataset.lvl === lvl) ? '' : 'none'; });
+      }));
+
+      document.querySelectorAll('.bug-code').forEach(box => {
+        const exId = box.dataset.bug, okLn = box.dataset.ok, exp = box.dataset.exp;
+        const fb = box.closest('.ex-card').querySelector('.fb');
+        box.querySelectorAll('.bug-line').forEach(btn => btn.addEventListener('click', () => {
+          const right = btn.dataset.ln === okLn;
+          box.querySelectorAll('.bug-line').forEach(l => l.classList.remove('ok', 'bad'));
+          btn.classList.add(right ? 'ok' : 'bad');
+          fb.textContent = (right ? '✓ ¡CAZADO! ' : '✗ Esa línea es correcta. Pista: revisa las erratas de XAML, Routed Events o WinForms en la guía RA-4. ') + (right ? exp : '');
+          fb.classList.add('show');
+          if (right) markSolved(exId);
+        }));
+      });
+
+      document.querySelectorAll('.check-fill').forEach(btn => btn.addEventListener('click', () => {
+        const card = btn.closest('.ex-card'), fb = card.querySelector('.fb');
+        const inputs = Array.from(card.querySelectorAll('.fill-in'));
+        let allOk = true;
+        inputs.forEach(inp => {
+          const val = inp.value.trim().toLowerCase().replace(/\s+/g, '');
+          const valid = inp.dataset.ans.toLowerCase().split('|').map(x => x.replace(/\s+/g, ''));
+          const ok = valid.includes(val);
+          inp.style.borderColor = ok ? '#c6ff00' : '#ff4500';
+          if (!ok) allOk = false;
+        });
+        fb.textContent = allOk ? '✓ ¡EXACTO! Toda la sintaxis oficial coincide al 100 %.' : '✗ Revisa los campos marcados en rojo (puedes consultar la guía RA-4 y volver a probar).';
+        fb.classList.add('show');
+        if (allOk) markSolved(card.dataset.ex);
+      }));
+
+      document.querySelectorAll('.opts[data-quiz]').forEach(box => {
+        const exId = box.dataset.quiz, okIdx = Number(box.dataset.ok), exp = box.dataset.exp;
+        const fb = box.closest('.ex-card').querySelector('.fb');
+        const btns = Array.from(box.querySelectorAll('.opt-btn'));
+        btns.forEach(b => b.addEventListener('click', () => {
+          if (box.dataset.done) return;
+          box.dataset.done = '1';
+          const pick = Number(b.dataset.i), ok = pick === okIdx;
+          btns.forEach((x, idx) => { x.disabled = true; if (idx === okIdx) x.classList.add('ok'); else if (idx === pick) x.classList.add('bad'); });
+          fb.textContent = (ok ? '✓ CORRECTO: ' : '✗ FALLO: ') + exp;
+          fb.classList.add('show');
+          if (ok) markSolved(exId);
+        }));
+      });
+
+      document.querySelectorAll('.toggle-sol').forEach(btn => btn.addEventListener('click', () => {
+        const box = btn.closest('.ex-card').querySelector('.sol-box');
+        const open = box.classList.toggle('open');
+        btn.textContent = open ? 'OCULTAR SOLUCIÓN' : 'VER SOLUCIÓN MODELO';
+      }));
+      document.querySelectorAll('.mark-done').forEach(btn => btn.addEventListener('click', () => {
+        markSolved(btn.closest('.ex-card').dataset.ex);
+      }));
+      document.querySelectorAll('.copy-sol').forEach(btn => btn.addEventListener('click', () => {
+        const pre = btn.closest('.sol-box').querySelector('pre');
+        if (pre && navigator.clipboard) navigator.clipboard.writeText(pre.textContent).catch(() => {});
+        const old = btn.textContent; btn.textContent = '¡COPIADO!';
+        setTimeout(() => { btn.textContent = old; }, 1200);
+      }));
+    })();
+  </script>
+</body>
+</html>

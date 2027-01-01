@@ -254,6 +254,77 @@ window.DAM2_ASIGNATURAS = {
             href: './temas/di/ra3-ejercicios.html'
           }
         ]
+      },
+      {
+        id: 'RA-4',
+        title: 'Lenguajes de Interfaces de Usuario: XAML/WPF, Data Binding, DataGrid, WinForms y XML (XUL/SVG/UIML/MXML)',
+        summary: 'Unificación de los 80 conceptos, 70 diapositivas (T4 + Enlace a Controles) y referencias de DataGrid/Binding, auditada contra Microsoft Learn, W3C SVG, Firefox Source Docs, OASIS UIML y Apache Royale.',
+        topics: [
+          {
+            id: 'di-ra4-t1',
+            tag: 'TEMA 01 · XAML & RECURSOS',
+            title: 'XAML/BAML, {x:Null}, Static vs DynamicResource y Plantillas',
+            summary: 'Namespaces xmlns, x:Class/x:Name/x:Key, Property Elements, corrección {x:Null}, {StaticResource} vs {DynamicResource} y diferencias entre Style, ControlTemplate y DataTemplate.',
+            keywords: ['{x:Null}', 'DynamicResource', 'ControlTemplate', 'DataTemplate'],
+            href: './temas/di/ra4-guia.html?view=m1'
+          },
+          {
+            id: 'di-ra4-t2',
+            tag: 'TEMA 02 · LAYOUT & EVENTOS',
+            title: '5 Paneles WPF (Grid, DockPanel…) y Routed Events',
+            summary: 'StackPanel, DockPanel (LastChildFill), WrapPanel, Canvas, Grid (no GridPanel), las 3 estrategias de Routed Events (Direct, Tunneling Preview* y Bubbling) y visualizadores #1 y #2.',
+            keywords: ['DockPanel / Grid', 'Routed Events', 'Preview* Tunnel', 'Viz #1 y #2'],
+            href: './temas/di/ra4-guia.html?view=m2'
+          },
+          {
+            id: 'di-ra4-t3',
+            tag: 'TEMA 03 · DATA BINDING WPF',
+            title: 'Data Binding WPF a Fondo (y Correcciones de Slides 5 y 7)',
+            summary: 'DependencyProperty, ElementName/RelativeSource, IValueConverter, StringFormat, FallbackValue vs TargetNullValue, verdad oficial de Mode=Default y UpdateSourceTrigger + simulador en vivo (Viz #3).',
+            keywords: ['TwoWay Default', 'LostFocus vs Prop', 'IValueConverter', 'Viz #3 Live'],
+            href: './temas/di/ra4-guia.html?view=m3'
+          },
+          {
+            id: 'di-ra4-t4',
+            tag: 'TEMA 04 · DATAGRID & XML',
+            title: 'WPF DataGrid (5 Columnas) y XmlDataProvider Maestro-Detalle',
+            summary: 'ItemsSource (no ItemSource), AutoGenerateColumns, 5 tipos de columna, EnableRowVirtualization, <x:XData>, XPath e IsSynchronizedWithCurrentItem sobre ICollectionView.',
+            keywords: ['WPF DataGrid', 'TemplateColumn', 'XmlDataProvider', 'XPath'],
+            href: './temas/di/ra4-guia.html?view=m4'
+          },
+          {
+            id: 'di-ra4-t5',
+            tag: 'TEMA 05 · WINFORMS & DIÁLOGOS',
+            title: 'Binding en WinForms (BindingSource/BindingList) y Diálogos',
+            summary: 'BindingSource, BindingList<T> (ListChanged) vs List<T>, DataBindings.Add, DisplayMember/ValueMember, Format/Parse, ErrorProvider y ShowDialog() modal con using + clon.',
+            keywords: ['BindingSource', 'BindingList<T>', 'ErrorProvider', 'ShowDialog using'],
+            href: './temas/di/ra4-guia.html?view=m5'
+          },
+          {
+            id: 'di-ra4-t6',
+            tag: 'TEMA 06 · OTROS XML + 80 Q',
+            title: 'XUL, SVG, UIML, MXML (Estado 2026) + Buscador 80 Conceptos',
+            summary: 'XUL (migrado a HTML/Lit), SVG (Scalable Vector Graphics, Viz #4 interactivo), UIML 4.0 OASIS (2009), Flash EOL → Apache Royale, entrenador de 80 conceptos y 6 flashcards 3D.',
+            keywords: ['SVG Playground', 'XUL → HTML/Lit', 'Apache Royale', '80 Conceptos'],
+            href: './temas/di/ra4-guia.html?view=m6'
+          },
+          {
+            id: 'di-ra4-t7',
+            tag: 'TEMA 07 · REPASO GLOBAL',
+            title: 'Top 12 Trampas (Examen vs Industria 2026) + Examen 20 Q',
+            summary: 'Tabla resumen con las 12 erratas cazadas en las 70 diapositivas de RA-4 junto a un simulacro interactivo barajable de 20 preguntas equilibradas.',
+            keywords: ['Top 12 Trampas', 'Erratas Slides', 'Examen 20 Q'],
+            href: './temas/di/ra4-guia.html?view=m7'
+          },
+          {
+            id: 'di-ra4-t8',
+            tag: 'TEMA 08 · PRÁCTICA + LABS',
+            title: '20 Ejercicios Progresivos: XAML, Binding, DataGrid y SVG',
+            summary: '5 niveles progresivos: caza bugs ({x:Null}/ItemSource/Preview*/List<T>), completa sintaxis, diagnostica erratas 2026 y resuelve 8 prácticas y mini-labs.',
+            keywords: ['20 Ejercicios', 'Lab Routed Events', 'DataGrid / SVG'],
+            href: './temas/di/ra4-ejercicios.html'
+          }
+        ]
       }
     ]
   },

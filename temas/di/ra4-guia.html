@@ -1,0 +1,1493 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DI · RA-4 — Lenguajes UI: XAML/WPF, Contenedores, Routed Events, Data Binding, DataGrid, WinForms y XUL/SVG/UIML/MXML</title>
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg?v=2" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../dam2-neobrutal.css" />
+  <script src="../dam2-neobrutal.js" data-back="../../asignatura.html?id=di" data-back-label="← VOLVER A DI (RA-4)" data-tag="DI · RA-4 · XAML · BINDING · DATAGRID · SVG/XUL"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html { font-size: 16px; scroll-behavior: smooth; }
+    body { margin: 0; line-height: 1.6; min-height: 100vh; }
+    button, input, select { font-family: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 3px solid var(--nb-accent-2); outline-offset: 2px; }
+
+    .app-frame { display: grid; grid-template-columns: 276px minmax(0, 1fr); min-height: calc(100vh - 46px); }
+    body.focus-mode .app-frame { grid-template-columns: minmax(0, 1fr); }
+    body.focus-mode .rail { display: none; }
+    body.focus-mode .stage-inner { max-width: 900px; }
+
+    .rail {
+      position: sticky; top: 46px; height: calc(100vh - 46px); overflow-y: auto;
+      padding: 1.1rem 0.95rem 1.5rem; display: flex; flex-direction: column; gap: 1rem; z-index: 30;
+    }
+    .rail-brand { display: flex; align-items: center; gap: 0.65rem; padding: 0.3rem; }
+    .rail-logo {
+      width: 38px; height: 38px; display: grid; place-items: center;
+      background: var(--nb-accent); color: #111111; border: 2.5px solid var(--nb-border);
+      box-shadow: 3px 3px 0 var(--nb-accent-2); font-family: 'Archivo Black', sans-serif; font-size: 0.88rem;
+    }
+    .rail-title { font-family: 'Archivo Black', sans-serif; font-size: 0.92rem; line-height: 1.1; }
+    .rail-sub { font-family: 'Space Mono', monospace; font-size: 0.67rem; color: var(--text-muted); }
+
+    .xp-card {
+      background: var(--nb-surface-alt); border: 2.5px solid var(--nb-border); box-shadow: 4px 4px 0 var(--nb-border);
+      padding: 0.75rem; display: flex; flex-direction: column; gap: 0.45rem;
+    }
+    .xp-top { display: flex; justify-content: space-between; align-items: baseline; font-family: 'Space Mono', monospace; font-weight: 800; font-size: 0.78rem; }
+    .xp-bar { height: 12px; border: 2px solid var(--nb-border); background: var(--nb-bg); overflow: hidden; }
+    .xp-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--nb-accent-2), var(--nb-accent)); transition: width 260ms ease; }
+    .xp-sub { font-family: 'Space Mono', monospace; font-size: 0.66rem; color: var(--text-muted); }
+
+    .rail-label { font-family: 'Space Mono', monospace; font-size: 0.66rem; font-weight: 800; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.35rem; }
+    .nav-list { display: flex; flex-direction: column; gap: 0.34rem; }
+    .nav-item {
+      width: 100%; display: flex; align-items: center; gap: 0.55rem; padding: 0.48rem 0.6rem;
+      background: transparent; color: var(--text); text-align: left; font-size: 0.82rem; font-weight: 700;
+      transition: transform 90ms ease;
+    }
+    .nav-badge {
+      width: 24px; height: 24px; flex-shrink: 0; display: grid; place-items: center;
+      background: var(--nb-ink); color: var(--nb-accent); font-family: 'Space Mono', monospace; font-size: 0.7rem; font-weight: 800;
+    }
+    .nav-text { flex: 1; min-width: 0; line-height: 1.2; }
+    .nav-stat { font-family: 'Space Mono', monospace; font-size: 0.66rem; opacity: 0.8; }
+
+    .main-col { min-width: 0; display: flex; flex-direction: column; }
+    .topbar {
+      position: sticky; top: 46px; z-index: 25;
+      padding: 0.62rem 1.2rem; display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap;
+    }
+    .search-box { position: relative; flex: 1; min-width: 200px; max-width: 440px; }
+    .search-box input { width: 100%; padding: 0.46rem 0.75rem; font-size: 0.84rem; font-weight: 600; }
+    .search-results {
+      position: absolute; top: calc(100% + 6px); left: 0; right: 0; max-height: 300px; overflow-y: auto;
+      background: var(--nb-surface); border: 2.5px solid var(--nb-border); box-shadow: 6px 6px 0 var(--nb-border);
+      display: none; z-index: 60;
+    }
+    .search-results.open { display: block; }
+    .search-hit {
+      width: 100%; text-align: left; padding: 0.55rem 0.75rem; background: transparent; color: var(--text);
+      border: 0; border-bottom: 1.5px solid var(--nb-border); display: flex; justify-content: space-between; gap: 0.5rem; font-size: 0.8rem;
+    }
+    .search-hit:hover { background: var(--nb-accent); color: #111111; }
+
+    .tb-actions { display: flex; align-items: center; gap: 0.45rem; margin-left: auto; flex-wrap: wrap; }
+    .pill-btn {
+      padding: 0.36rem 0.68rem; font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 800;
+      text-transform: uppercase; background: var(--nb-surface); color: var(--nb-ink);
+    }
+    .pill-btn.running { background: var(--nb-accent-2) !important; color: #ffffff !important; }
+
+    .stage { padding: 1.5rem 1.35rem 4rem; min-width: 0; }
+    .stage-inner { max-width: 1020px; margin: 0 auto; min-width: 0; }
+    .view { display: none; animation: fadeIn 180ms ease; }
+    .view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .hero-panel { padding: 1.7rem 1.85rem; margin-bottom: 1.4rem; }
+    .hero-panel h1 { margin: 0.45rem 0 0.55rem; font-size: clamp(1.55rem, 3.1vw, 2.3rem); line-height: 1.05; }
+    .hero-panel p { margin: 0; font-size: 0.96rem; max-width: 68ch; }
+    .chips { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+    .chip { padding: 0.18rem 0.55rem; font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 800; }
+
+    .bento { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin-top: 1.2rem; }
+    .bento-card { padding: 1.15rem; display: flex; flex-direction: column; gap: 0.5rem; text-align: left; color: var(--text); }
+    .bento-card h3 { margin: 0; font-family: 'Archivo Black', sans-serif; font-size: 1.02rem; }
+    .bento-card p { margin: 0; font-size: 0.85rem; color: var(--text-soft); flex: 1; }
+    .bento-foot { display: flex; justify-content: space-between; align-items: center; font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 800; margin-top: 0.4rem; }
+
+    .chunk { padding: 1.35rem 1.45rem; margin-bottom: 1.2rem; min-width: 0; }
+    .chunk-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.8rem; flex-wrap: wrap; margin-bottom: 0.8rem; }
+    .chunk-kicker { font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 800; text-transform: uppercase; color: var(--text-muted); display: block; }
+    .chunk-title { margin: 0.15rem 0 0; font-size: 1.22rem; line-height: 1.15; }
+    .done-btn {
+      padding: 0.34rem 0.68rem; font-family: 'Space Mono', monospace; font-size: 0.7rem; font-weight: 800;
+      background: var(--nb-surface-alt); color: var(--nb-ink); border: 2px solid var(--nb-border); box-shadow: 2px 2px 0 var(--nb-border);
+    }
+    .done-btn.is-done { background: var(--nb-accent); color: #111111; }
+
+    .g2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.9rem; margin: 0.75rem 0; }
+    .g3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.8rem; margin: 0.75rem 0; }
+    .card-sm { padding: 0.95rem 1rem; min-width: 0; }
+    .card-sm h4 { margin: 0 0 0.35rem; font-family: 'Archivo Black', sans-serif; font-size: 0.94rem; }
+    .card-sm p, .card-sm li { margin: 0; font-size: 0.86rem; color: var(--text-soft); }
+    .card-sm ul { margin: 0.35rem 0 0; padding-left: 1.1rem; }
+
+    .alert { padding: 0.85rem 1rem; margin: 0.85rem 0; font-size: 0.88rem; }
+    .alert strong { font-weight: 800; }
+
+    .code-win { margin: 0.85rem 0; overflow: hidden; }
+    .code-bar {
+      padding: 0.45rem 0.85rem; display: flex; justify-content: space-between; align-items: center;
+      font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 700; color: #f4f4f0;
+    }
+    .copy-btn {
+      padding: 0.2rem 0.55rem; background: var(--nb-accent); color: #111111;
+      border: 2px solid #000000; font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 800;
+    }
+    .code-win pre {
+      margin: 0; padding: 0.95rem 1rem; overflow-x: auto; font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem; line-height: 1.55; color: #f4f4f0;
+    }
+
+    .tbl-wrap { overflow-x: auto; margin: 0.85rem 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { padding: 0.58rem 0.72rem; text-align: left; border: 2px solid var(--nb-border); vertical-align: top; }
+
+    .lab { padding: 1.05rem; margin: 0.9rem 0; }
+    .lab-head { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.7rem; }
+    .lab-title { font-family: 'Space Mono', monospace; font-size: 0.74rem; font-weight: 800; text-transform: uppercase; background: #111111; color: var(--nb-accent); padding: 0.2rem 0.55rem; }
+    .lab-btns { display: flex; gap: 0.45rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+    .btn { padding: 0.42rem 0.78rem; font-size: 0.76rem; background: var(--nb-surface); color: var(--nb-ink); }
+    .lab-out {
+      padding: 0.9rem 1rem; background: #111111; color: #f4f4f0; border: 2.5px solid var(--nb-border);
+      font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; line-height: 1.55; white-space: pre-wrap;
+    }
+    .lab-out .hi { color: #c6ff00; font-weight: 700; }
+    .lab-out .err { color: #ff6b4a; font-weight: 700; }
+    .lab-out .ok { color: #4ade80; font-weight: 700; }
+
+    /* Visualizadores específicos DI RA-4 */
+    .wpf-stage {
+      min-height: 168px; border: 2.5px solid #52525b; background: #18181f; padding: 0.65rem;
+      position: relative; transition: all 240ms ease;
+    }
+    .wpf-item {
+      padding: 0.45rem 0.6rem; border: 2px solid #111; font-family: 'Space Mono', monospace;
+      font-size: 0.72rem; font-weight: 800; display: grid; place-items: center; text-align: center;
+    }
+    .wi-lime { background: #c6ff00; color: #111; }
+    .wi-sky { background: #38bdf8; color: #111; }
+    .wi-yel { background: #ffd60a; color: #111; }
+    .wi-ora { background: #ff4d1c; color: #fff; border-color: #fff; }
+    .wi-pur { background: #a78bfa; color: #111; }
+
+    .re-tree { display: flex; flex-direction: column; gap: 0.45rem; }
+    .re-node {
+      padding: 0.5rem 0.75rem; border: 2px solid #52525b; background: #18181f; color: #f4f4f5;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; display: flex; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap;
+      transition: all 220ms ease;
+    }
+    .re-node.tun { border-color: #38bdf8; background: rgba(56,189,248,0.18); color: #38bdf8; font-weight: 800; }
+    .re-node.bub { border-color: #c6ff00; background: rgba(198,255,0,0.18); color: #c6ff00; font-weight: 800; }
+    .re-node.stop { border-color: #ff4d1c; background: rgba(255,77,28,0.22); color: #ff6b4a; font-weight: 800; }
+
+    .bind-in {
+      width: 100%; padding: 0.48rem 0.65rem; border: 2.5px solid #c6ff00; background: #111115; color: #f4f4f0;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; font-weight: 700;
+    }
+
+    .svg-box {
+      display: grid; place-items: center; min-height: 155px; background: #18181f; border: 2px solid #52525b; padding: 0.6rem;
+    }
+
+    .oral-nav { display: flex; gap: 0.35rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+    .oral-pill { padding: 0.28rem 0.52rem; border: 2px solid var(--nb-border); background: var(--nb-surface); color: var(--nb-ink); font-family: 'Space Mono', monospace; font-size: 0.7rem; font-weight: 800; }
+    .oral-pill.active { background: var(--nb-accent); color: #111111; }
+
+    .fc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.85rem; margin: 0.85rem 0; }
+    .fc { perspective: 900px; height: 168px; cursor: pointer; background: transparent; border: 0; padding: 0; text-align: left; }
+    .fc-inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 380ms cubic-bezier(.2,.8,.2,1); }
+    .fc.flipped .fc-inner { transform: rotateY(180deg); }
+    .fc-face {
+      position: absolute; inset: 0; backface-visibility: hidden; padding: 0.9rem;
+      display: flex; flex-direction: column; justify-content: space-between;
+      border: 2.5px solid var(--nb-border); box-shadow: 4px 4px 0 var(--nb-border);
+    }
+    .fc-front { background: var(--nb-surface); color: var(--nb-ink); }
+    .fc-back { background: #111111; color: #f4f4f0; transform: rotateY(180deg); }
+    .fc-tag { font-family: 'Space Mono', monospace; font-size: 0.64rem; font-weight: 800; text-transform: uppercase; opacity: 0.75; }
+    .fc-q { font-weight: 800; font-size: 0.86rem; line-height: 1.3; }
+    .fc-a { font-size: 0.8rem; line-height: 1.38; color: var(--nb-accent); font-weight: 700; }
+
+    .quiz-box { display: flex; flex-direction: column; gap: 0.85rem; margin-top: 0.7rem; }
+    .q-card { padding: 1rem; border: 2.5px solid var(--nb-border); background: var(--nb-surface); box-shadow: 4px 4px 0 var(--nb-border); }
+    .q-stem { font-weight: 800; font-size: 0.92rem; margin: 0 0 0.65rem; }
+    .q-opts { display: grid; gap: 0.45rem; }
+    .q-opt {
+      width: 100%; text-align: left; padding: 0.55rem 0.75rem; font-size: 0.84rem; font-weight: 600;
+      background: var(--nb-surface-alt); color: var(--nb-ink); border: 2px solid var(--nb-border);
+    }
+    .q-opt:hover:not(:disabled) { background: var(--nb-accent); color: #111111; }
+    .q-opt.ok { background: #c6ff00 !important; color: #111111 !important; font-weight: 800; }
+    .q-opt.bad { background: #ff4500 !important; color: #ffffff !important; }
+    .q-fb { margin-top: 0.55rem; font-size: 0.82rem; font-weight: 700; display: none; padding: 0.48rem 0.65rem; border-left: 4px solid var(--nb-border); background: var(--nb-surface-alt); }
+    .q-fb.show { display: block; }
+
+    .mod-footer { display: flex; justify-content: space-between; align-items: center; gap: 0.7rem; flex-wrap: wrap; margin-top: 1.4rem; padding-top: 1rem; border-top: 2.5px solid var(--nb-border); }
+    .mob-menu-btn { display: none; }
+    .sr-ref { font-size: 0.76rem; color: var(--text-muted); margin-top: 0.75rem; border-top: 1.5px dashed var(--nb-border); padding-top: 0.55rem; }
+    .sr-ref a { color: inherit; font-weight: 700; }
+
+    @media (max-width: 900px) {
+      .app-frame { grid-template-columns: minmax(0, 1fr); }
+      .rail { position: fixed; left: 0; top: 46px; bottom: 0; width: 280px; transform: translateX(-105%); transition: transform 180ms ease; z-index: 60; }
+      .rail.open { transform: translateX(0); }
+      .mob-menu-btn { display: inline-flex; }
+      .stage { padding: 1rem 0.85rem 3.5rem; }
+      .hero-panel { padding: 1.2rem; }
+      .chunk { padding: 1.05rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-frame">
+    <aside class="rail" id="rail" aria-label="Navegación de módulos DI RA-4">
+      <div class="rail-brand">
+        <div class="rail-logo">R4</div>
+        <div>
+          <div class="rail-title">DI · RA-4</div>
+          <div class="rail-sub">XAML · BINDING · DATAGRID · SVG/XUL</div>
+        </div>
+      </div>
+
+      <div class="xp-card">
+        <div class="xp-top"><span>PROGRESO RA-4</span><span id="xp-val">0 XP</span></div>
+        <div class="xp-bar"><div class="xp-fill" id="xp-fill"></div></div>
+        <div class="xp-sub" id="xp-sub">0 de 24 bloques dominados</div>
+      </div>
+
+      <div>
+        <div class="rail-label">Mapa de Módulos (0–7)</div>
+        <div class="nav-list">
+          <button class="nav-item active" data-view="home" type="button"><span class="nav-badge">0</span><span class="nav-text">Panel Bento RA-4</span></button>
+          <button class="nav-item" data-view="m1" type="button"><span class="nav-badge">1</span><span class="nav-text">XAML, Recursos y Plantillas</span><span class="nav-stat" data-stat="m1">0/4</span></button>
+          <button class="nav-item" data-view="m2" type="button"><span class="nav-badge">2</span><span class="nav-text">Paneles WPF y Routed Events</span><span class="nav-stat" data-stat="m2">0/4</span></button>
+          <button class="nav-item" data-view="m3" type="button"><span class="nav-badge">3</span><span class="nav-text">Data Binding WPF a Fondo</span><span class="nav-stat" data-stat="m3">0/4</span></button>
+          <button class="nav-item" data-view="m4" type="button"><span class="nav-badge">4</span><span class="nav-text">DataGrid y XmlDataProvider</span><span class="nav-stat" data-stat="m4">0/4</span></button>
+          <button class="nav-item" data-view="m5" type="button"><span class="nav-badge">5</span><span class="nav-text">Binding WinForms y Diálogos</span><span class="nav-stat" data-stat="m5">0/4</span></button>
+          <button class="nav-item" data-view="m6" type="button"><span class="nav-badge">6</span><span class="nav-text">XUL, SVG, UIML, MXML + 80 Q</span><span class="nav-stat" data-stat="m6">0/4</span></button>
+          <button class="nav-item" data-view="m7" type="button"><span class="nav-badge">7</span><span class="nav-text">Chuleta + Examen 20 Q</span></button>
+        </div>
+      </div>
+
+      <div style="margin-top:auto;">
+        <a class="btn primary" href="./ra4-ejercicios.html" style="display:block;text-align:center;text-decoration:none;width:100%;">⚡ IR A 20 EJERCICIOS →</a>
+      </div>
+    </aside>
+
+    <div class="main-col">
+      <header class="topbar">
+        <button class="pill-btn mob-menu-btn" id="btn-menu" type="button">☰ MÓDULOS</button>
+        <div class="search-box">
+          <input id="search-input" type="search" placeholder="Buscar en DI RA-4 (pulsa /): DynamicResource, Routed Events, TwoWay, DataGrid, BindingList, SVG..." autocomplete="off" />
+          <div class="search-results" id="search-results"></div>
+        </div>
+        <div class="tb-actions">
+          <button class="pill-btn" id="btn-pomo" type="button" title="Clic inicia/pausa · Doble clic reinicia">🍅 <span id="pomo-txt">10:00</span></button>
+          <button class="pill-btn" id="btn-focus" type="button">🎯 FOCO</button>
+          <button class="pill-btn" id="btn-resume" type="button">▶ SEGUIR</button>
+        </div>
+      </header>
+
+      <main class="stage">
+        <div class="stage-inner">
+
+          <!-- ==================== HOME: BENTO ==================== -->
+          <section class="view active" id="view-home">
+            <div class="hero-panel">
+              <div class="chips">
+                <span class="chip">DI · RA-4</span>
+                <span class="chip">80 CONCEPTOS + 70 DIAPOSITIVAS + 2 REFERENCIAS</span>
+                <span class="chip">WPF · DATAGRID · WINFORMS · SVG · XUL · MXML</span>
+                <span class="chip">4 VISUALIZADORES + EXAMEN 20 Q</span>
+              </div>
+              <h1>Lenguajes de Interfaces de Usuario: XAML/WPF, Data Binding, DataGrid y XML</h1>
+              <p>Todos los contenidos del RA-4 unificados y <strong>contrastados con fuentes primarias de Microsoft Learn, W3C, Mozilla, OASIS y Apache</strong>: XAML/BAML, <code>{StaticResource}</code> vs <code>{DynamicResource}</code>, los 5 paneles WPF, <strong>Routed Events</strong> (Tunneling + Bubbling), <strong>Data Binding real</strong> (corrigiendo las trampas de <code>Mode=Default</code> y <code>UpdateSourceTrigger</code>), <strong>WPF <code>DataGrid</code></strong>, <strong><code>BindingSource</code>/<code>BindingList</code></strong> en WinForms y el estado real 2026 de <strong>XUL, SVG, UIML y MXML</strong>.</p>
+            </div>
+
+            <div class="bento">
+              <button class="bento-card" data-view="m1" type="button">
+                <span class="chip">MÓDULO 01 · XAML &amp; RECURSOS</span>
+                <h3>XAML/BAML, Recursos y Plantillas</h3>
+                <p>Sintaxis <code>x:Class</code>/<code>x:Name</code>/<code>x:Key</code>, Property Elements, <code>{x:Null}</code>, <code>{StaticResource}</code> vs <code>{DynamicResource}</code> y <code>Style</code> vs <code>ControlTemplate</code> vs <code>DataTemplate</code>.</p>
+                <div class="bento-foot"><span>4 bloques + Quiz</span><span data-stat="m1">0/4</span></div>
+              </button>
+              <button class="bento-card" data-view="m2" type="button">
+                <span class="chip">MÓDULO 02 · LAYOUT &amp; EVENTOS</span>
+                <h3>5 Paneles WPF y Routed Events</h3>
+                <p><code>StackPanel</code>, <code>DockPanel</code> (<code>LastChildFill</code>), <code>WrapPanel</code>, <code>Canvas</code>, <code>Grid</code> (no <code>GridPanel</code>), Tunneling (<code>Preview*</code>) vs Bubbling y Viz #1 + Viz #2.</p>
+                <div class="bento-foot"><span>4 bloques + Viz #1 y #2</span><span data-stat="m2">0/4</span></div>
+              </button>
+              <button class="bento-card" data-view="m3" type="button">
+                <span class="chip">MÓDULO 03 · DATA BINDING</span>
+                <h3>Data Binding WPF a Fondo (Sin Erratas)</h3>
+                <p>4 pilares, <code>IValueConverter</code>, <code>StringFormat</code>, <code>FallbackValue</code> vs <code>TargetNullValue</code>, corrección <code>Mode=Default</code> y <code>UpdateSourceTrigger</code> + Viz #3 en vivo.</p>
+                <div class="bento-foot"><span>4 bloques + Viz #3</span><span data-stat="m3">0/4</span></div>
+              </button>
+              <button class="bento-card" data-view="m4" type="button">
+                <span class="chip">MÓDULO 04 · DATAGRID &amp; XML</span>
+                <h3>WPF <code>DataGrid</code> y <code>XmlDataProvider</code></h3>
+                <p>Los 5 tipos de columna del <code>DataGrid</code>, <code>EnableRowVirtualization</code>, <code>&lt;x:XData&gt;</code>, <code>XPath</code>, <code>ItemsSource</code> e <code>IsSynchronizedWithCurrentItem</code>.</p>
+                <div class="bento-foot"><span>4 bloques + Código</span><span data-stat="m4">0/4</span></div>
+              </button>
+              <button class="bento-card" data-view="m5" type="button">
+                <span class="chip">MÓDULO 05 · WINFORMS &amp; DIÁLOGOS</span>
+                <h3>Binding en WinForms y Ventanas</h3>
+                <p><code>BindingSource</code>, <code>BindingList&lt;T&gt;</code> vs <code>List&lt;T&gt;</code>, <code>DataBindings.Add</code>, <code>DisplayMember</code>/<code>ValueMember</code>, <code>ErrorProvider</code> y <code>ShowDialog()</code> con <code>using</code>.</p>
+                <div class="bento-foot"><span>4 bloques + Quiz</span><span data-stat="m5">0/4</span></div>
+              </button>
+              <button class="bento-card" data-view="m6" type="button">
+                <span class="chip">MÓDULO 06 · OTROS XML + 80 Q</span>
+                <h3>XUL, SVG, UIML, MXML + Buscador 80 Conceptos</h3>
+                <p>Estado 2026 (XUL→HTML/Lit, SVG 2, UIML 4.0 OASIS, Flash EOL → Apache Royale), Playground SVG (Viz #4), entrenador 80 conceptos y 6 flashcards 3D.</p>
+                <div class="bento-foot"><span>4 bloques + Viz #4</span><span data-stat="m6">0/4</span></div>
+              </button>
+              <button class="bento-card" data-view="m7" type="button">
+                <span class="chip">MÓDULO 07 · EXAMEN</span>
+                <h3>Top 12 Trampas (2026) + Simulacro Global (20 Q)</h3>
+                <p>Chuleta Examen vs Industria con todas las erratas cazadas en las 70 diapositivas y simulacro barajable de 20 preguntas equilibradas.</p>
+                <div class="bento-foot"><span>Chuleta + 20 Q</span><span>★</span></div>
+              </button>
+              <a class="bento-card" href="./ra4-ejercicios.html" style="text-decoration:none;background:var(--nb-accent);color:#111111;">
+                <span class="chip" style="background:#111;color:#c6ff00;">DOJO PRÁCTICO</span>
+                <h3>20 Ejercicios Progresivos DI RA-4</h3>
+                <p style="color:#111111;">5 niveles: caza bugs en XAML/Binding/WinForms/Routed Events, completa sintaxis, diagnostica erratas y practica con 8 soluciones y mini-labs.</p>
+                <div class="bento-foot"><span>20 Retos · 1000 XP</span><span>ABRIR →</span></div>
+              </a>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 1: XAML, RECURSOS Y PLANTILLAS ==================== -->
+          <section class="view" id="view-m1">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 01</span><span class="chip">XAML &amp; BAML</span><span class="chip">STATIC vs DYNAMIC RESOURCE</span><span class="chip">STYLE / TEMPLATES</span></div>
+              <h1>XAML/WPF Fundamentos, Recursos y Plantillas</h1>
+              <p>Cómo XAML declara objetos .NET jerárquicos, compila a binario <strong>BAML</strong>, reutiliza recursos con <code>{StaticResource}</code> / <code>{DynamicResource}</code> y separa aspecto, estructura interna y datos.</p>
+            </div>
+
+            <article class="chunk" data-block="m1:1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 1.1 · SINTAXIS XAML Y DIRECTIVAS x:</span><h2 class="chunk-title">Namespaces, Property Elements, Content Property y <code>{x:Null}</code></h2></div>
+                <button class="done-btn" data-done="m1:1" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4>Piezas clave de cualquier ventana XAML</h4>
+                  <ul>
+                    <li><strong><code>xmlns</code>:</strong> espacio por defecto de controles WPF (<code>.../xaml/presentation</code>).</li>
+                    <li><strong><code>xmlns:x</code>:</strong> directivas del lenguaje XAML (<code>x:Class</code>, <code>x:Name</code>, <code>x:Key</code>, <code>x:Null</code>).</li>
+                    <li><strong><code>x:Name</code> vs <code>x:Key</code>:</strong> <code>x:Name</code> identifica un control para C#; <code>x:Key</code> identifica un recurso en un <code>ResourceDictionary</code>.</li>
+                    <li><strong>BAML:</strong> binario compilado del XAML para carga ultrarrápida.</li>
+                  </ul>
+                </div>
+                <div class="card-sm">
+                  <h4>Property Element &amp; Content Property</h4>
+                  <ul>
+                    <li><strong>Atributo simple:</strong> <code>&lt;Button Content="Aceptar" /&gt;</code></li>
+                    <li><strong>Elemento de propiedad:</strong> para objetos complejos (<code>&lt;Button.Background&gt;&lt;SolidColorBrush .../&gt;&lt;/Button.Background&gt;</code>).</li>
+                    <li><strong>Regla de oro (Slides 16–18):</strong> no puedes partir el texto de contenido poniendo un elemento de propiedad en medio. <em>(Ojo: las slides escriben mal <code>Backgroud</code> sin <code>n</code>).</em></li>
+                  </ul>
+                </div>
+              </div>
+              <div class="alert bad">
+                <strong>🚨 Errata Slide 13 corregida:</strong> en XAML WPF <strong>NO existe <code>{Null}</code></strong> sin prefijo. La extensión oficial respaldada por <code>NullExtension</code> es <strong><code>{x:Null}</code></strong> (ej. <code>&lt;Button Style="{x:Null}" /&gt;</code> para anular un estilo implícito).
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m1:2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 1.2 · DICCIONARIOS DE RECURSOS</span><h2 class="chunk-title"><code>{StaticResource}</code> frente a <code>{DynamicResource}</code></h2></div>
+                <button class="done-btn" data-done="m1:2" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Criterio</th><th><code>{StaticResource}</code></th><th><code>{DynamicResource}</code></th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>Cuándo se resuelve</strong></td><td>Una sola vez en <strong>tiempo de carga</strong> del XAML/BAML.</td><td>Diferido en <strong>tiempo de ejecución</strong> (escucha cambios).</td></tr>
+                    <tr><td><strong>Cambio de tema en caliente</strong></td><td>❌ No se entera si sustituyes el recurso luego.</td><td>✅ Actualiza la UI automáticamente (Light/Dark, alto contraste).</td></tr>
+                    <tr><td><strong>Referencias hacia delante</strong></td><td>❌ Prohibidas (debe declararse antes en el XAML).</td><td>✅ Permitidas (puede declararse debajo o cargarse después).</td></tr>
+                    <tr><td><strong>Rendimiento</strong></td><td><strong>Máximo</strong> (opción por defecto recomendada).</td><td>Ligera sobrecarga por expresión dinámica viva.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m1:3">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 1.3 · PERSONALIZACIÓN VISUAL EN WPF</span><h2 class="chunk-title"><code>Style</code> vs <code>ControlTemplate</code> vs <code>DataTemplate</code></h2></div>
+                <button class="done-btn" data-done="m1:3" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="g3">
+                <div class="card-sm">
+                  <h4><code>Style</code></h4>
+                  <p>Agrupa <code>&lt;Setter&gt;</code> y <code>&lt;Trigger&gt;</code> sobre propiedades existentes (color, fuente, margen). Sin <code>x:Key</code> es implícito para todo ese <code>TargetType</code>.</p>
+                </div>
+                <div class="card-sm">
+                  <h4><code>ControlTemplate</code></h4>
+                  <p>Redefine por completo el <strong>árbol visual interno</strong> de un control (ej. botón circular) sin perder su comportamiento ni evento <code>Click</code>. Usa <code>&lt;ContentPresenter /&gt;</code>.</p>
+                </div>
+                <div class="card-sm">
+                  <h4><code>DataTemplate</code></h4>
+                  <p>Define <strong>cómo se dibuja un objeto de datos</strong> (ej. un <code>Alumno</code>) dentro de <code>ListBox</code>, <code>ComboBox</code> o <code>DataGridTemplateColumn</code> usando <code>{Binding}</code>.</p>
+                </div>
+              </div>
+              <div class="code-win">
+                <div class="code-bar"><span>XAML WPF · Recurso + ControlTemplate + DataTemplate</span><button class="copy-btn" type="button">COPIAR</button></div>
+                <pre><code>&lt;Window.Resources&gt;
+    &lt;SolidColorBrush x:Key="AccentBrush" Color="#C6FF00" /&gt;
+    &lt;DataTemplate x:Key="AlumnoTemplate"&gt;
+        &lt;StackPanel Orientation="Horizontal" Margin="4"&gt;
+            &lt;TextBlock Text="{Binding Nombre}" FontWeight="Bold" Margin="0,0,8,0" /&gt;
+            &lt;TextBlock Text="{Binding Nota, StringFormat=Nota: {0}}" /&gt;
+        &lt;/StackPanel&gt;
+    &lt;/DataTemplate&gt;
+&lt;/Window.Resources&gt;
+&lt;Button Background="{DynamicResource AccentBrush}" Style="{x:Null}" Content="Guardar" /&gt;</code></pre>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m1:4">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 1.4 · COMPROBACIÓN M1</span><h2 class="chunk-title">Mini-Quiz: XAML, Recursos y Plantillas</h2></div>
+                <button class="done-btn" data-done="m1:4" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="quiz-box" id="quiz-m1"></div>
+              <div class="sr-ref">Fuentes primarias: <a href="https://learn.microsoft.com/en-us/dotnet/desktop/wpf/xaml/" target="_blank" rel="noopener">XAML Overview (WPF)</a> · <a href="https://learn.microsoft.com/en-us/dotnet/api/system.windows.markup.nullextension" target="_blank" rel="noopener">NullExtension ({x:Null})</a> · <a href="https://learn.microsoft.com/en-us/dotnet/desktop/wpf/systems/xaml-resources-define" target="_blank" rel="noopener">XAML Resources</a> · <a href="https://learn.microsoft.com/en-us/dotnet/desktop/wpf/controls/styles-templates-overview" target="_blank" rel="noopener">Styles &amp; Templates</a>.</div>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-goto="home" type="button">← PANEL BENTO</button>
+              <button class="btn primary" data-goto="m2" type="button">SIGUIENTE: M2 PANELES Y ROUTED EVENTS →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 2: PANELES WPF Y ROUTED EVENTS ==================== -->
+          <section class="view" id="view-m2">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 02</span><span class="chip">5 PANELES WPF</span><span class="chip">ROUTED EVENTS (TUNNEL + BUBBLE)</span><span class="chip">VIZ #1 &amp; VIZ #2</span></div>
+              <h1>Contenedores de Layout en WPF y Flujo de Eventos Enrutados</h1>
+              <p>Domina los 5 paneles reales de WPF (corrigiendo el falso <code>GridPanel</code> de la Slide 26) y visualiza cómo viajan los <strong>Routed Events</strong> en bajada (<em>Tunneling</em>) y en subida (<em>Bubbling</em>).</p>
+            </div>
+
+            <article class="chunk" data-block="m2:1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 2.1 · LOS 5 PANELES OFICIALES DE WPF</span><h2 class="chunk-title"><code>StackPanel</code>, <code>DockPanel</code>, <code>WrapPanel</code>, <code>Canvas</code> y <code>Grid</code></h2></div>
+                <button class="done-btn" data-done="m2:1" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Panel</th><th>Comportamiento clave</th><th>Cuándo usarlo</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong><code>StackPanel</code></strong></td><td>Apila hijos en 1 eje (<code>Orientation="Vertical"</code> por defecto u <code>Horizontal</code>).</td><td>Menús, barras de botones de diálogo, grupos simples.</td></tr>
+                    <tr><td><strong><code>DockPanel</code></strong></td><td>Atraca hijos en <code>Top</code>, <code>Bottom</code>, <code>Left</code>, <code>Right</code>. <strong><code>LastChildFill="True"</code> por defecto</strong> (el último hijo rellena el centro).</td><td>Esqueleto clásico de ventana (barra menú arriba, estado abajo, contenido centro).</td></tr>
+                    <tr><td><strong><code>WrapPanel</code></strong></td><td>Coloca hijos en fila/columna y salta automáticamente a la siguiente al acabarse el espacio.</td><td>Galerías de miniaturas, etiquetas/chips, listas de iconos.</td></tr>
+                    <tr><td><strong><code>Canvas</code></strong></td><td>Coordenadas absolutas (<code>Canvas.Left</code>, <code>Top</code>, <code>Right</code>, <code>Bottom</code>) + <code>Panel.ZIndex</code>.</td><td>Dibujo vectorial, diagramas o gráficos; evitar para formularios normales.</td></tr>
+                    <tr><td><strong><code>Grid</code></strong></td><td>Rejilla con <code>RowDefinitions</code> / <code>ColumnDefinitions</code> (fijo, <code>Auto</code>, <code>*</code>) y <code>RowSpan</code> / <code>ColumnSpan</code>.</td><td>Formularios y layouts complejos. <strong>⚠️ Errata Slide 26:</strong> NO existe <code>GridPanel</code> en WPF, se llama <strong><code>Grid</code></strong>.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p><em>Nota de rendimiento:</em> <code>ListBox</code> y <code>DataGrid</code> usan internamente <code>VirtualizingStackPanel</code> para crear solo los controles visibles en pantalla.</p>
+            </article>
+
+            <article class="chunk" data-block="m2:2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 2.2 · ROUTED EVENTS (3 ESTRATEGIAS OFICIALES)</span><h2 class="chunk-title">Direct, Tunneling (<code>Preview*</code> ↓) y Bubbling (↑)</h2></div>
+                <button class="done-btn" data-done="m2:2" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <p>Las diapositivas T4 (28–30) solo muestran el evento <em>burbuja</em>, pero WPF dispone oficialmente de <strong>3 estrategias de enrutamiento</strong>:</p>
+              <div class="g3">
+                <div class="card-sm">
+                  <h4>1. Direct (Directo)</h4>
+                  <p>Solo se dispara en el control origen sin viajar por el árbol (ej. <code>Loaded</code>).</p>
+                </div>
+                <div class="card-sm">
+                  <h4>2. Tunneling (Túnel ↓)</h4>
+                  <p>Baja desde <code>Window</code> hasta el control destino. Siempre lleva prefijo <strong><code>Preview*</code></strong> (ej. <code>PreviewMouseDown</code>, <code>PreviewKeyDown</code>).</p>
+                </div>
+                <div class="card-sm">
+                  <h4>3. Bubbling (Burbuja ↑)</h4>
+                  <p>Sube desde el hijo hacia sus padres (ej. <code>Button.Click</code> capturado por <code>StackPanel</code> con <code>e.Source</code>).</p>
+                </div>
+              </div>
+              <div class="alert warn">
+                <strong>⚡ Emparejamiento y <code>e.Handled = true</code>:</strong> en entrada de usuario siempre corre primero el <strong>Tunneling</strong> (<code>PreviewMouseDown</code>) y luego el <strong>Bubbling</strong> (<code>MouseDown</code>). Si pones <strong><code>e.Handled = true</code> en un <code>Preview*</code></strong>, también bloqueas el evento bubbling emparejado. Distingue <code>sender</code> (quien ejecuta el handler), <code>e.Source</code> (origen lógico) y <code>e.OriginalSource</code> (nodo visual interno real, ej. el <code>TextBlock</code> dentro del botón).
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m2:3">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 2.3 · VISUALIZADOR #1 · PANELES WPF</span><h2 class="chunk-title">Playground Interactivo de los 5 Contenedores WPF</h2></div>
+                <button class="done-btn" data-done="m2:3" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="viz-lab">
+                <div class="viz-head"><span class="viz-tag">⚡ VISUALIZADOR #1 · PANELES WPF EN VIVO</span><span style="font-family:'Space Mono',monospace;font-size:.7rem;opacity:.8;">Compara el reparto de espacio de cada panel</span></div>
+                <div class="viz-controls" id="v1-btns">
+                  <button class="btn primary" data-v1="dockT" type="button">DockPanel (LastChildFill=True)</button>
+                  <button class="btn" data-v1="dockF" type="button">DockPanel (LastChildFill=False)</button>
+                  <button class="btn" data-v1="stack" type="button">StackPanel Horizontal</button>
+                  <button class="btn" data-v1="wrap" type="button">WrapPanel (Salto auto)</button>
+                  <button class="btn" data-v1="canvas" type="button">Canvas (Left/Top)</button>
+                </div>
+                <div class="viz-stage">
+                  <div class="wpf-stage" id="v1-stage"></div>
+                  <div class="viz-caption" id="v1-cap"></div>
+                </div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m2:4">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 2.4 · VISUALIZADOR #2 + MINI-QUIZ</span><h2 class="chunk-title">Simulador de Routed Events (Tunneling ↓ → Bubbling ↑)</h2></div>
+                <button class="done-btn" data-done="m2:4" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="viz-lab">
+                <div class="viz-head"><span class="viz-tag">⚡ VISUALIZADOR #2 · ROUTED EVENTS LIVE</span><span style="font-family:'Space Mono',monospace;font-size:.7rem;opacity:.8;">Observa la ruta real al pulsar un botón hijo</span></div>
+                <div class="viz-controls" id="v2-btns">
+                  <button class="btn primary" data-v2="tun" type="button">1. Fase Tunneling (Preview* ↓)</button>
+                  <button class="btn" data-v2="bub" type="button">2. Fase Bubbling (Button.Click ↑)</button>
+                  <button class="btn" data-v2="stopP" type="button">3. e.Handled=true en Preview</button>
+                  <button class="btn" data-v2="stopB" type="button">4. e.Handled=true en StackPanel</button>
+                </div>
+                <div class="viz-stage">
+                  <div class="re-tree" id="v2-tree">
+                    <div class="re-node" id="re-win"><span>&lt;Window&gt; (Raíz)</span><span id="re-win-s">esperando</span></div>
+                    <div class="re-node" id="re-stk" style="margin-left:18px;"><span>&lt;StackPanel Button.Click="CommonClickHandler"&gt;</span><span id="re-stk-s">esperando</span></div>
+                    <div class="re-node" id="re-btn" style="margin-left:36px;"><span>&lt;Button x:Name="YesButton"&gt; (e.Source)</span><span id="re-btn-s">esperando</span></div>
+                    <div class="re-node" id="re-txt" style="margin-left:54px;"><span>&lt;TextBlock Text="Yes" /&gt; (e.OriginalSource)</span><span id="re-txt-s">esperando</span></div>
+                  </div>
+                  <div class="viz-caption" id="v2-cap"></div>
+                </div>
+              </div>
+
+              <div class="quiz-box" id="quiz-m2"></div>
+              <div class="sr-ref">Fuentes primarias: <a href="https://learn.microsoft.com/en-us/dotnet/desktop/wpf/controls/panels-overview" target="_blank" rel="noopener">Panels Overview (WPF)</a> · <a href="https://learn.microsoft.com/en-us/dotnet/desktop/wpf/events/routed-events-overview" target="_blank" rel="noopener">Routed Events Overview (WPF)</a>.</div>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-goto="m1" type="button">← M1 XAML Y RECURSOS</button>
+              <button class="btn primary" data-goto="m3" type="button">SIGUIENTE: M3 DATA BINDING WPF →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 3: DATA BINDING WPF ==================== -->
+          <section class="view" id="view-m3">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 03</span><span class="chip">4 PILARES DATA BINDING</span><span class="chip">2 ERRATAS CRÍTICAS CORREGIDAS</span><span class="chip">VISUALIZADOR #3</span></div>
+              <h1>Data Binding en WPF a Fondo (y las 2 Trampas de las Slides)</h1>
+              <p>Cómo funciona el motor de enlace declarativo de WPF (<code>DependencyProperty</code>, <code>ElementName</code>, <code>IValueConverter</code>, <code>StringFormat</code>) y las <strong>2 correcciones vitales</strong> sobre <code>Mode=Default</code> y <code>UpdateSourceTrigger=Default</code>.</p>
+            </div>
+
+            <article class="chunk" data-block="m3:1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 3.1 · LOS 4 PILARES DEL DATA BINDING</span><h2 class="chunk-title">Target (<code>DependencyProperty</code>), Source, Converters y Fallbacks</h2></div>
+                <button class="done-btn" data-done="m3:1" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <p>Todo binding en WPF une un <strong>Destino (Target)</strong> —que debe ser obligatoriamente una <strong><code>DependencyProperty</code></strong> de un <code>DependencyObject</code>— con un <strong>Origen (Source)</strong> + ruta <strong><code>Path</code></strong>:</p>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4>4 formas de indicar el Origen (Source)</h4>
+                  <ul>
+                    <li><strong><code>DataContext</code>:</strong> heredado por todo el árbol visual (estándar en MVVM).</li>
+                    <li><strong><code>ElementName</code>:</strong> otro control del mismo XAML (<code>{Binding ElementName=lbOS, Path=SelectedItem.Content}</code> — <em>ojo Slide 4 olvidó la llave inicial <code>{</code></em>).</li>
+                    <li><strong><code>Source</code>:</strong> recurso explícito (<code>{StaticResource miFuente}</code>).</li>
+                    <li><strong><code>RelativeSource</code>:</strong> el propio control (<code>Self</code>), un ancestro (<code>FindAncestor</code>) o <code>TemplatedParent</code>.</li>
+                  </ul>
+                </div>
+                <div class="card-sm">
+                  <h4>Transformación y Respaldo</h4>
+                  <ul>
+                    <li><strong><code>IValueConverter</code>:</strong> traduce valores entre origen y UI (<code>Convert</code> / <code>ConvertBack</code>, p. ej. <code>bool → Visibility</code>).</li>
+                    <li><strong><code>StringFormat</code>:</strong> si empieza por <code>{</code>, antepón escape <code>{}</code>: <code>{Binding Precio, StringFormat={}{0:C2}}</code>.</li>
+                    <li><strong><code>FallbackValue</code> vs <code>TargetNullValue</code>:</strong> <code>FallbackValue</code> actúa si el enlace <strong>falla</strong> (ruta rota); <code>TargetNullValue</code> si el enlace funciona pero el valor es <strong><code>null</code></strong>.</li>
+                  </ul>
+                </div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m3:2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 3.2 · AUDITORÍA MICROSOFT LEARN (SLIDES 5 Y 7)</span><h2 class="chunk-title">Las 2 Erratas Clásicas: <code>BindingMode.Default</code> y <code>UpdateSourceTrigger.Default</code></h2></div>
+                <button class="done-btn" data-done="m3:2" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="alert bad">
+                <strong>🚨 ¡Las 2 trampas más preguntadas en entrevistas y exámenes WPF!</strong> Las slides 5 y 7 simplifican mal ambos valores por defecto. Esta es la especificación oficial de Microsoft Learn:
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Propiedad</th><th>Qué decía la Slide ❌</th><th>Realidad Oficial (Microsoft Learn) ✅</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong><code>Mode="Default"</code></strong> (Slide 5)</td><td><em>«La opción por defecto equivale a <code>OneWay</code>»</em></td><td><strong>FALSO:</strong> depende del metadato <code>BindsTwoWayByDefault</code> de cada control. Los controles editables (<strong><code>TextBox.Text</code></strong>, <code>CheckBox.IsChecked</code>, <code>Slider.Value</code>) son <strong><code>TwoWay</code> por defecto</strong>; los de solo lectura (<code>TextBlock.Text</code>) son <strong><code>OneWay</code></strong>.</td></tr>
+                    <tr><td><strong><code>UpdateSourceTrigger="Default"</code></strong> (Slide 7)</td><td><em>«La opción por defecto equivale a <code>LostFocus</code>»</em></td><td><strong>INEXACTO:</strong> para la <strong>mayoría</strong> de propiedades el defecto es <strong><code>PropertyChanged</code></strong> (ej. <code>Slider</code>, <code>CheckBox</code>). <strong><code>TextBox.Text</code></strong> es la famosa excepción cuyo defecto es <strong><code>LostFocus</code></strong> (por eso debes poner <code>UpdateSourceTrigger=PropertyChanged</code> si quieres actualización tecla a tecla).</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p><strong>Resumen rápido de enums:</strong> <code>Mode</code> = <code>OneWay</code> (datos→UI), <code>TwoWay</code> (UI↔datos), <code>OneWayToSource</code> (UI→datos), <code>OneTime</code> (solo al cargar), <code>Default</code>. <code>UpdateSourceTrigger</code> = <code>PropertyChanged</code> (inmediato), <code>LostFocus</code> (al salir), <code>Explicit</code> (solo al llamar a <code>UpdateSource()</code> en C#), <code>Default</code>.</p>
+            </article>
+
+            <article class="chunk" data-block="m3:3">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 3.3 · VISUALIZADOR #3 · DATA BINDING EN VIVO</span><h2 class="chunk-title">Simulador Interactivo de <code>Mode</code> y <code>UpdateSourceTrigger</code></h2></div>
+                <button class="done-btn" data-done="m3:3" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="viz-lab">
+                <div class="viz-head"><span class="viz-tag">⚡ VISUALIZADOR #3 · MOTOR DATA BINDING WPF</span><span style="font-family:'Space Mono',monospace;font-size:.7rem;opacity:.8;">Escribe en el TextBox y observa cuándo se actualiza el Origen C#</span></div>
+                <div class="viz-controls" id="v3-btns">
+                  <button class="btn primary" data-v3="lost" type="button">TextBox Default (TwoWay + LostFocus)</button>
+                  <button class="btn" data-v3="prop" type="button">UpdateSourceTrigger=PropertyChanged</button>
+                  <button class="btn" data-v3="one" type="button">Mode=OneWay (Solo lectura)</button>
+                  <button class="btn" data-v3="exp" type="button">UpdateSourceTrigger=Explicit</button>
+                </div>
+                <div class="viz-stage">
+                  <div class="viz-grid-2">
+                    <div class="viz-box">
+                      <span class="viz-box-title">DESTINO (TARGET · TextBox.Text)</span>
+                      <input class="bind-in" id="v3-input" type="text" value="David" placeholder="Escribe aquí y sal del campo..." />
+                      <div style="margin-top:.45rem;display:flex;gap:.4rem;flex-wrap:wrap;">
+                        <button class="btn" id="v3-blur" type="button">Simular LostFocus</button>
+                        <button class="btn primary" id="v3-explicit" type="button">Llamar UpdateSource()</button>
+                      </div>
+                    </div>
+                    <div class="viz-box lit" id="v3-src-box">
+                      <span class="viz-box-title">ORIGEN (SOURCE · Alumno.Nombre)</span>
+                      <div id="v3-src-val" style="font-family:'JetBrains Mono',monospace;font-size:1rem;font-weight:800;color:#c6ff00;margin:.3rem 0;">"David"</div>
+                      <div id="v3-src-log" style="font-family:'Space Mono',monospace;font-size:.7rem;opacity:.9;">Sincronizado</div>
+                    </div>
+                  </div>
+                  <div class="viz-caption" id="v3-cap"></div>
+                </div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m3:4">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 3.4 · COMPROBACIÓN M3</span><h2 class="chunk-title">Mini-Quiz: Data Binding WPF</h2></div>
+                <button class="done-btn" data-done="m3:4" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="quiz-box" id="quiz-m3"></div>
+              <div class="sr-ref">Fuentes primarias: <a href="https://learn.microsoft.com/en-us/dotnet/desktop/wpf/data/data-binding-overview" target="_blank" rel="noopener">WPF Data Binding Overview</a> · <a href="https://learn.microsoft.com/en-us/dotnet/api/system.windows.data.bindingmode" target="_blank" rel="noopener">BindingMode Enum</a> · <a href="https://learn.microsoft.com/en-us/dotnet/api/system.windows.frameworkpropertymetadata.bindstwowaybydefault" target="_blank" rel="noopener">BindsTwoWayByDefault</a> · <a href="https://learn.microsoft.com/en-us/dotnet/api/system.windows.data.updatesourcetrigger" target="_blank" rel="noopener">UpdateSourceTrigger</a> · <a href="https://learn.microsoft.com/en-us/dotnet/api/system.windows.data.ivalueconverter" target="_blank" rel="noopener">IValueConverter</a>.</div>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-goto="m2" type="button">← M2 PANELES Y ROUTED EVENTS</button>
+              <button class="btn primary" data-goto="m4" type="button">SIGUIENTE: M4 DATAGRID Y XMLDATAPROVIDER →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 4: DATAGRID Y XMLDATAPROVIDER ==================== -->
+          <section class="view" id="view-m4">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 04</span><span class="chip">WPF DATAGRID</span><span class="chip">XMLDATAPROVIDER &amp; XPATH</span><span class="chip">MAESTRO-DETALLE</span></div>
+              <h1>WPF <code>DataGrid</code> Profesional y Enlace XML (<code>XmlDataProvider</code>)</h1>
+              <p>Todo lo necesario para explotar colecciones en tablas con <strong><code>DataGrid</code></strong> (basado en la referencia de C# Corner + Microsoft Learn) y enlazar documentos XML con sincronización maestro-detalle.</p>
+            </div>
+
+            <article class="chunk" data-block="m4:1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 4.1 · WPF DATAGRID</span><h2 class="chunk-title">Los 5 Tipos de Columna, Propiedades Clave y Virtualización</h2></div>
+                <button class="done-btn" data-done="m4:1" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4>Los 5 tipos oficiales de columna</h4>
+                  <ul>
+                    <li><strong><code>DataGridTextColumn</code>:</strong> texto (muestra <code>TextBlock</code>, edita con <code>TextBox</code>).</li>
+                    <li><strong><code>DataGridCheckBoxColumn</code>:</strong> valores booleanos (<code>bool</code>).</li>
+                    <li><strong><code>DataGridComboBoxColumn</code>:</strong> listas desplegables / <code>enum</code>.</li>
+                    <li><strong><code>DataGridHyperlinkColumn</code>:</strong> enlaces <code>Uri</code>.</li>
+                    <li><strong><code>DataGridTemplateColumn</code>:</strong> diseño libre (<code>CellTemplate</code> + <code>CellEditingTemplate</code>, ej. botones, imágenes o barras de progreso).</li>
+                  </ul>
+                </div>
+                <div class="card-sm">
+                  <h4>Propiedades clave de producción</h4>
+                  <ul>
+                    <li><strong><code>ItemsSource</code></strong> (en plural): enlaza la <code>ObservableCollection&lt;T&gt;</code>.</li>
+                    <li><strong><code>AutoGenerateColumns="False"</code>:</strong> obliga a mostrar solo tus columnas definidas.</li>
+                    <li><strong><code>SelectedItem</code>:</strong> ítem seleccionado (<code>TwoWay</code> al ViewModel).</li>
+                    <li><strong><code>IsReadOnly</code></strong> y <strong><code>CanUserAddRows="False"</code></strong> (quita la fila vacía final).</li>
+                    <li><strong><code>EnableRowVirtualization="True"</code></strong> (por defecto): recicla filas visibles para soportar miles de registros sin lag.</li>
+                  </ul>
+                </div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m4:2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 4.2 · XMLDATAPROVIDER + MAESTRO-DETALLE</span><h2 class="chunk-title"><code>&lt;x:XData&gt;</code>, <code>XPath</code> e <code>IsSynchronizedWithCurrentItem</code></h2></div>
+                <button class="done-btn" data-done="m4:2" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <p><strong><code>XmlDataProvider</code></strong> permite tratar un fichero externo (<code>Source="Colors.xml"</code>) o un bloque XML incrustado (<strong><code>&lt;x:XData&gt;</code></strong>) como origen de datos enlazable mediante <strong><code>XPath</code></strong> (en vez de <code>Path</code>), usando <code>@Atributo</code> para leer atributos XML.</p>
+              <div class="alert tip">
+                <strong>🔗 Maestro-Detalle automático (<code>ICollectionView</code>):</strong> al activar <strong><code>IsSynchronizedWithCurrentItem="True"</code></strong> en un <code>ListBox</code>, seleccionar un elemento mueve el puntero <code>CurrentItem</code> de la vista y actualiza solos los controles detalle enlazados a esa misma fuente. <em>(⚠️ Cuidado: en la Slide 10 aparece el typo <code>ItemSource</code> — lo correcto siempre es <strong><code>ItemsSource</code></strong>. Y en un <code>ComboBox</code> dentro de <code>DataGridTemplateColumn</code>, pon <code>IsSynchronizedWithCurrentItem="False"</code>).</em>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m4:3">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 4.3 · CÓDIGO LISTO PARA COPIAR</span><h2 class="chunk-title">WPF <code>DataGrid</code> personalizado + Maestro-Detalle <code>XmlDataProvider</code></h2></div>
+                <button class="done-btn" data-done="m4:3" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="code-win">
+                <div class="code-bar"><span>XAML WPF · DataGrid con columnas tipadas y virtualización</span><button class="copy-btn" type="button">COPIAR</button></div>
+                <pre><code>&lt;DataGrid ItemsSource="{Binding Alumnos}" SelectedItem="{Binding Seleccionado}"
+          AutoGenerateColumns="False" CanUserAddRows="False" EnableRowVirtualization="True"&gt;
+    &lt;DataGrid.Columns&gt;
+        &lt;DataGridTextColumn Header="Alumno" Binding="{Binding Nombre}" Width="*" /&gt;
+        &lt;DataGridCheckBoxColumn Header="Aprobado" Binding="{Binding Aprobado}" Width="90" /&gt;
+        &lt;DataGridTemplateColumn Header="Acción" Width="110"&gt;
+            &lt;DataGridTemplateColumn.CellTemplate&gt;
+                &lt;DataTemplate&gt;
+                    &lt;Button Content="Editar" Command="{Binding DataContext.EditarCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}" /&gt;
+                &lt;/DataTemplate&gt;
+            &lt;/DataGridTemplateColumn.CellTemplate&gt;
+        &lt;/DataGridTemplateColumn&gt;
+    &lt;/DataGrid.Columns&gt;
+&lt;/DataGrid&gt;</code></pre>
+              </div>
+              <div class="code-win">
+                <div class="code-bar"><span>XAML WPF · XmlDataProvider inline (&lt;x:XData&gt;) + Maestro-Detalle</span><button class="copy-btn" type="button">COPIAR</button></div>
+                <pre><code>&lt;Window.Resources&gt;
+    &lt;XmlDataProvider x:Key="CatalogoXml" XPath="/Catalogo/Producto"&gt;
+        &lt;x:XData&gt;
+            &lt;Catalogo xmlns=""&gt;
+                &lt;Producto Nombre="Teclado" Precio="49.90" /&gt;
+                &lt;Producto Nombre="Ratón" Precio="29.90" /&gt;
+            &lt;/Catalogo&gt;
+        &lt;/x:XData&gt;
+    &lt;/XmlDataProvider&gt;
+&lt;/Window.Resources&gt;
+&lt;StackPanel DataContext="{StaticResource CatalogoXml}"&gt;
+    &lt;ListBox ItemsSource="{Binding}" IsSynchronizedWithCurrentItem="True" DisplayMemberPath="@Nombre" /&gt;
+    &lt;TextBlock Text="{Binding XPath=@Precio}" FontWeight="Bold" /&gt;
+&lt;/StackPanel&gt;</code></pre>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m4:4">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 4.4 · COMPROBACIÓN M4</span><h2 class="chunk-title">Mini-Quiz: DataGrid y XmlDataProvider</h2></div>
+                <button class="done-btn" data-done="m4:4" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="quiz-box" id="quiz-m4"></div>
+              <div class="sr-ref">Fuentes primarias: <a href="https://learn.microsoft.com/en-us/dotnet/desktop/wpf/controls/datagrid" target="_blank" rel="noopener">WPF DataGrid Overview</a> · <a href="https://learn.microsoft.com/en-us/dotnet/api/system.windows.controls.datagrid" target="_blank" rel="noopener">DataGrid Class</a> · <a href="https://learn.microsoft.com/en-us/dotnet/api/system.windows.data.xmldataprovider" target="_blank" rel="noopener">XmlDataProvider</a> · <a href="https://learn.microsoft.com/en-us/dotnet/api/system.windows.controls.primitives.selector.issynchronizedwithcurrentitem" target="_blank" rel="noopener">IsSynchronizedWithCurrentItem</a> · <a href="https://learn.microsoft.com/en-us/dotnet/api/system.componentmodel.icollectionview" target="_blank" rel="noopener">ICollectionView</a>.</div>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-goto="m3" type="button">← M3 DATA BINDING WPF</button>
+              <button class="btn primary" data-goto="m5" type="button">SIGUIENTE: M5 BINDING WINFORMS Y DIÁLOGOS →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 5: WINFORMS BINDING Y DIÁLOGOS ==================== -->
+          <section class="view" id="view-m5">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 05</span><span class="chip">CONCEPTOS 61–80</span><span class="chip">BINDINGSOURCE &amp; BINDINGLIST</span><span class="chip">DIÁLOGOS MODALES</span></div>
+              <h1>Data Binding en Windows Forms y Diálogo entre Ventanas</h1>
+              <p>Cómo sincronizar objetos y listas en WinForms sin picar <em>getters/setters</em> manuales usando <strong><code>BindingSource</code></strong> y <strong><code>BindingList&lt;T&gt;</code></strong>, y cómo intercambiar datos con diálogos modales sin fugas de memoria.</p>
+            </div>
+
+            <article class="chunk" data-block="m5:1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 5.1 · ARQUITECTURA DE BINDING WINFORMS</span><h2 class="chunk-title"><code>BindingSource</code>, <code>BindingList&lt;T&gt;</code> vs <code>List&lt;T&gt;</code> e <code>INotifyPropertyChanged</code></h2></div>
+                <button class="done-btn" data-done="m5:1" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4>El mediador: <code>BindingSource</code></h4>
+                  <ul>
+                    <li>Actúa de adaptador entre tus datos (<code>DataSource</code>) y todos los controles del formulario.</li>
+                    <li>Gestiona el registro actual (<code>Current</code>, <code>Position</code>, <code>MoveNext()</code>, <code>ResetCurrentItem()</code>): al cambiar de elemento, todos los <code>TextBox</code> enlazados se actualizan solos.</li>
+                  </ul>
+                </div>
+                <div class="card-sm">
+                  <h4>Por qué <code>BindingList&lt;T&gt;</code> supera a <code>List&lt;T&gt;</code></h4>
+                  <ul>
+                    <li><code>List&lt;T&gt;</code> NO avisa cuando añades o borras elementos (el <code>DataGridView</code> no se entera).</li>
+                    <li><strong><code>BindingList&lt;T&gt;</code></strong> dispara el evento <strong><code>ListChanged</code></strong> ante cada alta/baja. Si <code>T</code> además implementa <strong><code>INotifyPropertyChanged</code></strong>, también refresca cambios de propiedades individuales.</li>
+                  </ul>
+                </div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m5:2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 5.2 · ENLACE SIMPLE, COMPLEJO, FORMATO Y VALIDACIÓN</span><h2 class="chunk-title"><code>DataBindings.Add</code>, <code>DisplayMember</code>/<code>ValueMember</code> y <code>ErrorProvider</code></h2></div>
+                <button class="done-btn" data-done="m5:2" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="code-win">
+                <div class="code-bar"><span>C# WinForms · Form_Load con BindingSource, ComboBox y ErrorProvider</span><button class="copy-btn" type="button">COPIAR</button></div>
+                <pre><code>private readonly BindingList&lt;Alumno&gt; _alumnos = new();
+
+private void Form1_Load(object sender, EventArgs e)
+{
+    bindingSource1.DataSource = _alumnos;
+
+    // 1. Enlace simple (TextBox ↔ propiedad del objeto actual)
+    txtNombre.DataBindings.Add("Text", bindingSource1, "Nombre",
+        formattingEnabled: true, updateMode: DataSourceUpdateMode.OnPropertyChanged);
+
+    // 2. Enlace complejo (ComboBox / DataGridView)
+    cboAlumnos.DataSource = bindingSource1;
+    cboAlumnos.DisplayMember = "Nombre"; // Lo que ve el usuario
+    cboAlumnos.ValueMember = "Id";       // Valor interno en SelectedValue
+    dgvAlumnos.DataSource = bindingSource1;
+}</code></pre>
+              </div>
+              <p><strong>Formateo y Validación:</strong> usa <code>Binding.Format</code> (origen → control, ej. moneda) y <code>Binding.Parse</code> (control → origen), y valida entradas en el evento <code>Validating</code> marcando <code>e.Cancel = true</code> + <code>errorProvider1.SetError(txtNombre, "Obligatorio")</code>.</p>
+            </article>
+
+            <article class="chunk" data-block="m5:3">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 5.3 · COMUNICACIÓN ENTRE VENTANAS</span><h2 class="chunk-title"><code>ShowDialog()</code> (Modal + <code>using</code>) vs <code>Show()</code> e Intercambio de Datos</h2></div>
+                <button class="done-btn" data-done="m5:3" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4>Modal (<code>ShowDialog()</code>) vs No Modal (<code>Show()</code>)</h4>
+                  <ul>
+                    <li><strong><code>ShowDialog()</code>:</strong> bloquea la ventana padre, devuelve <strong><code>DialogResult</code></strong> (<code>OK</code>/<code>Cancel</code>), y <strong>NO invoca <code>Dispose()</code></strong> al cerrarse → <strong>obligatorio usar <code>using</code></strong>.</li>
+                    <li><strong><code>Show()</code>:</strong> no bloquea, devuelve <code>void</code> y sí llama a <code>Dispose()</code> al cerrarse.</li>
+                  </ul>
+                </div>
+                <div class="card-sm">
+                  <h4>Patrón limpio de edición (con Cancelar seguro)</h4>
+                  <p>Pasa una <strong>copia/clon</strong> del objeto por el constructor del diálogo; solo vuelca los cambios al objeto real (y llama a <code>bindingSource1.ResetCurrentItem()</code>) si devuelve <code>DialogResult.OK</code>.</p>
+                </div>
+              </div>
+              <div class="code-win">
+                <div class="code-bar"><span>C# WinForms · Diálogo modal seguro con clon + using</span><button class="copy-btn" type="button">COPIAR</button></div>
+                <pre><code>using var dlg = new FrmEditarAlumno(alumnoActual.Clonar());
+if (dlg.ShowDialog(this) == DialogResult.OK)
+{
+    alumnoActual.CopiarDesde(dlg.AlumnoEditado);
+    bindingSource1.ResetCurrentItem();
+} // Dispose() garantizado al salir del ámbito</code></pre>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m5:4">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 5.4 · COMPROBACIÓN M5</span><h2 class="chunk-title">Mini-Quiz: Binding WinForms y Diálogos</h2></div>
+                <button class="done-btn" data-done="m5:4" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="quiz-box" id="quiz-m5"></div>
+              <div class="sr-ref">Fuentes primarias: <a href="https://learn.microsoft.com/en-us/dotnet/desktop/winforms/data-binding" target="_blank" rel="noopener">WinForms Data Binding</a> · <a href="https://learn.microsoft.com/en-us/dotnet/api/system.windows.forms.bindingsource" target="_blank" rel="noopener">BindingSource</a> · <a href="https://learn.microsoft.com/en-us/dotnet/api/system.componentmodel.bindinglist-1" target="_blank" rel="noopener">BindingList&lt;T&gt;</a> · <a href="https://learn.microsoft.com/en-us/dotnet/api/system.windows.forms.binding.format" target="_blank" rel="noopener">Binding.Format</a> · <a href="https://learn.microsoft.com/en-us/dotnet/api/system.windows.forms.errorprovider" target="_blank" rel="noopener">ErrorProvider</a> · <a href="https://learn.microsoft.com/en-us/dotnet/api/system.windows.forms.form.showdialog" target="_blank" rel="noopener">Form.ShowDialog</a>.</div>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-goto="m4" type="button">← M4 DATAGRID Y XMLDATAPROVIDER</button>
+              <button class="btn primary" data-goto="m6" type="button">SIGUIENTE: M6 XUL/SVG/UIML/MXML + 80 CONCEPTOS →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 6: OTROS LENGUAJES XML + 80 CONCEPTOS ==================== -->
+          <section class="view" id="view-m6">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 06</span><span class="chip">XUL · SVG · UIML · MXML</span><span class="chip">VISUALIZADOR #4 (SVG)</span><span class="chip">ENTRENADOR 80 CONCEPTOS</span></div>
+              <h1>Otros Lenguajes de Interfaz XML (2026) y Entrenador de 80 Conceptos</h1>
+              <p>Contrastamos el enfoque <strong>declarativo</strong> (describes <em>qué hay</em> en XML) frente al <strong>imperativo</strong> (código paso a paso), actualizamos XUL/SVG/UIML/MXML al estado real de 2026 y te damos un entrenador filtrable de los <strong>80 conceptos de RA-4</strong>.</p>
+            </div>
+
+            <article class="chunk" data-block="m6:1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 6.1 · ESTADO REAL 2026 DE LOS LENGUAJES XML (T4 SLIDES 31–56)</span><h2 class="chunk-title">XUL (Mozilla), SVG (W3C), UIML (OASIS) y MXML (Flex → Royale)</h2></div>
+                <button class="done-btn" data-done="m6:1" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Lenguaje</th><th>Vocabulario del temario (Examen)</th><th>Realidad Oficial 2026 (Actualización T4)</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>XUL</strong> (Mozilla / Gecko)</td><td><code>hbox</code>/<code>vbox</code>, <code>&lt;spacer flex&gt;</code>, <code>stack</code> (capas Z), <code>deck</code> (solo 1 visible), <code>grid</code> (<code>columns/rows</code>, <code>minwidth/maxwidth</code>), <code>tabbox</code> (<code>tabs/tabpanels</code>), <code>dialog</code> (4 botones: Accept/Cancel/Disclosure/Help), <code>nsIFilePicker</code> (<code>Open/GetFolder/Save</code> → <code>returnOK/Cancel/Replace</code>).</td><td><strong>Obsoleto para terceros:</strong> Firefox 57 <em>Quantum</em> (2017) eliminó extensiones XUL → <strong>WebExtensions</strong>; <strong>XBL</strong> eliminado en 2019; UI interna migrada a <strong>HTML + Custom Elements / Lit</strong> (quedan solo primitivas nativas de ventana/popup).</td></tr>
+                    <tr><td><strong>SVG</strong> (W3C)</td><td>Gráficos vectoriales 2D matemáticos sin pérdida de calidad; autocontenido o embebido XML; <code>&lt;svg&gt;</code>, <code>&lt;g&gt;</code> (grupos), <code>&lt;defs&gt;</code> (reutilizables), <code>transform</code> (<code>translate/rotate/scale</code>), eventos (<code>onclick/onend</code>) y <strong>SVG DOM</strong>.</td><td><strong>🚨 Errata Slide 46:</strong> nombre oficial <strong>Scalable Vector Graphics</strong> (NO <em>Vectorial</em>). <strong>SVG 1.1 SE</strong> (Rec. 2011) y <strong>SVG 2</strong> (CR Snapshot), 100 % vivo en toda la Web moderna.</td></tr>
+                    <tr><td><strong>UIML</strong> (Harmonia / OASIS)</td><td>Abstracto e independiente de dispositivo: <code>HEAD</code>, <code>APP</code> (<code>&lt;GROUP&gt;</code>, <code>&lt;ELEM&gt;</code>) y <code>DEFINE</code> (<code>&lt;PROPERTIES&gt;</code>).</td><td><strong>⚠️ Corrección Slide 54:</strong> SÍ fue estandarizado por <strong>OASIS como UIML 4.0 (1 mayo 2009)</strong>; hoy tiene valor histórico/académico.</td></tr>
+                    <tr><td><strong>MXML</strong> (Adobe Flex)</td><td>Etiqueta raíz <code>&lt;mx:Application&gt;</code>; compilaba históricamente a binarios <code>*.swf</code>.</td><td><strong>☠️ Adobe Flash Player EOL el 31 dic. 2020.</strong> Flex pasó a <strong>Apache Flex</strong> y evolucionó a <strong>Apache Royale</strong>, que transpila MXML/AS3 a <strong>HTML5/CSS/JS</strong> sin Flash.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m6:2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 6.2 · VISUALIZADOR #4 · SVG PLAYGROUND LIVE</span><h2 class="chunk-title">Transformaciones SVG en Tiempo Real (<code>&lt;g&gt;</code>, <code>translate</code>, <code>rotate</code>, <code>scale</code>)</h2></div>
+                <button class="done-btn" data-done="m6:2" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="viz-lab">
+                <div class="viz-head"><span class="viz-tag">⚡ VISUALIZADOR #4 · SVG DOM &amp; TRANSFORM LIVE</span><span style="font-family:'Space Mono',monospace;font-size:.7rem;opacity:.8;">Aplica transformaciones al grupo &lt;g&gt; sin alterar las coordenadas originales</span></div>
+                <div class="viz-controls" id="v4-btns">
+                  <button class="btn primary" data-v4="base" type="button">Original (0,0)</button>
+                  <button class="btn" data-v4="tr" type="button">translate(65, 10)</button>
+                  <button class="btn" data-v4="rot" type="button">rotate(30 140 70)</button>
+                  <button class="btn" data-v4="sca" type="button">scale(1.35)</button>
+                  <button class="btn" data-v4="mix" type="button">Combinada + &lt;defs&gt;</button>
+                </div>
+                <div class="viz-stage">
+                  <div class="svg-box">
+                    <svg width="280" height="140" viewBox="0 0 280 140" aria-label="Demostración SVG interactiva">
+                      <defs>
+                        <linearGradient id="damGrad" x1="0" y1="0" x2="1" y2="1">
+                          <stop offset="0%" stop-color="#c6ff00" />
+                          <stop offset="100%" stop-color="#38bdf8" />
+                        </linearGradient>
+                      </defs>
+                      <rect x="4" y="4" width="272" height="132" fill="none" stroke="#3f3f46" stroke-dasharray="4 4" />
+                      <g id="v4-svg-g" transform="translate(0,0)" style="transition:transform 300ms ease;">
+                        <rect x="95" y="38" width="90" height="64" fill="url(#damGrad)" stroke="#ffffff" stroke-width="3" />
+                        <circle cx="140" cy="70" r="14" fill="#111111" stroke="#ff4d1c" stroke-width="3" />
+                      </g>
+                    </svg>
+                  </div>
+                  <div class="viz-caption" id="v4-cap"></div>
+                </div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m6:3">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 6.3 · ENTRENADOR INTERACTIVO DE LOS 80 CONCEPTOS</span><h2 class="chunk-title">Repaso Rápido por Bloque (A–F) de los 80 Conceptos de DI RA-4</h2></div>
+                <button class="done-btn" data-done="m6:3" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="lab">
+                <div class="lab-head">
+                  <span class="lab-title">80 CONCEPTOS · BLOQUES A–F</span>
+                  <div style="display:flex;gap:.35rem;flex-wrap:wrap;">
+                    <button class="btn primary" id="c80-rnd" type="button">🎲 ALEATORIO</button>
+                  </div>
+                </div>
+                <div class="oral-nav" id="c80-cats">
+                  <button class="oral-pill active" data-cat="A" type="button">A · XAML/WPF (1–20)</button>
+                  <button class="oral-pill" data-cat="B" type="button">B · Paneles (21–30)</button>
+                  <button class="oral-pill" data-cat="C" type="button">C · Binding WPF (31–45)</button>
+                  <button class="oral-pill" data-cat="D" type="button">D · XUL/SVG/UIML (46–60)</button>
+                  <button class="oral-pill" data-cat="E" type="button">E · WinForms (61–75)</button>
+                  <button class="oral-pill" data-cat="F" type="button">F · Diálogos (76–80)</button>
+                </div>
+                <div class="oral-nav" id="c80-nav"></div>
+                <div class="lab-out" id="c80-out"></div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m6:4">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 6.4 · 6 FLASHCARDS 3D + MINI-QUIZ</span><h2 class="chunk-title">Repaso Activo RA-4 (Haz clic en cada tarjeta para girar)</h2></div>
+                <button class="done-btn" data-done="m6:4" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="fc-grid">
+                <button class="fc" type="button"><div class="fc-inner"><div class="fc-face fc-front"><span class="fc-tag">XAML RECURSOS</span><span class="fc-q">¿Cuándo usar {DynamicResource} en lugar de {StaticResource}?</span><span class="fc-tag">GIRAR ↻</span></div><div class="fc-face fc-back"><span class="fc-tag">RESPUESTA</span><span class="fc-a">Cuando el recurso puede cambiar en ejecución (tema Light/Dark en caliente) o requiere forward references; StaticResource se resuelve 1 sola vez al cargar.</span></div></div></button>
+                <button class="fc" type="button"><div class="fc-inner"><div class="fc-face fc-front"><span class="fc-tag">ROUTED EVENTS</span><span class="fc-q">¿Qué orden siguen Tunneling y Bubbling y qué hace e.Handled=true en Preview*?</span><span class="fc-tag">GIRAR ↻</span></div><div class="fc-face fc-back"><span class="fc-tag">RESPUESTA</span><span class="fc-a">1.º Tunneling (Preview* baja desde Window); 2.º Bubbling (sube desde el hijo). Marcar e.Handled=true en Preview* bloquea también el evento bubbling.</span></div></div></button>
+                <button class="fc" type="button"><div class="fc-inner"><div class="fc-face fc-front"><span class="fc-tag">BINDING TRAMPA</span><span class="fc-q">¿Cuál es el Mode y UpdateSourceTrigger por defecto de TextBox.Text en WPF?</span><span class="fc-tag">GIRAR ↻</span></div><div class="fc-face fc-back"><span class="fc-tag">RESPUESTA</span><span class="fc-a">Mode = TwoWay (BindsTwoWayByDefault) y UpdateSourceTrigger = LostFocus (excepción famosa frente al resto, que usan PropertyChanged).</span></div></div></button>
+                <button class="fc" type="button"><div class="fc-inner"><div class="fc-face fc-front"><span class="fc-tag">DATAGRID WPF</span><span class="fc-q">¿Qué 2 propiedades controlan columnas manuales y rendimiento con miles de filas?</span><span class="fc-tag">GIRAR ↻</span></div><div class="fc-face fc-back"><span class="fc-tag">RESPUESTA</span><span class="fc-a">AutoGenerateColumns="False" (para definir columnas explícitas) y EnableRowVirtualization="True" (activa por defecto, recicla filas visibles).</span></div></div></button>
+                <button class="fc" type="button"><div class="fc-inner"><div class="fc-face fc-front"><span class="fc-tag">WINFORMS</span><span class="fc-q">¿Por qué BindingList&lt;T&gt; + BindingSource es superior a List&lt;T&gt;?</span><span class="fc-tag">GIRAR ↻</span></div><div class="fc-face fc-back"><span class="fc-tag">RESPUESTA</span><span class="fc-a">List&lt;T&gt; no notifica altas ni bajas; BindingList&lt;T&gt; dispara ListChanged para refrescar DataGridView/ComboBox automáticamente.</span></div></div></button>
+                <button class="fc" type="button"><div class="fc-inner"><div class="fc-face fc-front"><span class="fc-tag">XML 2026</span><span class="fc-q">¿Estado actual de XUL, SVG, UIML y MXML/Flex?</span><span class="fc-tag">GIRAR ↻</span></div><div class="fc-face fc-back"><span class="fc-tag">RESPUESTA</span><span class="fc-a">XUL migrado a HTML/Lit (WebExtensions); SVG (Vector) vivo W3C; UIML 4.0 OASIS (2009, académico); Flash EOL 2020 → Apache Royale (HTML5/JS).</span></div></div></button>
+              </div>
+
+              <div class="quiz-box" id="quiz-m6"></div>
+              <div class="sr-ref">Fuentes primarias: <a href="https://firefox-source-docs.mozilla.org/browser/reusable-ui-widgets.html" target="_blank" rel="noopener">Firefox UI Widgets (Lit)</a> · <a href="https://www.w3.org/TR/SVG2/" target="_blank" rel="noopener">W3C SVG 2</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/SVG" target="_blank" rel="noopener">MDN SVG</a> · <a href="https://docs.oasis-open.org/uiml/v4.0/uiml-4.0.html" target="_blank" rel="noopener">OASIS UIML 4.0</a> · <a href="https://www.adobe.com/products/flashplayer/end-of-life.html" target="_blank" rel="noopener">Adobe Flash EOL</a> · <a href="https://royale.apache.org" target="_blank" rel="noopener">Apache Royale</a>.</div>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-goto="m5" type="button">← M5 BINDING WINFORMS</button>
+              <button class="btn primary" data-goto="m7" type="button">SIGUIENTE: M7 CHULETA + EXAMEN 20 Q →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 7: CHULETA + EXAMEN 20 Q ==================== -->
+          <section class="view" id="view-m7">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 07</span><span class="chip">TOP 12 TRAMPAS 2026</span><span class="chip">EXAMEN GLOBAL 20 Q</span></div>
+              <h1>Chuleta Examen vs Industria 2026 + Simulacro Global DI RA-4</h1>
+              <p>Todas las erratas cazadas en las 70 diapositivas y 80 conceptos condensadas en 12 reglas clave, seguidas de un simulacro interactivo barajable de 20 preguntas equilibradas.</p>
+            </div>
+
+            <article class="chunk">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">CHULETA RÁPIDA · MEMORIZAR ANTES DEL EXAMEN</span><h2 class="chunk-title">Top 12 Trampas y Correcciones de DI · RA-4</h2></div>
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>#</th><th>Trampa / Errata en apuntes</th><th>Respuesta oficial verificada (2026)</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>1</strong></td><td><code>{Null}</code> en Slide 13</td><td><strong>Errata:</strong> en XAML WPF la extensión válida es <strong><code>{x:Null}</code></strong> (<code>NullExtension</code>).</td></tr>
+                    <tr><td><strong>2</strong></td><td><code>GridPanel</code> en Slide 26</td><td><strong>No existe en WPF:</strong> el panel oficial se llama <strong><code>Grid</code></strong> (junto a <code>StackPanel</code>, <code>DockPanel</code>, <code>WrapPanel</code> y <code>Canvas</code>).</td></tr>
+                    <tr><td><strong>3</strong></td><td><code>{StaticResource}</code> vs <code>{DynamicResource}</code></td><td><code>StaticResource</code> = carga única más rápida sin forward refs; <code>DynamicResource</code> = tiempo de ejecución (cambio de tema en caliente).</td></tr>
+                    <tr><td><strong>4</strong></td><td><code>Style</code> vs <code>ControlTemplate</code> vs <code>DataTemplate</code></td><td><code>Style</code> = propiedades/triggers; <code>ControlTemplate</code> = árbol visual del control; <code>DataTemplate</code> = representación de un objeto de datos.</td></tr>
+                    <tr><td><strong>5</strong></td><td>Routed Events (solo Bubbling en slides)</td><td>Son <strong>3 estrategias</strong>: <strong>Direct</strong>, <strong>Tunneling</strong> (<code>Preview*</code> ↓) y <strong>Bubbling</strong> (↑). <code>e.Handled=true</code> en <code>Preview*</code> suprime el bubbling.</td></tr>
+                    <tr><td><strong>6</strong></td><td>«<code>BindingMode.Default</code> equivale a <code>OneWay</code>» (Slide 5)</td><td><strong>FALSO:</strong> depende de <code>BindsTwoWayByDefault</code> (<code>TextBox.Text</code>, <code>CheckBox.IsChecked</code>, <code>Slider.Value</code> son <strong><code>TwoWay</code></strong> por defecto).</td></tr>
+                    <tr><td><strong>7</strong></td><td>«<code>UpdateSourceTrigger.Default</code> es <code>LostFocus</code>» (Slide 7)</td><td><strong>INEXACTO:</strong> la mayoría usan <strong><code>PropertyChanged</code></strong>; <strong><code>TextBox.Text</code></strong> es la excepción famosa (<code>LostFocus</code> por defecto).</td></tr>
+                    <tr><td><strong>8</strong></td><td><code>FallbackValue</code> vs <code>TargetNullValue</code></td><td><code>FallbackValue</code> actúa cuando el enlace <strong>falla</strong>; <code>TargetNullValue</code> cuando el enlace funciona pero el valor es <strong><code>null</code></strong>.</td></tr>
+                    <tr><td><strong>9</strong></td><td><code>ItemSource</code> en Slide 10 + <code>XmlDataProvider</code></td><td>La propiedad es <strong><code>ItemsSource</code></strong> (plural); XML inline en <code>&lt;x:XData&gt;</code>; consulta con <code>XPath</code>; maestro-detalle con <code>IsSynchronizedWithCurrentItem="True"</code>.</td></tr>
+                    <tr><td><strong>10</strong></td><td>WinForms <code>List&lt;T&gt;</code> y <code>ShowDialog()</code> sin <code>using</code></td><td>Usa <strong><code>BindingList&lt;T&gt;</code></strong> + <code>BindingSource</code> (notifica <code>ListChanged</code>) y envuelve siempre <strong><code>ShowDialog()</code></strong> en <code>using</code>.</td></tr>
+                    <tr><td><strong>11</strong></td><td>«Scalable Vectorial Graphics» (Slide 46) y UIML</td><td>Nombre W3C: <strong>Scalable Vector Graphics</strong> (SVG 1.1 SE / SVG 2). UIML fue estandarizado por <strong>OASIS (UIML 4.0, 2009)</strong>.</td></tr>
+                    <tr><td><strong>12</strong></td><td>XUL (Firefox) y MXML (Flex <code>.swf</code>) en 2026</td><td>Firefox 57 (2017) eliminó extensiones XUL → WebExtensions + HTML/Lit. Flash Player murió el <strong>31/12/2020</strong> → <strong>Apache Royale</strong> (HTML5/JS).</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="chunk">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">SIMULACRO BARAJABLE · 20 PREGUNTAS</span><h2 class="chunk-title">Examen Global DI · RA-4</h2></div>
+                <div style="display:flex;gap:.45rem;align-items:center;flex-wrap:wrap;">
+                  <span class="chip" id="exam-score">0 / 20</span>
+                  <button class="btn" id="exam-shuffle" type="button">🔀 MEZCLAR</button>
+                  <button class="btn" id="exam-reset" type="button">↺ REINICIAR</button>
+                </div>
+              </div>
+              <div class="quiz-box" id="exam-container"></div>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-goto="m6" type="button">← M6 OTROS XML + 80 CONCEPTOS</button>
+              <a class="btn primary" href="./ra4-ejercicios.html" style="text-decoration:none;">PASAR A LOS 20 EJERCICIOS →</a>
+            </div>
+          </section>
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const STORE = 'dam2_di_ra4_v1';
+      const loadState = () => { try { return JSON.parse(localStorage.getItem(STORE)) || { done: {}, last: 'home' }; } catch { return { done: {}, last: 'home' }; } };
+      const saveState = (s) => { try { localStorage.setItem(STORE, JSON.stringify(s)); } catch {} };
+      const state = loadState();
+
+      const views = Array.from(document.querySelectorAll('.view'));
+      const navItems = Array.from(document.querySelectorAll('.nav-item[data-view]'));
+      const rail = document.getElementById('rail');
+
+      function showView(id, pushUrl = true) {
+        const target = document.getElementById('view-' + id) ? id : 'home';
+        views.forEach(v => v.classList.toggle('active', v.id === 'view-' + target));
+        navItems.forEach(n => n.classList.toggle('active', n.dataset.view === target));
+        rail.classList.remove('open');
+        state.last = target;
+        saveState(state);
+        if (pushUrl && history.replaceState) {
+          const u = new URL(location.href);
+          if (target === 'home') u.searchParams.delete('view'); else u.searchParams.set('view', target);
+          history.replaceState(null, '', u);
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      document.querySelectorAll('[data-view]').forEach(el => el.addEventListener('click', () => showView(el.dataset.view)));
+      document.querySelectorAll('[data-goto]').forEach(el => el.addEventListener('click', () => showView(el.dataset.goto)));
+      document.getElementById('btn-menu').addEventListener('click', () => rail.classList.toggle('open'));
+      document.getElementById('btn-focus').addEventListener('click', () => document.body.classList.toggle('focus-mode'));
+      document.getElementById('btn-resume').addEventListener('click', () => showView(state.last || 'm1'));
+
+      const initView = new URLSearchParams(location.search).get('view');
+      if (initView && document.getElementById('view-' + initView)) showView(initView, false);
+
+      // ===== XP Y PROGRESO (24 BLOQUES) =====
+      const blocks = Array.from(document.querySelectorAll('.chunk[data-block]'));
+      function syncProgress() {
+        let total = 0;
+        const perMod = { m1: 0, m2: 0, m3: 0, m4: 0, m5: 0, m6: 0 };
+        blocks.forEach(b => {
+          const key = b.dataset.block;
+          const ok = Boolean(state.done[key]);
+          const btn = b.querySelector('.done-btn');
+          if (btn) { btn.classList.toggle('is-done', ok); btn.textContent = ok ? '[✓] DOMINADO' : '[ ] MARCAR DOMINADO'; }
+          if (ok) { total++; const m = key.split(':')[0]; if (perMod[m] !== undefined) perMod[m]++; }
+        });
+        const pct = Math.round((total / blocks.length) * 100);
+        document.getElementById('xp-val').textContent = (total * 50) + ' XP';
+        document.getElementById('xp-fill').style.width = pct + '%';
+        document.getElementById('xp-sub').textContent = `${total} de ${blocks.length} bloques dominados (${pct}%)`;
+        Object.keys(perMod).forEach(m => {
+          document.querySelectorAll(`[data-stat="${m}"]`).forEach(el => { el.textContent = `${perMod[m]}/4`; });
+        });
+      }
+      document.querySelectorAll('.done-btn[data-done]').forEach(btn => btn.addEventListener('click', () => {
+        state.done[btn.dataset.done] = !state.done[btn.dataset.done];
+        saveState(state); syncProgress();
+      }));
+      syncProgress();
+
+      // ===== POMODORO 10 MIN =====
+      let pomoSec = 600, pomoTimer = null;
+      const pomoBtn = document.getElementById('btn-pomo'), pomoTxt = document.getElementById('pomo-txt');
+      const paintPomo = () => {
+        pomoTxt.textContent = `${String(Math.floor(pomoSec / 60)).padStart(2, '0')}:${String(pomoSec % 60).padStart(2, '0')}`;
+      };
+      pomoBtn.addEventListener('click', () => {
+        if (pomoTimer) { clearInterval(pomoTimer); pomoTimer = null; pomoBtn.classList.remove('running'); return; }
+        pomoBtn.classList.add('running');
+        pomoTimer = setInterval(() => {
+          if (pomoSec > 0) { pomoSec--; paintPomo(); }
+          else { clearInterval(pomoTimer); pomoTimer = null; pomoBtn.classList.remove('running'); pomoTxt.textContent = '¡SPRINT!'; }
+        }, 1000);
+      });
+      pomoBtn.addEventListener('dblclick', () => { clearInterval(pomoTimer); pomoTimer = null; pomoBtn.classList.remove('running'); pomoSec = 600; paintPomo(); });
+
+      // ===== BUSCADOR INSTANTÁNEO (/) =====
+      const searchIn = document.getElementById('search-input'), searchRes = document.getElementById('search-results');
+      const index = [
+        { t: 'XAML, BAML, {x:Null}, {StaticResource} vs {DynamicResource}, Style/ControlTemplate/DataTemplate', v: 'm1', k: 'xaml baml xmlns x:class x:name x:key x:null staticresource dynamicresource style controltemplate datatemplate contentpresenter' },
+        { t: '5 Paneles WPF (StackPanel, DockPanel, WrapPanel, Canvas, Grid) y Routed Events', v: 'm2', k: 'stackpanel dockpanel lastchildfill wrappanel canvas grid gridpanel routed events direct tunneling preview bubbling handled source originalsource' },
+        { t: 'Data Binding WPF: 4 Pilares, Mode=Default, UpdateSourceTrigger, IValueConverter, FallbackValue', v: 'm3', k: 'binding dependencyproperty datacontext elementname relativesource ivalueconverter stringformat fallbackvalue targetnullvalue mode twoway oneway updatesourcetrigger lostfocus propertychanged explicit' },
+        { t: 'WPF DataGrid (5 Columnas, Virtualización) y XmlDataProvider (XPath, Maestro-Detalle)', v: 'm4', k: 'datagrid itemssource autogeneratecolumns datagridtextcolumn datagridtemplatecolumn selecteditem enablerowvirtualization xmldataprovider xdata xpath issynchronizedwithcurrentitem icollectionview' },
+        { t: 'WinForms Binding (BindingSource, BindingList, DisplayMember) y Diálogos (ShowDialog vs Show)', v: 'm5', k: 'winforms bindingsource bindinglist listchanged databindings displaymember valuemember format parse errorprovider showdialog show dialogresult using' },
+        { t: 'Otros Lenguajes XML (XUL, SVG, UIML, MXML), Playground SVG y 80 Conceptos', v: 'm6', k: 'xul gecko hbox vbox spacer deck stack tabbox filepicker webextensions lit svg scalable vector graphics defs transform dom uiml oasis mxml flex swf flash royale 80 conceptos flashcards' },
+        { t: 'Top 12 Trampas (Examen vs Industria 2026) + Simulacro Global DI RA-4 (20 Q)', v: 'm7', k: 'chuleta trampas erratas examen 20 preguntas simulacro' }
+      ];
+      searchIn.addEventListener('input', () => {
+        const q = searchIn.value.trim().toLowerCase();
+        if (!q) { searchRes.classList.remove('open'); return; }
+        const hits = index.filter(it => (it.t + ' ' + it.k).toLowerCase().includes(q));
+        searchRes.innerHTML = hits.length
+          ? hits.map(h => `<button class="search-hit" type="button" data-go="${h.v}"><span>${h.t}</span><strong>${h.v.toUpperCase()}</strong></button>`).join('')
+          : '<div class="search-hit"><span>Sin resultados en DI RA-4</span></div>';
+        searchRes.classList.add('open');
+        searchRes.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => {
+          showView(b.dataset.go); searchRes.classList.remove('open'); searchIn.value = '';
+        }));
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === '/' && document.activeElement !== searchIn && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) {
+          e.preventDefault(); searchIn.focus();
+        } else if (e.key === 'Escape') { searchRes.classList.remove('open'); searchIn.blur(); }
+      });
+
+      document.querySelectorAll('.copy-btn').forEach(btn => {
+        const win = btn.closest('.code-win');
+        if (!win) return;
+        btn.addEventListener('click', () => {
+          const pre = win.querySelector('pre');
+          if (pre && navigator.clipboard) navigator.clipboard.writeText(pre.textContent).catch(() => {});
+          const old = btn.textContent; btn.textContent = '¡COPIADO!';
+          setTimeout(() => { btn.textContent = old; }, 1200);
+        });
+      });
+      document.querySelectorAll('.fc').forEach(fc => fc.addEventListener('click', () => fc.classList.toggle('flipped')));
+
+      // ===== VISUALIZADOR #1: PANELES WPF =====
+      (() => {
+        const st = document.getElementById('v1-stage'), cap = document.getElementById('v1-cap');
+        const btns = Array.from(document.querySelectorAll('#v1-btns .btn'));
+        const views = {
+          dockT: {
+            html: '<div style="display:grid;grid-template-columns:72px 1fr 72px;grid-template-rows:34px 1fr 34px;gap:5px;min-height:148px;"><div class="wpf-item wi-yel" style="grid-column:1/-1;">Top</div><div class="wpf-item wi-sky">Left</div><div class="wpf-item wi-lime">Center (LastChildFill=True)</div><div class="wpf-item wi-pur">Right</div><div class="wpf-item wi-ora" style="grid-column:1/-1;">Bottom</div></div>',
+            m: '<strong><code>DockPanel</code> con <code>LastChildFill="True"</code> (por defecto):</strong> el último hijo absorbe todo el espacio central sobrante, ignorando su propio atributo <code>Dock</code>.'
+          },
+          dockF: {
+            html: '<div style="display:grid;grid-template-columns:72px 1fr 72px;grid-template-rows:34px 1fr 34px;gap:5px;min-height:148px;"><div class="wpf-item wi-yel" style="grid-column:1/-1;">Top</div><div class="wpf-item wi-sky">Left</div><div style="border:2px dashed #52525b;display:grid;place-items:center;font-family:Space Mono,monospace;font-size:.7rem;color:#a1a1aa;">Espacio vacío sin rellenar</div><div class="wpf-item wi-pur">Right</div><div class="wpf-item wi-ora" style="grid-column:1/-1;">Bottom</div></div>',
+            m: '<strong><code>DockPanel</code> con <code>LastChildFill="False"</code>:</strong> cada hijo ocupa únicamente la franja atracada a su borde y el centro queda vacío.'
+          },
+          stack: {
+            html: '<div style="display:flex;gap:6px;align-items:stretch;min-height:148px;"><div class="wpf-item wi-lime" style="width:90px;">Btn 1</div><div class="wpf-item wi-sky" style="width:90px;">Btn 2</div><div class="wpf-item wi-yel" style="width:90px;">Btn 3</div><div style="flex:1;border:2px dashed #52525b;display:grid;place-items:center;font-family:Space Mono,monospace;font-size:.7rem;color:#a1a1aa;">No ajusta ni envuelve</div></div>',
+            m: '<strong><code>StackPanel</code> (<code>Orientation="Horizontal"</code>):</strong> apila en una sola línea sin saltar de fila (ideal para botones de diálogo o menús cortos).'
+          },
+          wrap: {
+            html: '<div style="display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;min-height:148px;"><div class="wpf-item wi-lime" style="width:120px;">Card 1</div><div class="wpf-item wi-sky" style="width:120px;">Card 2</div><div class="wpf-item wi-yel" style="width:120px;">Card 3</div><div class="wpf-item wi-ora" style="width:120px;">Card 4 (Salta)</div><div class="wpf-item wi-pur" style="width:120px;">Card 5</div></div>',
+            m: '<strong><code>WrapPanel</code>:</strong> cuando no caben más hijos en la fila actual, salta automáticamente a la siguiente línea (ideal para galerías o chips).'
+          },
+          canvas: {
+            html: '<div style="position:relative;min-height:148px;"><div class="wpf-item wi-lime" style="position:absolute;top:8px;left:10px;">Left=10, Top=8</div><div class="wpf-item wi-sky" style="position:absolute;top:8px;right:10px;">Right=10, Top=8</div><div class="wpf-item wi-ora" style="position:absolute;bottom:8px;left:10px;">Left=10, Bottom=8</div><div class="wpf-item wi-yel" style="position:absolute;bottom:8px;right:10px;">Right=10, Bottom=8</div></div>',
+            m: '<strong><code>Canvas</code>:</strong> posicionamiento por coordenadas exactas (<code>Canvas.Left/Top/Right/Bottom</code>). Úsalo para diagramas/dibujo, nunca para formularios adaptativos.'
+          }
+        };
+        function show(k) { btns.forEach(b => b.classList.toggle('primary', b.dataset.v1 === k)); st.innerHTML = views[k].html; cap.innerHTML = views[k].m; }
+        btns.forEach(b => b.addEventListener('click', () => show(b.dataset.v1)));
+        show('dockT');
+      })();
+
+      // ===== VISUALIZADOR #2: ROUTED EVENTS =====
+      (() => {
+        const w = document.getElementById('re-win'), s = document.getElementById('re-stk'), b = document.getElementById('re-btn'), t = document.getElementById('re-txt');
+        const ws = document.getElementById('re-win-s'), ss = document.getElementById('re-stk-s'), bs = document.getElementById('re-btn-s'), ts = document.getElementById('re-txt-s');
+        const cap = document.getElementById('v2-cap'), btns = Array.from(document.querySelectorAll('#v2-btns .btn'));
+        const data = {
+          tun: { c: ['tun', 'tun', 'tun', 'tun'], t: ['1.º PreviewMouseDown ↓', '2.º PreviewMouseDown ↓', '3.º PreviewMouseDown ↓', '4.º Destino alcanzado'], m: '<strong>Fase 1 · Tunneling (<code>Preview*</code>):</strong> el evento baja desde la raíz (<code>Window</code>) hasta el control destino antes de que se dispare el evento bubbling.' },
+          bub: { c: ['bub', 'bub', 'bub', 'bub'], t: ['4.º Window recibe ↑', '3.º StackPanel captura CommonClickHandler ↑', '2.º Button.Click dispara ↑', '1.º Clic físico en TextBlock'], m: '<strong>Fase 2 · Bubbling (Burbuja ↑):</strong> sube desde el hijo hacia el padre. <code>StackPanel</code> inspecciona <code>e.Source</code> (<code>YesButton</code>) para atender 3 botones con un solo método.' },
+          stopP: { c: ['tun', 'stop', '', ''], t: ['1.º PreviewMouseDown ↓', '⛔ e.Handled = true (CORTA AQUÍ)', '✗ NO recibe Preview ni Click', '✗ Evento suprimido'], m: '<strong>¡Precaución crítica!</strong> Poner <code>e.Handled = true</code> en un evento <code>Preview*</code> (Tunneling) cancela también la ejecución del evento Bubbling emparejado.' },
+          stopB: { c: ['', 'stop', 'bub', 'bub'], t: ['✗ Window no dispara handler normal', '⛔ StackPanel atiende + e.Handled=true', '2.º Button.Click ↑', '1.º Clic en TextBlock'], m: '<strong>Patrón de la Slide 30:</strong> <code>StackPanel</code> procesa el clic con <code>switch (feSource.Name)</code> y marca <code>e.Handled = true</code> para que <code>Window</code> no lo vuelva a procesar.' }
+        };
+        function show(k) {
+          btns.forEach(x => x.classList.toggle('primary', x.dataset.v2 === k));
+          const d = data[k];
+          [w, s, b, t].forEach((n, i) => n.className = 're-node ' + d.c[i]);
+          [ws, ss, bs, ts].forEach((n, i) => n.textContent = d.t[i]);
+          cap.innerHTML = d.m;
+        }
+        btns.forEach(x => x.addEventListener('click', () => show(x.dataset.v2)));
+        show('tun');
+      })();
+
+      // ===== VISUALIZADOR #3: DATA BINDING EN VIVO =====
+      (() => {
+        const inp = document.getElementById('v3-input'), val = document.getElementById('v3-src-val'), log = document.getElementById('v3-src-log');
+        const cap = document.getElementById('v3-cap'), btns = Array.from(document.querySelectorAll('#v3-btns .btn'));
+        let mode = 'lost', sourceVal = 'David';
+        const caps = {
+          lost: '<strong><code>TextBox.Text</code> por defecto (TwoWay + LostFocus):</strong> mientras escribes, el origen NO cambia; se actualiza al salir del campo (pulsa <em>Simular LostFocus</em>).',
+          prop: '<strong><code>UpdateSourceTrigger=PropertyChanged</code>:</strong> cada tecla pulsada actualiza al instante <code>Alumno.Nombre</code> (ideal para buscadores o validación en tiempo real).',
+          one: '<strong><code>Mode=OneWay</code>:</strong> los datos viajan solo del origen hacia la UI; escribir en el <code>TextBox</code> jamás modifica <code>Alumno.Nombre</code>.',
+          exp: '<strong><code>UpdateSourceTrigger=Explicit</code>:</strong> ni teclear ni perder foco actualizan el origen; solo cambia cuando tu C# llama a <code>BindingExpression.UpdateSource()</code>.'
+        };
+        function paint(msg) { val.textContent = JSON.stringify(sourceVal); log.textContent = msg; }
+        function setMode(m) {
+          mode = m;
+          btns.forEach(b => b.classList.toggle('primary', b.dataset.v3 === m));
+          cap.innerHTML = caps[m];
+          paint('Modo activo: ' + m.toUpperCase());
+        }
+        inp.addEventListener('input', () => {
+          if (mode === 'prop') { sourceVal = inp.value; paint('✓ Actualizado al instante (PropertyChanged)'); }
+          else if (mode === 'one') paint('✗ Bloqueado: Mode=OneWay no escribe al origen');
+          else if (mode === 'lost') paint('⏳ Pendiente de LostFocus (escribe y sal del campo)');
+          else paint('⏳ Pendiente de llamada explícita UpdateSource()');
+        });
+        inp.addEventListener('blur', () => {
+          if (mode === 'lost') { sourceVal = inp.value; paint('✓ Actualizado al perder foco (LostFocus)'); }
+        });
+        document.getElementById('v3-blur').addEventListener('click', () => {
+          if (mode === 'lost') { sourceVal = inp.value; paint('✓ LostFocus disparado → Origen sincronizado'); }
+          else paint('ℹ LostFocus no dispara actualización en este modo');
+        });
+        document.getElementById('v3-explicit').addEventListener('click', () => {
+          if (mode === 'exp') { sourceVal = inp.value; paint('✓ BindingExpression.UpdateSource() ejecutado'); }
+          else paint('ℹ Solo necesario en UpdateSourceTrigger=Explicit');
+        });
+        btns.forEach(b => b.addEventListener('click', () => setMode(b.dataset.v3)));
+        setMode('lost');
+      })();
+
+      // ===== VISUALIZADOR #4: SVG PLAYGROUND =====
+      (() => {
+        const g = document.getElementById('v4-svg-g'), cap = document.getElementById('v4-cap');
+        const btns = Array.from(document.querySelectorAll('#v4-btns .btn'));
+        const data = {
+          base: { t: 'translate(0,0)', m: '<strong>Coordenadas originales intactas:</strong> el rectángulo y círculo viven dentro de un grupo <code>&lt;g&gt;</code> relleno con un <code>&lt;linearGradient&gt;</code> definido en <code>&lt;defs&gt;</code>.' },
+          tr: { t: 'translate(65, 10)', m: '<strong><code>transform="translate(65, 10)"</code>:</strong> desplaza todo el grupo <code>&lt;g&gt;</code> 65 u a la derecha y 10 u abajo sin alterar los atributos <code>x</code>/<code>y</code> originales.' },
+          rot: { t: 'rotate(30 140 70)', m: '<strong><code>transform="rotate(30 140 70)"</code>:</strong> gira 30° tomando como pivote el centro exacto <code>(140, 70)</code>.' },
+          sca: { t: 'translate(140,70) scale(1.35) translate(-140,-70)', m: '<strong><code>scale(1.35)</code>:</strong> escala vectorialmente al 135 % manteniendo nitidez matemática perfecta (sin pixelado).' },
+          mix: { t: 'translate(40,-6) rotate(-18 140 70) scale(1.1)', m: '<strong>Transformación encadenada + <code>&lt;defs&gt;</code>:</strong> un archivo SVG autocontenido combina formas, gradientes reutilizables, transformaciones y manipulación vía <strong>SVG DOM</strong>.' }
+        };
+        function show(k) { btns.forEach(b => b.classList.toggle('primary', b.dataset.v4 === k)); g.setAttribute('transform', data[k].t); cap.innerHTML = data[k].m; }
+        btns.forEach(b => b.addEventListener('click', () => show(b.dataset.v4)));
+        show('base');
+      })();
+
+      // ===== ENTRENADOR 80 CONCEPTOS (BLOQUES A–F) =====
+      (() => {
+        const items = [
+          // A (1-20)
+          { c: 'A', n: 1, t: 'Interfaz de usuario (UI)', d: 'Pantallas, controles y elementos visuales para comunicar usuario y app con claridad y rapidez.' },
+          { c: 'A', n: 2, t: 'Lenguajes de interfaces de usuario', d: 'Lenguajes declarativos basados en XML (XAML, XUL, SVG, UIML) que separan estructura de lógica.' },
+          { c: 'A', n: 3, t: 'WPF', d: 'Windows Presentation Foundation: framework Microsoft (XAML + C#) con estilos, plantillas, binding y aceleración DirectX.' },
+          { c: 'A', n: 4, t: 'XAML', d: 'eXtensible Application Markup Language: describe jerarquías de objetos .NET en XML.' },
+          { c: 'A', n: 5, t: 'Separación diseño–lógica', d: 'XAML para vista + .xaml.cs (code-behind) para lógica; permite trabajar en paralelo.' },
+          { c: 'A', n: 6, t: 'BAML', d: 'Binary Application Markup Language: XAML compilado a binario incrustado para carga rápida.' },
+          { c: 'A', n: 7, t: 'Elemento XAML', d: 'Cada etiqueta (<Button>, <Grid>) instancia una clase .NET y sus atributos fijan propiedades.' },
+          { c: 'A', n: 8, t: 'Atributo x:Name', d: 'Identificador único del control para referenciarlo como variable desde C#.' },
+          { c: 'A', n: 9, t: 'Atributo x:Key', d: 'Clave única obligatoria para recuperar un recurso dentro de un ResourceDictionary.' },
+          { c: 'A', n: 10, t: 'Propiedades de presentación', d: 'Width, Height, Background, Opacity: definen aspecto visual de forma declarativa.' },
+          { c: 'A', n: 11, t: 'Jerarquía visual (Árbol visual)', d: 'Window → Paneles → Controles; gobierna el layout, la herencia de propiedades y los Routed Events.' },
+          { c: 'A', n: 12, t: 'Eventos (Click, Loaded, Preview*)', d: 'Acciones conectadas vía XAML o C# siguiendo estrategias Direct, Tunneling o Bubbling.' },
+          { c: 'A', n: 13, t: 'Recursos XAML (Resources)', d: 'Colores, estilos y plantillas reutilizables guardados en ResourceDictionary.' },
+          { c: 'A', n: 14, t: 'Estilos (Style)', d: 'Conjunto de Setters y Triggers para unificar aspecto por TargetType (explícito con x:Key o implícito).' },
+          { c: 'A', n: 15, t: 'ControlTemplate', d: 'Redefine totalmente el árbol visual interno de un control manteniendo su lógica y eventos.' },
+          { c: 'A', n: 16, t: 'DataTemplate', d: 'Define cómo se visualiza cada objeto de datos en ListBox, ComboBox o DataGridTemplateColumn.' },
+          { c: 'A', n: 17, t: 'Librerías de diseño', d: 'Conjuntos reutilizables de estilos, controles y recursos para coherencia visual entre proyectos.' },
+          { c: 'A', n: 18, t: 'Markup Extensions ({...})', d: 'Expresiones entre llaves evaluadas dinámicamente: {Binding}, {StaticResource}, {DynamicResource}, {x:Null}.' },
+          { c: 'A', n: 19, t: 'Estructura <Window>', d: 'Elemento raíz con x:Class, Title, tamaño y namespaces xmlns; nada puede ir tras </Window>.' },
+          { c: 'A', n: 20, t: 'Namespaces (xmlns)', d: 'URIs que mapean prefijos XAML a espacios de nombres WPF, x: o clases locales clr-namespace.' },
+          // B (21-30)
+          { c: 'B', n: 21, t: 'StackPanel', d: 'Apila hijos consecutivamente en línea horizontal o vertical.' },
+          { c: 'B', n: 22, t: 'Orientation en StackPanel', d: 'Vertical (por defecto) u Horizontal.' },
+          { c: 'B', n: 23, t: 'DockPanel', d: 'Atraca hijos en los bordes Top, Bottom, Left y Right mediante DockPanel.Dock.' },
+          { c: 'B', n: 24, t: 'LastChildFill en DockPanel', d: 'True por defecto: el último hijo rellena todo el espacio central restante.' },
+          { c: 'B', n: 25, t: 'WrapPanel', d: 'Coloca hijos en fila/columna saltando automáticamente a la siguiente cuando no caben.' },
+          { c: 'B', n: 26, t: 'Canvas', d: 'Coordenadas absolutas (Canvas.Left/Top/Right/Bottom) y ZIndex; poco adaptativo para formularios.' },
+          { c: 'B', n: 27, t: 'Grid en WPF (no GridPanel)', d: 'Contenedor tabular con filas y columnas (Slide 26 dice GridPanel erróneamente).' },
+          { c: 'B', n: 28, t: 'RowDefinitions / ColumnDefinitions', d: 'Definen alturas y anchos fijos, Auto o proporcionales (*).' },
+          { c: 'B', n: 29, t: 'RowSpan / ColumnSpan', d: 'Fusión de celdas en Grid para cabeceras o botones que abarcan varias columnas/filas.' },
+          { c: 'B', n: 30, t: 'Alignment y Margin', d: 'HorizontalAlignment, VerticalAlignment y Margin sustituyen el posicionamiento rígido en píxeles.' },
+          // C (31-45)
+          { c: 'C', n: 31, t: 'Data Binding', d: 'Conecta propiedades de UI (DependencyProperty) con objetos, colecciones, controles o XML.' },
+          { c: 'C', n: 32, t: 'Markup extension {Binding}', d: 'Sintaxis declarativa XAML para indicar Path, Mode, UpdateSourceTrigger, Converter, StringFormat.' },
+          { c: 'C', n: 33, t: 'Origen de datos (Source)', d: 'Objeto CLR, colección observable, control UI o XmlDataProvider.' },
+          { c: 'C', n: 34, t: 'DataContext', d: 'Origen de datos heredado automáticamente por todos los controles hijos de una ventana o panel.' },
+          { c: 'C', n: 35, t: 'ElementName', d: 'Enlaza una propiedad a otro control de la misma vista por su x:Name.' },
+          { c: 'C', n: 36, t: 'Source y XPath', d: 'Enlaza a un recurso (ej. XmlDataProvider) consultando nodos/atributos XML con XPath.' },
+          { c: 'C', n: 37, t: 'Path en Binding', d: 'Ruta de la propiedad origen (admite propiedades anidadas e indexadores).' },
+          { c: 'C', n: 38, t: 'Mode (Corrección Slide 5)', d: 'OneWay, TwoWay, OneTime, OneWayToSource y Default (depende de BindsTwoWayByDefault: TextBox es TwoWay).' },
+          { c: 'C', n: 39, t: 'UpdateSourceTrigger (Corrección Slide 7)', d: 'PropertyChanged por defecto en la mayoría; LostFocus es la excepción famosa de TextBox.Text; Explicit manual.' },
+          { c: 'C', n: 40, t: 'XmlDataProvider', d: 'Expone un XML externo o incrustado (<x:XData>) como fuente enlazable en WPF.' },
+          { c: 'C', n: 41, t: 'IsSynchronizedWithCurrentItem', d: 'Sincroniza la selección de un Selector con CurrentItem de ICollectionView para maestro-detalle.' },
+          { c: 'C', n: 42, t: '{StaticResource}', d: 'Resuelve un recurso una sola vez en tiempo de carga (máximo rendimiento, sin forward references).' },
+          { c: 'C', n: 43, t: '{DynamicResource}', d: 'Resuelve en tiempo de ejecución permitiendo cambiar temas/recursos en caliente.' },
+          { c: 'C', n: 44, t: '{x:Null} (no {Null})', d: 'Extensión oficial (NullExtension) para asignar null en XAML (ej. quitar un Style implícito).' },
+          { c: 'C', n: 45, t: 'DependencyProperty', d: 'Propiedad especial WPF que habilita data binding, estilos, animaciones y herencia visual.' },
+          // D (46-60)
+          { c: 'D', n: 46, t: 'XUL (Estado 2026)', d: 'XML User Interface Language de Mozilla. Obsoleto para extensiones desde Firefox 57 (2017); UI migrada a HTML/Lit.' },
+          { c: 'D', n: 47, t: 'hbox / vbox en XUL', d: 'Contenedores de caja horizontal y vertical (precursores conceptuales de Flexbox).' },
+          { c: 'D', n: 48, t: 'Stacks en XUL', d: 'Superponen hijos en el mismo espacio en eje Z.' },
+          { c: 'D', n: 49, t: 'Decks en XUL', d: 'Apilan varios hijos mostrando solo uno activo según selectedIndex.' },
+          { c: 'D', n: 50, t: 'Grid en XUL', d: 'Tabla declarativa con <columns> y <rows>.' },
+          { c: 'D', n: 51, t: 'minwidth / maxwidth XUL', d: 'Restricciones mínimas y máximas de ancho para layouts flexibles.' },
+          { c: 'D', n: 52, t: 'Extensión filas/columnas XUL', d: 'Permite abarcar varias columnas/filas colocando un control fuera de <row>.' },
+          { c: 'D', n: 53, t: 'SVG (Scalable Vector Graphics)', d: 'Estándar W3C de gráficos vectoriales 2D en XML sin pérdida de calidad (no "Vectorial").' },
+          { c: 'D', n: 54, t: 'SVG autocontenido', d: 'Incluye formas, estilos, gradientes (<defs>) y scripts en un solo archivo portable.' },
+          { c: 'D', n: 55, t: 'Grupos SVG (<g>)', d: 'Agrupan elementos para compartir estilos y transformaciones conjuntas.' },
+          { c: 'D', n: 56, t: 'Transformaciones SVG', d: 'translate, rotate, scale sin modificar los datos geométricos base.' },
+          { c: 'D', n: 57, t: 'Eventos en SVG', d: 'Atributos y listeners DOM (onclick, onend, addEventListener).' },
+          { c: 'D', n: 58, t: 'DOM de SVG', d: 'Permite leer, crear y animar nodos SVG dinámicamente desde JavaScript.' },
+          { c: 'D', n: 59, t: 'UIML (OASIS 4.0, 2009)', d: 'Lenguaje abstracto XML (HEAD/APP/DEFINE) estandarizado por OASIS en 2009; valor académico hoy.' },
+          { c: 'D', n: 60, t: 'Declarativo vs Imperativo', d: 'Declarativo (XAML/SVG/FXML) describe QUÉ hay; imperativo describe paso a paso CÓMO construirlo en código.' },
+          // E (61-75)
+          { c: 'E', n: 61, t: 'Binding en WinForms', d: 'Sincroniza propiedades de controles con objetos o colecciones reduciendo código repetitivo.' },
+          { c: 'E', n: 62, t: 'Binding simple (Alumno–TextBox)', d: 'Conecta textBoxNombre.Text con Alumno.Nombre bidireccionalmente.' },
+          { c: 'E', n: 63, t: 'BindingSource', d: 'Mediador oficial en WinForms que gestiona posición actual, navegación y notificaciones.' },
+          { c: 'E', n: 64, t: 'DataSource del BindingSource', d: 'Asigna el objeto o colección origen al mediador.' },
+          { c: 'E', n: 65, t: 'BindingList<T> vs List<T>', d: 'BindingList<T> dispara ListChanged al añadir/borrar; List<T> no refresca controles automáticamente.' },
+          { c: 'E', n: 66, t: 'DataBindings de un control', d: 'Colección de enlaces asociados a propiedades de un control WinForms.' },
+          { c: 'E', n: 67, t: 'Binding desde el diseñador', d: 'Configuración visual desde la pestaña (DataBindings) en la ventana Propiedades.' },
+          { c: 'E', n: 68, t: 'Binding por código', d: 'control.DataBindings.Add("Text", bindingSource1, "Nombre", true, DataSourceUpdateMode.OnPropertyChanged).' },
+          { c: 'E', n: 69, t: 'Actualización automática UI', d: 'Cambiar el elemento actual del BindingSource refresca a la vez todos los controles enlazados.' },
+          { c: 'E', n: 70, t: 'INotifyPropertyChanged', d: 'Notifica cambios de propiedades individuales para refrescar la UI automáticamente.' },
+          { c: 'E', n: 71, t: 'DisplayMember y ValueMember', d: 'En ComboBox/ListBox: DisplayMember = texto visible; ValueMember = valor en SelectedValue.' },
+          { c: 'E', n: 72, t: 'Ventaja principal del binding', d: 'Elimina setters/getters manuales repetitivos y fallos de desincronización.' },
+          { c: 'E', n: 73, t: 'Evento Form_Load', d: 'Momento habitual para inicializar DataSource y DataBindings al abrir el formulario.' },
+          { c: 'E', n: 74, t: 'Formateo (Format / Parse)', d: 'Binding.Format convierte origen→UI (ej. moneda) y Binding.Parse convierte UI→origen.' },
+          { c: 'E', n: 75, t: 'Validación (Validating + ErrorProvider)', d: 'Comprueba datos al perder foco (e.Cancel=true) mostrando avisos no intrusivos con ErrorProvider.' },
+          // F (76-80)
+          { c: 'F', n: 76, t: 'Ventana principal y secundarias', d: 'La ventana principal crea y lanza formularios auxiliares (Edición, Ajustes).' },
+          { c: 'F', n: 77, t: 'ShowDialog() (Modal + using)', d: 'Bloquea la ventana padre, devuelve DialogResult y NO llama a Dispose() al cerrar → obligatorio using.' },
+          { c: 'F', n: 78, t: 'Show() (No modal)', d: 'Permite usar ambas ventanas a la vez y sí llama a Dispose() al cerrarse.' },
+          { c: 'F', n: 79, t: 'DialogResult', d: 'Enum (OK, Cancel, Yes, No) devuelto por ShowDialog() para decidir si guardar o descartar.' },
+          { c: 'F', n: 80, t: 'Intercambio entre formularios', d: 'Pasar copia/clon por constructor o propiedades públicas y volcar cambios solo si DialogResult.OK.' }
+        ];
+        const catBtns = Array.from(document.querySelectorAll('#c80-cats .oral-pill'));
+        const nav = document.getElementById('c80-nav'), out = document.getElementById('c80-out');
+        let curCat = 'A';
+        function showItem(it) {
+          out.innerHTML = `<span class="hi">CONCEPTO #${it.n} (BLOQUE ${it.c}) · ${it.t}</span>\n────────────────────────────────────────────────────────\n<span class="ok">DEFINICIÓN VERIFICADA:</span>\n${it.d}`;
+          nav.querySelectorAll('.oral-pill').forEach(b => b.classList.toggle('active', Number(b.dataset.n) === it.n));
+        }
+        function loadCat(cat, pickNum) {
+          curCat = cat;
+          catBtns.forEach(b => b.classList.toggle('active', b.dataset.cat === cat));
+          const list = items.filter(x => x.c === cat);
+          nav.innerHTML = list.map(x => `<button class="oral-pill" data-n="${x.n}" type="button">#${x.n}</button>`).join('');
+          nav.querySelectorAll('.oral-pill').forEach(b => b.addEventListener('click', () => {
+            const f = items.find(x => x.n === Number(b.dataset.n));
+            if (f) showItem(f);
+          }));
+          showItem(pickNum ? items.find(x => x.n === pickNum) : list[0]);
+        }
+        catBtns.forEach(b => b.addEventListener('click', () => loadCat(b.dataset.cat)));
+        document.getElementById('c80-rnd').addEventListener('click', () => {
+          const it = items[Math.floor(Math.random() * items.length)];
+          loadCat(it.c, it.n);
+        });
+        loadCat('A');
+      })();
+
+      // ===== MOTOR DE QUIZZES + EXAMEN GLOBAL 20 Q (OPCIONES EQUILIBRADAS) =====
+      function renderQuiz(containerId, list, onAnswer) {
+        const el = document.getElementById(containerId);
+        el.innerHTML = list.map((q, qi) => `
+          <div class="q-card" data-qi="${qi}">
+            <p class="q-stem">${qi + 1}. ${q.q}</p>
+            <div class="q-opts">${q.opts.map((o, oi) => `<button class="q-opt" type="button" data-oi="${oi}">${o}</button>`).join('')}</div>
+            <div class="q-fb"></div>
+          </div>`).join('');
+        el.querySelectorAll('.q-card').forEach(card => {
+          const qi = Number(card.dataset.qi), q = list[qi];
+          const btns = Array.from(card.querySelectorAll('.q-opt'));
+          const fb = card.querySelector('.q-fb');
+          btns.forEach(btn => btn.addEventListener('click', () => {
+            if (card.dataset.done) return;
+            card.dataset.done = '1';
+            const oi = Number(btn.dataset.oi), ok = oi === q.ans;
+            btns.forEach((b, idx) => { b.disabled = true; if (idx === q.ans) b.classList.add('ok'); else if (idx === oi) b.classList.add('bad'); });
+            fb.textContent = (ok ? '✓ CORRECTO: ' : '✗ FALLO: ') + q.exp;
+            fb.classList.add('show');
+            if (onAnswer) onAnswer(ok);
+          }));
+        });
+      }
+
+      renderQuiz('quiz-m1', [
+        { q: 'Corrigiendo la Slide 13, ¿cuál es la sintaxis oficial en XAML WPF para asignar `null` y anular un estilo implícito?', opts: ['Escribir {Null} sin ningún prefijo de espacio', 'Escribir {x:Null} respaldado por NullExtension', 'Escribir {StaticResource null} en el atributo', 'Dejar el atributo Style completamente vacío'], ans: 1, exp: 'En XAML WPF la extensión oficial requiere el prefijo x: → {x:Null} (System.Windows.Markup.NullExtension).' },
+        { q: '¿Qué diferencia a un `ControlTemplate` frente a un `DataTemplate` en WPF?', opts: ['ControlTemplate cambia el control; DataTemplate dibuja datos', 'ControlTemplate dibuja datos; DataTemplate cambia botones', 'Ambos sirven exclusivamente para declarar colores globales', 'DataTemplate solo existe en aplicaciones Java Swing'], ans: 0, exp: 'ControlTemplate reemplaza el árbol visual interno de un control (ej. Button); DataTemplate define cómo se visualiza un objeto de datos.' }
+      ]);
+
+      renderQuiz('quiz-m2', [
+        { q: 'En un `DockPanel` de WPF, ¿qué ocurre por defecto con el último hijo declarado cuando no cambias `LastChildFill`?', opts: ['Queda oculto hasta activar un evento Preview', 'Rellena automáticamente todo el espacio central', 'Se coloca en coordenadas absolutas con Left=0', 'Salta a la fila siguiente como en un WrapPanel'], ans: 1, exp: 'LastChildFill es True por defecto en DockPanel: el último hijo ocupa todo el espacio libre restante.' },
+        { q: 'Si pones `e.Handled = true` dentro de un manejador `PreviewMouseDown` (Tunneling) en WPF, ¿qué sucede después?', opts: ['El evento MouseDown bubbling se dispara dos veces', 'También se suprime el evento bubbling emparejado', 'Se cierra automáticamente la ventana principal', 'El evento pasa a ser Direct sobre Window'], ans: 1, exp: 'Al marcar e.Handled = true en un evento Preview* (Tunneling), WPF también suprime la ejecución normal de su evento Bubbling emparejado.' }
+      ]);
+
+      renderQuiz('quiz-m3', [
+        { q: 'Corrigiendo las Slides 5 y 7, ¿qué `Mode` y `UpdateSourceTrigger` tiene por defecto `TextBox.Text` en WPF?', opts: ['Mode=OneWay y UpdateSourceTrigger=Explicit', 'Mode=TwoWay y UpdateSourceTrigger=LostFocus', 'Mode=OneTime y UpdateSourceTrigger=PropertyChanged', 'Mode=OneWayToSource y UpdateSourceTrigger=Explicit'], ans: 1, exp: 'TextBox.Text tiene BindsTwoWayByDefault=true (TwoWay) y es la excepción famosa cuyo UpdateSourceTrigger por defecto es LostFocus.' },
+        { q: 'En un `{Binding}`, ¿cuándo se muestra `TargetNullValue` frente a `FallbackValue`?', opts: ['TargetNullValue si el dato es null; FallbackValue si falla', 'FallbackValue si el dato es null; TargetNullValue si falla', 'Ambos se muestran únicamente cuando Mode es OneTime', 'TargetNullValue solo funciona con archivos XML externos'], ans: 0, exp: 'TargetNullValue actúa cuando el enlace resuelve bien y devuelve null; FallbackValue cuando el enlace falla o la ruta no existe.' }
+      ]);
+
+      renderQuiz('quiz-m4', [
+        { q: 'En un WPF `DataGrid`, ¿qué columna permite incrustar botones, barras de progreso o cualquier diseño libre XAML?', opts: ['DataGridTextColumn con formato de cadena', 'DataGridCheckBoxColumn de tres estados', 'DataGridTemplateColumn con CellTemplate', 'DataGridHyperlinkColumn con enlaces Uri'], ans: 2, exp: 'DataGridTemplateColumn acepta CellTemplate y CellEditingTemplate para diseñar celdas arbitrarias con XAML.' },
+        { q: 'En `XmlDataProvider`, ¿qué propiedad del `ListBox` sincroniza su selección con `ICollectionView` para crear un maestro-detalle?', opts: ['AutoGenerateColumns establecida en valor False', 'IsSynchronizedWithCurrentItem puesta en True', 'EnableRowVirtualization puesta en valor False', 'LastChildFill establecida dentro de DockPanel'], ans: 1, exp: 'IsSynchronizedWithCurrentItem="True" actualiza el CurrentItem del ICollectionView para sincronizar los controles detalle.' }
+      ]);
+
+      renderQuiz('quiz-m5', [
+        { q: 'En Windows Forms, ¿por qué conviene envolver una colección en `BindingList<T>` en lugar de usar un `List<T>` simple?', opts: ['Porque List<T> no permite almacenar objetos propios', 'Porque BindingList<T> dispara ListChanged al añadir/borrar', 'Porque BindingList<T> compila el XAML a BAML', 'Porque List<T> está prohibido por la norma W3C'], ans: 1, exp: 'BindingList<T> implementa IBindingList y dispara ListChanged para refrescar automáticamente BindingSource y DataGridView.' },
+        { q: 'Al abrir un diálogo modal de edición en WinForms con `ShowDialog()`, ¿por qué es obligatorio usar `using`?', opts: ['Porque ShowDialog() no llama a Dispose() al cerrarse', 'Porque ShowDialog() bloquea el compilador de C#', 'Porque Show() nunca libera memoria al cerrarse', 'Porque DialogResult solo existe dentro de using'], ans: 0, exp: 'A diferencia de Show(), cerrar una ventana abierta con ShowDialog() solo la oculta sin llamar a Dispose(); usar using evita fugas.' }
+      ]);
+
+      renderQuiz('quiz-m6', [
+        { q: '¿Qué ocurrió con Adobe Flex / MXML (`*.swf`) tras el fin de vida de Adobe Flash Player el 31 de diciembre de 2020?', opts: ['Flash Player sigue integrado por defecto en Chrome', 'Evolucionó a Apache Royale compilando a HTML5 y JS', 'Fue sustituido por XUL y XBL dentro de Firefox', 'Pasó a ser el motor gráfico oficial de Direct2D'], ans: 1, exp: 'Adobe donó Flex a Apache y evolucionó a Apache Royale, que transpila MXML y ActionScript 3 a HTML5/CSS/JS sin Flash.' },
+        { q: 'En un archivo SVG (Scalable Vector Graphics), ¿para qué sirve el contenedor `<defs>` frente al grupo `<g>`?', opts: ['<defs> define recursos reutilizables sin dibujarlos; <g> agrupa', '<g> oculta elementos para siempre; <defs> los anima', '<defs> solo funciona en XUL; <g> solo en UIML', 'Ambos convierten gráficos vectoriales en JPG plano'], ans: 0, exp: '<defs> guarda degradados, símbolos o filtros reutilizables sin renderizarlos directamente; <g> agrupa elementos en pantalla.' }
+      ]);
+
+      const globalExam = [
+        { q: '¿Cuál es el papel de `x:Key` frente a `x:Name` en un archivo XAML de WPF?', opts: ['x:Key identifica un recurso y x:Name un control C#', 'x:Name identifica un recurso y x:Key un evento Click', 'Ambos son sinónimos exactos en cualquier etiqueta', 'x:Key solo se utiliza en archivos SVG y XUL'], ans: 0, exp: 'x:Key es la clave dentro de un ResourceDictionary; x:Name crea el identificador de instancia accesible desde el code-behind C#.' },
+        { q: 'Quieres permitir cambiar el tema de tu app WPF (Claro ↔ Oscuro) en tiempo real sin reiniciar ventanas. ¿Qué extensión eliges?', opts: ['{StaticResource} en todos los fondos y bordes', '{DynamicResource} en los pinceles del tema', '{x:Null} en el ResourceDictionary de App.xaml', '{Binding Mode=OneTime} sin DataContext alguno'], ans: 1, exp: '{DynamicResource} resuelve el recurso en ejecución y actualiza automáticamente los controles cuando cambia el diccionario.' },
+        { q: '¿Qué afirmación corrige la errata de la Slide 26 sobre los contenedores de diseño de WPF?', opts: ['GridPanel es el único contenedor permitido en WPF', 'Canvas es obligatorio en todos los formularios', 'El panel oficial se llama Grid (GridPanel no existe)', 'StackPanel solo acepta orientación horizontal'], ans: 2, exp: 'En WPF no existe GridPanel; el contenedor oficial de filas y columnas es System.Windows.Controls.Grid.' },
+        { q: 'En WPF Routed Events, ¿qué distingue a `e.OriginalSource` de `e.Source` al hacer clic en el texto de un `Button`?', opts: ['Source es siempre Window y OriginalSource es null', 'Ambos apuntan siempre al StackPanel contenedor', 'OriginalSource solo existe en eventos Direct', 'OriginalSource es el TextBlock interno y Source el Button'], ans: 3, exp: 'e.OriginalSource señala el elemento visual más interno donde ocurrió el clic (TextBlock); e.Source señala el origen lógico (Button).' },
+        { q: 'Si una app WPF necesita validar que un `TextBox` solo acepte dígitos ANTES de que el carácter llegue al control, ¿qué evento usa?', opts: ['PreviewTextInput / PreviewKeyDown (Tunneling)', 'Loaded (Direct) al abrir la ventana principal', 'LostFocus después de cerrar el formulario', 'Click (Bubbling) sobre un botón secundario'], ans: 0, exp: 'Los eventos Tunneling (Preview*) bajan primero desde la raíz y permiten interceptar/cancelar entrada con e.Handled = true.' },
+        { q: 'En WPF Data Binding, ¿qué propiedad de destino es obligatoria para poder escribir `{Binding ...}` sobre ella?', opts: ['Un campo privado estático sin getter público', 'Una DependencyProperty de un DependencyObject', 'Una propiedad de un objeto XmlDataProvider', 'Un atributo HTML dentro de un archivo SVG'], ans: 1, exp: 'En WPF el destino (target) de un Binding debe ser siempre una DependencyProperty de un DependencyObject.' },
+        { q: '¿Por qué un `Slider.Value` actualiza el ViewModel al instante mientras un `TextBox.Text` espera por defecto a perder el foco?', opts: ['Porque TextBox tiene Mode=OneWay por defecto siempre', 'Porque Slider no hereda de DependencyObject en WPF', 'Porque Slider usa PropertyChanged y TextBox usa LostFocus', 'Porque LostFocus es obligatorio en todos los controles'], ans: 2, exp: 'UpdateSourceTrigger.Default es PropertyChanged en la mayoría de controles, pero TextBox.Text es la excepción famosa con LostFocus.' },
+        { q: 'En XAML, ¿cómo debes escribir `StringFormat` para mostrar un precio con 2 decimales si el formato empieza por `{`?', opts: ['{Binding Precio, StringFormat={0:C2}} sin escape', '{StaticResource Precio, Format=C2} directamente', '{x:Null Precio, StringFormat=C2} en TextBlock', '{Binding Precio, StringFormat={}{0:C2}} con escape {}'], ans: 3, exp: 'Cuando StringFormat comienza por {, XAML exige la secuencia de escape {} para no interpretarlo como una Markup Extension.' },
+        { q: '¿Qué interfaz de WPF convierte un `bool` del ViewModel en un pincel verde/rojo para la Vista?', opts: ['IValueConverter (métodos Convert y ConvertBack)', 'IDisposable (método Dispose dentro de using)', 'INotifyCollectionChanged en BindingList<T>', 'IBindingList en el evento Form_Load'], ans: 0, exp: 'IValueConverter transforma valores entre origen y destino mediante Convert y ConvertBack.' },
+        { q: 'En un WPF `DataGrid` con 20.000 filas, ¿qué propiedad activada por defecto evita crear 20.000 controles en memoria?', opts: ['AutoGenerateColumns="True" (crea todas)', 'EnableRowVirtualization="True" (recicla filas)', 'CanUserAddRows="True" (añade fila vacía)', 'IsReadOnly="False" (permite editar celdas)'], ans: 1, exp: 'EnableRowVirtualization="True" instancia y recicla únicamente las filas visibles en el viewport.' },
+        { q: 'En un `ListBox` enlazado a un `XmlDataProvider`, ¿qué dos errores tenía el ejemplo de la Slide 10?', opts: ['Usó ItemsSource y envolvió el XML en <x:XData>', 'Activó IsSynchronizedWithCurrentItem en True', 'Escribió ItemSource (sin s) y XPath sin signo =', 'Usó StaticResource para referenciar la clave'], ans: 2, exp: 'La propiedad oficial es ItemsSource (plural) y el atributo requiere el signo = (XPath="/colors").' },
+        { q: 'En un `ComboBox` de Windows Forms enlazado a una lista de objetos `Cliente(Id, Nombre)`, ¿qué definen `DisplayMember` y `ValueMember`?', opts: ['ValueMember lo que se ve y DisplayMember el color', 'Ambos indican únicamente el título de la ventana', 'Solo existen en XmlDataProvider de WPF XAML', 'DisplayMember lo que se ve y ValueMember el SelectedValue'], ans: 3, exp: 'DisplayMember elige la propiedad visible en pantalla ("Nombre") y ValueMember la propiedad devuelta por SelectedValue ("Id").' },
+        { q: 'En Windows Forms, ¿qué pareja de eventos de un `Binding` transforma valores al ir hacia el control y al volver al objeto?', opts: ['Format (origen → UI) y Parse (UI → origen)', 'Loaded (UI → origen) y Closing (origen → UI)', 'PreviewKeyDown y Click en un DockPanel', 'Show y ShowDialog en el formulario padre'], ans: 0, exp: 'Binding.Format formatea al mostrar en pantalla y Binding.Parse convierte de vuelta al escribir en el origen.' },
+        { q: 'En WinForms, ¿qué componente muestra un icono de alerta no intrusivo junto a un campo que falla en el evento `Validating`?', opts: ['XmlDataProvider mediante XPath="@Error"', 'ErrorProvider mediante SetError(control, msg)', 'VirtualizingStackPanel dentro de DataGrid', 'ControlTemplate mediante ContentPresenter'], ans: 1, exp: 'ErrorProvider se combina con el evento Validating (y IDataErrorInfo) para mostrar iconos de error sin cortar con popups.' },
+        { q: 'En XUL (Mozilla), ¿qué contenedor apila varias vistas mostrando únicamente una a la vez según `selectedIndex`?', opts: ['El contenedor <hbox> (fila horizontal simple)', 'El contenedor <spacer> (empuje con flex)', 'El contenedor <deck> (pantallas intercambiables)', 'El componente nsIFilePicker (abrir ficheros)'], ans: 2, exp: '<deck> apila hijos y muestra solo el seleccionado por selectedIndex; <stack> muestra todos superpuestos en Z.' },
+        { q: '¿Cuál es el estado real en 2026 de XUL y XBL dentro del ecosistema Mozilla Firefox?', opts: ['XUL y XBL son obligatorios en todas las extensiones Chrome', 'Mozilla convirtió XUL en el sucesor oficial de WPF', 'Firefox eliminó HTML y CSS para usar solo UIML', 'Extensiones XUL eliminadas (FF 57) y UI migrada a HTML/Lit'], ans: 3, exp: 'Firefox 57 (2017) sustituyó extensiones XUL por WebExtensions, XBL murió en 2019 y la UI interna usa HTML + Custom Elements/Lit.' },
+        { q: 'Corrigiendo la Slide 46, ¿cuál es el nombre oficial W3C de SVG?', opts: ['Scalable Vector Graphics (SVG 1.1 SE / SVG 2)', 'Scalable Vectorial Graphics (estándar Adobe)', 'Simple Visual Grid (estándar de Mozilla)', 'Structured View Grammar (estándar OASIS)'], ans: 0, exp: 'El nombre oficial del W3C es Scalable Vector Graphics (Vector, nunca Vectorial).' },
+        { q: 'Corrigiendo la Slide 54, ¿cuál es el estado real de estandarización de UIML?', opts: ['Aún pendiente de enviarse por primera vez a W3C', 'Estandarizado por OASIS como UIML 4.0 en 2009', 'Es el estándar activo de Apple para iOS y macOS', 'Sustituyó a XAML en .NET 10 LTS y WPF'], ans: 1, exp: 'OASIS aprobó UIML 4.0 Committee Specification el 1 de mayo de 2009; hoy es una referencia histórica/académica.' },
+        { q: '¿Qué diferencia fundamental separa a una interfaz declarativa (XAML/SVG/FXML) de una imperativa?', opts: ['Imperativa usa solo XML; declarativa prohíbe eventos', 'Declarativa solo funciona en consolas sin pantalla', 'Declarativa describe QUÉ hay; imperativa CÓMO crearlo', 'Imperativa compila siempre a archivos .swf de Flash'], ans: 2, exp: 'En interfaces declarativas describes la estructura y propiedades y el motor construye los objetos; en imperativas instancias cada control paso a paso en código.' },
+        { q: '¿Cuál es la buena práctica al editar un objeto enlazado dentro de un diálogo modal WinForms con botón «Cancelar»?', opts: ['Editar directo el objeto original y nunca usar using', 'Usar Show() no modal y cerrar la ventana principal', 'Cambiar BindingList<T> por un array fijo de cadenas', 'Pasar un clon y aplicar cambios solo si DialogResult.OK'], ans: 3, exp: 'Pasar una copia evita corromper el objeto original si el usuario pulsa Cancelar; al devolver OK se vuelcan cambios y se llama a ResetCurrentItem().' }
+      ];
+
+      let examOrder = globalExam.map((_, i) => i);
+      let examScore = 0;
+      const scoreEl = document.getElementById('exam-score');
+      function mountExam() {
+        examScore = 0;
+        scoreEl.textContent = `0 / ${globalExam.length}`;
+        const ordered = examOrder.map(i => globalExam[i]);
+        renderQuiz('exam-container', ordered, (ok) => {
+          if (ok) examScore++;
+          scoreEl.textContent = `${examScore} / ${globalExam.length}`;
+        });
+      }
+      document.getElementById('exam-shuffle').addEventListener('click', () => {
+        for (let i = examOrder.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [examOrder[i], examOrder[j]] = [examOrder[j], examOrder[i]];
+        }
+        mountExam();
+      });
+      document.getElementById('exam-reset').addEventListener('click', () => {
+        examOrder = globalExam.map((_, i) => i);
+        mountExam();
+      });
+      mountExam();
+    })();
+  </script>
+</body>
+</html>
