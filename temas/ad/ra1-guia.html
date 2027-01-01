@@ -1,0 +1,1642 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AD · RA-1 — Utilización de Ficheros: Java I/O, NIO.2, RandomAccessFile, XML, XPath, Jackson y OpenCSV</title>
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg?v=2" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../dam2-neobrutal.css" />
+  <script src="../dam2-neobrutal.js" data-back="../../asignatura.html?id=ad" data-back-label="← VOLVER A AD (RA-1)" data-tag="AD · RA-1 · FICHEROS · XML · JSON · CSV"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html { font-size: 16px; scroll-behavior: smooth; }
+    body { margin: 0; line-height: 1.6; min-height: 100vh; }
+    button, input, select { font-family: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 3px solid var(--nb-accent-2); outline-offset: 2px; }
+
+    .app-frame { display: grid; grid-template-columns: 276px minmax(0, 1fr); min-height: calc(100vh - 46px); }
+    body.focus-mode .app-frame { grid-template-columns: minmax(0, 1fr); }
+    body.focus-mode .rail { display: none; }
+    body.focus-mode .stage-inner { max-width: 900px; }
+
+    .rail {
+      position: sticky; top: 46px; height: calc(100vh - 46px); overflow-y: auto;
+      padding: 1.1rem 0.95rem 1.5rem; display: flex; flex-direction: column; gap: 1rem; z-index: 30;
+    }
+    .rail-brand { display: flex; align-items: center; gap: 0.65rem; padding: 0.3rem; }
+    .rail-logo {
+      width: 38px; height: 38px; display: grid; place-items: center;
+      background: var(--nb-accent); color: #111111; border: 2.5px solid var(--nb-border);
+      box-shadow: 3px 3px 0 var(--nb-accent-2); font-family: 'Archivo Black', sans-serif; font-size: 0.88rem;
+    }
+    .rail-title { font-family: 'Archivo Black', sans-serif; font-size: 0.92rem; line-height: 1.1; }
+    .rail-sub { font-family: 'Space Mono', monospace; font-size: 0.67rem; color: var(--text-muted); }
+
+    .xp-card {
+      background: var(--nb-surface-alt); border: 2.5px solid var(--nb-border); box-shadow: 4px 4px 0 var(--nb-border);
+      padding: 0.75rem; display: flex; flex-direction: column; gap: 0.45rem;
+    }
+    .xp-top { display: flex; justify-content: space-between; align-items: baseline; font-family: 'Space Mono', monospace; font-weight: 800; font-size: 0.78rem; }
+    .xp-bar { height: 12px; border: 2px solid var(--nb-border); background: var(--nb-bg); overflow: hidden; }
+    .xp-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--nb-accent-2), var(--nb-accent)); transition: width 260ms ease; }
+    .xp-sub { font-family: 'Space Mono', monospace; font-size: 0.66rem; color: var(--text-muted); }
+
+    .rail-label { font-family: 'Space Mono', monospace; font-size: 0.66rem; font-weight: 800; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.35rem; }
+    .nav-list { display: flex; flex-direction: column; gap: 0.34rem; }
+    .nav-item {
+      width: 100%; display: flex; align-items: center; gap: 0.55rem; padding: 0.48rem 0.6rem;
+      background: transparent; color: var(--text); text-align: left; font-size: 0.82rem; font-weight: 700;
+      text-decoration: none; transition: transform 90ms ease;
+    }
+    .nav-badge {
+      width: 24px; height: 24px; flex-shrink: 0; display: grid; place-items: center;
+      background: var(--nb-ink); color: var(--nb-accent); font-family: 'Space Mono', monospace; font-size: 0.7rem; font-weight: 800;
+    }
+    .nav-text { flex: 1; min-width: 0; line-height: 1.2; }
+    .nav-stat { font-family: 'Space Mono', monospace; font-size: 0.66rem; opacity: 0.8; }
+
+    .main-col { min-width: 0; display: flex; flex-direction: column; }
+    .topbar {
+      position: sticky; top: 46px; z-index: 25;
+      padding: 0.62rem 1.2rem; display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap;
+    }
+    .search-box { position: relative; flex: 1; min-width: 200px; max-width: 440px; }
+    .search-box input { width: 100%; padding: 0.46rem 0.75rem; font-size: 0.84rem; font-weight: 600; }
+    .search-results {
+      position: absolute; top: calc(100% + 6px); left: 0; right: 0; max-height: 300px; overflow-y: auto;
+      background: var(--nb-surface); border: 2.5px solid var(--nb-border); box-shadow: 6px 6px 0 var(--nb-border);
+      display: none; z-index: 60;
+    }
+    .search-results.open { display: block; }
+    .search-hit {
+      width: 100%; text-align: left; padding: 0.55rem 0.75rem; background: transparent; color: var(--text);
+      border: 0; border-bottom: 1.5px solid var(--nb-border); display: flex; justify-content: space-between; gap: 0.5rem; font-size: 0.8rem;
+    }
+    .search-hit:hover { background: var(--nb-accent); color: #111111; }
+
+    .tb-actions { display: flex; align-items: center; gap: 0.45rem; margin-left: auto; flex-wrap: wrap; }
+    .pill-btn {
+      padding: 0.36rem 0.68rem; font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 800;
+      text-transform: uppercase; background: var(--nb-surface); color: var(--nb-ink); text-decoration: none;
+    }
+    .pill-btn.running { background: var(--nb-accent-2) !important; color: #ffffff !important; }
+
+    .stage { padding: 1.5rem 1.35rem 4rem; min-width: 0; }
+    .stage-inner { max-width: 1020px; margin: 0 auto; min-width: 0; }
+    .view { display: none; animation: fadeIn 180ms ease; }
+    .view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .hero-panel { padding: 1.7rem 1.85rem; margin-bottom: 1.4rem; }
+    .hero-panel h1 { margin: 0.45rem 0 0.55rem; font-size: clamp(1.55rem, 3.1vw, 2.3rem); line-height: 1.05; }
+    .hero-panel p { margin: 0; font-size: 0.96rem; max-width: 70ch; }
+    .chips { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+    .chip { padding: 0.18rem 0.55rem; font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 800; }
+
+    .bento { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin-top: 1.2rem; }
+    .bento-card { padding: 1.15rem; display: flex; flex-direction: column; gap: 0.5rem; text-align: left; color: var(--text); text-decoration: none; }
+    .bento-card h3 { margin: 0; font-family: 'Archivo Black', sans-serif; font-size: 1.02rem; }
+    .bento-card p { margin: 0; font-size: 0.85rem; color: var(--text-soft); flex: 1; }
+    .bento-foot { display: flex; justify-content: space-between; align-items: center; font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 800; margin-top: 0.4rem; }
+
+    .chunk { padding: 1.35rem 1.45rem; margin-bottom: 1.2rem; min-width: 0; }
+    .chunk-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.8rem; flex-wrap: wrap; margin-bottom: 0.8rem; }
+    .chunk-kicker { font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 800; text-transform: uppercase; color: var(--text-muted); display: block; }
+    .chunk-title { margin: 0.15rem 0 0; font-size: 1.22rem; line-height: 1.15; }
+    .done-btn {
+      padding: 0.34rem 0.68rem; font-family: 'Space Mono', monospace; font-size: 0.7rem; font-weight: 800;
+      background: var(--nb-surface-alt); color: var(--nb-ink); border: 2px solid var(--nb-border); box-shadow: 2px 2px 0 var(--nb-border);
+    }
+    .done-btn.is-done { background: var(--nb-accent); color: #111111; }
+
+    .g2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.9rem; margin: 0.75rem 0; }
+    .g3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.8rem; margin: 0.75rem 0; }
+    .card-sm { padding: 0.95rem 1rem; min-width: 0; }
+    .card-sm h4 { margin: 0 0 0.35rem; font-family: 'Archivo Black', sans-serif; font-size: 0.94rem; }
+    .card-sm p, .card-sm li { margin: 0; font-size: 0.86rem; color: var(--text-soft); }
+    .card-sm ul { margin: 0.35rem 0 0; padding-left: 1.1rem; }
+
+    .alert { padding: 0.85rem 1rem; margin: 0.85rem 0; font-size: 0.88rem; }
+    .alert strong { font-weight: 800; }
+
+    .code-win { margin: 0.85rem 0; overflow: hidden; }
+    .code-bar {
+      padding: 0.45rem 0.85rem; display: flex; justify-content: space-between; align-items: center;
+      font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 700; color: #f4f4f0;
+    }
+    .copy-btn {
+      padding: 0.2rem 0.55rem; background: var(--nb-accent); color: #111111;
+      border: 2px solid #000000; font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 800;
+    }
+    .code-win pre {
+      margin: 0; padding: 0.95rem 1rem; overflow-x: auto; font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem; line-height: 1.55; color: #f4f4f0;
+    }
+
+    .tbl-wrap { overflow-x: auto; margin: 0.85rem 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { padding: 0.58rem 0.72rem; text-align: left; border: 2px solid var(--nb-border); vertical-align: top; }
+
+    .lab { padding: 1.05rem; margin: 0.9rem 0; }
+    .lab-head { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.7rem; }
+    .lab-title { font-family: 'Space Mono', monospace; font-size: 0.74rem; font-weight: 800; text-transform: uppercase; background: #111111; color: var(--nb-accent); padding: 0.2rem 0.55rem; }
+    .lab-btns { display: flex; gap: 0.45rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+    .btn { padding: 0.42rem 0.78rem; font-size: 0.76rem; background: var(--nb-surface); color: var(--nb-ink); text-decoration: none; }
+    .lab-out {
+      padding: 0.9rem 1rem; background: #111111; color: #f4f4f0; border: 2.5px solid var(--nb-border);
+      font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; line-height: 1.55; white-space: pre-wrap;
+    }
+    .lab-out .hi { color: #c6ff00; font-weight: 700; }
+    .lab-out .err { color: #ff6b4a; font-weight: 700; }
+    .lab-out .ok { color: #4ade80; font-weight: 700; }
+    .lab-out .sky { color: #38bdf8; font-weight: 700; }
+
+    /* Visualizadores AD RA-1 */
+    .byte-strip {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.45rem; margin-bottom: 0.75rem;
+    }
+    @media (max-width: 680px) { .byte-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .byte-cell {
+      padding: 0.6rem 0.65rem; border: 2px solid #52525b; background: #18181f; color: #f4f4f5;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; transition: all 180ms ease;
+    }
+    .byte-cell strong { display: block; color: #c6ff00; font-size: 0.78rem; margin-bottom: 0.15rem; }
+    .byte-cell.active { border-color: #c6ff00; background: rgba(198,255,0,0.16); }
+    .byte-cell.del { border-color: #ff4d1c; background: rgba(255,77,28,0.2); }
+
+    .raf-slots { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.4rem; margin-bottom: 0.75rem; }
+    @media (max-width: 680px) { .raf-slots { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .raf-slot {
+      padding: 0.5rem; border: 2px solid #52525b; background: #18181f; color: #f4f4f5;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; text-align: left;
+    }
+    .raf-slot.sel { border-color: #c6ff00; background: rgba(198,255,0,0.16); }
+    .raf-slot.deleted { border-color: #ff4d1c; opacity: 0.78; }
+
+    .xml-tree { display: flex; flex-direction: column; gap: 0.35rem; margin-bottom: 0.7rem; }
+    .xml-row {
+      padding: 0.42rem 0.7rem; border: 2px solid #3f3f46; background: #18181f; color: #e4e4e7;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.76rem; transition: all 160ms ease;
+    }
+    .xml-row.hit { border-color: #c6ff00; background: rgba(198,255,0,0.18); color: #c6ff00; font-weight: 800; }
+
+    .fc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.85rem; margin: 0.85rem 0; }
+    .fc { perspective: 900px; height: 172px; cursor: pointer; background: transparent; border: 0; padding: 0; text-align: left; }
+    .fc-inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 380ms cubic-bezier(.2,.8,.2,1); }
+    .fc.flipped .fc-inner { transform: rotateY(180deg); }
+    .fc-face {
+      position: absolute; inset: 0; backface-visibility: hidden; padding: 0.9rem;
+      display: flex; flex-direction: column; justify-content: space-between;
+      border: 2.5px solid var(--nb-border); box-shadow: 4px 4px 0 var(--nb-border);
+    }
+    .fc-front { background: var(--nb-surface); color: var(--nb-ink); }
+    .fc-back { background: #111111; color: #f4f4f0; transform: rotateY(180deg); }
+    .fc-tag { font-family: 'Space Mono', monospace; font-size: 0.64rem; font-weight: 800; text-transform: uppercase; opacity: 0.75; }
+    .fc-q { font-weight: 800; font-size: 0.86rem; line-height: 1.3; }
+    .fc-a { font-size: 0.8rem; line-height: 1.38; color: var(--nb-accent); font-weight: 700; }
+
+    .quiz-box { display: flex; flex-direction: column; gap: 0.85rem; margin-top: 0.7rem; }
+    .q-card { padding: 1rem; border: 2.5px solid var(--nb-border); background: var(--nb-surface); box-shadow: 4px 4px 0 var(--nb-border); }
+    .q-stem { font-weight: 800; font-size: 0.92rem; margin: 0 0 0.65rem; }
+    .q-opts { display: grid; gap: 0.45rem; }
+    .q-opt {
+      width: 100%; text-align: left; padding: 0.55rem 0.75rem; font-size: 0.84rem; font-weight: 600;
+      background: var(--nb-surface-alt); color: var(--nb-ink); border: 2px solid var(--nb-border);
+    }
+    .q-opt:hover:not(:disabled) { background: var(--nb-accent); color: #111111; }
+    .q-opt.ok { background: #c6ff00 !important; color: #111111 !important; font-weight: 800; }
+    .q-opt.bad { background: #ff4500 !important; color: #ffffff !important; }
+    .q-fb { margin-top: 0.55rem; font-size: 0.82rem; font-weight: 700; display: none; padding: 0.48rem 0.65rem; border-left: 4px solid var(--nb-border); background: var(--nb-surface-alt); }
+    .q-fb.show { display: block; }
+
+    .mod-footer { display: flex; justify-content: space-between; align-items: center; gap: 0.7rem; flex-wrap: wrap; margin-top: 1.4rem; padding-top: 1rem; border-top: 2.5px solid var(--nb-border); }
+    .mob-menu-btn { display: none; }
+    .sr-ref { font-size: 0.76rem; color: var(--text-muted); margin-top: 0.75rem; border-top: 1.5px dashed var(--nb-border); padding-top: 0.55rem; }
+    .sr-ref a { color: inherit; font-weight: 700; }
+
+    @media (max-width: 900px) {
+      .app-frame { grid-template-columns: minmax(0, 1fr); }
+      .rail { position: fixed; left: 0; top: 46px; bottom: 0; width: 280px; transform: translateX(-105%); transition: transform 180ms ease; z-index: 60; }
+      .rail.open { transform: translateX(0); }
+      .mob-menu-btn { display: inline-flex; }
+      .stage { padding: 1rem 0.85rem 3.5rem; }
+      .hero-panel { padding: 1.2rem; }
+      .chunk { padding: 1.05rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-frame">
+    <aside class="rail" id="rail" aria-label="Navegación de módulos AD RA-1">
+      <div class="rail-brand">
+        <div class="rail-logo">R1</div>
+        <div>
+          <div class="rail-title">AD · RA-1</div>
+          <div class="rail-sub">I/O · NIO.2 · XML · JSON · CSV</div>
+        </div>
+      </div>
+
+      <div class="xp-card">
+        <div class="xp-top"><span>PROGRESO RA-1</span><span id="xp-val">0 XP</span></div>
+        <div class="xp-bar"><div class="xp-fill" id="xp-fill"></div></div>
+        <div class="xp-sub" id="xp-sub">0 de 24 bloques dominados</div>
+      </div>
+
+      <div>
+        <div class="rail-label">Mapa de Módulos (0–7)</div>
+        <div class="nav-list">
+          <button class="nav-item active" data-view="home" type="button"><span class="nav-badge">0</span><span class="nav-text">Panel Bento RA-1</span><span class="nav-stat">Hub</span></button>
+          <button class="nav-item" data-view="m1" type="button"><span class="nav-badge">1</span><span class="nav-text">File vs NIO.2 y Canales</span><span class="nav-stat" id="st-m1">0/4</span></button>
+          <button class="nav-item" data-view="m2" type="button"><span class="nav-badge">2</span><span class="nav-text">Flujos, UTF-8 y Serializ.</span><span class="nav-stat" id="st-m2">0/4</span></button>
+          <button class="nav-item" data-view="m3" type="button"><span class="nav-badge">3</span><span class="nav-text">RandomAccessFile O(1)</span><span class="nav-stat" id="st-m3">0/3</span></button>
+          <button class="nav-item" data-view="m4" type="button"><span class="nav-badge">4</span><span class="nav-text">DOM, SAX, XPath y JAXB</span><span class="nav-stat" id="st-m4">0/4</span></button>
+          <button class="nav-item" data-view="m5" type="button"><span class="nav-badge">5</span><span class="nav-text">JDOM2 + Jackson JSON</span><span class="nav-stat" id="st-m5">0/4</span></button>
+          <button class="nav-item" data-view="m6" type="button"><span class="nav-badge">6</span><span class="nav-text">XML↔JSON↔CSV y Exc.</span><span class="nav-stat" id="st-m6">0/4</span></button>
+          <button class="nav-item" data-view="m7" type="button"><span class="nav-badge">★</span><span class="nav-text">14 Erratas + Examen 20 Q</span><span class="nav-stat" id="st-m7">0/1</span></button>
+        </div>
+      </div>
+
+      <div>
+        <div class="rail-label">Pestañas Relacionadas</div>
+        <div class="nav-list">
+          <a class="nav-item" href="./ra1-complemento.html"><span class="nav-badge">+</span><span class="nav-text">Complemento (Maven &amp; Java)</span><span class="nav-stat">6 Mód.</span></a>
+          <a class="nav-item" href="./ra1-ejercicios.html"><span class="nav-badge">E</span><span class="nav-text">Dojo 20 Ejercicios</span><span class="nav-stat">5 Niv.</span></a>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-col">
+      <header class="topbar">
+        <button class="pill-btn mob-menu-btn" id="mob-menu" type="button">☰ TEMAS</button>
+        <div class="search-box">
+          <input id="search-in" type="search" placeholder="Buscar concepto (ej. Path.of, CVE, TypeReference, OpenCSV)..." aria-label="Buscar en AD RA-1" />
+          <div class="search-results" id="search-res"></div>
+        </div>
+        <div class="tb-actions">
+          <button class="pill-btn" id="pomo-btn" type="button">⏱ 10:00</button>
+          <button class="pill-btn" id="focus-btn" type="button">MODO ENFOQUE</button>
+          <a class="pill-btn" href="./ra1-complemento.html">COMPLEMENTO →</a>
+          <a class="pill-btn" href="./ra1-ejercicios.html">20 EJERCICIOS →</a>
+        </div>
+      </header>
+
+      <main class="stage">
+        <div class="stage-inner">
+
+          <!-- ==================== VISTA 0: HOME ==================== -->
+          <section class="view active" id="view-home">
+            <div class="hero-panel">
+              <div class="chips">
+                <span class="chip">ACCESO A DATOS · 2.º DAM</span>
+                <span class="chip">RA-1 · UTILIZACIÓN DE FICHEROS</span>
+                <span class="chip">JAVA SE 21 · JACKSON 2.18/3.x · JDOM2 2.0.6.1 · OPENCSV 5.12</span>
+              </div>
+              <h1>Manejo de Ficheros, XML, JSON y Conversión entre Formatos</h1>
+              <p>Síntesis unificada de los <strong>9 materiales de clase</strong> (UT01 Ficheros, Arquitectura NIO.2, Ra-Ma Cap. 1, XPath, JDOM2, Jackson, OpenCSV y Maven), auditada contra <strong>Oracle JDK 21 Javadoc, OpenJDK JEPs, W3C, Jakarta EE y NVD</strong> para corregir las <strong>14 erratas y APIs eliminadas</strong> que suelen tumbar proyectos en Eclipse y en exámenes.</p>
+            </div>
+
+            <div class="alert">
+              <strong>¿Necesitas repasar Maven, <code>try-with-resources</code>, POJOs, <code>TypeReference</code> o <code>Iterator</code>?</strong> Abre la pestaña extra <a href="./ra1-complemento.html" style="font-weight:800;color:inherit;text-decoration:underline;">Complemento (Maven y Clases Base de Java)</a> para eliminar cualquier laguna antes o durante el estudio.
+            </div>
+
+            <div class="bento">
+              <button class="bento-card" data-go="m1" type="button">
+                <span class="chip">MÓDULO 01 · VIZ #1</span>
+                <h3>File vs NIO.2 (Path, Files y Canales)</h3>
+                <p>Persistencia, <code>java.io.File</code> vs <code>Path.of()</code>/<code>Files</code>, copias atómicas, <code>Files.mismatch()</code>, <code>ByteBuffer</code> y <code>MappedByteBuffer</code>.</p>
+                <div class="bento-foot"><span>4 bloques + Lab</span><span>ABRIR →</span></div>
+              </button>
+
+              <button class="bento-card" data-go="m2" type="button">
+                <span class="chip">MÓDULO 02 · VIZ #2</span>
+                <h3>Flujos, Decoradores, UTF-8 y Serialización</h3>
+                <p>Bytes vs Caracteres, deprecadas de JDK 1.1, búfer 8 KB + JEP 400, <code>Serializable</code> (0 métodos) y <code>StreamCorruptedException</code>.</p>
+                <div class="bento-foot"><span>4 bloques + Lab</span><span>ABRIR →</span></div>
+              </button>
+
+              <button class="bento-card" data-go="m3" type="button">
+                <span class="chip">MÓDULO 03 · VIZ #3</span>
+                <h3>Acceso Aleatorio: RandomAccessFile</h3>
+                <p>Complejidad O(1), modos <code>r/rw/rws/rwd</code>, registros fijos de 34 bytes, <code>writeChars</code> vs <code>writeUTF</code> y borrado lógico <code>-1</code>.</p>
+                <div class="bento-foot"><span>3 bloques + Mapa Bytes</span><span>ABRIR →</span></div>
+              </button>
+
+              <button class="bento-card" data-go="m4" type="button">
+                <span class="chip">MÓDULO 04 · VIZ #4</span>
+                <h3>XML Nativo (DOM, SAX, StAX, XPath) y JAXB 4</h3>
+                <p>Paquete real <code>org.w3c.dom</code>, <code>Transformer</code> (vs <code>XMLSerializer</code> muerto), defensa XXE, <code>javax.xml.xpath</code> y Jakarta JAXB 4.0.</p>
+                <div class="bento-foot"><span>4 bloques + Lab XPath</span><span>ABRIR →</span></div>
+              </button>
+
+              <button class="bento-card" data-go="m5" type="button">
+                <span class="chip">MÓDULO 05</span>
+                <h3>JDOM2 (2.0.6.1) y JSON con Jackson 2.x</h3>
+                <p>Parche CVE-2021-33813, <code>XMLOutputter</code> con <code>OutputStream</code>, <code>ObjectMapper</code>, <code>TypeReference</code>, <code>JsonNode</code> y Jackson 2 vs 3.</p>
+                <div class="bento-foot"><span>4 bloques + Quiz</span><span>ABRIR →</span></div>
+              </button>
+
+              <button class="bento-card" data-go="m6" type="button">
+                <span class="chip">MÓDULO 06 · VIZ #5</span>
+                <h3>XML ↔ JSON ↔ CSV (OpenCSV) y Excepciones</h3>
+                <p><code>XmlMapper</code>, anotaciones <code>@Json*</code> vs <code>@JacksonXml*</code>, round-trip <code>equals()</code>, OpenCSV 5.12 tolerante y jerarquía de excepciones.</p>
+                <div class="bento-foot"><span>4 bloques + Puente + 6 FC</span><span>ABRIR →</span></div>
+              </button>
+
+              <button class="bento-card" data-go="m7" type="button">
+                <span class="chip">MÓDULO 07 · REPASO</span>
+                <h3>Top 14 Erratas Auditadas + Examen 20 Q</h3>
+                <p>Todas las trampas y obsoletos cazados en los 9 PDFs junto a un simulacro barajable de 20 preguntas con corrección inmediata.</p>
+                <div class="bento-foot"><span>14 Erratas + 20 Q</span><span>ABRIR →</span></div>
+              </button>
+
+              <a class="bento-card" href="./ra1-complemento.html">
+                <span class="chip">PESTAÑA EXTRA</span>
+                <h3>Complemento: Maven y Clases Base Java</h3>
+                <p>Proyectos multimódulo en Eclipse, <code>pom.xml</code> maestro, <code>try-with-resources</code>, POJOs vs <code>record</code>, paso por valor, <code>Iterator</code> y Type Erasure.</p>
+                <div class="bento-foot"><span>6 módulos + 3 Labs</span><span>IR AL COMPLEMENTO →</span></div>
+              </a>
+
+              <a class="bento-card" href="./ra1-ejercicios.html">
+                <span class="chip">PRÁCTICA · DOJO</span>
+                <h3>20 Ejercicios Progresivos y Mini-Labs</h3>
+                <p>5 niveles: caza el bug en la línea culpable, completa sintaxis, diagnóstico 2026, 5 prácticas de clase y 3 mini-labs completos.</p>
+                <div class="bento-foot"><span>20 Retos + Soluciones</span><span>ABRIR DOJO →</span></div>
+              </a>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 1: FILE VS NIO.2 ==================== -->
+          <section class="view" id="view-m1">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 01</span><span class="chip">JAVA.IO.FILE · NIO.2 · BYTEBUFFER</span></div>
+              <h1>1. De <code>java.io.File</code> a NIO.2 (<code>Path</code>, <code>Files</code> y Canales)</h1>
+              <p>Un fichero es una secuencia persistente (no volátil) de bits almacenada en disco. Aprende por qué el JDK evolucionó desde la clase clásica <code>File</code> a la arquitectura moderna <strong>NIO.2</strong> (<code>java.nio.file</code>).</p>
+            </div>
+
+            <article class="chunk" data-chunk="m1-c1" data-title="Ficheros de texto vs binarios y java.io.File">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 1.1 · FUNDAMENTOS Y API CLÁSICA</span><h2 class="chunk-title">Texto vs Binario y los 4 defectos de <code>java.io.File</code></h2></div>
+                <button class="done-btn" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4>Fichero de Texto vs Binario</h4>
+                  <ul>
+                    <li><strong>Texto:</strong> Contiene exclusivamente caracteres legibles codificados (UTF-8, ASCII, ISO-8859-1). Ej.: <code>.txt</code>, <code>.csv</code>, <code>.xml</code>, <code>.json</code>, <code>.java</code>.</li>
+                    <li><strong>Binario:</strong> Bytes crudos no legibles directamente en un editor plano. Ej.: imágenes, vídeos, <code>.dat</code> primitivos, objetos serializados e incluso un <code>.docx</code> (que es un ZIP comprimido).</li>
+                  </ul>
+                </div>
+                <div class="card-sm">
+                  <h4>Clase <code>java.io.File</code> (Legado)</h4>
+                  <ul>
+                    <li><strong>Constructores:</strong> <code>new File(ruta)</code>, <code>new File(dirStr, nombre)</code> y <code>new File(dirFile, nombre)</code>.</li>
+                    <li><strong>Portabilidad:</strong> Evita barras fijas (<code>"\\"</code>) usando <code>File.separator</code> o <code>Path.of("D:", "DAM2", "f.txt")</code>.</li>
+                    <li><strong>Métodos clave de examen:</strong> <code>exists()</code>, <code>isFile()</code>, <code>isDirectory()</code>, <code>length()</code>, <code>list()</code>, <code>listFiles()</code>, <code>mkdir()</code>, <code>mkdirs()</code>, <code>createNewFile()</code>, <code>renameTo()</code>.</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="alert">
+                <strong>Los 4 problemas arquitectónicos de <code>java.io.File</code>:</strong> (1) <strong>Errores ciegos:</strong> <code>file.delete()</code> devuelve solo <code>false</code> sin decir si faltan permisos, no existe o está bloqueado. (2) <strong><code>listFiles()</code> bloquea y carga todo en el Heap</strong> (peligroso con miles de archivos). (3) <strong>Sin operaciones atómicas</strong> ni método nativo <code>copy()</code>. (4) <strong>Sin soporte real</strong> de enlaces simbólicos (<em>symlinks</em>) ni atributos POSIX.
+              </div>
+            </article>
+
+            <article class="chunk" data-chunk="m1-c2" data-title="El Triunvirato NIO.2: Path, Files y FileSystems">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 1.2 · NIO.2 (JAVA 7 → JAVA 21)</span><h2 class="chunk-title">El Triunvirato NIO.2: <code>Path</code>, <code>Files</code> y <code>FileSystems</code></h2></div>
+                <button class="done-btn" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <p>NIO.2 separa limpiamente <strong>identidad</strong> (<code>Path</code>, inmutable), <strong>comportamiento</strong> (clase utilitaria <code>Files</code> con métodos estáticos) y <strong>entorno</strong> (<code>FileSystems</code>, capaz de montar discos reales, ZIPs o memoria).</p>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>API Legacy (<code>java.io.File</code>)</th><th>API Moderna NIO.2 (<code>java.nio.file</code>)</th><th>Ventaja clave</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>new File("dir", "a.txt")</code></td><td><code>Path.of("dir", "a.txt")</code> (Java 11+, preferido sobre <code>Paths.get()</code>)</td><td>Inmutable, independiente del SO; puente con <code>toPath()</code> / <code>toFile()</code>.</td></tr>
+                    <tr><td><code>f.mkdirs()</code> (devuelve <code>boolean</code>)</td><td><code>Files.createDirectories(dir)</code></td><td>Crea padres y <strong>no falla</strong> si ya existe (a diferencia de <code>createDirectory</code>).</td></tr>
+                    <tr><td>Bucle manual con <code>byte[]</code></td><td><code>Files.copy(src, dst, StandardCopyOption.REPLACE_EXISTING)</code></td><td>Delega la copia al kernel del SO; admite <code>ATOMIC_MOVE</code> en <code>Files.move()</code>.</td></tr>
+                    <tr><td><code>f.delete()</code> → <code>false</code> mudo</td><td><code>Files.delete(p)</code> / <code>Files.deleteIfExists(p)</code></td><td>Lanza excepciones tipadas: <code>NoSuchFileException</code>, <code>AccessDeniedException</code>.</td></tr>
+                    <tr><td><code>f.listFiles()</code> (array entero)</td><td><code>try (Stream&lt;Path&gt; s = Files.walk(dir))</code></td><td>Evaluación perezosa (<em>lazy</em>); exige <code>try-with-resources</code> para liberar descriptores.</td></tr>
+                    <tr><td>Comparación manual byte a byte</td><td><code>Files.mismatch(p1, p2)</code> (Java 12+)</td><td>Devuelve índice del primer byte distinto o <code>-1L</code> si son idénticos.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="code-win">
+                <div class="code-bar"><span>EjemploNIO2CRUD.java — Java 11/21 moderno</span><button class="copy-btn" type="button">COPIAR</button></div>
+<pre>import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.*;
+
+Path dir = Path.of("datos", "dam2");
+Files.createDirectories(dir); // Crea padres; no falla si ya existe
+
+Path orig = dir.resolve("notas.txt"); // Une rutas sin barras manuales
+Files.writeString(orig, "Línea 1\n", StandardCharsets.UTF_8,
+        StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
+Files.writeString(orig, "Línea 2\n", StandardCharsets.UTF_8, StandardOpenOption.APPEND);
+
+Path copia = dir.resolve("notas_bak.txt");
+Files.copy(orig, copia, StandardCopyOption.REPLACE_EXISTING);
+
+long diff = Files.mismatch(orig, copia); // -1L si son idénticos byte a byte
+System.out.println("¿Copia exacta?: " + (diff == -1L));</pre>
+              </div>
+            </article>
+
+            <article class="chunk" data-chunk="m1-c3" data-title="Canales, ByteBuffer y Memoria Mapeada (MappedByteBuffer)">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 1.3 · ALTO RENDIMIENTO NIO</span><h2 class="chunk-title">Canales, <code>ByteBuffer</code> y <em>Memory-Mapped I/O</em></h2></div>
+                <button class="done-btn" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <p>Mientras <code>java.io</code> trabaja con flujos unidireccionales y bloqueantes, <code>java.nio</code> (desde Java 1.4) introduce <strong>Canales</strong> (bidireccionales) y <strong>Buffers</strong> con tres punteros internos:</p>
+              <div class="g3">
+                <div class="card-sm"><h4><code>position</code></h4><p>Índice del siguiente byte que se va a leer o escribir. Al cambiar de escritura a lectura se invoca <code>buffer.flip()</code>.</p></div>
+                <div class="card-sm"><h4><code>limit</code></h4><p>Primer índice que <strong>no</strong> debe leerse ni escribirse (tras <code>flip()</code>, marca el final de los datos válidos).</p></div>
+                <div class="card-sm"><h4><code>capacity</code></h4><p>Tamaño total fijo reservado en memoria al crear el <code>ByteBuffer</code>.</p></div>
+              </div>
+              <div class="alert">
+                <strong>Zero-Copy con <code>FileChannel.map()</code> y evolución Java 22+:</strong> <code>FileChannel.map(MapMode.READ_ONLY, 0, size)</code> proyecta un fichero gigante directamente al espacio virtual del SO (<code>MappedByteBuffer</code>) sin copiarlo al Heap de la JVM. Su límite clásico son 2 GiB (<code>Integer.MAX_VALUE</code>) y no tiene cierre determinista; por eso desde <strong>Java 22 (JEP 454, FFM API)</strong> existe <code>FileChannel.map(..., Arena)</code> que devuelve un <code>MemorySegment</code> de 64 bits con liberación automática al cerrar el <code>Arena</code>. Además, con <strong>Virtual Threads (Java 21+)</strong>, la E/S bloqueante tradicional escala masivamente sin bloquear hilos del SO.
+              </div>
+
+              <!-- VIZ #1 -->
+              <div class="lab">
+                <div class="lab-head"><span class="lab-title">VIZ #1 · SIMULADOR DE RUTAS NIO.2 (PATH.OF + RESOLVE + FILES)</span></div>
+                <div class="lab-btns" id="viz1-btns">
+                  <button class="btn primary" data-op="inspect" type="button">Inspeccionar Path</button>
+                  <button class="btn" data-op="resolve" type="button">resolve() + normalize()</button>
+                  <button class="btn" data-op="copy" type="button">Files.copy + mismatch</button>
+                  <button class="btn" data-op="buffer" type="button">ByteBuffer: put → flip → get</button>
+                </div>
+                <div class="lab-out" id="viz1-out"></div>
+              </div>
+            </article>
+
+            <article class="chunk" data-chunk="m1-c4" data-title="Comprobación rápida Módulo 1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 1.4 · PRÁCTICA DE RECUPERACIÓN</span><h2 class="chunk-title">Comprueba lo aprendido (Módulo 1)</h2></div>
+                <button class="done-btn" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="quiz-box" id="quiz-m1"></div>
+              <div class="sr-ref">Fuentes primarias: <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" target="_blank" rel="noopener">Oracle JDK 21 Path</a> · <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Files.html" target="_blank" rel="noopener">Files</a> · <a href="https://openjdk.org/jeps/454" target="_blank" rel="noopener">JEP 454 (FFM API)</a></div>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-go="home" type="button">← Panel Bento</button>
+              <button class="btn primary" data-go="m2" type="button">Siguiente: Flujos, UTF-8 y Serialización →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 2: FLUJOS Y SERIALIZACIÓN ==================== -->
+          <section class="view" id="view-m2">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 02</span><span class="chip">STREAMS · DECORADOR · JEP 400 · SERIALIZABLE</span></div>
+              <h1>2. Flujos de Bytes y Caracteres, UTF-8 y Serialización</h1>
+              <p>Domina la gran división <code>InputStream/OutputStream</code> vs <code>Reader/Writer</code>, el patrón Decorador con búfer de 8 KB, por qué <strong>JEP 400</strong> cambió los charsets y el famoso bug de doble cabecera en <code>ObjectOutputStream</code>.</p>
+            </div>
+
+            <article class="chunk" data-chunk="m2-c1" data-title="Taxonomía de Streams y Clases Deprecadas JDK 1.1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 2.1 · TAXONOMÍA JAVA.IO</span><h2 class="chunk-title">Bytes (8 bits) vs Caracteres (16 bits) y Clases Deprecadas</h2></div>
+                <button class="done-btn" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Dirección</th><th>Flujos de Bytes (8 bits · Binario)</th><th>Flujos de Caracteres (16 bits Unicode · Texto)</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>Entrada (Lectura)</strong></td><td><code>InputStream</code> (abstracta) → <code>FileInputStream</code>, <code>BufferedInputStream</code>, <code>DataInputStream</code>, <code>ObjectInputStream</code>, <code>ByteArrayInputStream</code></td><td><code>Reader</code> (abstracta) → <code>FileReader</code>, <code>BufferedReader</code> (<code>readLine()</code>), <code>StringReader</code>, puente <code>InputStreamReader</code></td></tr>
+                    <tr><td><strong>Salida (Escritura)</strong></td><td><code>OutputStream</code> (abstracta) → <code>FileOutputStream</code>, <code>BufferedOutputStream</code>, <code>DataOutputStream</code>, <code>ObjectOutputStream</code>, <code>PrintStream</code></td><td><code>Writer</code> (abstracta) → <code>FileWriter</code>, <code>BufferedWriter</code> (<code>newLine()</code>), <code>PrintWriter</code> (<code>println()</code>), <code>StringWriter</code>, puente <code>OutputStreamWriter</code></td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="alert">
+                <strong>⚠️ Ojo con los diagramas del PDF de clase (Diap. 19):</strong> Aparecen <code>StringBufferInputStream</code> y <code>LineNumberInputStream</code>, pero ambas llevan <strong><code>@Deprecated</code> desde JDK 1.1</strong> porque asumen incorrectamente que 1 byte = 1 carácter (descartan los 8 bits altos de UTF-16). Sus sustitutos oficiales son <code>StringReader</code> y <code>LineNumberReader</code>. Regla de arquitectura: <strong>nunca uses flujos de caracteres para imágenes/binarios ni flujos de bytes sin decodificar para texto con tildes.</strong>
+              </div>
+            </article>
+
+            <article class="chunk" data-chunk="m2-c2" data-title="Patrón Decorador, Búfer 8 KB y UTF-8 (FlujosTextoBuffered)">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 2.2 · RENDIMIENTO Y CODIFICACIÓN</span><h2 class="chunk-title">Patrón Decorador (8 KB), <code>StandardCharsets.UTF_8</code> y JEP 400</h2></div>
+                <button class="done-btn" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <p>Leer carácter a carácter con <code>FileReader.read()</code> provoca continuas llamadas al sistema operativo (<em>syscalls</em>). Envolverlo con <code>BufferedReader</code> / <code>BufferedWriter</code> (patrón <strong>Decorador</strong>) agrupa bloques en un búfer interno de <strong>8 KB</strong> en RAM y habilita <code>readLine()</code> y <code>newLine()</code>.</p>
+              <p><strong>Actualización JEP 400 (Java 18+):</strong> Antes de Java 18, <code>new FileWriter("a.txt")</code> usaba la codificación del SO (<code>windows-1252</code> en Windows vs <code>UTF-8</code> en Linux), corrompiendo eñes y tildes. Desde Java 18 <code>UTF-8</code> es el charset por defecto, pero usar el estilo NIO.2 con <strong><code>StandardCharsets.UTF_8</code> explícito</strong> sigue siendo la mejor práctica porque garantiza portabilidad incluso en JDK 11/17:</p>
+              <div class="code-win">
+                <div class="code-bar"><span>FlujosTextoBuffered.java — Estándar NIO.2 + try-with-resources</span><button class="copy-btn" type="button">COPIAR</button></div>
+<pre>Path ruta = Path.of("src/main/resources/alumnos.csv");
+
+// Escritura con búfer (8 KB), UTF-8 explícito y cierre automático
+try (BufferedWriter w = Files.newBufferedWriter(ruta, StandardCharsets.UTF_8)) {
+    w.write("101;Juan Pérez;Acceso a Datos");
+    w.newLine(); // Salto de línea portable del SO
+    w.write("102;Ana Gómez;Desarrollo de Interfaces");
+}
+
+// Lectura línea a línea (readLine devuelve null al llegar al final)
+try (BufferedReader r = Files.newBufferedReader(ruta, StandardCharsets.UTF_8)) {
+    String linea;
+    while ((linea = r.readLine()) != null) {
+        System.out.println("Registro: " + linea);
+    }
+}</pre>
+              </div>
+              <p><strong>Datos primitivos en binario (<code>DataInputStream</code> / <code>DataOutputStream</code>):</strong> Los datos deben leerse exactamente en el <strong>mismo orden y tipo</strong> en que se escribieron (ej. <code>readUTF()</code> seguido de <code>readInt()</code>). Al llegar al final del fichero, el bucle <code>while (true)</code> (nota: en la diap. 49 del PDF está mal escrito como <code>while true()</code>) se detiene capturando <strong><code>EOFException</code></strong>.</p>
+            </article>
+
+            <article class="chunk" data-chunk="m2-c3" data-title="Serialización de Objetos, StreamCorruptedException y Seguridad">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 2.3 · OBJECTINPUTSTREAM / OBJECTOUTPUTSTREAM</span><h2 class="chunk-title">Serialización: <code>Serializable</code>, Doble Cabecera y Seguridad</h2></div>
+                <button class="done-btn" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4>🚨 Errata Diap. 50 corregida</h4>
+                  <p>El PDF dice que <code>Serializable</code> «dispone de una serie de métodos». <strong>Falso:</strong> <code>java.io.Serializable</code> es una <strong>interfaz marcadora con CERO métodos</strong>. Si falta, <code>writeObject()</code> lanza <code>NotSerializableException</code>.</p>
+                  <ul>
+                    <li><code>serialVersionUID</code>: fija la versión de la clase para evitar <code>InvalidClassException</code>.</li>
+                    <li><code>transient</code>: excluye un atributo (ej. contraseña o conexión) de la serialización.</li>
+                  </ul>
+                </div>
+                <div class="card-sm">
+                  <h4>El bug de <code>StreamCorruptedException</code></h4>
+                  <p>Cada vez que creas un <code>new ObjectOutputStream(fos)</code>, su constructor llama a <code>writeStreamHeader()</code> y escribe 4 bytes mágicos (<code>0xACED 0x0005</code>).</p>
+                  <p style="margin-top:0.4rem;">Si reabres el fichero en modo <em>append</em> (<code>true</code>) para añadir más objetos, se escribe una <strong>segunda cabecera</strong> en medio del archivo. Al leerlo, <code>ObjectInputStream</code> choca con ella y lanza <code>StreamCorruptedException</code>.</p>
+                </div>
+              </div>
+              <div class="code-win">
+                <div class="code-bar"><span>MiObjectOutputStream.java — Solución clásica para añadir objetos sin corromper cabecera</span><button class="copy-btn" type="button">COPIAR</button></div>
+<pre>public class MiObjectOutputStream extends ObjectOutputStream {
+    public MiObjectOutputStream(OutputStream out) throws IOException {
+        super(out);
+    }
+    @Override
+    protected void writeStreamHeader() throws IOException {
+        // No escribe 0xACED 0x0005 cuando añadimos a un fichero ya existente
+        reset();
+    }
+}
+// Uso: si fichero.length() == 0 → ObjectOutputStream normal;
+// si fichero.length() > 0  → MiObjectOutputStream sobre FileOutputStream(f, true)</pre>
+              </div>
+              <div class="alert">
+                <strong>Seguridad en producción (JEP 290 y JEP 415):</strong> Nunca deserialices bytes de fuentes no confiables con <code>ObjectInputStream</code> (riesgo de ejecución remota de código por <em>gadget chains</em>). Si debes hacerlo, configura <code>ObjectInputFilter</code> (<code>jdk.serialFilter</code>); para persistencia moderna e interoperabilidad, prefiere <strong>JSON (Jackson)</strong> o <strong>Protobuf</strong>.
+              </div>
+
+              <!-- VIZ #2 -->
+              <div class="lab">
+                <div class="lab-head"><span class="lab-title">VIZ #2 · SIMULADOR DE CABECERA EN OBJECTOUTPUTSTREAM</span></div>
+                <div class="lab-btns" id="viz2-btns">
+                  <button class="btn primary" data-mode="fresh" type="button">1. Escritura inicial (2 objetos)</button>
+                  <button class="btn" data-mode="corrupt" type="button">2. Append normal (ERROR)</button>
+                  <button class="btn" data-mode="fixed" type="button">3. Append con MiObjectOutputStream</button>
+                </div>
+                <div class="lab-out" id="viz2-out"></div>
+              </div>
+            </article>
+
+            <article class="chunk" data-chunk="m2-c4" data-title="Comprobación rápida Módulo 2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 2.4 · PRÁCTICA DE RECUPERACIÓN</span><h2 class="chunk-title">Comprueba lo aprendido (Módulo 2)</h2></div>
+                <button class="done-btn" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="quiz-box" id="quiz-m2"></div>
+              <div class="sr-ref">Fuentes primarias: <a href="https://openjdk.org/jeps/400" target="_blank" rel="noopener">JEP 400 (UTF-8)</a> · <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/Serializable.html" target="_blank" rel="noopener">Serializable</a> · <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/ObjectOutputStream.html" target="_blank" rel="noopener">ObjectOutputStream</a> · <a href="https://openjdk.org/jeps/290" target="_blank" rel="noopener">JEP 290</a></div>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-go="m1" type="button">← Módulo 1</button>
+              <button class="btn primary" data-go="m3" type="button">Siguiente: RandomAccessFile O(1) →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 3: RANDOMACCESSFILE ==================== -->
+          <section class="view" id="view-m3">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 03</span><span class="chip">ACCESO DIRECTO O(1) · REGISTROS 34 BYTES</span></div>
+              <h1>3. Acceso Aleatorio con <code>RandomAccessFile</code></h1>
+              <p>A diferencia de una cinta secuencial $O(n)$, <code>RandomAccessFile</code> permite saltar directamente en $O(1)$ a cualquier byte del fichero mediante un puntero (<em>file pointer</em>) para leer, modificar o marcar borrados lógicos.</p>
+            </div>
+
+            <article class="chunk" data-chunk="m3-c1" data-title="Modos de apertura y métodos del puntero">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 3.1 · ARQUITECTURA Y MODOS</span><h2 class="chunk-title">Interfaz <code>DataInput</code>/<code>DataOutput</code> y los 4 Modos</h2></div>
+                <button class="done-btn" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <p><strong>Nota sobre el nombre:</strong> En varias diapositivas del aula aparece escrito con errata como <code>RamdomAccesFile</code> o <code>RandomAccesFile</code>; el nombre real de la clase es <strong><code>java.io.RandomAccessFile</code></strong>. No hereda de <code>InputStream</code> ni de <code>OutputStream</code>, pero implementa <code>DataInput</code>, <code>DataOutput</code> y <code>Closeable</code> (por tanto, admite <code>try-with-resources</code>).</p>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Modo</th><th>Comportamiento exacto (Oracle JDK 21)</th><th>Si el fichero no existe</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>"r"</code></td><td>Solo lectura. Cualquier <code>write*()</code> lanza <code>IOException</code>.</td><td>Lanza <code>FileNotFoundException</code>.</td></tr>
+                    <tr><td><code>"rw"</code></td><td>Lectura y escritura simultáneas (búfer del SO).</td><td>Lo crea vacío automáticamente.</td></tr>
+                    <tr><td><code>"rws"</code></td><td>Lectura/escritura sincronizando <strong>contenido y metadatos</strong> a disco en cada escritura.</td><td>Lo crea automáticamente.</td></tr>
+                    <tr><td><code>"rwd"</code></td><td>Lectura/escritura sincronizando solo el <strong>contenido</strong> (más rápido que <code>"rws"</code>).</td><td>Lo crea automáticamente.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4>Control del File Pointer</h4>
+                  <ul>
+                    <li><code>seek(long pos)</code>: coloca el puntero en el byte <code>pos</code> desde el inicio (0).</li>
+                    <li><code>getFilePointer()</code>: devuelve la posición actual en bytes.</li>
+                    <li><code>length()</code>: tamaño total del fichero en bytes.</li>
+                    <li><code>skipBytes(int n)</code>: intenta avanzar <code>n</code> bytes desde la posición actual.</li>
+                  </ul>
+                </div>
+                <div class="card-sm">
+                  <h4>⚠️ Trampa de examen: <code>writeChars()</code> vs <code>writeUTF()</code></h4>
+                  <ul>
+                    <li><code>writeChars(s)</code>: escribe exactamente <strong>2 bytes por <code>char</code></strong> (UTF-16BE), sin prefijo. Ideal para registros de longitud fija.</li>
+                    <li><code>writeUTF(s)</code>: escribe 2 bytes de longitud + UTF-8 modificado de tamaño <strong>variable</strong>. ¡Rompe la fórmula de offset fijo!</li>
+                  </ul>
+                </div>
+              </div>
+            </article>
+
+            <article class="chunk" data-chunk="m3-c2" data-title="Cálculo de registros de 34 bytes, modificación y borrado lógico">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 3.2 · EJEMPLO DE EMPLEADOS (34 BYTES)</span><h2 class="chunk-title">Fórmula <code>(id - 1) * 34</code>, Modificación y Borrado Lógico</h2></div>
+                <button class="done-btn" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <p>Para saltar al empleado <code>id</code> sin leer los anteriores, <strong>todos los registros deben medir exactamente lo mismo</strong>. En el ejercicio de clase cada empleado mide <strong>34 bytes</strong>:</p>
+              <div class="byte-strip">
+                <div class="byte-cell active"><strong>int id · 4 B</strong>Offset +0..+3</div>
+                <div class="byte-cell"><strong>10 chars · 20 B</strong>Offset +4..+23 (UTF-16BE)</div>
+                <div class="byte-cell"><strong>short dep · 2 B</strong>Offset +24..+25</div>
+                <div class="byte-cell"><strong>double sal · 8 B</strong>Offset +26..+33</div>
+              </div>
+              <div class="code-win">
+                <div class="code-bar"><span>EmpleadosRAF.java — Escribir, modificar salario y borrado lógico (-1)</span><button class="copy-btn" type="button">COPIAR</button></div>
+<pre>final int TAM_REG = 34; // 4 + 20 + 2 + 8 bytes
+
+try (RandomAccessFile raf = new RandomAccessFile("AleatorioEmple.dat", "rw")) {
+    // 1. Escribir registro en posición calculada (StringBuilder moderniza StringBuffer)
+    int id = 4;
+    long pos = (long) (id - 1) * TAM_REG; // (4 - 1) * 34 = byte 102
+    raf.seek(pos);
+    raf.writeInt(id);
+    StringBuilder sb = new StringBuilder("RAMOS");
+    sb.setLength(10); // Rellena con '\u0000' hasta 10 chars exactos (20 bytes)
+    raf.writeChars(sb.toString());
+    raf.writeShort(20);
+    raf.writeDouble(2100.0);
+
+    // 2. Modificar dep=40 y sumar +300 al salario del id 4
+    if (pos &lt; raf.length()) {
+        raf.seek(pos + 4 + 20);      // Saltamos id (4) + apellido (20) → vamos a dep
+        raf.writeShort(40);          // Ahora el puntero está en el inicio de salario
+        double salActual = raf.readDouble(); // Lee 8 bytes → puntero avanza +8
+        raf.seek(raf.getFilePointer() - 8);  // ¡Retrocedemos 8 bytes para sobrescribir!
+        raf.writeDouble(salActual + 300.0);
+    }
+
+    // 3. Borrado lógico (no existe borrado físico en medio sin reescribir el fichero)
+    raf.seek(pos);
+    raf.writeInt(-1); // Marca registro eliminado
+}</pre>
+              </div>
+
+              <!-- VIZ #3 -->
+              <div class="lab">
+                <div class="lab-head"><span class="lab-title">VIZ #3 · MAPA DE BYTES Y PUNTERO RANDOMACCESSFILE (34 B / REG)</span></div>
+                <div class="raf-slots" id="viz3-slots"></div>
+                <div class="lab-btns" id="viz3-ops">
+                  <button class="btn primary" data-op="read" type="button">seek + Leer Registro</button>
+                  <button class="btn" data-op="raise" type="button">Modificar: dep=40 y salario +300</button>
+                  <button class="btn" data-op="del" type="button">Borrado Lógico (id = -1)</button>
+                  <button class="btn" data-op="reset" type="button">Restaurar Fichero</button>
+                </div>
+                <div class="lab-out" id="viz3-out"></div>
+              </div>
+            </article>
+
+            <article class="chunk" data-chunk="m3-c3" data-title="Comprobación rápida Módulo 3">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 3.3 · PRÁCTICA DE RECUPERACIÓN</span><h2 class="chunk-title">Comprueba lo aprendido (Módulo 3)</h2></div>
+                <button class="done-btn" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="quiz-box" id="quiz-m3"></div>
+              <div class="sr-ref">Fuentes primarias: <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/RandomAccessFile.html" target="_blank" rel="noopener">Oracle JDK 21 RandomAccessFile</a> · <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/DataOutput.html" target="_blank" rel="noopener">DataOutput</a></div>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-go="m2" type="button">← Módulo 2</button>
+              <button class="btn primary" data-go="m4" type="button">Siguiente: DOM, SAX, XPath y JAXB →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 4: XML NATIVO Y JAXB ==================== -->
+          <section class="view" id="view-m4">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 04</span><span class="chip">DOM · SAX · STAX · XPATH JAXP · JAKARTA JAXB 4.0</span></div>
+              <h1>4. XML Nativo del JDK (JAXP) y Jakarta JAXB 4.0</h1>
+              <p>Cómo parsear, modificar, consultar con XPath y mapear XML con las APIs oficiales del JDK — corrigiendo las APIs eliminadas del manual Ra-Ma (<code>XMLSerializer</code>, <code>javax.xml.bind</code> y errores de <code>org.w3c.xml</code>).</p>
+            </div>
+
+            <article class="chunk" data-chunk="m4-c1" data-title="Anatomía XML y Comparativa DOM vs SAX vs StAX">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 4.1 · MODELOS DE PROCESAMIENTO XML</span><h2 class="chunk-title">XML Bien Formado y DOM vs SAX vs StAX</h2></div>
+                <button class="done-btn" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <p>Un documento XML está <strong>bien formado</strong> cuando tiene una única etiqueta raíz, todas las etiquetas se cierran en orden anidado sin cruzarse, los valores de atributo van entre comillas y respeta mayúsculas/minúsculas.</p>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Criterio</th><th>DOM (<code>DocumentBuilder</code>)</th><th>SAX (<code>SAXParser</code>)</th><th>StAX (<code>XMLStreamReader</code>)</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>Modelo</strong></td><td>Árbol completo en memoria</td><td>Eventos enviados (<em>push</em>, callbacks)</td><td>Eventos pedidos (<em>pull</em>, tu bucle)</td></tr>
+                    <tr><td><strong>Memoria</strong></td><td>Alta: $O(N)$ (un XML de 1 MB ocupa ~5–10 MB en Heap)</td><td>Constante y mínima: $O(1)$</td><td>Constante y mínima: $O(1)$</td></tr>
+                    <tr><td><strong>Navegación / Edición</strong></td><td>Bidireccional y editable</td><td>Solo hacia delante, solo lectura</td><td>Solo hacia delante (escritura aparte con <code>XMLStreamWriter</code>)</td></tr>
+                    <tr><td><strong>Cuándo elegirlo</strong></td><td>XML pequeños/medianos que hay que modificar o consultar</td><td>XML enormes (ej. 2 GB), lectura única secuencial</td><td>XML grandes controlando tú cuándo parar</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="chunk" data-chunk="m4-c2" data-title="DOM Moderno en JDK 21: XXE, getDocumentElement y Transformer">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 4.2 · AUDITORÍA DEL MANUAL RA-MA (DOM)</span><h2 class="chunk-title">DOM Seguro: Adiós <code>XMLSerializer</code>, Hola <code>Transformer</code></h2></div>
+                <button class="done-btn" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="alert">
+                <strong>4 Correcciones críticas al Capítulo 1 de Ra-Ma:</strong>
+                (1) El paquete DOM es <strong><code>org.w3c.dom</code></strong> (<code>org.w3c.xml</code> no existe).
+                (2) Para obtener la raíz usa <strong><code>doc.getDocumentElement()</code></strong>, nunca <code>doc.getFirstChild()</code> (si hay un comentario o <code>&lt;!DOCTYPE&gt;</code> al principio, devolverá el comentario).
+                (3) <code>setIgnoringElementContentWhitespace(true)</code> solo funciona si hay validación DTD/XSD activa.
+                (4) <strong><code>OutputFormat</code> + <code>XMLSerializer</code> fueron encapsulados/eliminados en JDK 9–11+ (JEP 260)</strong>; el guardado oficial JAXP usa <code>TransformerFactory</code> + <code>Transformer</code>.
+              </div>
+              <div class="code-win">
+                <div class="code-bar"><span>DomSeguroYGuardar.java — Protección XXE + Serialización oficial JAXP</span><button class="copy-btn" type="button">COPIAR</button></div>
+<pre>DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();
+// Protección XXE obligatoria en producción:
+dbf.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
+dbf.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+dbf.setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD, "");
+dbf.setAttribute(XMLConstants.ACCESS_EXTERNAL_SCHEMA, "");
+
+Document doc = dbf.newDocumentBuilder().parse(Path.of("libros.xml").toFile());
+Element raiz = doc.getDocumentElement(); // ¡Nunca getFirstChild()!
+
+// Añadir un nuevo elemento &lt;Titulo&gt; y guardar con Transformer (NO XMLSerializer)
+Element nuevo = doc.createElement("Libro");
+nuevo.setAttribute("publicado_en", "2026");
+Element tit = doc.createElement("Titulo");
+tit.setTextContent("Acceso a Datos Moderno");
+nuevo.appendChild(tit);
+raiz.appendChild(nuevo);
+
+TransformerFactory tf = TransformerFactory.newInstance();
+tf.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
+Transformer t = tf.newTransformer();
+t.setOutputProperty(OutputKeys.ENCODING, "UTF-8");
+t.setOutputProperty(OutputKeys.INDENT, "yes");
+t.setOutputProperty("{http://xml.apache.org/xslt}indent-amount", "2");
+t.transform(new DOMSource(doc), new StreamResult(Path.of("salida.xml").toFile()));</pre>
+              </div>
+              <p><strong>Nota sobre SAX en Ra-Ma (Diap. 20):</strong> El manejador de eventos suele heredar de <code>org.xml.sax.helpers.DefaultHandler</code> (que implementa <code>ContentHandler</code>) y <strong>no</strong> debe reasignarse como parámetro del método (ver <a href="./ra1-complemento.html?view=c4" style="font-weight:800;color:inherit;">Complemento: Paso por valor en Java</a>).</p>
+            </article>
+
+            <article class="chunk" data-chunk="m4-c3" data-title="XPath en el JDK (javax.xml.xpath) y Laboratorio XPath">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 4.3 · CONSULTAS XPATH 1.0</span><h2 class="chunk-title">XPath: Operadores, <code>XPathConstants</code> y Precompilación</h2></div>
+                <button class="done-btn" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <p>XPath evita bucles anidados sobre <code>NodeList</code> permitiendo seleccionar nodos de forma declarativa: <code>/</code> (ruta directa desde raíz), <code>//</code> (búsqueda profunda en cualquier nivel), <code>.</code> (nodo actual), <code>..</code> (padre), <code>@attr</code> (atributo), <code>[predicado]</code> (posiciones <strong>1-based</strong> como <code>[2]</code> o condiciones <code>[@id='101']</code>), <code>text()</code> y <code>count()</code>.</p>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4>Flujo oficial (Errata Ra-Ma Diap. 29)</h4>
+                  <p><code>XPathFactory</code> <strong>NO</strong> tiene método <code>compile()</code>. El flujo es:</p>
+                  <ol style="margin:0.35rem 0 0;padding-left:1.15rem;font-size:0.85rem;">
+                    <li><code>XPath xp = XPathFactory.newInstance().newXPath();</code></li>
+                    <li><code>XPathExpression expr = xp.compile("//Libro[@publicado_en&gt;1900]/Titulo");</code></li>
+                    <li><code>NodeList res = (NodeList) expr.evaluate(doc, XPathConstants.NODESET);</code></li>
+                  </ol>
+                </div>
+                <div class="card-sm">
+                  <h4>Reglas de producción en <code>javax.xml.xpath</code></h4>
+                  <ul>
+                    <li><strong>Precompila fuera del bucle:</strong> evita re-parsear la expresión en cada iteración.</li>
+                    <li><strong>NO es <em>thread-safe</em>:</strong> ni <code>XPath</code> ni <code>XPathExpression</code> pueden compartirse entre hilos concurrentes.</li>
+                    <li><strong>Versión:</strong> El JDK soporta <strong>W3C XPath 1.0</strong>.</li>
+                    <li><strong>Constantes:</strong> <code>NODESET</code>→<code>NodeList</code>, <code>NODE</code>→<code>Node</code>, <code>STRING</code>→<code>String</code>, <code>NUMBER</code>→<code>Double</code> (obligatorio en <code>count()</code>), <code>BOOLEAN</code>→<code>Boolean</code>.</li>
+                  </ul>
+                </div>
+              </div>
+
+              <!-- VIZ #4 -->
+              <div class="lab">
+                <div class="lab-head"><span class="lab-title">VIZ #4 · LABORATORIO XPATH INTERACTIVO SOBRE LIBROS.XML</span></div>
+                <div class="xml-tree" id="viz4-tree"></div>
+                <div class="lab-btns" id="viz4-btns">
+                  <button class="btn primary" data-q="q1" type="button">/Libros/Libro/Autor</button>
+                  <button class="btn" data-q="q2" type="button">//Libro[@publicado_en&gt;1900]/Titulo</button>
+                  <button class="btn" data-q="q3" type="button">/Libros/Libro[2]/@publicado_en</button>
+                  <button class="btn" data-q="q4" type="button">count(//Libro)</button>
+                  <button class="btn" data-q="q5" type="button">count(//Libro[@publicado_en&lt;1900]) &gt; 0</button>
+                </div>
+                <div class="lab-out" id="viz4-out"></div>
+              </div>
+            </article>
+
+            <article class="chunk" data-chunk="m4-c4" data-title="Modernización JAXB: JEP 320 → Jakarta XML Binding 4.0">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 4.4 · MARSHALLING / UNMARSHALLING MODERNO</span><h2 class="chunk-title">De JDK 7 <code>javax.xml.bind</code> a Jakarta XML Binding 4.0</h2></div>
+                <button class="done-btn" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="alert">
+                <strong>🚨 JEP 320 (Java 11):</strong> El módulo <code>java.xml.bind</code> (<code>javax.xml.bind.*</code>) y el generador <code>xjc</code> fueron <strong>eliminados del JDK en Java 11</strong>. Las instrucciones de Ra-Ma con JDK 1.7 y NetBeans 7.1.2 ya no compilan sin dependencias Maven. Hoy el estándar es <strong>Jakarta XML Binding 4.0</strong> (paquete <code>jakarta.xml.bind.*</code>).
+              </div>
+              <div class="code-win">
+                <div class="code-bar"><span>pom.xml + Unmarshalling moderno con Jakarta JAXB 4.0</span><button class="copy-btn" type="button">COPIAR</button></div>
+<pre>// Dependencias Maven: jakarta.xml.bind:jakarta.xml.bind-api:4.0.6
+//                     org.glassfish.jaxb:jaxb-runtime:4.0.10
+import jakarta.xml.bind.JAXBContext;
+import jakarta.xml.bind.Unmarshaller;
+
+// ¡Devuelve el objeto! (En Ra-Ma reasignaban el parámetro por valor y devolvían 0)
+public Libros leerXmlJaxb(Path fichero) throws Exception {
+    JAXBContext ctx = JAXBContext.newInstance(Libros.class);
+    Unmarshaller u = ctx.createUnmarshaller();
+    return (Libros) u.unmarshal(fichero.toFile());
+}</pre>
+              </div>
+              <div class="quiz-box" id="quiz-m4"></div>
+              <div class="sr-ref">Fuentes primarias: <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.xml/org/w3c/dom/Document.html" target="_blank" rel="noopener">org.w3c.dom.Document</a> · <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.xml/javax/xml/xpath/XPath.html" target="_blank" rel="noopener">javax.xml.xpath.XPath</a> · <a href="https://openjdk.org/jeps/320" target="_blank" rel="noopener">JEP 320</a> · <a href="https://jakarta.ee/specifications/xml-binding/4.0/" target="_blank" rel="noopener">Jakarta XML Binding 4.0</a></div>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-go="m3" type="button">← Módulo 3</button>
+              <button class="btn primary" data-go="m5" type="button">Siguiente: JDOM2 y Jackson JSON →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 5: JDOM2 Y JACKSON JSON ==================== -->
+          <section class="view" id="view-m5">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 05</span><span class="chip">JDOM2 2.0.6.1 · JAXEN 2.0 · JACKSON 2.x / 3.x</span></div>
+              <h1>5. JDOM2 para XML y Jackson para JSON</h1>
+              <p>Aprende el flujo práctico de clase con <strong>JDOM2</strong> (blindado frente a CVE-2021-33813) y las dos estrategias de <strong>Jackson</strong> (<code>ObjectMapper</code> + POJO/<code>TypeReference</code> vs árbol <code>JsonNode</code>).</p>
+            </div>
+
+            <article class="chunk" data-chunk="m5-c1" data-title="JDOM2 seguro: CVE-2021-33813, SAXBuilder y XMLOutputter">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 5.1 · JDOM2 SEGURO</span><h2 class="chunk-title">JDOM2: <code>2.0.6.1</code> Obligatorio, <code>SAXBuilder</code> y <code>OutputStream</code></h2></div>
+                <button class="done-btn" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="alert">
+                <strong>🚨 Seguridad y 3 Erratas del PDF de JDOM2:</strong>
+                (1) <strong>CVE-2021-33813 (CVSS 7.5 High):</strong> nunca uses <code>jdom2:2.0.6</code>; exige siempre <strong><code>2.0.6.1</code></strong>.
+                (2) Para leer un atributo el método es <strong><code>getAttributeValue("id")</code></strong> (NO existe <code>setAttributeValue()</code>; para escribir es <code>setAttribute("id", "1")</code>).
+                (3) En el <code>pom.xml</code> del PDF de <code>jaxen</code> falta un <code>&lt;</code> (<code>&lt;version&gt;2.0.0&lt;/version&gt;</code>).
+                (4) <code>XMLOutputter.output()</code> hace <code>flush()</code> pero <strong>NUNCA cierra el flujo</strong>: envuélvelo en <code>try-with-resources</code> y usa <code>OutputStream</code> (respeta la codificación UTF-8 de <code>Format</code>).
+              </div>
+              <div class="code-win">
+                <div class="code-bar"><span>CrudJdom2Seguro.java — Leer, consultar XPath, borrar con Iterator y guardar</span><button class="copy-btn" type="button">COPIAR</button></div>
+<pre>// 1. Leer con SAXBuilder blindado contra XXE
+SAXBuilder sb = new SAXBuilder(XMLReaders.NONVALIDATING);
+sb.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+Document doc = sb.build(Path.of("personas.xml").toFile());
+Element raiz = doc.getRootElement();
+
+// 2. XPath tipado con JDOM2 + jaxen:2.0.0
+XPathExpression&lt;Element&gt; expr = XPathFactory.instance()
+        .compile("//persona[@id='2']", Filters.element());
+for (Element e : expr.evaluate(doc)) {
+    System.out.println(e.getChildText("nombre"));
+}
+
+// 3. Borrar varios nodos SIN ConcurrentModificationException ni NullPointerException
+Iterator&lt;Element&gt; it = raiz.getChildren("persona").iterator();
+while (it.hasNext()) {
+    if ("25".equals(it.next().getChildText("edad"))) {
+        it.remove(); // Nunca raiz.removeContent() dentro de un for-each
+    }
+}
+
+// 4. Guardar con OutputStream en try-with-resources (respeta UTF-8 del Format)
+XMLOutputter out = new XMLOutputter(Format.getPrettyFormat());
+try (OutputStream os = Files.newOutputStream(Path.of("personas.xml"))) {
+    out.output(doc, os);
+}</pre>
+              </div>
+            </article>
+
+            <article class="chunk" data-chunk="m5-c2" data-title="JSON (ECMA-404), Librerías y Jackson 2.x vs Jackson 3.x">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 5.2 · FUNDAMENTOS JSON Y ECOSISTEMA</span><h2 class="chunk-title">Reglas de JSON y Alerta Jackson 2.x vs Jackson 3.x</h2></div>
+                <button class="done-btn" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4>6 Tipos JSON y Reglas que Rompen el Parser</h4>
+                  <ul>
+                    <li><strong>Tipos:</strong> cadena <code>"txt"</code>, número <code>35 / 22.5</code>, booleano <code>true/false</code>, <code>null</code>, objeto <code>{...}</code> y array <code>[...]</code>.</li>
+                    <li><strong>Claves siempre con comillas dobles</strong> (<code>"edad"</code>).</li>
+                    <li><strong>Sin comentarios</strong> (<code>//</code> rompe el JSON) ni coma tras el último elemento.</li>
+                    <li><strong>Sin ceros a la izquierda:</strong> un código postal como <code>"08001"</code> o <code>"10003"</code> debe ir entre comillas (<code>08001</code> es inválido).</li>
+                  </ul>
+                </div>
+                <div class="card-sm">
+                  <h4>⚠️ Jackson 2.x vs Jackson 3.x (2025–2026)</h4>
+                  <ul>
+                    <li><strong>Jackson 2.x (usado en clase):</strong> paquete <code>com.fasterxml.jackson.*</code> (ramas LTS <code>2.18.x</code> y <code>2.21.x</code>, base Java 8).</li>
+                    <li><strong>Jackson 3.x (desde oct. 2025):</strong> paquete <code>tools.jackson.*</code> (base Java 17+, <code>ObjectMapper</code> inmutable, excepciones <em>unchecked</em>).</li>
+                    <li><strong>Ojo:</strong> <code>jackson-annotations</code> sigue en <code>com.fasterxml.jackson.annotation.*</code>. <strong>¡Nunca mezcles imports de <code>com.fasterxml.jackson.databind</code> y <code>tools.jackson.databind</code>!</strong></li>
+                  </ul>
+                </div>
+              </div>
+            </article>
+
+            <article class="chunk" data-chunk="m5-c3" data-title="ObjectMapper: POJOs, TypeReference y Árbol JsonNode">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 5.3 · DATA BINDING VS TREE MODEL</span><h2 class="chunk-title">POJO + <code>TypeReference</code> vs Árbol <code>JsonNode</code></h2></div>
+                <button class="done-btn" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4>Ruta A: Data Binding (POJOs tipados)</h4>
+                  <ul>
+                    <li>Requisitos del POJO: <strong>constructor público vacío</strong> + getters/setters + nombres iguales a las claves JSON (o Java <code>record</code> desde Jackson 2.12+).</li>
+                    <li>Para listas usa <strong><code>new TypeReference&lt;List&lt;Empleado&gt;&gt;() {}</code></strong>. Si pasas <code>List.class</code>, por borrado de tipos Jackson crea una lista de <code>LinkedHashMap</code> → <code>ClassCastException</code> al iterar.</li>
+                    <li>Clave JSON inexistente en la clase → <code>UnrecognizedPropertyException</code> por defecto.</li>
+                  </ul>
+                </div>
+                <div class="card-sm">
+                  <h4>Ruta B: Tree Model (<code>JsonNode</code>)</h4>
+                  <ul>
+                    <li>Ideal para JSON de esquema variable o cambios puntuales sin perder claves extra.</li>
+                    <li><code>JsonNode</code> es solo lectura: haz cast a <strong><code>ObjectNode</code></strong> (<code>put</code>, <code>remove(clave)</code>) o <strong><code>ArrayNode</code></strong> (<code>add</code>, <code>addObject</code>, <code>remove(i)</code>).</li>
+                    <li><strong>Usa <code>path("x")</code> en vez de <code>get("x")</code>:</strong> <code>get()</code> devuelve <code>null</code> (riesgo NPE); <code>path()</code> devuelve <code>MissingNode</code> seguro.</li>
+                    <li>Al borrar en <code>ArrayNode</code>: recorre <strong>hacia atrás</strong> (<code>i = size - 1; i &gt;= 0; i--</code>) o usa <code>Iterator</code> con <code>rootNode.elements()</code>.</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="code-win">
+                <div class="code-bar"><span>JacksonDosRutas.java — TypeReference vs JsonNode seguro con path()</span><button class="copy-btn" type="button">COPIAR</button></div>
+<pre>ObjectMapper mapper = new ObjectMapper();
+File f = new File("empleados.json");
+
+// RUTA A: Array JSON → List&lt;Empleado&gt; (TypeReference evita LinkedHashMap)
+List&lt;Empleado&gt; lista = mapper.readValue(f, new TypeReference&lt;List&lt;Empleado&gt;&gt;() {});
+lista.removeIf(e -&gt; e.getId() == 3); // Borrado seguro sin CME
+mapper.writerWithDefaultPrettyPrinter().writeValue(f, lista);
+
+// RUTA B: Árbol dinámico sin POJO
+JsonNode raiz = mapper.readTree(f);
+if (raiz.isArray()) {
+    ArrayNode arr = (ArrayNode) raiz;
+    for (int i = arr.size() - 1; i &gt;= 0; i--) {
+        if (arr.get(i).path("id").asInt() == 4) {
+            ((ObjectNode) arr.get(i)).put("salario", 3333.0);
+        }
+    }
+    arr.addObject().put("id", 44).put("apellido", "SABINA");
+    mapper.writerWithDefaultPrettyPrinter().writeValue(f, arr);
+}</pre>
+              </div>
+            </article>
+
+            <article class="chunk" data-chunk="m5-c4" data-title="Comprobación rápida Módulo 5">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 5.4 · PRÁCTICA DE RECUPERACIÓN</span><h2 class="chunk-title">Comprueba lo aprendido (Módulo 5)</h2></div>
+                <button class="done-btn" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="quiz-box" id="quiz-m5"></div>
+              <div class="sr-ref">Fuentes primarias: <a href="https://nvd.nist.gov/vuln/detail/CVE-2021-33813" target="_blank" rel="noopener">NVD CVE-2021-33813</a> · <a href="https://www.jdom.org/docs/apidocs/org/jdom2/output/XMLOutputter.html" target="_blank" rel="noopener">JDOM2 XMLOutputter</a> · <a href="https://github.com/FasterXML/jackson/wiki/Jackson-Releases" target="_blank" rel="noopener">Jackson Releases (2.x/3.x)</a></div>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-go="m4" type="button">← Módulo 4</button>
+              <button class="btn primary" data-go="m6" type="button">Siguiente: Conversión XML↔JSON↔CSV →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 6: CONVERSIÓN Y EXCEPCIONES ==================== -->
+          <section class="view" id="view-m6">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 06</span><span class="chip">XMLMAPPER · ANOTACIONES · OPENCSV 5.12 · CE F</span></div>
+              <h1>6. Conversión XML ↔ JSON ↔ CSV y Excepciones</h1>
+              <p><strong>La idea central:</strong> nunca conviertas ficheros manipulando texto a mano. Lee el origen a <strong>objetos Java (POJOs)</strong> y escríbelos con el mapper del formato destino.</p>
+            </div>
+
+            <article class="chunk" data-chunk="m6-c1" data-title="XmlMapper, Anotaciones Jackson y Round-Trip">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 6.1 · JACKSON DATAFORMAT XML</span><h2 class="chunk-title"><code>XmlMapper</code>, Anotaciones y Verificación <em>Round-Trip</em></h2></div>
+                <button class="done-btn" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <p><code>XmlMapper</code> (<code>com.fasterxml.jackson.dataformat:jackson-dataformat-xml</code>) <strong>hereda de <code>ObjectMapper</code></strong>, por lo que respeta tanto las anotaciones <code>@Json*</code> (afectan a ambos formatos) como las <code>@JacksonXml*</code> (solo XML).</p>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Anotación</th><th>Afecta a</th><th>Efecto exacto</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>@JsonProperty("nombre")</code></td><td>JSON y XML</td><td>Fija el nombre de la clave/etiqueta (si coexiste con <code>@JacksonXmlProperty</code>, cada mapper usa el suyo).</td></tr>
+                    <tr><td><code>@JsonIgnore</code></td><td>JSON y XML</td><td>Excluye un campo o un <strong>getter calculado</strong> (ej. <code>getPrecioConIva()</code> que si no rompería la relectura).</td></tr>
+                    <tr><td><code>@JsonInclude(Include.NON_EMPTY)</code></td><td>JSON y XML</td><td>Omite valores <code>null</code>, cadenas vacías y colecciones vacías.</td></tr>
+                    <tr><td><code>@JsonPropertyOrder({"a","b"})</code></td><td>JSON y XML</td><td>Fija el orden de serialización (ojo typo en infografía PDF: es <code>Property</code>, no <code>Propetty</code>).</td></tr>
+                    <tr><td><code>@JacksonXmlRootElement(localName="catalogo")</code></td><td>Solo XML</td><td>Define el nombre del elemento raíz del documento XML.</td></tr>
+                    <tr><td><code>@JacksonXmlProperty(isAttribute=true)</code></td><td>Solo XML</td><td>Serializa el campo como atributo (<code>codigo="HK-01"</code>) en lugar de etiqueta hija.</td></tr>
+                    <tr><td><code>@JacksonXmlElementWrapper(useWrapping=false)</code></td><td>Solo XML</td><td>Evita la etiqueta envolvente en listas; con <code>localName="generos"</code> sí envuelve.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="alert">
+                <strong>Conversión sin clases (<code>readTree</code>) vs Con POJO:</strong> Si conviertes XML → JSON con <code>readTree</code>, <strong>se pierde</strong> el nombre de la raíz, los tipos reales (en XML todo es texto → <code>"19.99"</code>), la distinción atributo vs hijo y las listas de 1 solo elemento. Al pasar de JSON → XML con <code>JsonNode</code>, añade <code>.withRootName("libros")</code> o la raíz saldrá como <code>&lt;ObjectNode&gt;</code>. Para comprobar que un viaje ida y vuelta (<code>XML → JSON → XML</code>) no pierde datos, compara los objetos Java con <strong><code>equals()</code> y <code>hashCode()</code></strong>, nunca los textos.
+              </div>
+            </article>
+
+            <article class="chunk" data-chunk="m6-c2" data-title="CSV con OpenCSV 5.12 y Modo Tolerante a Fallos">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 6.2 · TABLAS PLANAS CON OPENCSV</span><h2 class="chunk-title">OpenCSV 5.12: Beans, Separador <code>;</code> y Filas Malas</h2></div>
+                <button class="done-btn" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="alert">
+                <strong>🚨 Errata grave en el PDF de apuntes (Pág. 34):</strong> En el apartado de OpenCSV pegaron por error la dependencia de <code>jackson-databind</code>. La dependencia real es <strong><code>com.opencsv:opencsv:5.12.0</code></strong>.
+              </div>
+              <p>Un CSV es una tabla plana (1 fila = 1 objeto, 1 celda = 1 valor). Si tu objeto tiene una lista (ej. géneros), debes <strong>aplanarla</strong> en una celda (<code>"Metroidvania|Acción"</code>). En España se suele usar <code>';'</code> como separador porque la coma es separador decimal.</p>
+              <div class="code-win">
+                <div class="code-bar"><span>OpenCsvTolerante.java — Escribir y leer sin abortar por una fila corrupta</span><button class="copy-btn" type="button">COPIAR</button></div>
+<pre>// En el POJO (constructor vacío + getters/setters):
+// @CsvBindByName(column = "stock", required = true)
+// private int stock;
+
+// ESCRIBIR List&lt;JuegoCsv&gt; → CSV (con try-with-resources y UTF-8)
+try (Writer w = Files.newBufferedWriter(Path.of("inventario.csv"), StandardCharsets.UTF_8)) {
+    new StatefulBeanToCsvBuilder&lt;JuegoCsv&gt;(w)
+            .withSeparator(';')
+            .build()
+            .write(lista);
+}
+
+// LEER CSV tolerando filas malas (formato vs negocio)
+try (Reader r = Files.newBufferedReader(Path.of("actualizacion_stock.csv"), StandardCharsets.UTF_8)) {
+    CsvToBean&lt;ActualizacionStock&gt; lector = new CsvToBeanBuilder&lt;ActualizacionStock&gt;(r)
+            .withType(ActualizacionStock.class)
+            .withSeparator(';')
+            .withIgnoreLeadingWhiteSpace(true)
+            .withThrowExceptions(false) // ¡No para al primer error!
+            .build();
+
+    List&lt;ActualizacionStock&gt; validas = lector.parse();
+    // getCapturedExceptions() SOLO tiene contenido DESPUÉS de llamar a parse()
+    for (CsvException err : lector.getCapturedExceptions()) {
+        System.err.printf("Línea %d inválida: %s%n", err.getLineNumber(), err.getMessage());
+    }
+}</pre>
+              </div>
+
+              <!-- VIZ #5 -->
+              <div class="lab">
+                <div class="lab-head"><span class="lab-title">VIZ #5 · PUENTE XML ↔ POJO ↔ JSON ↔ CSV EN VIVO</span></div>
+                <div class="lab-btns" id="viz5-btns">
+                  <button class="btn primary" data-m="pojo" type="button">XML → POJO (Anotado) → JSON</button>
+                  <button class="btn" data-m="tree" type="button">XML → JsonNode (Sin clases)</button>
+                  <button class="btn" data-m="csv" type="button">POJO → CSV + Fila Mala OpenCSV</button>
+                </div>
+                <div class="lab-out" id="viz5-out"></div>
+              </div>
+            </article>
+
+            <article class="chunk" data-chunk="m6-c3" data-title="Jerarquía Real de Excepciones (CE f)">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 6.3 · CRITERIO DE EVALUACIÓN F</span><h2 class="chunk-title">Cada Fallo, su Excepción (Orden de <code>catch</code>)</h2></div>
+                <button class="done-btn" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <p>Poner <code>throws Exception</code> en el <code>main</code> o un único <code>catch (Exception e)</code> no gestiona errores: captura siempre <strong>de la excepción más concreta a la más general</strong>.</p>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Situación real</th><th>Excepción exacta</th><th>¿Hereda de <code>IOException</code>?</th></tr></thead>
+                  <tbody>
+                    <tr><td>El fichero no existe</td><td><code>NoSuchFileException</code> / <code>FileNotFoundException</code></td><td><strong>Sí</strong> (capturar antes que <code>IOException</code>)</td></tr>
+                    <tr><td>JSON o XML mal formado en Jackson (sintaxis)</td><td><code>StreamReadException</code> (<code>JsonParseException</code>)</td><td><strong>Sí</strong> (en Jackson 2.x; en 3.x es <em>unchecked</em>)</td></tr>
+                    <tr><td>JSON válido que no encaja con el POJO</td><td><code>DatabindException</code> / <code>JsonMappingException</code> / <code>UnrecognizedPropertyException</code></td><td><strong>Sí</strong> (capturar antes que <code>IOException</code>)</td></tr>
+                    <tr><td>XML mal formado en JDOM2</td><td><code>JDOMException</code></td><td><strong>No</strong> (hereda de <code>Exception</code>)</td></tr>
+                    <tr><td>Error de tipo o columna obligatoria vacía en OpenCSV</td><td><code>CsvDataTypeMismatchException</code> / <code>CsvRequiredFieldEmptyException</code></td><td><strong>No</strong> (heredan de <code>CsvException → Exception</code>)</td></tr>
+                    <tr><td><code>Integer.parseInt("doce")</code></td><td><code>NumberFormatException</code></td><td><strong>No</strong> (<em>unchecked</em>, <code>RuntimeException</code>)</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="chunk" data-chunk="m6-c4" data-title="6 Flashcards 3D y Comprobación Módulo 6">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 6.4 · RECUERDO ACTIVO</span><h2 class="chunk-title">6 Flashcards 3D + Quiz Módulo 6</h2></div>
+                <button class="done-btn" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <p>Haz clic en cada tarjeta para voltearla y comprobar tu memoria a largo plazo:</p>
+              <div class="fc-grid" id="fc-grid">
+                <button class="fc" type="button"><div class="fc-inner"><div class="fc-face fc-front"><span class="fc-tag">FC 01 · SERIALIZACIÓN</span><span class="fc-q">¿Por qué falla reabrir un fichero con ObjectOutputStream en modo append?</span><span class="fc-tag">VOLTEAR ↻</span></div><div class="fc-face fc-back"><span class="fc-tag">RESPUESTA</span><span class="fc-a">Porque escribe una 2.ª cabecera (0xACED 0x0005). Al leer lanza StreamCorruptedException. Solución: sobrescribir writeStreamHeader() con reset().</span></div></div></button>
+                <button class="fc" type="button"><div class="fc-inner"><div class="fc-face fc-front"><span class="fc-tag">FC 02 · RANDOMACCESSFILE</span><span class="fc-q">En Empleados (34 B), ¿por qué se usa writeChars() y nunca writeUTF()?</span><span class="fc-tag">VOLTEAR ↻</span></div><div class="fc-face fc-back"><span class="fc-tag">RESPUESTA</span><span class="fc-a">writeChars() escribe siempre 2 bytes/char fijos (10 chars = 20 B). writeUTF() añade 2 bytes de prefijo + longitud variable, rompiendo (id-1)*34.</span></div></div></button>
+                <button class="fc" type="button"><div class="fc-inner"><div class="fc-face fc-front"><span class="fc-tag">FC 03 · JDOM2 SEGURIDAD</span><span class="fc-q">¿Qué dos trampas tiene el PDF de JDOM2 al guardar y en pom.xml?</span><span class="fc-tag">VOLTEAR ↻</span></div><div class="fc-face fc-back"><span class="fc-tag">RESPUESTA</span><span class="fc-a">1) jdom2:2.0.6 tiene CVE-2021-33813 (usar 2.0.6.1). 2) XMLOutputter hace flush() pero NO close() y conviene usar OutputStream con try-with-resources.</span></div></div></button>
+                <button class="fc" type="button"><div class="fc-inner"><div class="fc-face fc-front"><span class="fc-tag">FC 04 · JACKSON LISTAS</span><span class="fc-q">¿Qué pasa al llamar a mapper.readValue(f, List.class) y recorrer como Empleado?</span><span class="fc-tag">VOLTEAR ↻</span></div><div class="fc-face fc-back"><span class="fc-tag">RESPUESTA</span><span class="fc-a">Por borrado de tipos, Jackson devuelve List&lt;LinkedHashMap&gt; y lanza ClassCastException. Usa new TypeReference&lt;List&lt;Empleado&gt;&gt;(){}.</span></div></div></button>
+                <button class="fc" type="button"><div class="fc-inner"><div class="fc-face fc-front"><span class="fc-tag">FC 05 · OPENCSV</span><span class="fc-q">¿Captura catch (IOException) una CsvDataTypeMismatchException?</span><span class="fc-tag">VOLTEAR ↻</span></div><div class="fc-face fc-back"><span class="fc-tag">RESPUESTA</span><span class="fc-a">NO. Las excepciones de OpenCSV heredan de CsvException → Exception (no de IOException). Además getCapturedExceptions() solo se llena tras parse().</span></div></div></button>
+                <button class="fc" type="button"><div class="fc-inner"><div class="fc-face fc-front"><span class="fc-tag">FC 06 · JAXP / JAXB</span><span class="fc-q">¿Qué dos APIs del libro Ra-Ma están eliminadas en Java 11–21?</span><span class="fc-tag">VOLTEAR ↻</span></div><div class="fc-face fc-back"><span class="fc-tag">RESPUESTA</span><span class="fc-a">1) XMLSerializer/OutputFormat (usar TransformerFactory). 2) javax.xml.bind y xjc eliminados por JEP 320 (usar Jakarta XML Binding 4.0).</span></div></div></button>
+              </div>
+              <div class="quiz-box" id="quiz-m6"></div>
+              <div class="sr-ref">Fuentes primarias: <a href="https://github.com/FasterXML/jackson-dataformat-xml" target="_blank" rel="noopener">jackson-dataformat-xml</a> · <a href="https://github.com/FasterXML/jackson-core" target="_blank" rel="noopener">jackson-core</a> · <a href="https://opencsv.sourceforge.net/" target="_blank" rel="noopener">OpenCSV Docs</a></div>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-go="m5" type="button">← Módulo 5</button>
+              <button class="btn primary" data-go="m7" type="button">Siguiente: 14 Erratas + Examen 20 Q →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 7: CHULETA + EXAMEN 20 Q ==================== -->
+          <section class="view" id="view-m7">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 07</span><span class="chip">AUDITORÍA DE 14 ERRATAS · SIMULACRO 20 Q</span></div>
+              <h1>7. Top 14 Erratas Auditadas + Examen Global RA-1 (20 Q)</h1>
+              <p>Resumen definitivo de todas las erratas, vulnerabilidades y APIs eliminadas detectadas en los 9 PDFs de clase, seguido de un simulacro de 20 preguntas barajables.</p>
+            </div>
+
+            <article class="chunk" data-chunk="m7-c1" data-title="Auditoría de las 14 erratas y obsolescencias de los PDFs">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 7.1 · AUDITORÍA PRIMARIA</span><h2 class="chunk-title">Las 14 Erratas y Obsolescencias Cazadas en Clase</h2></div>
+                <button class="done-btn" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>#</th><th>Qué aparece en los PDFs</th><th>Verdad verificada (JDK 21 / Fuentes Oficiales)</th></tr></thead>
+                  <tbody>
+                    <tr><td>1</td><td><code>StringBufferInputStream</code> y <code>LineNumberInputStream</code> en árbol</td><td><code>@Deprecated</code> desde JDK 1.1; usar <code>StringReader</code> y <code>LineNumberReader</code>.</td></tr>
+                    <tr><td>2</td><td><code>Serializable</code> «dispone de una serie de métodos» (UT01 p. 50)</td><td>Es una <strong>interfaz marcadora con 0 métodos</strong>; evita <code>NotSerializableException</code>.</td></tr>
+                    <tr><td>3</td><td><code>RamdomAccesFile</code> / <code>while true()</code> (UT01 pp. 36, 49, 62)</td><td>Erratas de sintaxis/ortografía: es <code>RandomAccessFile</code> y <code>while (true)</code>.</td></tr>
+                    <tr><td>4</td><td><code>StringBuffer</code> para rellenar 10 chars en <code>RandomAccessFile</code></td><td>Válido, pero <code>StringBuilder</code> tiene la misma API (<code>setLength(10)</code>) sin bloqueo <code>synchronized</code>.</td></tr>
+                    <tr><td>5</td><td>Paquete <code>org.w3c.xml.*</code> (Ra-Ma p. 29)</td><td>No existe; el paquete oficial del DOM es <strong><code>org.w3c.dom.*</code></strong>.</td></tr>
+                    <tr><td>6</td><td><code>doc.getFirstChild()</code> para raíz DOM (Ra-Ma p. 16)</td><td>Puede devolver un comentario o <code>&lt;!DOCTYPE&gt;</code>; usar <strong><code>doc.getDocumentElement()</code></strong>.</td></tr>
+                    <tr><td>7</td><td><code>OutputFormat</code> + <code>XMLSerializer</code> (Ra-Ma p. 18)</td><td>Internas encapsuladas/eliminadas en JDK 9–11+ (JEP 260); usar <strong><code>TransformerFactory</code></strong>.</td></tr>
+                    <tr><td>8</td><td><code>XPathFactory</code> «contiene método <code>compile()</code>» (Ra-Ma p. 29)</td><td>Quien tiene <code>compile()</code> es <strong><code>XPath</code></strong> (obtenido con <code>XPathFactory.newInstance().newXPath()</code>).</td></tr>
+                    <tr><td>9</td><td>Reasignar <code>parser</code>, <code>sh</code> o <code>misLibros</code> como parámetro (Ra-Ma pp. 20, 24)</td><td>Java es paso por valor (JLS §8.4.1): el llamador sigue viendo <code>null</code>. Debe devolverse o asignar a <code>this</code>.</td></tr>
+                    <tr><td>10</td><td>JAXB integrado en JDK 1.7 + <code>xjc</code> (Ra-Ma p. 23)</td><td>Eliminados en JDK 11 (JEP 320). Hoy es <strong>Jakarta XML Binding 4.0</strong> (<code>jakarta.xml.bind.*</code>) por Maven.</td></tr>
+                    <tr><td>11</td><td><code>org.jdom:jdom2:2.0.6</code> y <code>&lt;version&gt;2.0.0/version&gt;</code> (PDF XML pp. 3, 8)</td><td><code>2.0.6</code> tiene <strong>CVE-2021-33813 (XXE)</strong> → usar <strong><code>2.0.6.1</code></strong>; cerrar etiqueta <code>&lt;/version&gt;</code>.</td></tr>
+                    <tr><td>12</td><td><code>setAttributeValue()</code> para leer atributos JDOM2 (PDF XML p. 4)</td><td>No existe; leer es <strong><code>getAttributeValue()</code></strong> y escribir es <code>setAttribute()</code>.</td></tr>
+                    <tr><td>13</td><td>Dependencia OpenCSV con <code>jackson-databind</code> (PDF XML p. 34)</td><td>Error de copiapega: la real es <strong><code>com.opencsv:opencsv:5.12.0</code></strong>.</td></tr>
+                    <tr><td>14</td><td><code>maven.compiler.source/target</code> en Parent POM Eclipse</td><td>Desde JDK 9+ prefiere <strong><code>&lt;maven.compiler.release&gt;17&lt;/maven.compiler.release&gt;</code></strong> (comprueba APIs de la versión).</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="chunk" data-chunk="m7-exam" data-title="Simulacro de Examen Global AD RA-1 (20 Preguntas)">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 7.2 · SIMULACRO DE EXAMEN</span><h2 class="chunk-title">Examen Global AD RA-1 (20 Preguntas)</h2></div>
+                <div style="display:flex;gap:0.45rem;align-items:center;flex-wrap:wrap;">
+                  <span class="chip" id="exam-score">0 / 20</span>
+                  <button class="btn" id="exam-shuffle" type="button">🔀 MEZCLAR</button>
+                  <button class="btn" id="exam-reset" type="button">↺ REINICIAR</button>
+                </div>
+              </div>
+              <div class="quiz-box" id="exam-container"></div>
+              <div class="alert" style="margin-top:1rem;">
+                <strong>¿Te quedó alguna duda sobre Maven, POJOs, <code>TypeReference</code> o alguna clase concreta?</strong> Revisa la pestaña <a href="./ra1-complemento.html" style="font-weight:800;color:inherit;text-decoration:underline;">Complemento</a> o ponlo a prueba en el <a href="./ra1-ejercicios.html" style="font-weight:800;color:inherit;text-decoration:underline;">Dojo de 20 Ejercicios</a>, y pregúntame cualquier caso que quieras profundizar.
+              </div>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-go="m6" type="button">← Módulo 6</button>
+              <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                <a class="btn" href="./ra1-complemento.html">Ir a Complemento →</a>
+                <a class="btn primary" href="./ra1-ejercicios.html">Ir al Dojo de 20 Ejercicios →</a>
+              </div>
+            </div>
+          </section>
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const LS_KEY = 'dam2_ad_ra1_done_v1';
+      let doneMap = {};
+      try { doneMap = JSON.parse(localStorage.getItem(LS_KEY) || '{}'); } catch { doneMap = {}; }
+
+      const views = Array.from(document.querySelectorAll('.view'));
+      const navBtns = Array.from(document.querySelectorAll('.nav-item[data-view]'));
+      const rail = document.getElementById('rail');
+
+      function showView(id) {
+        const target = document.getElementById('view-' + id) ? id : 'home';
+        views.forEach(v => v.classList.toggle('active', v.id === 'view-' + target));
+        navBtns.forEach(b => b.classList.toggle('active', b.dataset.view === target));
+        rail.classList.remove('open');
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        try {
+          const url = new URL(window.location.href);
+          if (target === 'home') url.searchParams.delete('view'); else url.searchParams.set('view', target);
+          history.replaceState(null, '', url.toString());
+        } catch {}
+      }
+
+      navBtns.forEach(b => b.addEventListener('click', () => showView(b.dataset.view)));
+      document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => showView(b.dataset.go)));
+      document.getElementById('mob-menu').addEventListener('click', () => rail.classList.toggle('open'));
+
+      const initView = new URLSearchParams(window.location.search).get('view');
+      if (initView) showView(initView);
+
+      // Atajos de teclado
+      document.addEventListener('keydown', (e) => {
+        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+        if (e.key === '/') { e.preventDefault(); document.getElementById('search-in').focus(); }
+        if (e.key >= '0' && e.key <= '7') showView(e.key === '0' ? 'home' : 'm' + e.key);
+      });
+
+      // Progreso y XP
+      const chunks = Array.from(document.querySelectorAll('.chunk[data-chunk]')).filter(c => c.querySelector('.done-btn'));
+      function refreshProgress() {
+        let total = chunks.length, done = 0;
+        const perMod = { m1: [0,0], m2: [0,0], m3: [0,0], m4: [0,0], m5: [0,0], m6: [0,0], m7: [0,0] };
+        chunks.forEach(c => {
+          const id = c.dataset.chunk, mod = id.split('-')[0];
+          const isDone = Boolean(doneMap[id]);
+          if (perMod[mod]) { perMod[mod][1]++; if (isDone) perMod[mod][0]++; }
+          if (isDone) done++;
+          const btn = c.querySelector('.done-btn');
+          if (btn) {
+            btn.classList.toggle('is-done', isDone);
+            btn.textContent = isDone ? '[✓] DOMINADO' : '[ ] MARCAR DOMINADO';
+          }
+        });
+        Object.keys(perMod).forEach(m => {
+          const el = document.getElementById('st-' + m);
+          if (el) el.textContent = `${perMod[m][0]}/${perMod[m][1]}`;
+        });
+        const pct = total ? Math.round((done / total) * 100) : 0;
+        document.getElementById('xp-val').textContent = (done * 25) + ' XP';
+        document.getElementById('xp-fill').style.width = pct + '%';
+        document.getElementById('xp-sub').textContent = `${done} de ${total} bloques dominados (${pct}%)`;
+      }
+      chunks.forEach(c => {
+        const btn = c.querySelector('.done-btn');
+        if (!btn) return;
+        btn.addEventListener('click', () => {
+          const id = c.dataset.chunk;
+          doneMap[id] = !doneMap[id];
+          try { localStorage.setItem(LS_KEY, JSON.stringify(doneMap)); } catch {}
+          refreshProgress();
+        });
+      });
+      refreshProgress();
+
+      // Buscador
+      const searchIn = document.getElementById('search-in');
+      const searchRes = document.getElementById('search-res');
+      const allChunks = Array.from(document.querySelectorAll('.chunk[data-chunk]'));
+      searchIn.addEventListener('input', () => {
+        const q = searchIn.value.trim().toLowerCase();
+        if (q.length < 2) { searchRes.classList.remove('open'); searchRes.innerHTML = ''; return; }
+        const hits = allChunks.filter(c => (c.dataset.title + ' ' + c.textContent).toLowerCase().includes(q)).slice(0, 8);
+        searchRes.innerHTML = hits.length
+          ? hits.map(c => {
+              const mod = c.closest('.view').id.replace('view-', '');
+              return `<button class="search-hit" data-mod="${mod}" data-cid="${c.dataset.chunk}" type="button"><span>${c.dataset.title}</span><strong>${mod.toUpperCase()}</strong></button>`;
+            }).join('')
+          : `<div class="search-hit"><span>Sin resultados para "${q}"</span></div>`;
+        searchRes.classList.add('open');
+        searchRes.querySelectorAll('.search-hit[data-mod]').forEach(btn => btn.addEventListener('click', () => {
+          showView(btn.dataset.mod);
+          const el = document.querySelector(`.chunk[data-chunk="${btn.dataset.cid}"]`);
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          searchRes.classList.remove('open');
+        }));
+      });
+      document.addEventListener('click', (e) => { if (!e.target.closest('.search-box')) searchRes.classList.remove('open'); });
+
+      // Pomodoro & Focus
+      let pomoSec = 600, pomoInt = null;
+      const pomoBtn = document.getElementById('pomo-btn');
+      const fmtT = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+      pomoBtn.addEventListener('click', () => {
+        if (pomoInt) { clearInterval(pomoInt); pomoInt = null; pomoBtn.classList.remove('running'); return; }
+        pomoBtn.classList.add('running');
+        pomoInt = setInterval(() => {
+          pomoSec = pomoSec > 0 ? pomoSec - 1 : 600;
+          pomoBtn.textContent = '⏱ ' + fmtT(pomoSec);
+        }, 1000);
+      });
+      document.getElementById('focus-btn').addEventListener('click', () => document.body.classList.toggle('focus-mode'));
+
+      // Copiar código
+      document.querySelectorAll('.copy-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const code = btn.closest('.code-win').querySelector('pre').textContent;
+          navigator.clipboard?.writeText(code).catch(() => {});
+          btn.textContent = 'COPIADO ✓';
+          setTimeout(() => { btn.textContent = 'COPIAR'; }, 1200);
+        });
+      });
+
+      // Flashcards 3D
+      document.querySelectorAll('.fc').forEach(c => c.addEventListener('click', () => c.classList.toggle('flipped')));
+
+      // ===== VIZ #1: NIO.2 + BYTEBUFFER =====
+      (() => {
+        const btns = Array.from(document.querySelectorAll('#viz1-btns .btn'));
+        const out = document.getElementById('viz1-out');
+        const scenes = {
+          inspect: `<span class="hi">Path ruta = Path.of("D:", "EJERCICIOS", "DAM2", "ejemplo1.txt");</span>\n` +
+            `────────────────────────────────────────────────────────\n` +
+            `getFileName()  → <span class="ok">ejemplo1.txt</span>\n` +
+            `getParent()    → <span class="ok">D:\\EJERCICIOS\\DAM2</span>\n` +
+            `getRoot()      → <span class="ok">D:\\</span>\n` +
+            `getNameCount() → <span class="ok">3</span>  (0=EJERCICIOS, 1=DAM2, 2=ejemplo1.txt)\n` +
+            `isAbsolute()   → <span class="ok">true</span>  |  toFile() ↔ File.toPath()`,
+          resolve: `<span class="hi">Path base = Path.of("datos", "dam2");</span>\n` +
+            `Path sucia = base.resolve("../backup/./alumnos.csv");\n` +
+            `────────────────────────────────────────────────────────\n` +
+            `Sin normalize() → <span class="sky">datos/dam2/../backup/./alumnos.csv</span>\n` +
+            `Con normalize() → <span class="ok">datos/backup/alumnos.csv</span>\n` +
+            `toAbsolutePath()→ <span class="ok">${'/proyecto/datos/backup/alumnos.csv'}</span>`,
+          copy: `<span class="hi">Files.copy(orig, copia, StandardCopyOption.REPLACE_EXISTING);</span>\n` +
+            `────────────────────────────────────────────────────────\n` +
+            `[KERNEL] Transferencia directa sin bucle manual en Java.\n` +
+            `[CHECK]  Files.mismatch(orig, copia) → <span class="ok">-1L (IDÉNTICOS byte a byte)</span>\n` +
+            `[NOTE]   Si modificas el byte 14 en 'copia', mismatch() devuelve <span class="err">14L</span>.`,
+          buffer: `<span class="hi">ByteBuffer buf = ByteBuffer.allocate(8); // cap=8, pos=0, lim=8</span>\n` +
+            `────────────────────────────────────────────────────────\n` +
+            `1) Escribir "AD21" (4 bytes): [A][D][2][1][_][_][_][_]\n` +
+            `   → <span class="sky">position=4, limit=8, capacity=8</span>\n` +
+            `2) Llamar a <span class="hi">buf.flip()</span> (prepara para leer lo escrito):\n` +
+            `   → <span class="ok">position=0, limit=4, capacity=8</span>\n` +
+            `3) Leer 2 bytes: devuelve "AD" → <span class="sky">position=2, limit=4</span>`
+        };
+        function render(op) {
+          btns.forEach(b => b.classList.toggle('primary', b.dataset.op === op));
+          out.innerHTML = scenes[op];
+        }
+        btns.forEach(b => b.addEventListener('click', () => render(b.dataset.op)));
+        render('inspect');
+      })();
+
+      // ===== VIZ #2: OBJECTOUTPUTSTREAM HEADER =====
+      (() => {
+        const btns = Array.from(document.querySelectorAll('#viz2-btns .btn'));
+        const out = document.getElementById('viz2-out');
+        const modes = {
+          fresh: `<span class="hi">EJECUCIÓN 1 · new ObjectOutputStream(new FileOutputStream("personas.dat"))</span>\n` +
+            `──────────────────────────────────────────────────────────────\n` +
+            `[0xACED 0x0005]  [Persona("Ana", 25)]  [Persona("Luis", 30)]\n` +
+            `   ↑ Cabecera 1\n` +
+            `Lectura ObjectInputStream → <span class="ok">OK: lee Ana, lee Luis → EOFException (fin limpio)</span>`,
+          corrupt: `<span class="err">EJECUCIÓN 2 (BUG) · new ObjectOutputStream(new FileOutputStream("personas.dat", true))</span>\n` +
+            `──────────────────────────────────────────────────────────────\n` +
+            `[0xACED 0x0005] [Ana] [Luis] <span class="err">[0xACED 0x0005]</span> [Pedro]\n` +
+            `                               ↑ ¡2.ª cabecera en mitad del stream!\n` +
+            `Lectura ObjectInputStream:\n` +
+            `  readObject() #1 → Ana  ✓\n` +
+            `  readObject() #2 → Luis ✓\n` +
+            `  readObject() #3 → <span class="err">java.io.StreamCorruptedException: invalid type code: AC</span>`,
+          fixed: `<span class="ok">EJECUCIÓN 2 (CORRECTA) · new MiObjectOutputStream(new FileOutputStream("personas.dat", true))</span>\n` +
+            `──────────────────────────────────────────────────────────────\n` +
+            `[0xACED 0x0005] [Ana] [Luis] <span class="ok">[reset() sin cabecera]</span> [Pedro]\n` +
+            `Lectura ObjectInputStream:\n` +
+            `  readObject() #1 → Ana   ✓\n` +
+            `  readObject() #2 → Luis  ✓\n` +
+            `  readObject() #3 → Pedro ✓\n` +
+            `  readObject() #4 → <span class="ok">EOFException (fin controlado)</span>`
+        };
+        function render(m) {
+          btns.forEach(b => b.classList.toggle('primary', b.dataset.mode === m));
+          out.innerHTML = modes[m];
+        }
+        btns.forEach(b => b.addEventListener('click', () => render(b.dataset.mode)));
+        render('fresh');
+      })();
+
+      // ===== VIZ #3: RANDOMACCESSFILE 34 BYTES =====
+      (() => {
+        const initData = () => [
+          { id: 1, ap: 'FERNÁNDEZ ', dep: 10, sal: 1000.45 },
+          { id: 2, ap: 'GIL       ', dep: 20, sal: 2400.60 },
+          { id: 3, ap: 'LÓPEZ     ', dep: 10, sal: 3000.00 },
+          { id: 4, ap: 'RAMOS     ', dep: 20, sal: 1500.56 },
+          { id: 5, ap: 'SEVILLA   ', dep: 30, sal: 2200.00 }
+        ];
+        let regs = initData(), selIdx = 3; // ID 4 por defecto (como el ejemplo del PDF)
+        const slotsEl = document.getElementById('viz3-slots');
+        const outEl = document.getElementById('viz3-out');
+        const TAM = 34;
+
+        function renderSlots() {
+          slotsEl.innerHTML = regs.map((r, i) => {
+            const off = i * TAM;
+            const cls = (i === selIdx ? ' sel' : '') + (r.id === -1 ? ' deleted' : '');
+            return `<button class="raf-slot${cls}" data-i="${i}" type="button"><strong>Slot #${i + 1} · @${off}B</strong><br/>id=${r.id} · ${r.ap.trim()}<br/>dep=${r.dep} · ${r.sal.toFixed(2)}€</button>`;
+          }).join('');
+          slotsEl.querySelectorAll('.raf-slot').forEach(b => b.addEventListener('click', () => {
+            selIdx = Number(b.dataset.i);
+            renderSlots();
+            runOp('read');
+          }));
+        }
+
+        function runOp(op) {
+          const r = regs[selIdx], pos = selIdx * TAM;
+          if (op === 'reset') { regs = initData(); renderSlots(); op = 'read'; }
+          const cur = regs[selIdx];
+          if (op === 'read') {
+            outEl.innerHTML = `<span class="hi">Operación: LEER REGISTRO EN SLOT #${selIdx + 1}</span>\n` +
+              `Fórmula: pos = (${selIdx + 1} - 1) * 34 = <span class="ok">byte ${pos}</span> (de ${regs.length * TAM} bytes totales)\n` +
+              `──────────────────────────────────────────────────────────────\n` +
+              `raf.seek(${pos});          // FilePointer → ${pos}\n` +
+              `readInt()    (+4 B)  → id = ${cur.id === -1 ? '<span class="err">-1 (BORRADO LÓGICO)</span>' : cur.id}\n` +
+              `10×readChar()(+20 B) → apellido = "${cur.ap}"\n` +
+              `readShort()  (+2 B)  → dep = ${cur.dep}\n` +
+              `readDouble() (+8 B)  → salario = ${cur.sal.toFixed(2)} €  (FilePointer final = ${pos + 34})`;
+          } else if (op === 'raise') {
+            cur.dep = 40; cur.sal = Number((cur.sal + 300).toFixed(2));
+            renderSlots();
+            outEl.innerHTML = `<span class="ok">Operación: MODIFICAR EN "rw" (dep=40, salario += 300)</span>\n` +
+              `──────────────────────────────────────────────────────────────\n` +
+              `1) raf.seek(${pos} + 4 + 20) → <span class="sky">byte ${pos + 24}</span> (inicio de dep)\n` +
+              `2) raf.writeShort(40)       → FilePointer = ${pos + 26} (inicio de salario)\n` +
+              `3) double s = readDouble()  → FilePointer avanza a <span class="hi">${pos + 34}</span>\n` +
+              `4) raf.seek(getFilePointer() - 8) → retrocede a <span class="ok">${pos + 26}</span>\n` +
+              `5) raf.writeDouble(${cur.sal.toFixed(2)}) → guardado in-place en O(1)!`;
+          } else if (op === 'del') {
+            cur.id = -1;
+            renderSlots();
+            outEl.innerHTML = `<span class="err">Operación: BORRADO LÓGICO EN SLOT #${selIdx + 1}</span>\n` +
+              `──────────────────────────────────────────────────────────────\n` +
+              `raf.seek(${pos});\n` +
+              `raf.writeInt(-1); // Marca el hueco sin desplazar el resto del fichero\n` +
+              `Tamaño del fichero intacto: ${regs.length * TAM} bytes (los demás offsets no se rompen).`;
+          }
+        }
+        document.querySelectorAll('#viz3-ops .btn').forEach(b => b.addEventListener('click', () => runOp(b.dataset.op)));
+        renderSlots();
+        runOp('read');
+      })();
+
+      // ===== VIZ #4: XPATH INTERACTIVO =====
+      (() => {
+        const xmlLines = [
+          { id: 0, txt: '&lt;Libros&gt;' },
+          { id: 1, txt: '  &lt;Libro publicado_en="1840"&gt;' },
+          { id: 2, txt: '    &lt;Titulo&gt;El Capote&lt;/Titulo&gt;' },
+          { id: 3, txt: '    &lt;Autor&gt;Nikolai Gogol&lt;/Autor&gt;' },
+          { id: 4, txt: '  &lt;/Libro&gt;' },
+          { id: 5, txt: '  &lt;Libro publicado_en="2008"&gt;' },
+          { id: 6, txt: '    &lt;Titulo&gt;El Sanador de Caballos&lt;/Titulo&gt;' },
+          { id: 7, txt: '    &lt;Autor&gt;Gonzalo Giner&lt;/Autor&gt;' },
+          { id: 8, txt: '  &lt;/Libro&gt;' },
+          { id: 9, txt: '  &lt;Libro publicado_en="1981"&gt;' },
+          { id: 10, txt: '    &lt;Titulo&gt;El Nombre de la Rosa&lt;/Titulo&gt;' },
+          { id: 11, txt: '    &lt;Autor&gt;Umberto Eco&lt;/Autor&gt;' },
+          { id: 12, txt: '  &lt;/Libro&gt;' },
+          { id: 13, txt: '&lt;/Libros&gt;' }
+        ];
+        const queries = {
+          q1: { hits: [3, 7, 11], c: 'XPathConstants.NODESET → NodeList (3 nodos)', res: '["Nikolai Gogol", "Gonzalo Giner", "Umberto Eco"]', note: 'Ruta absoluta estricta nivel a nivel desde la raíz /Libros.' },
+          q2: { hits: [6, 10], c: 'XPathConstants.NODESET → NodeList (2 nodos)', res: '["El Sanador de Caballos", "El Nombre de la Rosa"]', note: 'Descarta 1840 con el predicado [@publicado_en>1900] y baja a <Titulo>.' },
+          q3: { hits: [5], c: 'XPathConstants.STRING → String', res: '"2008"', note: 'Los índices en XPath son 1-based ([2] es el segundo <Libro>), y @ extrae el atributo.' },
+          q4: { hits: [1, 5, 9], c: 'XPathConstants.NUMBER → Double', res: '3.0 (¡en XPath 1.0 count() devuelve Double!)', note: 'Si pides NODESET para count() fallará; debes usar XPathConstants.NUMBER.' },
+          q5: { hits: [1], c: 'XPathConstants.BOOLEAN → Boolean', res: 'true (existe 1 libro anterior a 1900)', note: 'Evaluación lógica directa con XPathConstants.BOOLEAN.' }
+        };
+        const treeEl = document.getElementById('viz4-tree');
+        const outEl = document.getElementById('viz4-out');
+        const btns = Array.from(document.querySelectorAll('#viz4-btns .btn'));
+        function render(qk) {
+          const q = queries[qk];
+          btns.forEach(b => b.classList.toggle('primary', b.dataset.q === qk));
+          treeEl.innerHTML = xmlLines.map(l => `<div class="xml-row${q.hits.includes(l.id) ? ' hit' : ''}">${l.txt}</div>`).join('');
+          outEl.innerHTML = `<span class="hi">Retorno JAXP:</span> ${q.c}\n<span class="ok">Resultado:</span>    ${q.res}\n<span class="sky">Explicación:</span>  ${q.note}`;
+        }
+        btns.forEach(b => b.addEventListener('click', () => render(b.dataset.q)));
+        render('q1');
+      })();
+
+      // ===== VIZ #5: PUENTE XML ↔ JSON ↔ CSV =====
+      (() => {
+        const btns = Array.from(document.querySelectorAll('#viz5-btns .btn'));
+        const out = document.getElementById('viz5-out');
+        const modes = {
+          pojo: `<span class="hi">XmlMapper.readValue(xml, Juego.class) → ObjectMapper.writeValue(json, juego)</span>\n` +
+            `──────────────────────────────────────────────────────────────\n` +
+            `<span class="ok">JSON GENERADO (tipos preservados por el POJO):</span>\n` +
+            `{\n  "codigo": "HK-01", "plataforma": "PC",\n  "titulo": "Hollow Knight", "precio": <span class="ok">14.99</span>,\n  "generos": ["Metroidvania", "Acción"]\n}\n` +
+            `<span class="sky">Round-Trip:</span> original.equals(leidoDeJson) → <span class="ok">true</span> (con equals/hashCode).`,
+          tree: `<span class="err">XmlMapper.readTree(xml) → ObjectMapper.writeValue(json, arbol) [SIN CLASES]</span>\n` +
+            `──────────────────────────────────────────────────────────────\n` +
+            `{\n  "codigo": "HK-01", "precio": <span class="err">"14.99"</span>,  // ← ¡String, NO número!\n  "generos": { "genero": ["Metroidvania", "Acción"] }\n}\n` +
+            `<span class="err">Pérdidas sin POJO:</span> desaparece la raíz &lt;juego&gt;, todo llega como texto,\n` +
+            `no distingue atributos de etiquetas y si hay 1 solo género lo saca como String, no array.`,
+          csv: `<span class="hi">OpenCSV 5.12 · StatefulBeanToCsv + CsvToBean.withThrowExceptions(false)</span>\n` +
+            `──────────────────────────────────────────────────────────────\n` +
+            `codigo;titulo;precio;generos\n` +
+            `HK-01;Hollow Knight;14.99;Metroidvania|Acción  <span class="ok">✓ fila válida (lista aplanada)</span>\n` +
+            `TW-03;The Witcher 3;doce;RPG                   <span class="err">✗ CsvDataTypeMismatchException (línea 3)</span>\n` +
+            `→ parse() devuelve 1 objeto válido; getCapturedExceptions() reporta la línea 3 sin parar.`
+        };
+        function render(m) {
+          btns.forEach(b => b.classList.toggle('primary', b.dataset.m === m));
+          out.innerHTML = modes[m];
+        }
+        btns.forEach(b => b.addEventListener('click', () => render(b.dataset.m)));
+        render('pojo');
+      })();
+
+      // ===== MOTOR DE QUIZZES + EXAMEN GLOBAL 20 Q (OPCIONES EQUILIBRADAS) =====
+      function renderQuiz(containerId, list, onAnswer) {
+        const el = document.getElementById(containerId);
+        el.innerHTML = list.map((q, qi) => `
+          <div class="q-card" data-qi="${qi}">
+            <p class="q-stem">${qi + 1}. ${q.q}</p>
+            <div class="q-opts">${q.opts.map((o, oi) => `<button class="q-opt" type="button" data-oi="${oi}">${o}</button>`).join('')}</div>
+            <div class="q-fb"></div>
+          </div>`).join('');
+        el.querySelectorAll('.q-card').forEach(card => {
+          const qi = Number(card.dataset.qi), q = list[qi];
+          const btns = Array.from(card.querySelectorAll('.q-opt'));
+          const fb = card.querySelector('.q-fb');
+          btns.forEach(btn => btn.addEventListener('click', () => {
+            if (card.dataset.done) return;
+            card.dataset.done = '1';
+            const oi = Number(btn.dataset.oi), ok = oi === q.ans;
+            btns.forEach((b, idx) => { b.disabled = true; if (idx === q.ans) b.classList.add('ok'); else if (idx === oi) b.classList.add('bad'); });
+            fb.textContent = (ok ? '✓ CORRECTO: ' : '✗ FALLO: ') + q.exp;
+            fb.classList.add('show');
+            if (onAnswer) onAnswer(ok);
+          }));
+        });
+      }
+
+      renderQuiz('quiz-m1', [
+        { q: '¿Qué devuelve <code>Files.mismatch(p1, p2)</code> (Java 12+) cuando ambos ficheros tienen exactamente los mismos bytes?', opts: ['Devuelve 0L indicando cero diferencias encontradas', 'Devuelve -1L indicando coincidencia byte a byte', 'Devuelve true como resultado booleano de igualdad', 'Lanza FileAlreadyExistsException si son idénticos'], ans: 1, exp: 'Files.mismatch() devuelve la posición long del primer byte diferente, o -1L cuando ambos ficheros son idénticos.' },
+        { q: '¿Por qué <code>Files.walk(dir)</code> debe usarse dentro de un bloque <code>try-with-resources</code>?', opts: ['Porque borra los subdirectorios si no se cierra', 'Porque solo funciona con ficheros binarios .dat', 'Porque mantiene descriptores abiertos del SO', 'Porque convierte el Stream en un objeto File'], ans: 2, exp: 'Files.walk() devuelve un Stream perezoso respaldado por descriptores de directorio del SO que deben cerrarse.' }
+      ]);
+
+      renderQuiz('quiz-m2', [
+        { q: '¿Cuál es la afirmación correcta sobre la interfaz <code>java.io.Serializable</code>?', opts: ['Es una interfaz marcadora sin ningún método', 'Define obligatoriamente writeObject y readObject', 'Pertenece al paquete moderno java.nio.file', 'Impide usar el modificador transient en campos'], ans: 0, exp: 'Serializable es una interfaz marcadora con cero métodos; solo habilita la serialización para ObjectOutputStream.' },
+        { q: '¿Qué provoca una <code>StreamCorruptedException</code> al leer un fichero donde se añadieron objetos en varias ejecuciones?', opts: ['Usar StandardCharsets.UTF_8 en un flujo binario', 'Que cada ObjectOutputStream escribió nueva cabecera', 'Declarar un campo con la palabra transient', 'Cerrar el fichero usando try-with-resources'], ans: 1, exp: 'Cada new ObjectOutputStream() escribe la cabecera 0xACED 0x0005; al añadir objetos en append hay que anular writeStreamHeader().' }
+      ]);
+
+      renderQuiz('quiz-m3', [
+        { q: 'En <code>RandomAccessFile</code> con registros de 34 bytes (<code>id</code> 4B, apellido 20B, <code>dep</code> 2B, <code>salario</code> 8B), ¿en qué byte empieza el empleado con <code>id = 4</code>?', opts: ['Empieza en el byte 136 contando desde uno', 'Empieza en el byte 68 contando desde cero', 'Empieza en el byte 102 aplicando (4-1)*34', 'Empieza en el byte 34 aplicando (4-3)*34'], ans: 2, exp: 'Con índices de ID empezando en 1: posición = (id - 1) * 34 = 3 * 34 = 102.' },
+        { q: '¿Qué diferencia existe entre los modos <code>"rws"</code> y <code>"rwd"</code> en <code>RandomAccessFile</code>?', opts: ['rws es solo lectura y rwd permite escritura', 'rwd sincroniza contenido y rws añade metadatos', 'rws borra el fichero y rwd añade al final', 'Ambos son inválidos y lanzan FileNotFoundException'], ans: 1, exp: '"rwd" sincroniza a disco las actualizaciones de contenido; "rws" sincroniza además los metadatos del fichero.' }
+      ]);
+
+      renderQuiz('quiz-m4', [
+        { q: 'Corrigiendo el manual Ra-Ma, ¿qué clase oficial de JAXP sustituye a los eliminados <code>XMLSerializer</code> y <code>OutputFormat</code> para guardar un DOM?', opts: ['SAXParserFactory con DefaultHandler en disco', 'XPathFactory.compile() con OutputKeys.INDENT', 'TransformerFactory y Transformer con DOMSource', 'StringBufferInputStream con FileOutputStream'], ans: 2, exp: 'XMLSerializer era una API interna encapsulada/eliminada en JDK 9–11+; el estándar JAXP es TransformerFactory + Transformer.' },
+        { q: '¿Qué ocurrió con <code>javax.xml.bind</code> (JAXB) y la herramienta <code>xjc</code> a partir de Java 11?', opts: ['Se eliminaron del JDK (JEP 320); hoy es Jakarta 4', 'Se movieron automáticamente al paquete org.w3c.dom', 'Pasaron a ser obligatorios para usar RandomAccessFile', 'Siguen incluidos de serie dentro de java.base'], ans: 0, exp: 'JEP 320 eliminó java.xml.bind del JDK 11; hoy se añaden por Maven jakarta.xml.bind-api y jaxb-runtime (Jakarta 4.0).' }
+      ]);
+
+      renderQuiz('quiz-m5', [
+        { q: '¿Por qué es obligatorio usar <code>org.jdom:jdom2:2.0.6.1</code> en lugar de <code>2.0.6</code>?', opts: ['Porque 2.0.6 no incluía la clase Element ni Document', 'Porque 2.0.6 sufre CVE-2021-33813 (XXE en SAXBuilder)', 'Porque 2.0.6.1 añade soporte nativo para ficheros CSV', 'Porque 2.0.6 solo funciona con Jackson 3.x'], ans: 1, exp: 'JDOM2 <= 2.0.6 tiene la vulnerabilidad XXE/DoS CVE-2021-33813 (CVSS 7.5 High), parcheada en 2.0.6.1.' },
+        { q: 'Al navegar un árbol <code>JsonNode</code> en Jackson, ¿qué ventaja ofrece <code>node.path("edad")</code> frente a <code>node.get("edad")</code>?', opts: ['path() modifica el JSON original en el disco duro', 'path() devuelve MissingNode en vez de null (sin NPE)', 'get() lanza siempre UnrecognizedPropertyException', 'get() solo funciona sobre instancias de XmlMapper'], ans: 1, exp: 'get() retorna null si la clave falta (provocando NPE al encadenar); path() retorna MissingNode y permite encadenar con seguridad.' }
+      ]);
+
+      renderQuiz('quiz-m6', [
+        { q: 'Tienes una lista en Java que quieres serializar en XML como elementos <code>&lt;juego&gt;</code> repetidos directamente bajo <code>&lt;catalogo&gt;</code> sin etiqueta envolvente. ¿Qué anotación Jackson añades?', opts: ['@JacksonXmlElementWrapper(useWrapping = false)', '@JsonInclude(JsonInclude.Include.NON_EMPTY)', '@JacksonXmlProperty(isAttribute = true)', '@CsvBindByName(column = "juego", required = true)'], ans: 0, exp: 'Por defecto Jackson envuelve las listas en XML; @JacksonXmlElementWrapper(useWrapping = false) elimina la etiqueta envolvente.' },
+        { q: 'En OpenCSV, ¿cuándo contiene errores la lista devuelta por <code>lector.getCapturedExceptions()</code> con <code>withThrowExceptions(false)</code>?', opts: ['Antes de llamar a parse(), nada más crear el builder', 'Únicamente después de haber invocado lector.parse()', 'Solo cuando se captura una IOException en el main', 'Nunca, porque OpenCSV no valida tipos numéricos'], ans: 1, exp: 'Con withThrowExceptions(false), parse() procesa las filas válidas y acumula los fallos para consultarlos después con getCapturedExceptions().' }
+      ]);
+
+      const globalExam = [
+        { q: '¿Cuál es la forma recomendada desde Java 11 para construir una ruta NIO.2 portable?', opts: ['Path.of("datos", "alumnos.csv") en java.nio.file', 'new File("datos\\\\alumnos.csv") con doble barra', 'Paths.create("datos/alumnos.csv") en java.io', 'FileSystems.newFile("datos", "alumnos.csv")'], ans: 0, exp: 'Path.of(...) (Java 11+) es el método factoría recomendado oficialmente sobre Paths.get() y evita separadores manuales.' },
+        { q: '¿Qué diferencia existe entre <code>Files.createDirectory(p)</code> y <code>Files.createDirectories(p)</code>?', opts: ['createDirectory crea padres y createDirectories falla', 'createDirectories crea padres y no falla si ya existe', 'Ambos devuelven boolean false cuando falla el permiso', 'createDirectories solo funciona con ficheros ZIP'], ans: 1, exp: 'Files.createDirectories() crea toda la jerarquía padre inexistente y no lanza excepción si la carpeta ya existe.' },
+        { q: '¿Por qué <code>StringBufferInputStream</code> y <code>LineNumberInputStream</code> están marcadas como <code>@Deprecated</code> desde JDK 1.1?', opts: ['Porque requieren dependencias externas de Apache Maven', 'Porque solo admiten acceso aleatorio mediante seek()', 'Porque tratan mal los caracteres Unicode como 8 bits', 'Porque fueron sustituidas por Jackson ObjectMapper'], ans: 2, exp: 'Asumen erróneamente que 1 byte = 1 carácter descartando los bits altos UTF-16; sus sustitutos son StringReader y LineNumberReader.' },
+        { q: '¿Qué introdujo el <strong>JEP 400</strong> a partir de Java 18 respecto a los ficheros de texto?', opts: ['Eliminó FileReader y FileWriter del paquete java.io', 'Obligó a usar ISO-8859-1 en servidores Linux', 'Desactivó los búferes internos de BufferedReader', 'Estableció UTF-8 como charset por defecto en toda JVM'], ans: 3, exp: 'Desde Java 18 (JEP 400), Charset.defaultCharset() es UTF-8 en Windows, Linux y macOS, evitando mojibake entre sistemas.' },
+        { q: 'Al leer primitivos con <code>DataInputStream</code> dentro de un <code>while (true)</code>, ¿qué excepción señala el final normal del fichero?', opts: ['EOFException al intentar leer más allá del final', 'StreamCorruptedException por cabecera duplicada', 'ClassNotFoundException por clase sin compilar', 'NoSuchFileException al terminar la última línea'], ans: 0, exp: 'DataInputStream lanza EOFException cuando no quedan más bytes por leer.' },
+        { q: 'En <code>RandomAccessFile</code>, tras leer un <code>double</code> (salario) de 8 bytes, ¿qué debes hacer antes de sobrescribirlo?', opts: ['Cerrar el fichero y reabrirlo en modo solo lectura', 'Retroceder 8 bytes con seek(getFilePointer() - 8)', 'Avanzar 8 bytes llamando a skipBytes(8) primero', 'Llamar a writeUTF() para alinear el puntero a cero'], ans: 1, exp: 'readDouble() avanza el file pointer 8 bytes; para sobrescribir ese mismo salario hay que retroceder 8 bytes con seek().' },
+        { q: '¿Cómo se elimina un registro en medio de un fichero de acceso aleatorio de registros fijos sin reescribir todo el archivo?', opts: ['Llamando a raf.deleteRecord(id) sobre el puntero', 'Truncando los bytes centrales con Files.delete()', 'Borrado lógico marcando un campo centinela (id = -1)', 'Cambiando el modo de apertura de "rw" a "r"'], ans: 2, exp: 'Un borrado físico desplazaría todos los offsets posteriores; se realiza borrado lógico marcando id = -1 (o un flag activo).' },
+        { q: 'Tienes un fichero XML de 2 GB y solo necesitas contar cuántos nodos <code>&lt;persona&gt;</code> contiene. ¿Qué parser eliges?', opts: ['DOM, porque carga el árbol entero muy rápido', 'JDOM2, porque edita nodos sin usar memoria RAM', 'Jackson readTree, porque guarda todo en ObjectNode', 'SAX o StAX, porque procesan secuencialmente en O(1)'], ans: 3, exp: 'DOM/JDOM2 cargarían varios GB en el Heap (OutOfMemoryError); SAX/StAX leen en streaming con memoria constante O(1).' },
+        { q: 'En DOM (<code>org.w3c.dom</code>), ¿por qué se debe usar <code>doc.getDocumentElement()</code> en lugar de <code>doc.getFirstChild()</code>?', opts: ['Porque getFirstChild() puede devolver comentarios o DOCTYPE', 'Porque getFirstChild() elimina el elemento raíz al leer', 'Porque getDocumentElement() guarda el XML en disco', 'Porque getFirstChild() solo existe en la librería JDOM2'], ans: 0, exp: 'Si el XML tiene comentarios o <!DOCTYPE> antes de la raíz, getFirstChild() devuelve esos nodos en vez del Element raíz.' },
+        { q: 'En el JDK (<code>javax.xml.xpath</code>), ¿qué clase posee el método <code>compile(String expr)</code> y qué precaución exige en concurrencia?', opts: ['XPathFactory.compile() y es totalmente thread-safe', 'XPath.compile() y ni XPath ni XPathExpression son thread-safe', 'XPathConstants.compile() y soporta XPath 3.1 nativo', 'Document.compile() y exige modo validante con DTD'], ans: 1, exp: 'Se compila con XPath.compile(expr), y el Javadoc de JDK 21 indica que XPath y XPathExpression NO son thread-safe ni reentrantes.' },
+        { q: 'Si evalúas la expresión XPath <code>count(//smartphone)</code> en Java, ¿qué constante de <code>XPathConstants</code> y tipo de retorno debes usar?', opts: ['XPathConstants.NODESET haciendo cast a NodeList', 'XPathConstants.STRING haciendo cast a Integer', 'XPathConstants.NUMBER haciendo cast a Double', 'XPathConstants.NODE haciendo cast a Element'], ans: 2, exp: 'En XPath 1.0 count() produce un número de punto flotante mapeado a Double mediante XPathConstants.NUMBER.' },
+        { q: 'En JDOM2, tu código añade un nodo <code>&lt;persona&gt;</code> a <code>raiz</code>, termina sin errores, pero el fichero XML en disco no cambia. ¿Qué faltó?', opts: ['Llamar a raiz.save() justo después de addContent()', 'Cambiar SAXBuilder por DocumentBuilderFactory', 'Poner @JacksonXmlRootElement encima del main()', 'Escribir el Document en disco con XMLOutputter.output()'], ans: 3, exp: 'Document en JDOM2 (y JsonNode en Jackson) vive solo en memoria; los cambios no llegan al disco hasta volver a serializar el fichero.' },
+        { q: 'En JDOM2, ¿por qué conviene pasar un <code>OutputStream</code> (en <code>try-with-resources</code>) a <code>XMLOutputter.output()</code> en vez de un <code>FileWriter</code>?', opts: ['Para respetar el UTF-8 del Format y asegurar el cierre', 'Porque XMLOutputter no acepta ningún objeto Writer', 'Porque FileWriter borra todos los atributos del XML', 'Porque OutputStream cierra el flujo sin try-with-resources'], ans: 0, exp: 'XMLOutputter aplica el encoding de Format sobre OutputStream (con Writer no puede conocerlo) y nunca llama a close().' },
+        { q: '¿Qué paquete Java utiliza <strong>Jackson 3.x</strong> (publicado en oct. 2025) frente a <strong>Jackson 2.x</strong>?', opts: ['Jackson 3 usa org.jackson y Jackson 2 usa javax.json', 'Jackson 3 usa tools.jackson y Jackson 2 com.fasterxml.jackson', 'Ambos usan exactamente el mismo paquete com.fasterxml', 'Jackson 3 usa jakarta.json y exige JDK 8 como mínimo'], ans: 1, exp: 'Jackson 3 cambió a tools.jackson.* (base Java 17+) para coexistir con 2.x (com.fasterxml.jackson.*), salvo jackson-annotations.' },
+        { q: 'En una clase Java serializada con Jackson tienes un método calculado <code>public double getPrecioConIva()</code> sin campo asociado. ¿Qué pasa al escribir y releer?', opts: ['Jackson ignora todos los getters que empiecen por get', 'Se guarda como atributo XML automáticamente siempre', 'Al escribir añade "precioConIva" y al releer falla sin @JsonIgnore', 'Convierte el método en un campo transient binario'], ans: 2, exp: 'Jackson inspecciona getters públicos: escribe "precioConIva" en el JSON y al deserializar lanza UnrecognizedPropertyException si falta @JsonIgnore.' },
+        { q: 'Conviertes <code>libros.xml</code> a JSON usando <code>xmlMapper.readTree()</code> (sin POJOs). ¿Qué ocurre con <code>&lt;precio&gt;19.99&lt;/precio&gt;</code>?', opts: ['Se convierte en número decimal 19.99 automáticamente', 'Se descarta por no tener atributo de tipo en el XML', 'Lanza DatabindException porque falta constructor vacío', 'Llega como cadena de texto "19.99" al no haber clase'], ans: 3, exp: 'En XML sin esquema/POJO todo es texto; readTree no puede adivinar si 19.99 es número o texto, por lo que sale "19.99".' },
+        { q: 'Al pasar un <code>JsonNode</code> a XML con <code>xmlMapper.writeValue(f, arbol)</code> SIN llamar a <code>.withRootName("libros")</code>, ¿qué etiqueta raíz genera Jackson?', opts: ['Genera <ObjectNode> usando el nombre de la clase Java', 'Genera automáticamente <libros> leyendo el nombre del archivo', 'Omite la etiqueta raíz generando un XML mal formado', 'Lanza StreamWriteException obligando a usar JDOM2'], ans: 0, exp: 'Sin withRootName() ni @JacksonXmlRootElement, XmlMapper usa el nombre simple de la clase del objeto (ObjectNode).' },
+        { q: '¿Cómo verificas de forma fiable que una conversión ida y vuelta (<code>XML → JSON → XML</code>) no ha perdido ningún dato?', opts: ['Comparando el tamaño exacto en bytes de ambos ficheros', 'Deserializando ambos a objetos Java y comparando con equals()', 'Comprobando con String.equals() que las sangrías coinciden', 'Contando las líneas del archivo con BufferedReader'], ans: 1, exp: 'Sangrías, comillas y orden de atributos cambian el texto sin alterar los datos; compara los objetos con equals() y hashCode().' },
+        { q: 'En un bloque <code>try</code> que lee un JSON con Jackson 2.x, ¿en qué orden debes escribir los bloques <code>catch</code>?', opts: ['Primero IOException y después StreamReadException', 'Primero Exception y después UnrecognizedPropertyException', 'Primero StreamReadException/DatabindException y al final IOException', 'El orden da igual porque Jackson hereda de CsvException'], ans: 2, exp: 'En Jackson 2.x, StreamReadException y DatabindException heredan de IOException; si pones IOException primero, los catch específicos ni compilan.' },
+        { q: 'En OpenCSV, tu fichero tiene <code>codigo;stock</code> y una fila trae <code>TW-03;doce</code> mientras otra trae un código inexistente <code>XX-99;5</code>. ¿Quién detecta cada fallo?', opts: ['OpenCSV detecta ambos fallos automáticamente al parsear', 'Ninguno: OpenCSV convierte "doce" en 0 silenciosamente', 'Java lanza NumberFormatException en ambos casos siempre', 'OpenCSV detecta "doce" (formato); tu lógica detecta XX-99 (negocio)'], ans: 3, exp: 'OpenCSV valida el formato/tipo (CsvDataTypeMismatchException para "doce"); si un código existe en el catálogo es validación de negocio tuya.' }
+      ];
+
+      let examOrder = globalExam.map((_, i) => i), examScore = 0;
+      const scoreEl = document.getElementById('exam-score');
+      function mountExam() {
+        examScore = 0;
+        scoreEl.textContent = `0 / ${globalExam.length}`;
+        renderQuiz('exam-container', examOrder.map(i => globalExam[i]), (ok) => {
+          if (ok) examScore++;
+          scoreEl.textContent = `${examScore} / ${globalExam.length}`;
+        });
+      }
+      document.getElementById('exam-shuffle').addEventListener('click', () => {
+        for (let i = examOrder.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [examOrder[i], examOrder[j]] = [examOrder[j], examOrder[i]];
+        }
+        mountExam();
+      });
+      document.getElementById('exam-reset').addEventListener('click', () => { examOrder = globalExam.map((_, i) => i); mountExam(); });
+      mountExam();
+    })();
+  </script>
+</body>
+</html>

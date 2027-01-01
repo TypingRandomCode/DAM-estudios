@@ -24,12 +24,139 @@ window.DAM2_ASIGNATURAS = {
     order: '01',
     short: 'AD',
     name: 'Acceso a Datos',
-    tagline: 'SQL · JDBC · HIBERNATE ORM · FICHEROS',
+    tagline: 'JAVA I/O · NIO.2 · XML/XPATH · JACKSON · OPENCSV · MAVEN',
     accentVar: '--accent',
     badgeBg: '#111111',
     badgeInk: '#c6ff00',
-    description: 'Persistencia de datos en Java: manejo de ficheros, bases de datos relacionales con JDBC seguro, mapeo objeto-relacional con Hibernate / Jakarta Persistence y consultas avanzadas.',
-    ras: []
+    description: 'Persistencia de datos en Java: manejo de ficheros (I/O, NIO.2, RandomAccessFile, XML/JDOM2/XPath, Jackson JSON/XML y OpenCSV), bases de datos relacionales con JDBC seguro, mapeo objeto-relacional con Hibernate / Jakarta Persistence y consultas avanzadas.',
+    ras: [
+      {
+        id: 'RA-1',
+        title: 'Utilización de Ficheros: Java I/O, NIO.2, RandomAccessFile, XML, XPath, Jackson y OpenCSV',
+        summary: 'Unificación de los 9 materiales de clase (UT01 Ficheros, Arquitectura NIO.2, Ra-Ma Cap. 1, XPath, JDOM2, Jackson, OpenCSV y Conversión de formatos), auditada contra Oracle JDK 21 Javadoc, OpenJDK JEPs, W3C, Jakarta EE 10 y NVD con 14 erratas y obsolescencias corregidas.',
+        topics: [
+          {
+            id: 'ad-ra1-t1',
+            tag: 'TEMA 01 · FILE VS NIO.2',
+            title: 'De java.io.File a NIO.2 (Path, Files, ByteBuffer y Canales)',
+            summary: 'Texto vs binario, los 4 defectos de java.io.File, Path.of() (Java 11+), Files.createDirectories/copy/mismatch/walk, ByteBuffer (position/limit/capacity), MappedByteBuffer (JEP 454) y Viz #1.',
+            keywords: ['Path.of()', 'Files.mismatch', 'ByteBuffer', 'Viz #1'],
+            href: './temas/ad/ra1-guia.html?view=m1'
+          },
+          {
+            id: 'ad-ra1-t2',
+            tag: 'TEMA 02 · FLUJOS Y SERIALIZ.',
+            title: 'Streams, Decorador 8 KB, UTF-8 (JEP 400) y Serialización',
+            summary: 'Bytes vs caracteres, deprecadas JDK 1.1 (StringBufferInputStream/LineNumberInputStream), FlujosTextoBuffered UTF-8, Serializable (0 métodos), StreamCorruptedException (MiObjectOutputStream) y Viz #2.',
+            keywords: ['JEP 400 UTF-8', 'Decorador 8 KB', 'Serializable', 'Viz #2'],
+            href: './temas/ad/ra1-guia.html?view=m2'
+          },
+          {
+            id: 'ad-ra1-t3',
+            tag: 'TEMA 03 · ACCESO DIRECTO',
+            title: 'RandomAccessFile O(1): Modos, Registros 34 B y Borrado Lógico',
+            summary: 'Modos r/rw/rws/rwd, puntero seek/getFilePointer/skipBytes, writeChars() vs writeUTF(), fórmula (id-1)*34, retroceso de 8 bytes al modificar salario, borrado lógico (-1) y Mapa de Bytes interactivo (Viz #3).',
+            keywords: ['RandomAccessFile', 'r/rw/rws/rwd', '(id-1)*34', 'Viz #3'],
+            href: './temas/ad/ra1-guia.html?view=m3'
+          },
+          {
+            id: 'ad-ra1-t4',
+            tag: 'TEMA 04 · XML JDK Y JAXB 4',
+            title: 'DOM Seguro, SAX, StAX, XPath JAXP y Jakarta JAXB 4.0',
+            summary: 'DOM vs SAX vs StAX, paquete real org.w3c.dom, getDocumentElement(), Transformer (adiós XMLSerializer), protección XXE, XPath.compile() (no thread-safe), JEP 320 → Jakarta JAXB 4.0 y Lab XPath (Viz #4).',
+            keywords: ['org.w3c.dom', 'Transformer', 'XPath 1.0', 'Jakarta JAXB 4'],
+            href: './temas/ad/ra1-guia.html?view=m4'
+          },
+          {
+            id: 'ad-ra1-t5',
+            tag: 'TEMA 05 · JDOM2 Y JACKSON',
+            title: 'JDOM2 Seguro (2.0.6.1) y JSON con Jackson 2.x (vs 3.x)',
+            summary: 'Parche obligatorio CVE-2021-33813, XMLOutputter con OutputStream en try-with-resources, XPath con jaxen, reglas JSON, Jackson 2.x vs 3.x (tools.jackson), TypeReference y JsonNode (path vs get).',
+            keywords: ['CVE-2021-33813', 'JDOM2 2.0.6.1', 'TypeReference', 'JsonNode'],
+            href: './temas/ad/ra1-guia.html?view=m5'
+          },
+          {
+            id: 'ad-ra1-t6',
+            tag: 'TEMA 06 · FORMATOS Y CE F',
+            title: 'Conversión XML ↔ JSON ↔ CSV (OpenCSV) y Excepciones',
+            summary: 'XmlMapper, anotaciones @Json* vs @JacksonXml*, round-trip con equals(), OpenCSV 5.12 tolerante (withThrowExceptions(false) + getCapturedExceptions()), jerarquía real de excepciones, Viz #5 y 6 flashcards 3D.',
+            keywords: ['XmlMapper', 'OpenCSV 5.12', 'CE f Excepciones', 'Viz #5 + 6 FC'],
+            href: './temas/ad/ra1-guia.html?view=m6'
+          },
+          {
+            id: 'ad-ra1-t7',
+            tag: 'TEMA 07 · REPASO GLOBAL',
+            title: 'Top 14 Erratas Auditadas + Examen Global AD RA-1 (20 Q)',
+            summary: 'Auditoría completa de las 14 erratas, vulnerabilidades y APIs eliminadas cazadas en los 9 PDFs de clase junto a un simulacro barajable de 20 preguntas con corrección inmediata.',
+            keywords: ['14 Erratas', 'Deprecados JDK', 'Examen 20 Q'],
+            href: './temas/ad/ra1-guia.html?view=m7'
+          },
+          {
+            id: 'ad-ra1-t8',
+            tag: 'TEMA 08 · PRÁCTICA + LABS',
+            title: '20 Ejercicios Progresivos: I/O, NIO.2, XML, JSON, CSV y Maven',
+            summary: '5 niveles progresivos: caza el bug (StreamCorrupted/XMLSerializer/List.class/catch), completa sintaxis, diagnóstico 2026, 5 prácticas guiadas y 3 mini-labs completos con soluciones comentadas.',
+            keywords: ['20 Ejercicios', 'Caza el Bug', 'Labs Java 21'],
+            href: './temas/ad/ra1-ejercicios.html'
+          }
+        ]
+      },
+      {
+        id: 'COMPLEMENTO',
+        title: 'Complemento Técnico: Apache Maven, Proyectos Multimódulo y Clases Base de Java',
+        summary: 'Pestaña de refuerzo sin gaps de información, verificada contra Apache Maven y Oracle JLS SE 21: configuración de Maven en Eclipse (m2e), POM maestro de RA-1 y todas las mecánicas base de Java presentes en los ejemplos.',
+        topics: [
+          {
+            id: 'ad-comp-t1',
+            tag: 'COMP 01 · MAVEN BASE',
+            title: 'Maven desde Cero: POM 4.0.0, GAV, Carpetas y Ciclo de Vida',
+            summary: 'Coordenadas groupId/artifactId/version, packaging (jar/pom/war), repositorio ~/.m2, Standard Directory Layout (src/main/resources, target/) y simulador de fases clean/compile/test/package/install.',
+            keywords: ['POM 4.0.0', 'GAV / ~/.m2', 'src/main/resources', 'Viz #C1'],
+            href: './temas/ad/ra1-complemento.html?view=c1'
+          },
+          {
+            id: 'ad-comp-t2',
+            tag: 'COMP 02 · MULTIMÓDULO',
+            title: 'Multimódulo Eclipse (m2e), pluginManagement y POM Maestro',
+            summary: 'Parent POM vs módulo hijo, Reactor, pluginManagement vs plugins, actualización clave maven.compiler.release (JDK 9+), Alt+F5 en Eclipse y pom.xml maestro listo para copiar con todas las dependencias RA-1.',
+            keywords: ['Parent POM', 'pluginManagement', 'compiler.release', 'POM Maestro'],
+            href: './temas/ad/ra1-complemento.html?view=c2'
+          },
+          {
+            id: 'ad-comp-t3',
+            tag: 'COMP 03 · RECURSOS Y SO',
+            title: 'try-with-resources, AutoCloseable, Charsets y System Props',
+            summary: 'Cierre en orden inverso y excepciones suprimidas (JLS §14.20.3), StandardCharsets.UTF_8 + JEP 400, user.dir en rutas relativas de Eclipse, System.lineSeparator() y simulador interactivo (Viz #C2).',
+            keywords: ['AutoCloseable', 'getSuppressed()', 'user.dir', 'Viz #C2'],
+            href: './temas/ad/ra1-complemento.html?view=c3'
+          },
+          {
+            id: 'ad-comp-t4',
+            tag: 'COMP 04 · DOMINIO JAVA',
+            title: 'POJOs/JavaBeans, record, equals/hashCode y Paso por Valor',
+            summary: 'Por qué Jackson/OpenCSV/JAXB exigen constructor vacío y getters, soporte de Java record en Jackson 2.12+, Objects.equals/hash para round-trip y explicación JLS §8.4.1 de los bugs de paso por valor en Ra-Ma.',
+            keywords: ['POJO vs record', 'equals/hashCode', 'Paso por Valor', 'JLS §8.4.1'],
+            href: './temas/ad/ra1-complemento.html?view=c4'
+          },
+          {
+            id: 'ad-comp-t5',
+            tag: 'COMP 05 · JVM INTERNA',
+            title: 'Iterator vs CME, Type Erasure (TypeReference), StringBuilder y Exc.',
+            summary: 'Iteradores fail-fast (modCount) y removeIf(), cómo TypeReference vence al Type Erasure (JLS §4.6), StringBuilder frente a StringBuffer, mapa de excepciones checked/unchecked e inspector interactivo (Viz #C3).',
+            keywords: ['Iterator / CME', 'Type Erasure', 'StringBuilder', 'Viz #C3'],
+            href: './temas/ad/ra1-complemento.html?view=c5'
+          },
+          {
+            id: 'ad-comp-t6',
+            tag: 'COMP 06 · GLOSARIO + TEST',
+            title: 'Glosario de Paquetes/Clases de RA-1 + Test Complemento (10 Q)',
+            summary: 'Mapa de bolsillo con cada paquete y clase Java utilizada en los archivos del curso (java.nio.file, java.io, org.w3c.dom, org.jdom2, Jackson, OpenCSV) y test rápido de 10 preguntas.',
+            keywords: ['Glosario Clases', 'Paquetes Java', 'Test 10 Q'],
+            href: './temas/ad/ra1-complemento.html?view=c6'
+          }
+        ]
+      }
+    ]
   },
   di: {
     id: 'di',

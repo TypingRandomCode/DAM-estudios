@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AD · RA-1 — 20 Ejercicios Progresivos: Java I/O, NIO.2, RandomAccessFile, XML, Jackson, OpenCSV y Maven</title>
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg?v=2" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../dam2-neobrutal.css" />
+  <script src="../dam2-neobrutal.js" data-back="../../asignatura.html?id=ad" data-back-label="← VOLVER A AD (RA-1)" data-tag="AD · RA-1 · 20 EJERCICIOS"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; line-height: 1.58; min-height: 100vh; }
+    button, input, select { font-family: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 3px solid var(--nb-accent-2); outline-offset: 2px; }
+
+    .topbar {
+      position: sticky; top: 46px; z-index: 30;
+      padding: 0.65rem 1.25rem; display: flex; justify-content: space-between; align-items: center; gap: 0.7rem; flex-wrap: wrap;
+    }
+    .tb-brand { font-family: 'Archivo Black', sans-serif; font-size: 0.96rem; }
+    .tb-stats { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; font-family: 'Space Mono', monospace; font-size: 0.74rem; font-weight: 800; }
+    .stat-pill { padding: 0.3rem 0.65rem; background: var(--nb-surface-alt); border: 2.5px solid var(--nb-border); }
+    .prog-track { height: 5px; background: #27272a; }
+    .prog-fill { height: 100%; width: 0%; transition: width 260ms ease; }
+
+    .wrap { max-width: 1060px; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; min-width: 0; }
+    .hero { padding: 1.65rem 1.8rem; margin-bottom: 1.35rem; }
+    .hero h1 { margin: 0.45rem 0 0.5rem; font-size: clamp(1.5rem, 3vw, 2.2rem); line-height: 1.06; }
+    .hero p { margin: 0; max-width: 70ch; font-size: 0.95rem; }
+    .chips { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+    .chip { padding: 0.18rem 0.55rem; font-family: 'Space Mono', monospace; font-size: 0.67rem; font-weight: 800; }
+
+    .filters { display: flex; gap: 0.45rem; flex-wrap: wrap; margin-bottom: 1.3rem; }
+    .filter-btn { padding: 0.38rem 0.72rem; background: var(--nb-surface); color: var(--nb-ink); font-size: 0.72rem; }
+
+    .level-banner {
+      padding: 0.85rem 1.15rem; margin: 1.6rem 0 0.9rem;
+      background: #111111; color: #ffffff;
+      display: flex; justify-content: space-between; align-items: center; gap: 0.7rem; flex-wrap: wrap;
+    }
+    .level-banner h2 { margin: 0; font-size: 1.12rem; color: var(--nb-accent); text-transform: uppercase; }
+    .level-banner span { font-family: 'Space Mono', monospace; font-size: 0.7rem; color: #d4d4d8; }
+
+    .ex-card { padding: 1.25rem 1.35rem; margin-bottom: 1rem; transition: transform 110ms ease; min-width: 0; }
+    .ex-card.hidden { display: none; }
+    .ex-top { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 0.55rem; }
+    .ex-badge {
+      padding: 0.16rem 0.55rem; background: var(--nb-accent); color: #111111;
+      border: 2px solid var(--nb-border); font-family: 'Space Mono', monospace; font-size: 0.67rem; font-weight: 800;
+    }
+    .ex-status { font-family: 'Space Mono', monospace; font-size: 0.7rem; font-weight: 800; padding: 0.16rem 0.5rem; border: 2px solid var(--nb-border); background: var(--nb-surface-alt); }
+    .ex-status.ok { background: var(--nb-accent); color: #111111; }
+    .ex-card h3 { margin: 0.2rem 0 0.45rem; font-family: 'Archivo Black', sans-serif; font-size: 1.08rem; }
+    .ex-prompt { margin: 0 0 0.75rem; font-size: 0.89rem; color: var(--text-soft); }
+
+    .bug-code { border: 2.5px solid var(--nb-border); background: #111111; padding: 0.5rem 0; margin: 0.6rem 0; overflow-x: auto; }
+    .bug-line {
+      width: 100%; text-align: left; display: flex; gap: 0.75rem; align-items: baseline;
+      padding: 0.34rem 0.85rem; background: transparent; border: 0; color: #f4f4f0;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.8rem;
+    }
+    .bug-line:hover { background: rgba(198,255,0,0.14); }
+    .bug-line.ok { background: #c6ff00 !important; color: #111111 !important; font-weight: 800; }
+    .bug-line.bad { background: #ff4500 !important; color: #ffffff !important; }
+    .ln { opacity: 0.45; min-width: 18px; user-select: none; }
+
+    .fill-box {
+      padding: 0.9rem 1rem; background: #111111; color: #f4f4f0; border: 2.5px solid var(--nb-border);
+      font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; line-height: 1.85; overflow-x: auto; white-space: pre-wrap;
+    }
+    .fill-in {
+      width: 162px; padding: 0.16rem 0.42rem; border: 2px solid var(--nb-accent); background: #1c1c20; color: #c6ff00;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; font-weight: 700;
+    }
+
+    .opts { display: grid; gap: 0.45rem; margin: 0.6rem 0; }
+    .opt-btn {
+      width: 100%; text-align: left; padding: 0.55rem 0.75rem; font-size: 0.84rem; font-weight: 600;
+      background: var(--nb-surface-alt); color: var(--nb-ink); border: 2px solid var(--nb-border);
+    }
+    .opt-btn:hover:not(:disabled) { background: var(--nb-accent); color: #111111; }
+    .opt-btn.ok { background: #c6ff00 !important; color: #111111 !important; font-weight: 800; }
+    .opt-btn.bad { background: #ff4500 !important; color: #ffffff !important; }
+
+    .ex-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.75rem; }
+    .btn { padding: 0.42rem 0.78rem; font-size: 0.75rem; background: var(--nb-surface); color: var(--nb-ink); text-decoration: none; }
+    .fb { margin-top: 0.65rem; padding: 0.6rem 0.8rem; font-size: 0.84rem; font-weight: 700; display: none; border-left: 4px solid var(--nb-border); background: var(--nb-surface-alt); }
+    .fb.show { display: block; }
+
+    .sol-box { display: none; margin-top: 0.75rem; border: 2.5px solid var(--nb-border); background: #111111; color: #f4f4f0; }
+    .sol-box.open { display: block; }
+    .sol-bar { padding: 0.42rem 0.8rem; background: #1c1c20; display: flex; justify-content: space-between; align-items: center; font-family: 'Space Mono', monospace; font-size: 0.7rem; color: var(--nb-accent); font-weight: 800; }
+    .sol-box pre { margin: 0; padding: 0.85rem 1rem; overflow-x: auto; font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; line-height: 1.5; white-space: pre-wrap; }
+    .copy-sol { padding: 0.18rem 0.5rem; background: var(--nb-accent); color: #111; border: 2px solid #000; font-family: 'Space Mono', monospace; font-size: 0.66rem; font-weight: 800; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="tb-brand">AD · RA-1 · DOJO 20 EJERCICIOS</div>
+    <div class="tb-stats">
+      <span class="stat-pill" id="stat-done">0 / 20 RESUELTOS</span>
+      <span class="stat-pill" id="stat-xp">0 XP</span>
+      <a class="btn" href="./ra1-guia.html">← GUÍA RA-1</a>
+      <a class="btn" href="./ra1-complemento.html">COMPLEMENTO →</a>
+    </div>
+  </header>
+  <div class="prog-track"><div class="prog-fill" id="prog-fill"></div></div>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="chips">
+        <span class="chip">5 NIVELES PROGRESIVOS</span>
+        <span class="chip">NIO.2 · RANDOMACCESSFILE · DOM/XPATH · JDOM2 · JACKSON · OPENCSV · MAVEN</span>
+        <span class="chip">SOLUCIONES COMENTADAS + JAVA 21</span>
+      </div>
+      <h1>20 Ejercicios Progresivos AD RA-1 (Ficheros, XML, JSON, CSV y Maven)</h1>
+      <p>Entrena desde los bugs reales de clase (<code>StreamCorruptedException</code>, <code>List.class</code>, <code>XMLSerializer</code>, orden de <code>catch</code>) hasta las prácticas completas de <strong>RandomAccessFile (34 bytes)</strong>, <strong>JDOM2 seguro</strong>, <strong>conversión XML ↔ JSON ↔ CSV</strong> y <strong>Maven multimódulo</strong>.</p>
+    </section>
+
+    <div class="filters">
+      <button class="btn filter-btn active" data-lvl="all" type="button">TODOS (20)</button>
+      <button class="btn filter-btn" data-lvl="1" type="button">N1 · CAZA EL BUG (4)</button>
+      <button class="btn filter-btn" data-lvl="2" type="button">N2 · COMPLETA SINTAXIS (4)</button>
+      <button class="btn filter-btn" data-lvl="3" type="button">N3 · DIAGNÓSTICO 2026 (4)</button>
+      <button class="btn filter-btn" data-lvl="4" type="button">N4 · PRÁCTICAS GUIADAS (5)</button>
+      <button class="btn filter-btn" data-lvl="5" type="button">N5 · MINI-LABS COMPLETOS (3)</button>
+    </div>
+
+    <!-- ==================== NIVEL 1 ==================== -->
+    <div class="level-banner" data-lvl="1">
+      <h2>Nivel 1 · Caza el Bug en Serialización, DOM, Jackson y Excepciones</h2>
+      <span>HAZ CLIC EN LA LÍNEA CULPABLE</span>
+    </div>
+
+    <article class="ex-card" data-ex="e01" data-lvl="1">
+      <div class="ex-top"><span class="ex-badge">E01 · SERIALIZACIÓN BINARIA</span><span class="ex-status">PENDIENTE</span></div>
+      <h3><code>StreamCorruptedException</code> al añadir una segunda tanda de personas</h3>
+      <p class="ex-prompt">El fichero <code>personas.dat</code> ya tiene 2 objetos guardados. Al ejecutar este código para añadir a Pedro, luego <code>ObjectInputStream</code> falla al leer el 3.º objeto. Señala la línea culpable.</p>
+      <div class="bug-code" data-bug="e01" data-ok="2" data-exp="new ObjectOutputStream(fos) escribe una segunda cabecera mágica (0xACED 0x0005) en mitad del archivo. Al añadir sobre un fichero existente (>0 bytes) debes usar una subclase que sobrescriba writeStreamHeader() con reset().">
+        <button class="bug-line" data-ln="1" type="button"><span class="ln">1</span><span>try (FileOutputStream fos = new FileOutputStream("personas.dat", true);</span></button>
+        <button class="bug-line" data-ln="2" type="button"><span class="ln">2</span><span>     ObjectOutputStream oos = new ObjectOutputStream(fos)) {</span></button>
+        <button class="bug-line" data-ln="3" type="button"><span class="ln">3</span><span>    oos.writeObject(new Persona("Pedro", 41));</span></button>
+        <button class="bug-line" data-ln="4" type="button"><span class="ln">4</span><span>}</span></button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e02" data-lvl="1">
+      <div class="ex-top"><span class="ex-badge">E02 · DOM EN JDK 21 (RA-MA)</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Este guardado DOM del libro antiguo no compila en Java 17/21</h3>
+      <p class="ex-prompt">Al intentar guardar un árbol DOM modificado en un proyecto Maven con JDK 21, Eclipse marca una clase inexistente/eliminada. Señala la línea culpable.</p>
+      <div class="bug-code" data-bug="e02" data-ok="3" data-exp="XMLSerializer y OutputFormat eran APIs internas encapsuladas/eliminadas en JDK 9–11+ (JEP 260). La serialización oficial JAXP usa TransformerFactory + Transformer con DOMSource y StreamResult.">
+        <button class="bug-line" data-ln="1" type="button"><span class="ln">1</span><span>Document doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(f);</span></button>
+        <button class="bug-line" data-ln="2" type="button"><span class="ln">2</span><span>Element raiz = doc.getDocumentElement();</span></button>
+        <button class="bug-line" data-ln="3" type="button"><span class="ln">3</span><span>XMLSerializer ser = new XMLSerializer(new FileOutputStream("out.xml"), new OutputFormat(doc));</span></button>
+        <button class="bug-line" data-ln="4" type="button"><span class="ln">4</span><span>ser.serialize(doc);</span></button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e03" data-lvl="1">
+      <div class="ex-top"><span class="ex-badge">E03 · JACKSON + TYPE ERASURE</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Compila, pero al entrar en el bucle lanza <code>ClassCastException: LinkedHashMap</code></h3>
+      <p class="ex-prompt">Leemos un array JSON <code>empleados.json</code> con <code>ObjectMapper</code>, pero al recorrerlo como <code>Empleado</code> revienta en tiempo de ejecución. Señala la línea culpable.</p>
+      <div class="bug-code" data-bug="e03" data-ok="2" data-exp="Por borrado de tipos (Type Erasure), List.class no informa del tipo genérico Empleado, así que Jackson crea LinkedHashMap. Hay que usar new TypeReference<List<Empleado>>() {}.">
+        <button class="bug-line" data-ln="1" type="button"><span class="ln">1</span><span>ObjectMapper mapper = new ObjectMapper();</span></button>
+        <button class="bug-line" data-ln="2" type="button"><span class="ln">2</span><span>List&lt;Empleado&gt; lista = mapper.readValue(new File("empleados.json"), List.class);</span></button>
+        <button class="bug-line" data-ln="3" type="button"><span class="ln">3</span><span>for (Empleado e : lista) {</span></button>
+        <button class="bug-line" data-ln="4" type="button"><span class="ln">4</span><span>    System.out.println(e.getSalario());</span></button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e04" data-lvl="1">
+      <div class="ex-top"><span class="ex-badge">E04 · JERARQUÍA DE EXCEPCIONES (CE F)</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>El segundo bloque <code>catch</code> da error de compilación «already been caught»</h3>
+      <p class="ex-prompt">Queremos distinguir un error de mapeo JSON de un fallo general de disco en Jackson 2.x, pero el compilador rechaza el segundo <code>catch</code>. Señala la línea colocada en mal orden.</p>
+      <div class="bug-code" data-bug="e04" data-ok="3" data-exp="En Jackson 2.x, DatabindException/JsonMappingException heredan de IOException. Si pones catch (IOException) primero, captura todo antes de llegar al catch específico.">
+        <button class="bug-line" data-ln="1" type="button"><span class="ln">1</span><span>try {</span></button>
+        <button class="bug-line" data-ln="2" type="button"><span class="ln">2</span><span>    Catalogo c = mapper.readValue(Path.of("catalogo.json").toFile(), Catalogo.class);</span></button>
+        <button class="bug-line" data-ln="3" type="button"><span class="ln">3</span><span>} catch (IOException e) { System.err.println("Error de E/S");</span></button>
+        <button class="bug-line" data-ln="4" type="button"><span class="ln">4</span><span>} catch (DatabindException e) { System.err.println("No encaja con POJO"); }</span></button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <!-- ==================== NIVEL 2 ==================== -->
+    <div class="level-banner" data-lvl="2">
+      <h2>Nivel 2 · Completa la Sintaxis Oficial (NIO.2, RAF, JDOM2, Jackson y OpenCSV)</h2>
+      <span>ESCRIBE LOS IDENTIFICADORES EXACTOS Y COMPRUEBA</span>
+    </div>
+
+    <article class="ex-card" data-ex="e05" data-lvl="2">
+      <div class="ex-top"><span class="ex-badge">E05 · NIO.2 + UTF-8 EXPLÍCITO</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Escritura de texto con búfer y comparación byte a byte</h3>
+      <p class="ex-prompt">Completa el método estático de <code>Path</code> (Java 11+), la constante UTF-8 de <code>StandardCharsets</code> y el método de <code>Files</code> que devuelve <code>-1L</code> si dos ficheros son idénticos.</p>
+      <div class="fill-box">Path p = Path.<input class="fill-in" data-ans="of" placeholder="método Java 11" />("src/main/resources/alumnos.csv");
+try (BufferedWriter w = Files.newBufferedWriter(p, StandardCharsets.<input class="fill-in" data-ans="UTF_8" placeholder="charset" />)) {
+    w.write("101;Juan;AD");
+}
+long diff = Files.<input class="fill-in" data-ans="mismatch" placeholder="comparar bytes" />(p, Path.of("copia.csv"));</div>
+      <div class="ex-actions"><button class="btn primary check-fill" type="button">COMPROBAR RESPUESTA</button></div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e06" data-lvl="2">
+      <div class="ex-top"><span class="ex-badge">E06 · RANDOMACCESSFILE</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Posicionamiento directo y escritura fija de 2 bytes/char</h3>
+      <p class="ex-prompt">Completa el modo lectura-escritura, el método para posicionar el puntero en el registro <code>id</code> y el método que escribe exactamente 2 bytes por carácter (sin prefijo).</p>
+      <div class="fill-box">try (RandomAccessFile raf = new RandomAccessFile("emple.dat", "<input class="fill-in" data-ans="rw" placeholder="modo" />")) {
+    raf.<input class="fill-in" data-ans="seek" placeholder="mover puntero" />((long) (id - 1) * 34);
+    raf.writeInt(id);
+    raf.<input class="fill-in" data-ans="writeChars" placeholder="2 bytes/char" />(sb.toString());
+}</div>
+      <div class="ex-actions"><button class="btn primary check-fill" type="button">COMPROBAR RESPUESTA</button></div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e07" data-lvl="2">
+      <div class="ex-top"><span class="ex-badge">E07 · JDOM2 + XPATH</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Consulta XPath tipada en JDOM2 y lectura de atributo</h3>
+      <p class="ex-prompt">Completa el filtro para nodos <code>Element</code>, el método correcto para leer el atributo <code>"id"</code> (no <code>setAttributeValue</code>) y el método del iterador para borrar sin CME.</p>
+      <div class="fill-box">XPathExpression&lt;Element&gt; ex = XPathFactory.instance()
+        .compile("//persona[@id='2']", Filters.<input class="fill-in" data-ans="element" placeholder="filtro nodos" />());
+String id = persona.<input class="fill-in" data-ans="getAttributeValue" placeholder="leer atributo" />("id");
+// Dentro de while (it.hasNext()):
+it.<input class="fill-in" data-ans="remove" placeholder="borrar seguro" />();</div>
+      <div class="ex-actions"><button class="btn primary check-fill" type="button">COMPROBAR RESPUESTA</button></div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e08" data-lvl="2">
+      <div class="ex-top"><span class="ex-badge">E08 · JACKSON XML + OPENCSV</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Lista XML sin envoltorio y lectura CSV sin detenerse por filas malas</h3>
+      <p class="ex-prompt">Completa el parámetro de <code>@JacksonXmlElementWrapper</code> para quitar la etiqueta envolvente y los dos métodos de OpenCSV para continuar tras una fila inválida y leer los errores después de <code>parse()</code>.</p>
+      <div class="fill-box">@JacksonXmlElementWrapper(<input class="fill-in" data-ans="useWrapping" placeholder="parámetro bool" /> = false)
+private List&lt;Juego&gt; juegos;
+
+CsvToBean&lt;Stock&gt; lector = new CsvToBeanBuilder&lt;Stock&gt;(r)
+        .withType(Stock.class).withSeparator(';')
+        .<input class="fill-in" data-ans="withThrowExceptions" placeholder="no lanzar" />(false).build();
+List&lt;Stock&gt; ok = lector.parse();
+List&lt;CsvException&gt; errs = lector.<input class="fill-in" data-ans="getCapturedExceptions" placeholder="errores" />();</div>
+      <div class="ex-actions"><button class="btn primary check-fill" type="button">COMPROBAR RESPUESTA</button></div>
+      <div class="fb"></div>
+    </article>
+
+    <!-- ==================== NIVEL 3 ==================== -->
+    <div class="level-banner" data-lvl="3">
+      <h2>Nivel 3 · Diagnóstico 2026: Seguridad XXE, JAXB 4.0, Maven y Paso por Valor</h2>
+      <span>ELIGE LA RESPUESTA TÉCNICAMENTE EXACTA</span>
+    </div>
+
+    <article class="ex-card" data-ex="e09" data-lvl="3">
+      <div class="ex-top"><span class="ex-badge">E09 · SEGURIDAD JDOM2</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Tu auditoría de dependencias marca una alerta CVSS 7.5 High en el <code>pom.xml</code> del aula</h3>
+      <p class="ex-prompt">El proyecto usa <code>org.jdom:jdom2:2.0.6</code> tal como aparece en la página 3 de los apuntes. ¿Qué riesgo existe y cuál es la corrección exacta?</p>
+      <div class="opts" data-mcq="e09" data-ok="1" data-exp="CVE-2021-33813 afecta a JDOM2 <= 2.0.6 permitiendo ataques XXE/DoS en SAXBuilder. Hay que subir a 2.0.6.1 y deshabilitar DTD externos.">
+        <button class="opt-btn" data-i="0" type="button">Es un falso positivo; 2.0.6 solo falla al generar ficheros CSV con punto y coma</button>
+        <button class="opt-btn" data-i="1" type="button">Sufre CVE-2021-33813 (XXE/DoS en SAXBuilder); subir a 2.0.6.1 y bloquear DOCTYPE</button>
+        <button class="opt-btn" data-i="2" type="button">Basta con cambiar FileWriter por FileReader para eliminar el ataque XXE</button>
+        <button class="opt-btn" data-i="3" type="button">Solo requiere borrar la dependencia jaxen del archivo pom.xml</button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e10" data-lvl="3">
+      <div class="ex-top"><span class="ex-badge">E10 · JAKARTA JAXB 4.0</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>El código JAXB del libro (<code>import javax.xml.bind.*;</code>) falla al compilar en JDK 21</h3>
+      <p class="ex-prompt">¿Por qué no existe ese paquete en JDK 21 y cómo se resuelve siguiendo el estándar actual?</p>
+      <div class="opts" data-mcq="e10" data-ok="2" data-exp="JEP 320 eliminó java.xml.bind y xjc del JDK 11. Hoy se usa Jakarta XML Binding 4.0 (jakarta.xml.bind-api + org.glassfish.jaxb:jaxb-runtime) con imports jakarta.xml.bind.*.">
+        <button class="opt-btn" data-i="0" type="button">Porque JAXB ahora forma parte de java.nio.file bajo el nombre PathBinder</button>
+        <button class="opt-btn" data-i="1" type="button">Porque requiere instalar obligatoriamente NetBeans 7.1.2 para generar las clases</button>
+        <button class="opt-btn" data-i="2" type="button">JEP 320 lo eliminó en JDK 11; añadir Jakarta JAXB 4.0 (jakarta.xml.bind.*) por Maven</button>
+        <button class="opt-btn" data-i="3" type="button">Porque JAXB solo funciona si activas -Dfile.encoding=COMPAT en la JVM</button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e11" data-lvl="3">
+      <div class="ex-top"><span class="ex-badge">E11 · MAVEN MULTIMÓDULO</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Compilas con JDK 21 usando <code>source/target=17</code> y en el servidor Java 17 salta <code>NoSuchMethodError</code></h3>
+      <p class="ex-prompt">¿Qué propiedad de Maven evita este fallo y qué bloque del Parent POM centraliza versiones sin forzar su ejecución en todos los hijos?</p>
+      <div class="opts" data-mcq="e11" data-ok="0" data-exp="maven.compiler.release valida además las APIs públicas del JDK elegido (javac --release), y <pluginManagement> centraliza versiones sin forzar ejecución.">
+        <button class="opt-btn" data-i="0" type="button">&lt;maven.compiler.release&gt;17&lt;/maven.compiler.release&gt; y &lt;pluginManagement&gt; en el padre</button>
+        <button class="opt-btn" data-i="1" type="button">&lt;packaging&gt;jar&lt;/packaging&gt; en el padre y &lt;relativePath/&gt; vacío en cada hijo</button>
+        <button class="opt-btn" data-i="2" type="button">&lt;maven.compiler.source&gt;21&lt;/maven.compiler.source&gt; y ejecutar solo mvn validate</button>
+        <button class="opt-btn" data-i="3" type="button">Borrar target/ manualmente y quitar maven-surefire-plugin del pom.xml</button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e12" data-lvl="3">
+      <div class="ex-top"><span class="ex-badge">E12 · PASO POR VALOR + XPATH</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Dos bugs sutiles en XML del JDK (Ra-Ma Diap. 20/24 y Concurrencia XPath)</h3>
+      <p class="ex-prompt">El método <code>abrir_XML_SAX(sh, parser)</code> reasigna <code>parser = factory.newSAXParser()</code> y en otro servicio varios hilos comparten una sola <code>XPathExpression</code>. ¿Qué ocurrirá?</p>
+      <div class="opts" data-mcq="e12" data-ok="3" data-exp="Java pasa referencias por valor (el parser original queda null) y ni XPath ni XPathExpression son thread-safe ni reentrantes según el Javadoc de JDK 21.">
+        <button class="opt-btn" data-i="0" type="button">Ambos funcionan bien porque en Java los objetos se pasan por referencia</button>
+        <button class="opt-btn" data-i="1" type="button">Solo falla abrir_XML_SAX; XPathExpression es inmutable y thread-safe</button>
+        <button class="opt-btn" data-i="2" type="button">Solo falla XPathExpression porque XPathFactory.compile() bloquea los hilos</button>
+        <button class="opt-btn" data-i="3" type="button">El parser del llamador sigue null (paso por valor) y XPathExpression corrompe hilos (no thread-safe)</button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <!-- ==================== NIVEL 4 ==================== -->
+    <div class="level-banner" data-lvl="4">
+      <h2>Nivel 4 · 5 Prácticas Guiadas de Clase (Soluciones Modernas JDK 21)</h2>
+      <span>RESUÉLVELO EN TU IDE Y COMPÁRALO CON LA SOLUCIÓN COMENTADA</span>
+    </div>
+
+    <article class="ex-card" data-ex="e13" data-lvl="4">
+      <div class="ex-top"><span class="ex-badge">E13 · ACTIVIDAD UT01 DIRECTORIOS</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Listar un directorio recibido por <code>args[0]</code> o teclado con NIO.2</h3>
+      <p class="ex-prompt">Implementa la actividad de clase (Diap. 12 UT01): acepta la ruta por <code>args[0]</code> (o usa <code>"."</code> si viene vacío), valida si existe y es directorio, y lista nombre, tipo (<code>[DIR]</code>/<code>[FILE]</code>) y tamaño usando <code>Files.list(Path)</code> en <code>try-with-resources</code>.</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER SOLUCIÓN COMENTADA</button>
+        <button class="btn primary mark-ide" type="button">MARCAR HECHO EN IDE ✓</button>
+      </div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>ListarDirNIO2.java</span><button class="copy-sol" type="button">COPIAR</button></div>
+<pre>import java.io.IOException;
+import java.nio.file.*;
+import java.util.stream.Stream;
+
+public class ListarDirNIO2 {
+    public static void main(String[] args) {
+        String ruta = (args.length &gt; 0 &amp;&amp; !args[0].isBlank()) ? args[0] : ".";
+        Path dir = Path.of(ruta).toAbsolutePath().normalize();
+
+        if (!Files.exists(dir) || !Files.isDirectory(dir)) {
+            System.err.println("Directorio inexistente o no válido: " + dir);
+            return;
+        }
+        try (Stream&lt;Path&gt; entradas = Files.list(dir)) { // Lazy + cierre automático
+            entradas.forEach(p -&gt; {
+                String tipo = Files.isDirectory(p) ? "[DIR] " : "[FILE]";
+                System.out.printf("%s %s%n", tipo, p.getFileName());
+            });
+        } catch (IOException e) {
+            System.err.println("No se pudo leer el directorio: " + e.getMessage());
+        }
+    }
+}</pre>
+      </div>
+    </article>
+
+    <article class="ex-card" data-ex="e14" data-lvl="4">
+      <div class="ex-top"><span class="ex-badge">E14 · RANDOMACCESSFILE 34 B</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Leer un empleado por ID, detectar huecos/borrados y subir su salario</h3>
+      <p class="ex-prompt">Sobre <code>AleatorioEmple.dat</code> (registros de 34 bytes: <code>int id</code>, 10 <code>char</code> apellido, <code>short dep</code>, <code>double salario</code>), escribe un método que valide si el <code>id</code> existe (ni fuera de rango ni <code>id &lt;= 0</code>) y sume un incremento al salario retrocediendo 8 bytes.</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER SOLUCIÓN COMENTADA</button>
+        <button class="btn primary mark-ide" type="button">MARCAR HECHO EN IDE ✓</button>
+      </div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>SubirSalarioRAF.java</span><button class="copy-sol" type="button">COPIAR</button></div>
+<pre>public static void subirSalario(Path fichero, int idBuscado, double extra) throws IOException {
+    final int TAM_REG = 34;
+    if (idBuscado &lt;= 0) throw new IllegalArgumentException("El ID debe ser &gt; 0");
+
+    try (RandomAccessFile raf = new RandomAccessFile(fichero.toFile(), "rw")) {
+        long pos = (long) (idBuscado - 1) * TAM_REG;
+        if (pos &gt;= raf.length()) {
+            System.out.println("No existe el empleado ID " + idBuscado);
+            return;
+        }
+        raf.seek(pos);
+        int idLeido = raf.readInt();
+        if (idLeido &lt;= 0) { // 0 = hueco vacío, -1 = borrado lógico
+            System.out.println("Registro vacío o borrado lógicamente (id=" + idLeido + ")");
+            return;
+        }
+        raf.skipBytes(20 + 2);               // Saltar apellido (20 B) + dep (2 B)
+        double sal = raf.readDouble();       // Avanza +8 B
+        raf.seek(raf.getFilePointer() - 8);  // Retrocede al inicio de salario
+        raf.writeDouble(sal + extra);
+        System.out.printf("ID %d actualizado: %.2f → %.2f%n", idLeido, sal, sal + extra);
+    }
+}</pre>
+      </div>
+    </article>
+
+    <article class="ex-card" data-ex="e15" data-lvl="4">
+      <div class="ex-top"><span class="ex-badge">E15 · DOM + XPATH JAXP</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Consultar <code>libros.xml</code> con XPath precompilado y guardar cambios sin <code>XMLSerializer</code></h3>
+      <p class="ex-prompt">Carga <code>libros.xml</code> con protección XXE, usa <code>XPath.compile()</code> para obtener todos los títulos publicados después de 1900 (<code>NODESET</code>) y el total con <code>count(//Libro)</code> (<code>NUMBER</code>).</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER SOLUCIÓN COMENTADA</button>
+        <button class="btn primary mark-ide" type="button">MARCAR HECHO EN IDE ✓</button>
+      </div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>ConsultaXPathSegura.java</span><button class="copy-sol" type="button">COPIAR</button></div>
+<pre>DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();
+dbf.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
+dbf.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+Document doc = dbf.newDocumentBuilder().parse(Path.of("libros.xml").toFile());
+
+XPath xp = XPathFactory.newInstance().newXPath(); // NO thread-safe: instancia local
+XPathExpression qTitulos = xp.compile("//Libro[@publicado_en&gt;1900]/Titulo");
+XPathExpression qTotal   = xp.compile("count(//Libro)");
+
+NodeList nodos = (NodeList) qTitulos.evaluate(doc, XPathConstants.NODESET);
+for (int i = 0; i &lt; nodos.getLength(); i++) {
+    System.out.println("- " + nodos.item(i).getTextContent());
+}
+Double total = (Double) qTotal.evaluate(doc, XPathConstants.NUMBER);
+System.out.println("Total libros: " + total.intValue());</pre>
+      </div>
+    </article>
+
+    <article class="ex-card" data-ex="e16" data-lvl="4">
+      <div class="ex-top"><span class="ex-badge">E16 · JDOM2 SEGURO</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Añadir, eliminar con <code>Iterator</code> y guardar en UTF-8 con <code>OutputStream</code></h3>
+      <p class="ex-prompt">Lee <code>personas.xml</code> con JDOM2 <code>2.0.6.1</code>, añade a <code>Pedro (41)</code>, elimina todas las personas con edad <code>"25"</code> evitando NPE y CME, y guarda con <code>Files.newOutputStream</code>.</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER SOLUCIÓN COMENTADA</button>
+        <button class="btn primary mark-ide" type="button">MARCAR HECHO EN IDE ✓</button>
+      </div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>ModificarJdom2Seguro.java</span><button class="copy-sol" type="button">COPIAR</button></div>
+<pre>Path xml = Path.of("personas.xml");
+SAXBuilder sb = new SAXBuilder(XMLReaders.NONVALIDATING);
+sb.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+
+Document doc = sb.build(xml.toFile());
+Element raiz = doc.getRootElement();
+
+Element nuevo = new Element("persona").setAttribute("id", "4");
+nuevo.addContent(new Element("nombre").setText("Pedro"));
+nuevo.addContent(new Element("edad").setText("41"));
+raiz.addContent(nuevo);
+
+Iterator&lt;Element&gt; it = raiz.getChildren("persona").iterator();
+while (it.hasNext()) {
+    if ("25".equals(it.next().getChildText("edad"))) {
+        it.remove(); // Seguro contra ConcurrentModificationException y null
+    }
+}
+
+XMLOutputter out = new XMLOutputter(Format.getPrettyFormat());
+try (OutputStream os = Files.newOutputStream(xml)) {
+    out.output(doc, os); // OutputStream respeta el UTF-8 declarado por Format
+}</pre>
+      </div>
+    </article>
+
+    <article class="ex-card" data-ex="e17" data-lvl="4">
+      <div class="ex-top"><span class="ex-badge">E17 · ANOTACIONES JACKSON XML/JSON</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Modelar <code>Catalogo</code> y <code>Juego</code> para ida y vuelta <code>XML ↔ JSON</code></h3>
+      <p class="ex-prompt">Anota la clase <code>Juego</code> para el ejercicio 4 de clase: <code>codigo</code> y <code>plataforma</code> como atributos XML, <code>generos</code> envueltos en <code>&lt;generos&gt;&lt;genero&gt;...</code>, un método <code>getPrecioConIva()</code> ignorado en ambos formatos y <code>equals/hashCode</code>.</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER SOLUCIÓN COMENTADA</button>
+        <button class="btn primary mark-ide" type="button">MARCAR HECHO EN IDE ✓</button>
+      </div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>Juego.java — POJO anotado para XmlMapper y ObjectMapper</span><button class="copy-sol" type="button">COPIAR</button></div>
+<pre>@JsonPropertyOrder({"codigo", "plataforma", "titulo", "precio", "generos"})
+public class Juego {
+    @JacksonXmlProperty(isAttribute = true)
+    private String codigo;
+    @JacksonXmlProperty(isAttribute = true)
+    private String plataforma;
+    private String titulo;
+    private double precio;
+
+    @JacksonXmlElementWrapper(localName = "generos")
+    @JacksonXmlProperty(localName = "genero")
+    @JsonProperty("generos") // En JSON se llama "generos"; en XML cada ítem es &lt;genero&gt;
+    private List&lt;String&gt; generos = new ArrayList&lt;&gt;();
+
+    public Juego() {} // Obligatorio para reflexión de Jackson/OpenCSV
+
+    @JsonIgnore // Evita escribir "precioConIva" y fallar al volver a leer
+    public double getPrecioConIva() { return precio * 1.21; }
+
+    // Getters, setters + equals() y hashCode() con Objects.equals / Objects.hash
+}</pre>
+      </div>
+    </article>
+
+    <!-- ==================== NIVEL 5 ==================== -->
+    <div class="level-banner" data-lvl="5">
+      <h2>Nivel 5 · 3 Mini-Labs Completos (Maven, Pipeline CSV Tolerante y Defensa Oral)</h2>
+      <span>PROYECTOS INTEGRADOS DE NIVEL EXAMEN FINAL</span>
+    </div>
+
+    <article class="ex-card" data-ex="e18" data-lvl="5">
+      <div class="ex-top"><span class="ex-badge">E18 · LAB MAVEN MULTIMÓDULO</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Arquitectura Padre + Hijo en Eclipse lista para <code>mvn clean install</code></h3>
+      <p class="ex-prompt">Diseña el par de archivos <code>maven-padre/pom.xml</code> (<code>packaging=pom</code>, <code>release=21</code>, <code>&lt;pluginManagement&gt;</code>) y <code>modulo-ficheros/pom.xml</code> (<code>&lt;parent&gt;</code>, <code>packaging=jar</code>) que hereda las versiones sin repetirlas.</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER SOLUCIÓN COMENTADA</button>
+        <button class="btn primary mark-ide" type="button">MARCAR HECHO EN IDE ✓</button>
+      </div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>Parent POM + Child POM (Maven 3.9+ / Eclipse m2e)</span><button class="copy-sol" type="button">COPIAR</button></div>
+<pre>&lt;!-- 1) maven-padre/pom.xml --&gt;
+&lt;project ...&gt;
+  &lt;modelVersion&gt;4.0.0&lt;/modelVersion&gt;
+  &lt;groupId&gt;com.dam2.ad&lt;/groupId&gt;
+  &lt;artifactId&gt;maven-padre&lt;/artifactId&gt;
+  &lt;version&gt;1.0.0-SNAPSHOT&lt;/version&gt;
+  &lt;packaging&gt;pom&lt;/packaging&gt;
+  &lt;properties&gt;
+    &lt;project.build.sourceEncoding&gt;UTF-8&lt;/project.build.sourceEncoding&gt;
+    &lt;maven.compiler.release&gt;21&lt;/maven.compiler.release&gt;
+  &lt;/properties&gt;
+  &lt;build&gt;
+    &lt;pluginManagement&gt;&lt;plugins&gt;
+      &lt;plugin&gt;&lt;groupId&gt;org.apache.maven.plugins&lt;/groupId&gt;&lt;artifactId&gt;maven-compiler-plugin&lt;/artifactId&gt;&lt;version&gt;3.16.0&lt;/version&gt;&lt;/plugin&gt;
+      &lt;plugin&gt;&lt;groupId&gt;org.apache.maven.plugins&lt;/groupId&gt;&lt;artifactId&gt;maven-surefire-plugin&lt;/artifactId&gt;&lt;version&gt;3.7.0&lt;/version&gt;&lt;/plugin&gt;
+    &lt;/plugins&gt;&lt;/pluginManagement&gt;
+  &lt;/build&gt;
+  &lt;modules&gt;&lt;module&gt;modulo-ficheros&lt;/module&gt;&lt;/modules&gt;
+&lt;/project&gt;
+
+&lt;!-- 2) maven-padre/modulo-ficheros/pom.xml --&gt;
+&lt;project ...&gt;
+  &lt;modelVersion&gt;4.0.0&lt;/modelVersion&gt;
+  &lt;parent&gt;
+    &lt;groupId&gt;com.dam2.ad&lt;/groupId&gt;
+    &lt;artifactId&gt;maven-padre&lt;/artifactId&gt;
+    &lt;version&gt;1.0.0-SNAPSHOT&lt;/version&gt;
+    &lt;relativePath&gt;../pom.xml&lt;/relativePath&gt;
+  &lt;/parent&gt;
+  &lt;artifactId&gt;modulo-ficheros&lt;/artifactId&gt;
+  &lt;packaging&gt;jar&lt;/packaging&gt;
+  &lt;build&gt;&lt;plugins&gt;
+    &lt;!-- Sin &lt;version&gt;: hereda 3.16.0 del pluginManagement del padre --&gt;
+    &lt;plugin&gt;&lt;groupId&gt;org.apache.maven.plugins&lt;/groupId&gt;&lt;artifactId&gt;maven-compiler-plugin&lt;/artifactId&gt;&lt;/plugin&gt;
+  &lt;/plugins&gt;&lt;/build&gt;
+&lt;/project&gt;
+&lt;!-- En Eclipse: Alt+F5 (Maven &gt; Update Project) y Run As &gt; Maven build: clean install --&gt;</pre>
+      </div>
+    </article>
+
+    <article class="ex-card" data-ex="e19" data-lvl="5">
+      <div class="ex-top"><span class="ex-badge">E19 · LAB PIPELINE XML → JSON → CSV</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Conversión completa + Actualización de stock con OpenCSV tolerante y <code>catch</code> ordenados</h3>
+      <p class="ex-prompt">Escribe el flujo completo del Ejercicio 4: lee <code>catalogo.xml</code> → escribe <code>catalogo.json</code> → verifica ida y vuelta con <code>equals()</code> → procesa <code>actualizacion_stock.csv</code> con separador <code>';'</code> capturando filas inválidas sin detener el proceso y manejando cada excepción concreta.</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER SOLUCIÓN COMENTADA</button>
+        <button class="btn primary mark-ide" type="button">MARCAR HECHO EN IDE ✓</button>
+      </div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>PipelineFormatos.java — Ejercicio 4 completo (CE c, d, e, f)</span><button class="copy-sol" type="button">COPIAR</button></div>
+<pre>XmlMapper xml = new XmlMapper();
+ObjectMapper json = new ObjectMapper();
+try {
+    // 1. XML → POJO → JSON → POJO (round-trip)
+    Catalogo orig = xml.readValue(Path.of("catalogo.xml").toFile(), Catalogo.class);
+    Path outJson = Path.of("catalogo.json");
+    json.writerWithDefaultPrettyPrinter().writeValue(outJson.toFile(), orig);
+    Catalogo copia = json.readValue(outJson.toFile(), Catalogo.class);
+    System.out.println("¿Conversión sin pérdidas?: " + orig.equals(copia));
+
+    // 2. Leer actualizaciones CSV tolerando filas corruptas
+    try (Reader r = Files.newBufferedReader(Path.of("actualizacion_stock.csv"), StandardCharsets.UTF_8)) {
+        CsvToBean&lt;ActualizacionStock&gt; lector = new CsvToBeanBuilder&lt;ActualizacionStock&gt;(r)
+                .withType(ActualizacionStock.class)
+                .withSeparator(';')
+                .withThrowExceptions(false)
+                .build();
+        List&lt;ActualizacionStock&gt; validas = lector.parse();
+        lector.getCapturedExceptions().forEach(ex -&gt;
+                System.err.printf("Fila %d rechazada (formato): %s%n", ex.getLineNumber(), ex.getMessage()));
+        // Aplicar validas comprobando si el código existe en orig (regla de negocio)
+    }
+} catch (NoSuchFileException e) {
+    System.err.println("Fichero no encontrado: " + e.getFile());
+} catch (StreamReadException e) {
+    System.err.println("Error de sintaxis en XML/JSON: " + e.getOriginalMessage());
+} catch (DatabindException e) {
+    System.err.println("Estructura no coincide con la clase POJO: " + e.getOriginalMessage());
+} catch (IOException e) {
+    System.err.println("Error general de E/S: " + e.getMessage());
+}</pre>
+      </div>
+    </article>
+
+    <article class="ex-card" data-ex="e20" data-lvl="5">
+      <div class="ex-top"><span class="ex-badge">E20 · DEFENSA ORAL UT1 (4 PREGUNTAS)</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Defiende tu código en las 4 preguntas oficiales de la Diapositiva 29</h3>
+      <p class="ex-prompt">Responde mentalmente antes de abrir la solución: (1) XML de 2 GB solo para contar <code>&lt;persona&gt;</code>: ¿DOM o SAX? (2) Añades una persona y el fichero no cambia. (3) <code>readValue(f, List.class)</code> falla al recorrer como <code>Empleado</code>. (4) Pasas <code>personas.xml</code> → JSON → XML sin clases: ¿qué cambió por el camino?</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER RESPUESTA MODELO DE 10</button>
+        <button class="btn primary mark-ide" type="button">MARCAR DOMINADO ✓</button>
+      </div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>Defensa Oral — 4 Respuestas Perfectas</span><button class="copy-sol" type="button">COPIAR</button></div>
+<pre>1) XML de 2 GB para contar &lt;persona&gt;:
+   → SAX (o StAX). DOM cargaría todo el árbol en el Heap (varias veces 2 GB → OutOfMemoryError).
+     SAX lee secuencialmente disparando eventos con memoria constante O(1).
+
+2) Añado una persona, termina sin errores y el fichero en disco no cambia:
+   → Document (JDOM2/DOM) y JsonNode viven solo en memoria. Falta volver a escribir el fichero
+     (XMLOutputter.output(...) o mapper.writeValue(...)) y asegurar el cierre con try-with-resources.
+
+3) readValue(f, List.class) falla al recorrer for (Empleado e : lista):
+   → Por Type Erasure, List.class no indica el tipo genérico; Jackson crea LinkedHashMap y Java
+     lanza ClassCastException. Solución: new TypeReference&lt;List&lt;Empleado&gt;&gt;() {}.
+
+4) personas.xml → JSON → XML con readTree (sin POJOs): ¿qué cambia?
+   → 1) Se pierde el nombre de la raíz original (al volver sale &lt;ObjectNode&gt; sin withRootName).
+     2) En XML todo es texto, así que números como edad/precio pasan como cadenas ("30").
+     3) Se pierde la distinción entre atributos (id="1") y elementos hijos (&lt;id&gt;1&lt;/id&gt;).
+     4) Si solo había 1 elemento en una lista, readTree lo convierte en objeto simple, no array.</pre>
+      </div>
+    </article>
+
+  </main>
+
+  <script>
+    (() => {
+      const LS_KEY = 'dam2_ad_ra1_ex_v1';
+      let solved = {};
+      try { solved = JSON.parse(localStorage.getItem(LS_KEY) || '{}'); } catch { solved = {}; }
+
+      const cards = Array.from(document.querySelectorAll('.ex-card'));
+      const total = cards.length;
+
+      function refresh() {
+        let count = 0;
+        cards.forEach(c => {
+          const ok = Boolean(solved[c.dataset.ex]);
+          if (ok) count++;
+          const st = c.querySelector('.ex-status');
+          if (st) { st.textContent = ok ? 'RESUELTO ✓' : 'PENDIENTE'; st.classList.toggle('ok', ok); }
+        });
+        document.getElementById('stat-done').textContent = `${count} / ${total} RESUELTOS`;
+        document.getElementById('stat-xp').textContent = `${count * 30} XP`;
+        document.getElementById('prog-fill').style.width = Math.round((count / total) * 100) + '%';
+      }
+      function markSolved(id) {
+        solved[id] = true;
+        try { localStorage.setItem(LS_KEY, JSON.stringify(solved)); } catch {}
+        refresh();
+      }
+
+      // Filtros por nivel
+      const fBtns = Array.from(document.querySelectorAll('.filter-btn'));
+      const banners = Array.from(document.querySelectorAll('.level-banner'));
+      fBtns.forEach(b => b.addEventListener('click', () => {
+        const lvl = b.dataset.lvl;
+        fBtns.forEach(x => x.classList.toggle('active', x === b));
+        cards.forEach(c => c.classList.toggle('hidden', lvl !== 'all' && c.dataset.lvl !== lvl));
+        banners.forEach(bn => { bn.style.display = (lvl === 'all' || bn.dataset.lvl === lvl) ? '' : 'none'; });
+      }));
+
+      // Nivel 1: Caza el Bug
+      document.querySelectorAll('.bug-code').forEach(box => {
+        const okLn = box.dataset.ok, exp = box.dataset.exp, exId = box.dataset.bug;
+        const fb = box.closest('.ex-card').querySelector('.fb');
+        const lines = Array.from(box.querySelectorAll('.bug-line'));
+        lines.forEach(ln => ln.addEventListener('click', () => {
+          const isOk = ln.dataset.ln === okLn;
+          lines.forEach(x => x.classList.remove('ok', 'bad'));
+          ln.classList.add(isOk ? 'ok' : 'bad');
+          fb.textContent = (isOk ? '✓ ¡EXACTO! ' : '✗ Esa línea es válida. Intenta otra: ') + (isOk ? exp : 'Fíjate en dónde se origina el fallo en compilación o ejecución.');
+          fb.classList.add('show');
+          if (isOk) markSolved(exId);
+        }));
+      });
+
+      // Nivel 2: Completa sintaxis
+      document.querySelectorAll('.check-fill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const card = btn.closest('.ex-card');
+          const ins = Array.from(card.querySelectorAll('.fill-in'));
+          const fb = card.querySelector('.fb');
+          let allOk = true;
+          ins.forEach(i => {
+            const ok = i.value.trim().toLowerCase() === i.dataset.ans.toLowerCase();
+            i.style.borderColor = ok ? '#4ade80' : '#ff4500';
+            if (!ok) allOk = false;
+          });
+          if (allOk) {
+            fb.textContent = '✓ ¡PERFECTO! Sintaxis oficial 100% exacta.';
+            markSolved(card.dataset.ex);
+          } else {
+            fb.textContent = '✗ Revisa los campos marcados en rojo. Pista: ' + ins.map(i => i.dataset.ans).join(' · ');
+          }
+          fb.classList.add('show');
+        });
+      });
+
+      // Nivel 3: Diagnóstico MCQ
+      document.querySelectorAll('[data-mcq]').forEach(box => {
+        const okI = box.dataset.ok, exp = box.dataset.exp, exId = box.dataset.mcq;
+        const fb = box.closest('.ex-card').querySelector('.fb');
+        const btns = Array.from(box.querySelectorAll('.opt-btn'));
+        btns.forEach(b => b.addEventListener('click', () => {
+          if (box.dataset.done) return;
+          box.dataset.done = '1';
+          const isOk = b.dataset.i === okI;
+          btns.forEach(x => {
+            x.disabled = true;
+            if (x.dataset.i === okI) x.classList.add('ok');
+            else if (x === b) x.classList.add('bad');
+          });
+          fb.textContent = (isOk ? '✓ CORRECTO: ' : '✗ FALLO: ') + exp;
+          fb.classList.add('show');
+          if (isOk) markSolved(exId);
+        }));
+      });
+
+      // Niveles 4 y 5: Soluciones y marcar IDE
+      document.querySelectorAll('.toggle-sol').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const box = btn.closest('.ex-card').querySelector('.sol-box');
+          const open = box.classList.toggle('open');
+          btn.textContent = open ? 'OCULTAR SOLUCIÓN' : 'VER SOLUCIÓN COMENTADA';
+        });
+      });
+      document.querySelectorAll('.mark-ide').forEach(btn => {
+        btn.addEventListener('click', () => markSolved(btn.closest('.ex-card').dataset.ex));
+      });
+      document.querySelectorAll('.copy-sol').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const code = btn.closest('.sol-box').querySelector('pre').textContent;
+          navigator.clipboard?.writeText(code).catch(() => {});
+          btn.textContent = 'COPIADO ✓';
+          setTimeout(() => { btn.textContent = 'COPIAR'; }, 1200);
+        });
+      });
+
+      refresh();
+    })();
+  </script>
+</body>
+</html>

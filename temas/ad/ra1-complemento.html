@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AD · COMPLEMENTO — Apache Maven, Proyectos Multimódulo en Eclipse y Clases Base de Java</title>
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg?v=2" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../dam2-neobrutal.css" />
+  <script src="../dam2-neobrutal.js" data-back="../../asignatura.html?id=ad" data-back-label="← VOLVER A AD (COMPLEMENTO)" data-tag="AD · COMPLEMENTO · MAVEN &amp; JAVA BASE"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html { font-size: 16px; scroll-behavior: smooth; }
+    body { margin: 0; line-height: 1.6; min-height: 100vh; }
+    button, input, select { font-family: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 3px solid var(--nb-accent-2); outline-offset: 2px; }
+
+    .app-frame { display: grid; grid-template-columns: 276px minmax(0, 1fr); min-height: calc(100vh - 46px); }
+    body.focus-mode .app-frame { grid-template-columns: minmax(0, 1fr); }
+    body.focus-mode .rail { display: none; }
+    body.focus-mode .stage-inner { max-width: 900px; }
+
+    .rail {
+      position: sticky; top: 46px; height: calc(100vh - 46px); overflow-y: auto;
+      padding: 1.1rem 0.95rem 1.5rem; display: flex; flex-direction: column; gap: 1rem; z-index: 30;
+    }
+    .rail-brand { display: flex; align-items: center; gap: 0.65rem; padding: 0.3rem; }
+    .rail-logo {
+      width: 38px; height: 38px; display: grid; place-items: center;
+      background: var(--nb-accent); color: #111111; border: 2.5px solid var(--nb-border);
+      box-shadow: 3px 3px 0 var(--nb-accent-2); font-family: 'Archivo Black', sans-serif; font-size: 0.88rem;
+    }
+    .rail-title { font-family: 'Archivo Black', sans-serif; font-size: 0.92rem; line-height: 1.1; }
+    .rail-sub { font-family: 'Space Mono', monospace; font-size: 0.67rem; color: var(--text-muted); }
+
+    .xp-card {
+      background: var(--nb-surface-alt); border: 2.5px solid var(--nb-border); box-shadow: 4px 4px 0 var(--nb-border);
+      padding: 0.75rem; display: flex; flex-direction: column; gap: 0.45rem;
+    }
+    .xp-top { display: flex; justify-content: space-between; align-items: baseline; font-family: 'Space Mono', monospace; font-weight: 800; font-size: 0.78rem; }
+    .xp-bar { height: 12px; border: 2px solid var(--nb-border); background: var(--nb-bg); overflow: hidden; }
+    .xp-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--nb-accent-2), var(--nb-accent)); transition: width 260ms ease; }
+    .xp-sub { font-family: 'Space Mono', monospace; font-size: 0.66rem; color: var(--text-muted); }
+
+    .rail-label { font-family: 'Space Mono', monospace; font-size: 0.66rem; font-weight: 800; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.35rem; }
+    .nav-list { display: flex; flex-direction: column; gap: 0.34rem; }
+    .nav-item {
+      width: 100%; display: flex; align-items: center; gap: 0.55rem; padding: 0.48rem 0.6rem;
+      background: transparent; color: var(--text); text-align: left; font-size: 0.82rem; font-weight: 700;
+      text-decoration: none; transition: transform 90ms ease;
+    }
+    .nav-badge {
+      width: 24px; height: 24px; flex-shrink: 0; display: grid; place-items: center;
+      background: var(--nb-ink); color: var(--nb-accent); font-family: 'Space Mono', monospace; font-size: 0.7rem; font-weight: 800;
+    }
+    .nav-text { flex: 1; min-width: 0; line-height: 1.2; }
+    .nav-stat { font-family: 'Space Mono', monospace; font-size: 0.66rem; opacity: 0.8; }
+
+    .main-col { min-width: 0; display: flex; flex-direction: column; }
+    .topbar {
+      position: sticky; top: 46px; z-index: 25;
+      padding: 0.62rem 1.2rem; display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap;
+    }
+    .search-box { position: relative; flex: 1; min-width: 200px; max-width: 440px; }
+    .search-box input { width: 100%; padding: 0.46rem 0.75rem; font-size: 0.84rem; font-weight: 600; }
+    .search-results {
+      position: absolute; top: calc(100% + 6px); left: 0; right: 0; max-height: 300px; overflow-y: auto;
+      background: var(--nb-surface); border: 2.5px solid var(--nb-border); box-shadow: 6px 6px 0 var(--nb-border);
+      display: none; z-index: 60;
+    }
+    .search-results.open { display: block; }
+    .search-hit {
+      width: 100%; text-align: left; padding: 0.55rem 0.75rem; background: transparent; color: var(--text);
+      border: 0; border-bottom: 1.5px solid var(--nb-border); display: flex; justify-content: space-between; gap: 0.5rem; font-size: 0.8rem;
+    }
+    .search-hit:hover { background: var(--nb-accent); color: #111111; }
+
+    .tb-actions { display: flex; align-items: center; gap: 0.45rem; margin-left: auto; flex-wrap: wrap; }
+    .pill-btn {
+      padding: 0.36rem 0.68rem; font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 800;
+      text-transform: uppercase; background: var(--nb-surface); color: var(--nb-ink); text-decoration: none;
+    }
+
+    .stage { padding: 1.5rem 1.35rem 4rem; min-width: 0; }
+    .stage-inner { max-width: 1020px; margin: 0 auto; min-width: 0; }
+    .view { display: none; animation: fadeIn 180ms ease; }
+    .view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .hero-panel { padding: 1.7rem 1.85rem; margin-bottom: 1.4rem; }
+    .hero-panel h1 { margin: 0.45rem 0 0.55rem; font-size: clamp(1.55rem, 3.1vw, 2.3rem); line-height: 1.05; }
+    .hero-panel p { margin: 0; font-size: 0.96rem; max-width: 70ch; }
+    .chips { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+    .chip { padding: 0.18rem 0.55rem; font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 800; }
+
+    .bento { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin-top: 1.2rem; }
+    .bento-card { padding: 1.15rem; display: flex; flex-direction: column; gap: 0.5rem; text-align: left; color: var(--text); text-decoration: none; }
+    .bento-card h3 { margin: 0; font-family: 'Archivo Black', sans-serif; font-size: 1.02rem; }
+    .bento-card p { margin: 0; font-size: 0.85rem; color: var(--text-soft); flex: 1; }
+    .bento-foot { display: flex; justify-content: space-between; align-items: center; font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 800; margin-top: 0.4rem; }
+
+    .chunk { padding: 1.35rem 1.45rem; margin-bottom: 1.2rem; min-width: 0; }
+    .chunk-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.8rem; flex-wrap: wrap; margin-bottom: 0.8rem; }
+    .chunk-kicker { font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 800; text-transform: uppercase; color: var(--text-muted); display: block; }
+    .chunk-title { margin: 0.15rem 0 0; font-size: 1.22rem; line-height: 1.15; }
+    .done-btn {
+      padding: 0.34rem 0.68rem; font-family: 'Space Mono', monospace; font-size: 0.7rem; font-weight: 800;
+      background: var(--nb-surface-alt); color: var(--nb-ink); border: 2px solid var(--nb-border); box-shadow: 2px 2px 0 var(--nb-border);
+    }
+    .done-btn.is-done { background: var(--nb-accent); color: #111111; }
+
+    .g2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.9rem; margin: 0.75rem 0; }
+    .g3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.8rem; margin: 0.75rem 0; }
+    .card-sm { padding: 0.95rem 1rem; min-width: 0; }
+    .card-sm h4 { margin: 0 0 0.35rem; font-family: 'Archivo Black', sans-serif; font-size: 0.94rem; }
+    .card-sm p, .card-sm li { margin: 0; font-size: 0.86rem; color: var(--text-soft); }
+    .card-sm ul { margin: 0.35rem 0 0; padding-left: 1.1rem; }
+
+    .alert { padding: 0.85rem 1rem; margin: 0.85rem 0; font-size: 0.88rem; }
+    .alert strong { font-weight: 800; }
+
+    .code-win { margin: 0.85rem 0; overflow: hidden; }
+    .code-bar {
+      padding: 0.45rem 0.85rem; display: flex; justify-content: space-between; align-items: center;
+      font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 700; color: #f4f4f0;
+    }
+    .copy-btn {
+      padding: 0.2rem 0.55rem; background: var(--nb-accent); color: #111111;
+      border: 2px solid #000000; font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 800;
+    }
+    .code-win pre {
+      margin: 0; padding: 0.95rem 1rem; overflow-x: auto; font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem; line-height: 1.55; color: #f4f4f0;
+    }
+
+    .tbl-wrap { overflow-x: auto; margin: 0.85rem 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { padding: 0.58rem 0.72rem; text-align: left; border: 2px solid var(--nb-border); vertical-align: top; }
+
+    .lab { padding: 1.05rem; margin: 0.9rem 0; }
+    .lab-head { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.7rem; }
+    .lab-title { font-family: 'Space Mono', monospace; font-size: 0.74rem; font-weight: 800; text-transform: uppercase; background: #111111; color: var(--nb-accent); padding: 0.2rem 0.55rem; }
+    .lab-btns { display: flex; gap: 0.45rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+    .btn { padding: 0.42rem 0.78rem; font-size: 0.76rem; background: var(--nb-surface); color: var(--nb-ink); text-decoration: none; }
+    .lab-out {
+      padding: 0.9rem 1rem; background: #111111; color: #f4f4f0; border: 2.5px solid var(--nb-border);
+      font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; line-height: 1.55; white-space: pre-wrap;
+    }
+    .lab-out .hi { color: #c6ff00; font-weight: 700; }
+    .lab-out .err { color: #ff6b4a; font-weight: 700; }
+    .lab-out .ok { color: #4ade80; font-weight: 700; }
+    .lab-out .sky { color: #38bdf8; font-weight: 700; }
+
+    .phase-row { display: flex; gap: 0.38rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+    .phase-chip {
+      padding: 0.32rem 0.58rem; border: 2px solid #52525b; background: #18181f; color: #a1a1aa;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; font-weight: 700;
+    }
+    .phase-chip.run { border-color: #c6ff00; background: rgba(198,255,0,0.18); color: #c6ff00; }
+    .phase-chip.clean { border-color: #ff4d1c; background: rgba(255,77,28,0.2); color: #ff6b4a; }
+
+    .quiz-box { display: flex; flex-direction: column; gap: 0.85rem; margin-top: 0.7rem; }
+    .q-card { padding: 1rem; border: 2.5px solid var(--nb-border); background: var(--nb-surface); box-shadow: 4px 4px 0 var(--nb-border); }
+    .q-stem { font-weight: 800; font-size: 0.92rem; margin: 0 0 0.65rem; }
+    .q-opts { display: grid; gap: 0.45rem; }
+    .q-opt {
+      width: 100%; text-align: left; padding: 0.55rem 0.75rem; font-size: 0.84rem; font-weight: 600;
+      background: var(--nb-surface-alt); color: var(--nb-ink); border: 2px solid var(--nb-border);
+    }
+    .q-opt:hover:not(:disabled) { background: var(--nb-accent); color: #111111; }
+    .q-opt.ok { background: #c6ff00 !important; color: #111111 !important; font-weight: 800; }
+    .q-opt.bad { background: #ff4500 !important; color: #ffffff !important; }
+    .q-fb { margin-top: 0.55rem; font-size: 0.82rem; font-weight: 700; display: none; padding: 0.48rem 0.65rem; border-left: 4px solid var(--nb-border); background: var(--nb-surface-alt); }
+    .q-fb.show { display: block; }
+
+    .mod-footer { display: flex; justify-content: space-between; align-items: center; gap: 0.7rem; flex-wrap: wrap; margin-top: 1.4rem; padding-top: 1rem; border-top: 2.5px solid var(--nb-border); }
+    .mob-menu-btn { display: none; }
+    .sr-ref { font-size: 0.76rem; color: var(--text-muted); margin-top: 0.75rem; border-top: 1.5px dashed var(--nb-border); padding-top: 0.55rem; }
+    .sr-ref a { color: inherit; font-weight: 700; }
+
+    @media (max-width: 900px) {
+      .app-frame { grid-template-columns: minmax(0, 1fr); }
+      .rail { position: fixed; left: 0; top: 46px; bottom: 0; width: 280px; transform: translateX(-105%); transition: transform 180ms ease; z-index: 60; }
+      .rail.open { transform: translateX(0); }
+      .mob-menu-btn { display: inline-flex; }
+      .stage { padding: 1rem 0.85rem 3.5rem; }
+      .hero-panel { padding: 1.2rem; }
+      .chunk { padding: 1.05rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-frame">
+    <aside class="rail" id="rail" aria-label="Navegación de Complemento AD">
+      <div class="rail-brand">
+        <div class="rail-logo">+C</div>
+        <div>
+          <div class="rail-title">AD · COMPLEMENTO</div>
+          <div class="rail-sub">MAVEN · CLASES BASE · CERO GAPS</div>
+        </div>
+      </div>
+
+      <div class="xp-card">
+        <div class="xp-top"><span>PROGRESO COMPLEMENTO</span><span id="xp-val">0 XP</span></div>
+        <div class="xp-bar"><div class="xp-fill" id="xp-fill"></div></div>
+        <div class="xp-sub" id="xp-sub">0 de 16 bloques dominados</div>
+      </div>
+
+      <div>
+        <div class="rail-label">Bloques Complementarios (0–6)</div>
+        <div class="nav-list">
+          <button class="nav-item active" data-view="home" type="button"><span class="nav-badge">0</span><span class="nav-text">Hub Complemento</span><span class="nav-stat">Hub</span></button>
+          <button class="nav-item" data-view="c1" type="button"><span class="nav-badge">1</span><span class="nav-text">Maven: POM, GAV y Fases</span><span class="nav-stat" id="st-c1">0/3</span></button>
+          <button class="nav-item" data-view="c2" type="button"><span class="nav-badge">2</span><span class="nav-text">Multimódulo Eclipse + POM</span><span class="nav-stat" id="st-c2">0/3</span></button>
+          <button class="nav-item" data-view="c3" type="button"><span class="nav-badge">3</span><span class="nav-text">try-with-resources y UTF-8</span><span class="nav-stat" id="st-c3">0/3</span></button>
+          <button class="nav-item" data-view="c4" type="button"><span class="nav-badge">4</span><span class="nav-text">POJO, record, equals y Ref.</span><span class="nav-stat" id="st-c4">0/3</span></button>
+          <button class="nav-item" data-view="c5" type="button"><span class="nav-badge">5</span><span class="nav-text">Iterator, Erasure y Exc.</span><span class="nav-stat" id="st-c5">0/3</span></button>
+          <button class="nav-item" data-view="c6" type="button"><span class="nav-badge">★</span><span class="nav-text">Glosario + Test 10 Q</span><span class="nav-stat" id="st-c6">0/1</span></button>
+        </div>
+      </div>
+
+      <div>
+        <div class="rail-label">Ir al Temario RA-1</div>
+        <div class="nav-list">
+          <a class="nav-item" href="./ra1-guia.html"><span class="nav-badge">R1</span><span class="nav-text">Guía AD RA-1</span><span class="nav-stat">7 Mód.</span></a>
+          <a class="nav-item" href="./ra1-ejercicios.html"><span class="nav-badge">E</span><span class="nav-text">Dojo 20 Ejercicios</span><span class="nav-stat">5 Niv.</span></a>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-col">
+      <header class="topbar">
+        <button class="pill-btn mob-menu-btn" id="mob-menu" type="button">☰ TEMAS</button>
+        <div class="search-box">
+          <input id="search-in" type="search" placeholder="Buscar en Complemento (ej. pluginManagement, TypeReference, AutoCloseable)..." aria-label="Buscar en Complemento" />
+          <div class="search-results" id="search-res"></div>
+        </div>
+        <div class="tb-actions">
+          <button class="pill-btn" id="focus-btn" type="button">MODO ENFOQUE</button>
+          <a class="pill-btn" href="./ra1-guia.html">← GUÍA RA-1</a>
+          <a class="pill-btn" href="./ra1-ejercicios.html">20 EJERCICIOS →</a>
+        </div>
+      </header>
+
+      <main class="stage">
+        <div class="stage-inner">
+
+          <!-- ==================== HOME ==================== -->
+          <section class="view active" id="view-home">
+            <div class="hero-panel">
+              <div class="chips">
+                <span class="chip">ACCESO A DATOS · PESTAÑA COMPLEMENTO</span>
+                <span class="chip">APACHE MAVEN 3.9+ · ECLIPSE M2E · JLS SE 21</span>
+                <span class="chip">CERO GAPS DE INFORMACIÓN</span>
+              </div>
+              <h1>Complemento Técnico: Maven y Clases Base de Java</h1>
+              <p>Todos los cimientos que los ejemplos de Acceso a Datos dan por sabidos, explicados sin lagunas y verificados contra la documentación oficial de <strong>Apache Maven</strong> y <strong>Oracle Java SE 21 (JLS)</strong>: desde montar un proyecto multimódulo en Eclipse hasta entender por qué falla un <code>for-each</code> al borrar o por qué existe <code>TypeReference</code>.</p>
+            </div>
+
+            <div class="bento">
+              <button class="bento-card" data-go="c1" type="button">
+                <span class="chip">BLOQUE 01 · VIZ #C1</span>
+                <h3>Maven: POM 4.0.0, GAV, Carpetas y Fases</h3>
+                <p>Qué es Maven, estructura <code>src/main/resources</code>, repositorio <code>~/.m2</code> y simulador interactivo del ciclo de vida (<code>clean install</code>).</p>
+                <div class="bento-foot"><span>3 bloques + Lab</span><span>ABRIR →</span></div>
+              </button>
+
+              <button class="bento-card" data-go="c2" type="button">
+                <span class="chip">BLOQUE 02 · POM MAESTRO</span>
+                <h3>Multimódulo en Eclipse, <code>pluginManagement</code> y Dependencias</h3>
+                <p>Parent POM vs módulo hijo, Reactor, <code>maven.compiler.release</code> (JDK 9+), Eclipse <code>m2e (Alt+F5)</code> y <code>pom.xml</code> completo de RA-1.</p>
+                <div class="bento-foot"><span>3 bloques + POM listo</span><span>ABRIR →</span></div>
+              </button>
+
+              <button class="bento-card" data-go="c3" type="button">
+                <span class="chip">BLOQUE 03 · VIZ #C2</span>
+                <h3><code>try-with-resources</code>, <code>StandardCharsets</code> y System Props</h3>
+                <p><code>AutoCloseable</code>, orden inverso de cierre, excepciones suprimidas, JEP 400 (UTF-8) y dónde busca Java tus rutas relativas (<code>user.dir</code>).</p>
+                <div class="bento-foot"><span>3 bloques + Simulador</span><span>ABRIR →</span></div>
+              </button>
+
+              <button class="bento-card" data-go="c4" type="button">
+                <span class="chip">BLOQUE 04 · DOMINIO JAVA</span>
+                <h3>POJOs, <code>record</code>, <code>equals/hashCode</code> y Paso por Valor</h3>
+                <p>Contrato JavaBean que exigen Jackson/OpenCSV/JAXB, Java <code>record</code>, <code>Objects.equals</code> para round-trip y por qué fallaban los métodos de Ra-Ma.</p>
+                <div class="bento-foot"><span>3 bloques + Código</span><span>ABRIR →</span></div>
+              </button>
+
+              <button class="bento-card" data-go="c5" type="button">
+                <span class="chip">BLOQUE 05 · VIZ #C3</span>
+                <h3><code>Iterator</code>/CME, Type Erasure, <code>StringBuilder</code> y Excepciones</h3>
+                <p>Por qué <code>for-each</code> lanza <code>ConcurrentModificationException</code>, cómo <code>TypeReference</code> vence el borrado de tipos, <code>StringBuilder</code> y jerarquía <code>Throwable</code>.</p>
+                <div class="bento-foot"><span>3 bloques + Inspector</span><span>ABRIR →</span></div>
+              </button>
+
+              <button class="bento-card" data-go="c6" type="button">
+                <span class="chip">BLOQUE 06 · REPASO</span>
+                <h3>Glosario de Clases del Temario + Test 10 Q</h3>
+                <p>Diccionario rápido con cada clase/interfaz de Java utilizada en los ficheros de RA-1 y test de 10 preguntas con feedback inmediato.</p>
+                <div class="bento-foot"><span>Glosario + 10 Q</span><span>ABRIR →</span></div>
+              </button>
+            </div>
+          </section>
+
+          <!-- ==================== C1: MAVEN FUNDAMENTOS ==================== -->
+          <section class="view" id="view-c1">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">COMPLEMENTO 01</span><span class="chip">APACHE MAVEN · GAV · LIFECYCLE</span></div>
+              <h1>1. Apache Maven desde Cero: POM, Directorios y Ciclo de Vida</h1>
+              <p>En 2.º DAM dejas de descargar archivos <code>.jar</code> a mano. <strong>Apache Maven</strong> gestiona dependencias transitivas, compilación reproducible, tests y empaquetado a partir de un único archivo declarativo: <code>pom.xml</code>.</p>
+            </div>
+
+            <article class="chunk" data-chunk="c1-b1" data-title="Coordenadas GAV, Packaging y Repositorio .m2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE C1.1 · IDENTIDAD DE UN ARTEFACTO</span><h2 class="chunk-title">Coordenadas GAV, <code>&lt;packaging&gt;</code> y Caché <code>~/.m2</code></h2></div>
+                <button class="done-btn" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <p>Todo proyecto o librería en Maven Central se identifica de forma única con 3 coordenadas (<strong>GAV</strong>) dentro de <code>&lt;modelVersion&gt;4.0.0&lt;/modelVersion&gt;</code>:</p>
+              <div class="g3">
+                <div class="card-sm"><h4><code>groupId</code></h4><p>Organización o dominio invertido (ej. <code>com.ejemplo.maven</code>, <code>com.fasterxml.jackson.core</code>).</p></div>
+                <div class="card-sm"><h4><code>artifactId</code></h4><p>Nombre concreto del proyecto o librería (ej. <code>jackson-databind</code>, <code>modulo-hola-mundo</code>).</p></div>
+                <div class="card-sm"><h4><code>version</code></h4><p>Versión exacta (ej. <code>2.18.2</code> o <code>1.0.0-SNAPSHOT</code> mientras está en desarrollo activo).</p></div>
+              </div>
+              <p>El elemento <code>&lt;packaging&gt;</code> indica qué genera el proyecto: <strong><code>jar</code></strong> (por defecto si se omite, código Java compilado), <strong><code>pom</code></strong> (proyecto padre/agregador sin código propio) o <strong><code>war</code></strong> (aplicación web). Cuando Maven descarga una dependencia de Maven Central, la guarda en tu carpeta local <code>~/.m2/repository</code> (en Windows: <code>C:\Users\TuUsuario\.m2\repository</code>) para reutilizarla sin volver a descargarla.</p>
+            </article>
+
+            <article class="chunk" data-chunk="c1-b2" data-title="Standard Directory Layout de Maven">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE C1.2 · CONVENCIÓN SOBRE CONFIGURACIÓN</span><h2 class="chunk-title">Estructura Estándar de Carpetas en Maven</h2></div>
+                <button class="done-btn" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Carpeta</th><th>Para qué sirve (y por qué importa en RA-1)</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>src/main/java</code></td><td>Tu código fuente Java (paquetes <code>dam2.ficheros</code>, modelos POJO, etc.).</td></tr>
+                    <tr><td><code>src/main/resources</code></td><td>Ficheros de datos y configuración (<code>alumnos.csv</code>, <code>catalogo.xml</code>, <code>empleados.json</code>). Maven los copia automáticamente a <code>target/classes</code>.</td></tr>
+                    <tr><td><code>src/test/java</code></td><td>Pruebas unitarias JUnit (ejecutadas por <code>maven-surefire-plugin</code>).</td></tr>
+                    <tr><td><code>src/test/resources</code></td><td>Ficheros de prueba aislados para los tests (ej. XML corrupto de prueba).</td></tr>
+                    <tr><td><code>target/</code></td><td>Carpeta <strong>generada automáticamente</strong> (<code>.class</code>, <code>.jar</code>). Nunca se edita a mano ni se sube a Git; <code>mvn clean</code> la borra entera.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="chunk" data-chunk="c1-b3" data-title="Ciclo de vida acumulativo de Maven (Simulador)">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE C1.3 · CICLO DE VIDA (BUILD LIFECYCLE)</span><h2 class="chunk-title">Fases Acumulativas: <code>clean</code> y <code>default</code></h2></div>
+                <button class="done-btn" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <p>Las fases del ciclo <code>default</code> son <strong>acumulativas</strong>: si ejecutas <code>mvn install</code>, Maven ejecuta automáticamente en orden <code>validate → compile → test → package → verify → install</code>. El ciclo <code>clean</code> es independiente y borra <code>target/</code> antes de compilar desde cero.</p>
+              <!-- VIZ #C1 -->
+              <div class="lab">
+                <div class="lab-head"><span class="lab-title">VIZ #C1 · SIMULADOR DEL CICLO DE VIDA MAVEN</span></div>
+                <div class="phase-row" id="vizc1-phases"></div>
+                <div class="lab-btns" id="vizc1-btns">
+                  <button class="btn primary" data-cmd="compile" type="button">mvn compile</button>
+                  <button class="btn" data-cmd="test" type="button">mvn test</button>
+                  <button class="btn" data-cmd="package" type="button">mvn package</button>
+                  <button class="btn" data-cmd="clean-install" type="button">mvn clean install</button>
+                </div>
+                <div class="lab-out" id="vizc1-out"></div>
+              </div>
+              <div class="sr-ref">Fuentes primarias: <a href="https://maven.apache.org/guides/introduction/introduction-to-the-lifecycle.html" target="_blank" rel="noopener">Maven Build Lifecycle</a> · <a href="https://maven.apache.org/guides/introduction/introduction-to-the-standard-directory-layout.html" target="_blank" rel="noopener">Standard Directory Layout</a></div>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-go="home" type="button">← Hub Complemento</button>
+              <button class="btn primary" data-go="c2" type="button">Siguiente: Multimódulo Eclipse + POM Maestro →</button>
+            </div>
+          </section>
+
+          <!-- ==================== C2: MULTIMÓDULO Y POM MAESTRO ==================== -->
+          <section class="view" id="view-c2">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">COMPLEMENTO 02</span><span class="chip">PARENT POM · PLUGINMANAGEMENT · ECLIPSE M2E</span></div>
+              <h1>2. Proyectos Multimódulo en Eclipse y <code>pom.xml</code> Maestro de RA-1</h1>
+              <p>Guía depurada del PDF de Eclipse + actualizaciones oficiales de Apache Maven: <code>&lt;pluginManagement&gt;</code>, <code>&lt;dependencyManagement&gt;</code>, <code>&lt;maven.compiler.release&gt;</code> y las dependencias exactas de toda la unidad.</p>
+            </div>
+
+            <article class="chunk" data-chunk="c2-b1" data-title="Parent POM, Módulo Hijo, relativePath y Reactor">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE C2.1 · HERENCIA Y AGREGACIÓN</span><h2 class="chunk-title">Parent POM, Módulo Hijo y el Reactor de Maven</h2></div>
+                <button class="done-btn" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4>1. Proyecto Padre (Parent POM)</h4>
+                  <ul>
+                    <li>En Eclipse: <em>File → New → Other → Maven → Maven Project → Create a simple project</em> con <strong><code>packaging = pom</code></strong>.</li>
+                    <li>Lista sus hijos dentro de <code>&lt;modules&gt;&lt;module&gt;modulo-hola-mundo&lt;/module&gt;&lt;/modules&gt;</code>.</li>
+                    <li>Al ejecutar <code>clean install</code> en el padre, el <strong>Reactor</strong> analiza las dependencias entre submódulos y los compila en orden topológico correcto.</li>
+                  </ul>
+                </div>
+                <div class="card-sm">
+                  <h4>2. Módulo Hijo y Eclipse <code>m2e</code></h4>
+                  <ul>
+                    <li>Clic derecho en el padre → <em>New → Maven Module</em> (<code>packaging = jar</code>).</li>
+                    <li>Declara <code>&lt;parent&gt;</code> con GAV del padre y <code>&lt;relativePath&gt;../pom.xml&lt;/relativePath&gt;</code> (por defecto busca en disco; <code>&lt;relativePath/&gt;</code> vacío fuerza a buscar en <code>~/.m2</code>).</li>
+                    <li><strong>Truco vital en Eclipse:</strong> tras cualquier cambio en <code>pom.xml</code>, pulsa <strong><code>Alt + F5</code></strong> (<em>Maven → Update Project</em>) para que <code>m2e</code> sincronice el <em>Build Path</em> y las versiones de Java.</li>
+                  </ul>
+                </div>
+              </div>
+            </article>
+
+            <article class="chunk" data-chunk="c2-b2" data-title="pluginManagement vs plugins y maven.compiler.release">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE C2.2 · BUENAS PRÁCTICAS VERIFICADAS</span><h2 class="chunk-title"><code>pluginManagement</code> vs <code>plugins</code> y <code>compiler.release</code></h2></div>
+                <button class="done-btn" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4><code>&lt;pluginManagement&gt;</code> vs <code>&lt;plugins&gt;</code></h4>
+                  <p><code>&lt;pluginManagement&gt;</code> en el padre actúa como <strong>catálogo centralizado de versiones y configuración</strong>, pero <strong>NO obliga</strong> a ejecutar ese plugin en todos los hijos. Cada hijo activa en <code>&lt;plugins&gt;</code> solo los que necesita sin repetir <code>&lt;version&gt;</code>. Lo mismo ocurre con <code>&lt;dependencyManagement&gt;</code> vs <code>&lt;dependencies&gt;</code>.</p>
+                </div>
+                <div class="card-sm">
+                  <h4>⚠️ Mejora al PDF: <code>&lt;maven.compiler.release&gt;</code></h4>
+                  <p>El PDF de Eclipse usa <code>maven.compiler.source</code> y <code>target</code> (17). Desde JDK 9+, Apache Maven recomienda usar <strong><code>&lt;maven.compiler.release&gt;17&lt;/maven.compiler.release&gt;</code></strong> (o <code>21</code>), porque activa <code>javac --release</code> y además de fijar el bytecode impide usar accidentalmente métodos de JDK 21 que lanzarían <code>NoSuchMethodError</code> en un JDK 17.</p>
+                </div>
+              </div>
+            </article>
+
+            <article class="chunk" data-chunk="c2-b3" data-title="pom.xml Maestro con todas las dependencias verificadas de RA-1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE C2.3 · PLANTILLA LISTA PARA ECLIPSE</span><h2 class="chunk-title"><code>pom.xml</code> Maestro de AD RA-1 (Sin Vulnerabilidades ni Erratas)</h2></div>
+                <button class="done-btn" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <p>Este <code>pom.xml</code> corrige todos los fallos de los PDFs (JDOM2 <code>2.0.6.1</code> parcheado de CVE-2021-33813, etiqueta <code>&lt;/version&gt;</code> de Jaxen cerrada, OpenCSV real <code>5.12.0</code>, Jakarta JAXB 4.0 y versiones estables 2026 de plugins Maven):</p>
+              <div class="code-win">
+                <div class="code-bar"><span>pom.xml — Dependencias completas y limpias para AD RA-1</span><button class="copy-btn" type="button">COPIAR</button></div>
+<pre>&lt;project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+                             http://maven.apache.org/xsd/maven-4.0.0.xsd"&gt;
+    &lt;modelVersion&gt;4.0.0&lt;/modelVersion&gt;
+
+    &lt;groupId&gt;com.dam2.ad&lt;/groupId&gt;
+    &lt;artifactId&gt;ad-ra1-ficheros&lt;/artifactId&gt;
+    &lt;version&gt;1.0.0-SNAPSHOT&lt;/version&gt;
+    &lt;packaging&gt;jar&lt;/packaging&gt;
+
+    &lt;properties&gt;
+        &lt;project.build.sourceEncoding&gt;UTF-8&lt;/project.build.sourceEncoding&gt;
+        &lt;maven.compiler.release&gt;21&lt;/maven.compiler.release&gt;
+    &lt;/properties&gt;
+
+    &lt;dependencies&gt;
+        &lt;!-- 1. JDOM2 parcheado contra CVE-2021-33813 + motor XPath Jaxen --&gt;
+        &lt;dependency&gt;
+            &lt;groupId&gt;org.jdom&lt;/groupId&gt;
+            &lt;artifactId&gt;jdom2&lt;/artifactId&gt;
+            &lt;version&gt;2.0.6.1&lt;/version&gt;
+        &lt;/dependency&gt;
+        &lt;dependency&gt;
+            &lt;groupId&gt;jaxen&lt;/groupId&gt;
+            &lt;artifactId&gt;jaxen&lt;/artifactId&gt;
+            &lt;version&gt;2.0.0&lt;/version&gt;
+        &lt;/dependency&gt;
+
+        &lt;!-- 2. Jackson 2.x (JSON + XML) — No mezclar con tools.jackson 3.x --&gt;
+        &lt;dependency&gt;
+            &lt;groupId&gt;com.fasterxml.jackson.core&lt;/groupId&gt;
+            &lt;artifactId&gt;jackson-databind&lt;/artifactId&gt;
+            &lt;version&gt;2.18.2&lt;/version&gt;
+        &lt;/dependency&gt;
+        &lt;dependency&gt;
+            &lt;groupId&gt;com.fasterxml.jackson.dataformat&lt;/groupId&gt;
+            &lt;artifactId&gt;jackson-dataformat-xml&lt;/artifactId&gt;
+            &lt;version&gt;2.18.2&lt;/version&gt;
+        &lt;/dependency&gt;
+
+        &lt;!-- 3. OpenCSV (Dependencia real; los apuntes pegaron Jackson por error) --&gt;
+        &lt;dependency&gt;
+            &lt;groupId&gt;com.opencsv&lt;/groupId&gt;
+            &lt;artifactId&gt;opencsv&lt;/artifactId&gt;
+            &lt;version&gt;5.12.0&lt;/version&gt;
+        &lt;/dependency&gt;
+
+        &lt;!-- 4. Jakarta XML Binding 4.0 (Opcional si usas JAXB en Java 11+) --&gt;
+        &lt;dependency&gt;
+            &lt;groupId&gt;jakarta.xml.bind&lt;/groupId&gt;
+            &lt;artifactId&gt;jakarta.xml.bind-api&lt;/artifactId&gt;
+            &lt;version&gt;4.0.6&lt;/version&gt;
+        &lt;/dependency&gt;
+        &lt;dependency&gt;
+            &lt;groupId&gt;org.glassfish.jaxb&lt;/groupId&gt;
+            &lt;artifactId&gt;jaxb-runtime&lt;/artifactId&gt;
+            &lt;version&gt;4.0.10&lt;/version&gt;
+            &lt;scope&gt;runtime&lt;/scope&gt;
+        &lt;/dependency&gt;
+    &lt;/dependencies&gt;
+
+    &lt;build&gt;
+        &lt;pluginManagement&gt;
+            &lt;plugins&gt;
+                &lt;plugin&gt;
+                    &lt;groupId&gt;org.apache.maven.plugins&lt;/groupId&gt;
+                    &lt;artifactId&gt;maven-compiler-plugin&lt;/artifactId&gt;
+                    &lt;version&gt;3.16.0&lt;/version&gt;
+                &lt;/plugin&gt;
+                &lt;plugin&gt;
+                    &lt;groupId&gt;org.apache.maven.plugins&lt;/groupId&gt;
+                    &lt;artifactId&gt;maven-surefire-plugin&lt;/artifactId&gt;
+                    &lt;version&gt;3.7.0&lt;/version&gt;
+                &lt;/plugin&gt;
+            &lt;/plugins&gt;
+        &lt;/pluginManagement&gt;
+    &lt;/build&gt;
+&lt;/project&gt;</pre>
+              </div>
+              <div class="sr-ref">Fuentes primarias: <a href="https://maven.apache.org/pom.html" target="_blank" rel="noopener">Maven POM Reference</a> · <a href="https://maven.apache.org/plugins/maven-compiler-plugin/" target="_blank" rel="noopener">maven-compiler-plugin 3.16.0</a> · <a href="https://maven.apache.org/surefire/maven-surefire-plugin/" target="_blank" rel="noopener">maven-surefire-plugin 3.7.0</a></div>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-go="c1" type="button">← Bloque 1</button>
+              <button class="btn primary" data-go="c3" type="button">Siguiente: try-with-resources y UTF-8 →</button>
+            </div>
+          </section>
+
+          <!-- ==================== C3: RECURSOS, CHARSETS Y SYSTEM PROPS ==================== -->
+          <section class="view" id="view-c3">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">COMPLEMENTO 03</span><span class="chip">AUTOCLOSEABLE · STANDARDCHARSETS · SYSTEM PROPERTIES</span></div>
+              <h1>3. <code>try-with-resources</code>, <code>StandardCharsets</code> y Rutas Relativas</h1>
+              <p>Las 3 piezas de <code>java.base</code> que evitan fugas de descriptores, ficheros truncados, eñes rotas y el clásico <code>FileNotFoundException</code> al ejecutar en Eclipse.</p>
+            </div>
+
+            <article class="chunk" data-chunk="c3-b1" data-title="try-with-resources, AutoCloseable y Excepciones Suprimidas">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE C3.1 · JLS §14.20.3</span><h2 class="chunk-title"><code>try-with-resources</code> y <code>AutoCloseable</code></h2></div>
+                <button class="done-btn" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <p>Cualquier flujo, canal, <code>RandomAccessFile</code> o <code>Stream&lt;Path&gt;</code> implementa <code>java.lang.AutoCloseable</code> (o su hija <code>java.io.Closeable</code>). Declararlo entre paréntesis en <code>try (...)</code> garantiza tres propiedades:</p>
+              <ol style="margin:0.4rem 0 0.7rem;padding-left:1.25rem;font-size:0.9rem;">
+                <li><strong>Cierre garantizado</strong> al salir del bloque, incluso si ocurre un <code>return</code> o una excepción.</li>
+                <li><strong>Orden inverso de cierre:</strong> si abres primero <code>r1</code> y luego <code>r2</code>, Java cierra primero <code>r2.close()</code> y después <code>r1.close()</code>.</li>
+                <li><strong>Excepciones suprimidas (<code>getSuppressed()</code>):</strong> si el cuerpo del <code>try</code> lanza una excepción <code>E1</code> y el cierre automático lanza <code>E2</code>, <strong>prevalece <code>E1</code></strong> (la causa raíz real) y <code>E2</code> se adjunta como suprimida — a diferencia del viejo <code>finally</code>, donde <code>E2</code> ocultaba a <code>E1</code>.</li>
+              </ol>
+
+              <!-- VIZ #C2 -->
+              <div class="lab">
+                <div class="lab-head"><span class="lab-title">VIZ #C2 · SIMULADOR TRY-WITH-RESOURCES (ORDEN Y SUPPRESSED)</span></div>
+                <div class="lab-btns" id="vizc2-btns">
+                  <button class="btn primary" data-s="ok" type="button">Flujo normal (2 recursos)</button>
+                  <button class="btn" data-s="suppressed" type="button">Error en try + Error en close()</button>
+                  <button class="btn" data-s="leak" type="button">Sin try-with-resources (Bug PDF)</button>
+                </div>
+                <div class="lab-out" id="vizc2-out"></div>
+              </div>
+            </article>
+
+            <article class="chunk" data-chunk="c3-b2" data-title="StandardCharsets y el problema del mojibake">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE C3.2 · CODIFICACIÓN DE TEXTO</span><h2 class="chunk-title"><code>StandardCharsets</code> y JEP 400</h2></div>
+                <button class="done-btn" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <p><code>java.nio.charset.StandardCharsets</code> ofrece constantes garantizadas en cualquier JVM: <code>UTF_8</code>, <code>ISO_8859_1</code>, <code>US_ASCII</code>, <code>UTF_16</code>, <code>UTF_16BE</code> y <code>UTF_16LE</code>. Usar <code>StandardCharsets.UTF_8</code> en vez del texto <code>"UTF-8"</code> elimina el riesgo de erratas y evita capturar la comprobada <code>UnsupportedEncodingException</code>.</p>
+              <p>Recuerda: aunque <strong>JEP 400 (Java 18+)</strong> fijó UTF-8 por defecto, especificar siempre <code>StandardCharsets.UTF_8</code> hace tu código inmune si un servidor o compañero corre en JDK 11/17 en Windows.</p>
+            </article>
+
+            <article class="chunk" data-chunk="c3-b3" data-title="System Properties y dónde busca Java una ruta relativa">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE C3.3 · PORTABILIDAD DEL SO</span><h2 class="chunk-title"><code>System.getProperty()</code>, <code>user.dir</code> y <code>System.lineSeparator()</code></h2></div>
+                <button class="done-btn" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Propiedad / Método</th><th>Qué devuelve</th><th>Uso real en AD</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>System.getProperty("user.dir")</code></td><td>Directorio de trabajo actual de la JVM (en Eclipse, la raíz del proyecto).</td><td>Explica por qué <code>new File("personas.xml")</code> busca en la raíz del proyecto y <code>Path.of("src/main/resources/alumnos.csv")</code> parte de ahí.</td></tr>
+                    <tr><td><code>System.getProperty("user.home")</code></td><td>Carpeta personal del usuario (<code>C:\Users\David</code> o <code>/home/david</code>).</td><td>Guardar cachés o ficheros de usuario sin hardcodear rutas.</td></tr>
+                    <tr><td><code>File.separator</code> / <code>"file.separator"</code></td><td><code>\</code> en Windows, <code>/</code> en Linux/macOS.</td><td>En NIO.2 ya no necesitas concatenarlo: <code>Path.of("a", "b")</code> lo resuelve solo.</td></tr>
+                    <tr><td><code>System.lineSeparator()</code></td><td><code>\r\n</code> en Windows, <code>\n</code> en Linux/macOS.</td><td>Mejor que <code>"\r\n"</code> fijo (como hacía Ra-Ma p. 11) o <code>getProperty("line.separator")</code>.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="sr-ref">Fuentes primarias: <a href="https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html#jls-14.20.3" target="_blank" rel="noopener">JLS §14.20.3 try-with-resources</a> · <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/charset/StandardCharsets.html" target="_blank" rel="noopener">StandardCharsets</a> · <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/System.html" target="_blank" rel="noopener">java.lang.System</a></div>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-go="c2" type="button">← Bloque 2</button>
+              <button class="btn primary" data-go="c4" type="button">Siguiente: POJO, record, equals y Paso por Valor →</button>
+            </div>
+          </section>
+
+          <!-- ==================== C4: POJO, RECORD, EQUALS Y PASO POR VALOR ==================== -->
+          <section class="view" id="view-c4">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">COMPLEMENTO 04</span><span class="chip">POJO · RECORD · EQUALS/HASHCODE · JLS §8.4.1</span></div>
+              <h1>4. POJOs, <code>record</code>, <code>equals/hashCode</code> y Paso por Valor</h1>
+              <p>Entiende qué exigen por reflexión Jackson, OpenCSV y JAXB a tus clases de dominio, cómo verificar conversiones sin perder datos y por qué fallan los métodos de Ra-Ma que reasignan parámetros.</p>
+            </div>
+
+            <article class="chunk" data-chunk="c4-b1" data-title="Contrato POJO / JavaBean vs Java record">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE C4.1 · MODELOS DE DOMINIO</span><h2 class="chunk-title">Contrato POJO / JavaBean vs <code>record</code> (Java 16+)</h2></div>
+                <button class="done-btn" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4>POJO / JavaBean (Compatible con TODO)</h4>
+                  <ul>
+                    <li>Clase <code>public</code> con <strong>constructor público sin parámetros</strong> (<code>public Empleado() {}</code>). Sin él, Jackson, OpenCSV y JAXB lanzan error al instanciar el objeto al leer.</li>
+                    <li>Atributos <code>private</code> + <code>getX()</code> / <code>setX()</code> públicos.</li>
+                    <li>Si creas un getter derivado (ej. <code>getPrecioConIva()</code>), anótalo con <code>@JsonIgnore</code> para que Jackson no intente escribirlo y luego fallar al releer.</li>
+                  </ul>
+                </div>
+                <div class="card-sm">
+                  <h4>Java <code>record</code> (Inmutable, Java 16+)</h4>
+                  <ul>
+                    <li>Ejemplo: <code>public record Juego(String codigo, String titulo, double precio) {}</code>.</li>
+                    <li>Genera automáticamente constructor canónico, accesores, <code>toString()</code>, <strong><code>equals()</code> y <code>hashCode()</code></strong>.</li>
+                    <li><strong>Jackson lo soporta nativamente desde 2.12+</strong> (y en 3.x), invocando su constructor canónico sin necesitar constructor vacío. <em>Ojo:</em> OpenCSV y JAXB clásicos aún prefieren POJOs mutables con constructor vacío.</li>
+                  </ul>
+                </div>
+              </div>
+            </article>
+
+            <article class="chunk" data-chunk="c4-b2" data-title="equals() y hashCode() con Objects para verificar round-trip">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE C4.2 · VERIFICACIÓN DE DATOS</span><h2 class="chunk-title"><code>equals()</code> y <code>hashCode()</code> (<code>Objects.equals</code>)</h2></div>
+                <button class="done-btn" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <p>Si no sobrescribes <code>equals()</code> en un POJO, heredas el de <code>Object</code>, que compara <strong>direcciones de memoria (<code>==</code>)</strong>. Por eso al comparar el <code>Catalogo</code> leído de XML con el <code>Catalogo</code> re-leído tras pasar por JSON, <code>orig.equals(copia)</code> siempre daría <code>false</code> aunque todos sus datos sean idénticos.</p>
+              <div class="code-win">
+                <div class="code-bar"><span>Juego.java — equals() y hashCode() seguros frente a null con java.util.Objects</span><button class="copy-btn" type="button">COPIAR</button></div>
+<pre>import java.util.Objects;
+
+@Override
+public boolean equals(Object o) {
+    if (this == o) return true;
+    if (!(o instanceof Juego other)) return false; // Pattern matching Java 16+
+    return Double.compare(other.precio, precio) == 0
+            &amp;&amp; Objects.equals(codigo, other.codigo)
+            &amp;&amp; Objects.equals(titulo, other.titulo)
+            &amp;&amp; Objects.equals(generos, other.generos);
+}
+
+@Override
+public int hashCode() {
+    return Objects.hash(codigo, titulo, precio, generos);
+}</pre>
+              </div>
+            </article>
+
+            <article class="chunk" data-chunk="c4-b3" data-title="Paso por valor de referencias en Java (Bug de Ra-Ma)">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE C4.3 · JLS §8.4.1 (EXPLICACIÓN DEL BUG DE RA-MA)</span><h2 class="chunk-title">Java SIEMPRE Pasa Parámetros por Valor</h2></div>
+                <button class="done-btn" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <p>En el manual Ra-Ma (diapositivas 20 y 24) aparecen métodos como <code>public int abrir_XML_JAXB(File fichero, Libros misLibros)</code> que hacen <code>misLibros = (Libros) u.unmarshal(fichero);</code>. <strong>Eso tiene un bug clásico:</strong> en Java los parámetros se pasan <strong>por valor</strong> (se copia la referencia). Reasignar la variable local <code>misLibros</code> dentro del método <strong>NO cambia la variable del llamador</strong>, que sigue valiendo <code>null</code>.</p>
+              <div class="code-win">
+                <div class="code-bar"><span>PasoPorValorDemo.java — Bug de Ra-Ma vs Corrección</span><button class="copy-btn" type="button">COPIAR</button></div>
+<pre>// ❌ MAL (Ra-Ma): reasignar el parámetro no afecta fuera del método
+void abrirMal(File f, Libros misLibros) throws Exception {
+    misLibros = (Libros) unmarshaller.unmarshal(f); // Solo cambia la copia local
+}
+// En el llamador: Libros l = null; abrirMal(f, l); → ¡l SIGUE SIENDO null!
+
+// ✅ BIEN: devolver el objeto creado (o asignarlo a un atributo this.misLibros)
+Libros abrirBien(File f) throws Exception {
+    return (Libros) unmarshaller.unmarshal(f);
+}</pre>
+              </div>
+              <div class="sr-ref">Fuentes primarias: <a href="https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.4.1" target="_blank" rel="noopener">JLS §8.4.1 Formal Parameters</a> · <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Objects.html" target="_blank" rel="noopener">java.util.Objects</a> · <a href="https://github.com/FasterXML/jackson-databind" target="_blank" rel="noopener">Jackson Java Records</a></div>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-go="c3" type="button">← Bloque 3</button>
+              <button class="btn primary" data-go="c5" type="button">Siguiente: Iterator, Type Erasure y Excepciones →</button>
+            </div>
+          </section>
+
+          <!-- ==================== C5: ITERATOR, ERASURE, STRINGBUILDER Y EXCEPCIONES ==================== -->
+          <section class="view" id="view-c5">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">COMPLEMENTO 05</span><span class="chip">FAIL-FAST · TYPE ERASURE · STRINGBUILDER · THROWABLE</span></div>
+              <h1>5. <code>Iterator</code>, Type Erasure (<code>TypeReference</code>), <code>StringBuilder</code> y Excepciones</h1>
+              <p>Cuatro mecanismos internos de la JVM que aparecen en casi todos los ejercicios de JDOM2, Jackson y <code>RandomAccessFile</code>.</p>
+            </div>
+
+            <article class="chunk" data-chunk="c5-b1" data-title="Iterator.remove(), ConcurrentModificationException y removeIf()">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE C5.1 · BORRADO SEGURO EN COLECCIONES</span><h2 class="chunk-title">¿Por qué <code>for-each</code> lanza <code>ConcurrentModificationException</code>?</h2></div>
+                <button class="done-btn" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <p>Pese a su nombre, <code>ConcurrentModificationException</code> (CME) suele ocurrir en <strong>un solo hilo</strong>. El bucle <code>for (Element e : lista)</code> crea internamente un <code>Iterator</code> <strong>fail-fast</strong> que guarda un contador de modificaciones (<code>expectedModCount</code>). Si dentro del bucle llamas directamente a <code>lista.remove(e)</code>, la lista incrementa su <code>modCount</code> sin avisar al iterador; en la siguiente vuelta el iterador detecta el desajuste y aborta con CME.</p>
+              <p><strong>Las 3 formas seguras de borrar:</strong> (1) <code>Iterator</code> explícito llamando a <strong><code>it.remove()</code></strong> (la usada en JDOM2 y Jackson <code>rootNode.elements()</code>). (2) <strong><code>lista.removeIf(e -&gt; e.getId() == 3)</code></strong> (Java 8+, la más limpia para <code>List&lt;T&gt;</code>). (3) En <code>ArrayNode</code> por índice, recorrer <strong>hacia atrás</strong> (<code>for (int i = arr.size() - 1; i &gt;= 0; i--)</code>) para que al desplazar elementos no te saltes ninguno.</p>
+            </article>
+
+            <article class="chunk" data-chunk="c5-b2" data-title="Borrado de tipos (Type Erasure) y Super Type Tokens (TypeReference)">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE C5.2 · JLS §4.6 TYPE ERASURE</span><h2 class="chunk-title">Cómo <code>new TypeReference&lt;List&lt;Empleado&gt;&gt;() {}</code> vence al Borrado de Tipos</h2></div>
+                <button class="done-btn" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <p>En Java, los genéricos se borran al compilar (<strong>Type Erasure</strong>, JLS §4.6): en tiempo de ejecución, <code>List&lt;Empleado&gt;.class</code> ni siquiera existe; solo existe <code>List.class</code> crudo. Por eso, si pasas <code>List.class</code> a Jackson, no sabe qué tipo crear por cada objeto JSON y genera mapas genéricos (<code>LinkedHashMap</code>).</p>
+              <p><strong>El truco de las llaves <code>{}</code> (Super Type Token de Neal Gafter):</strong> al escribir <code>new TypeReference&lt;List&lt;Empleado&gt;&gt;() {}</code>, estás creando una <strong>subclase anónima</strong>. El formato <code>.class</code> de la JVM <strong>sí conserva en metadatos (<code>Signature</code>) el tipo genérico de la superclase</strong>, y Jackson lo lee mediante reflexión (<code>getClass().getGenericSuperclass()</code>) para saber exactamente que debe instanciar <code>Empleado</code>.</p>
+
+              <!-- VIZ #C3 -->
+              <div class="lab">
+                <div class="lab-head"><span class="lab-title">VIZ #C3 · INSPECTOR DE TYPE ERASURE Y BORRADO FAIL-FAST</span></div>
+                <div class="lab-btns" id="vizc3-btns">
+                  <button class="btn primary" data-k="raw" type="button">readValue(f, List.class) ❌</button>
+                  <button class="btn" data-k="typeref" type="button">readValue(f, TypeReference) ✅</button>
+                  <button class="btn" data-k="cme" type="button">for-each + remove() ❌</button>
+                  <button class="btn" data-k="iter" type="button">Iterator / removeIf ✅</button>
+                </div>
+                <div class="lab-out" id="vizc3-out"></div>
+              </div>
+            </article>
+
+            <article class="chunk" data-chunk="c5-b3" data-title="StringBuffer vs StringBuilder y Mapa de Excepciones">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE C5.3 · CADENAS MUTABLES Y JERARQUÍA THROWABLE</span><h2 class="chunk-title"><code>StringBuffer</code> vs <code>StringBuilder</code> y Mapa de Excepciones</h2></div>
+                <button class="done-btn" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4><code>StringBuffer</code> vs <code>StringBuilder</code></h4>
+                  <p>Los apuntes antiguos de <code>RandomAccessFile</code> usan <code>StringBuffer.setLength(10)</code> para ajustar el apellido a 10 caracteres. <strong><code>StringBuffer</code></strong> (JDK 1.0) sincroniza todos sus métodos (<em>thread-safe</em>, sobrecoste inútil en un hilo). <strong><code>StringBuilder</code></strong> (JDK 1.5+) tiene exactamente los mismos métodos (incluido <code>setLength(10)</code>) y es el estándar recomendado en código monohilo.</p>
+                </div>
+                <div class="card-sm">
+                  <h4>Checked vs Unchecked en RA-1</h4>
+                  <ul>
+                    <li><strong>Checked (obligatorio <code>try-catch</code> o <code>throws</code>):</strong> <code>IOException</code> (y <code>NoSuchFileException</code>, <code>EOFException</code>, <code>StreamCorruptedException</code>, Jackson 2.x), <code>JDOMException</code>, <code>SAXException</code>, <code>XPathExpressionException</code>, <code>CsvException</code>, <code>ClassNotFoundException</code>.</li>
+                    <li><strong>Unchecked (<code>RuntimeException</code>):</strong> <code>NullPointerException</code>, <code>NumberFormatException</code>, <code>ClassCastException</code>, <code>ConcurrentModificationException</code> (y Jackson 3.x).</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="sr-ref">Fuentes primarias: <a href="https://docs.oracle.com/javase/specs/jls/se21/html/jls-4.html#jls-4.6" target="_blank" rel="noopener">JLS §4.6 Type Erasure</a> · <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/ConcurrentModificationException.html" target="_blank" rel="noopener">ConcurrentModificationException</a> · <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/StringBuilder.html" target="_blank" rel="noopener">StringBuilder</a></div>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-go="c4" type="button">← Bloque 4</button>
+              <button class="btn primary" data-go="c6" type="button">Siguiente: Glosario y Test 10 Q →</button>
+            </div>
+          </section>
+
+          <!-- ==================== C6: GLOSARIO + TEST 10 Q ==================== -->
+          <section class="view" id="view-c6">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">COMPLEMENTO 06</span><span class="chip">GLOSARIO DE CLASES · TEST 10 Q</span></div>
+              <h1>6. Glosario Rápido de Clases Base + Test de 10 Preguntas</h1>
+              <p>Consulta de bolsillo de cada clase o interfaz Java utilizada en los ficheros de RA-1 y un test rápido de 10 preguntas para confirmar que no queda ningún hueco.</p>
+            </div>
+
+            <article class="chunk" data-chunk="c6-b1" data-title="Glosario de clases Java usadas en los archivos de RA-1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE C6.1 · DICCIONARIO DE REFERENCIA</span><h2 class="chunk-title">Mapa de Paquetes y Clases Clave en AD RA-1</h2></div>
+                <button class="done-btn" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Paquete</th><th>Clases / Interfaces principales</th><th>Rol en los ejemplos de RA-1</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>java.nio.file</code></td><td><code>Path</code>, <code>Files</code>, <code>StandardOpenOption</code>, <code>StandardCopyOption</code></td><td>Rutas portables, CRUD de ficheros, copias atómicas, <code>newBufferedReader/Writer</code>, <code>walk</code>.</td></tr>
+                    <tr><td><code>java.nio.charset</code></td><td><code>StandardCharsets</code></td><td>Constante <code>UTF_8</code> sin excepciones comprobadas ni dependencia del SO.</td></tr>
+                    <tr><td><code>java.io</code></td><td><code>BufferedReader/Writer</code>, <code>DataInput/OutputStream</code>, <code>ObjectInput/OutputStream</code>, <code>RandomAccessFile</code>, <code>Serializable</code></td><td>Flujos con búfer, primitivos, serialización binaria y acceso aleatorio O(1).</td></tr>
+                    <tr><td><code>java.util</code></td><td><code>List</code>, <code>Map</code>, <code>Iterator</code>, <code>Objects</code></td><td>Colecciones para POJOs, borrado seguro sin CME y <code>Objects.equals/hash</code>.</td></tr>
+                    <tr><td><code>javax.xml.*</code> + <code>org.w3c.dom</code></td><td><code>DocumentBuilderFactory</code>, <code>Document</code>, <code>TransformerFactory</code>, <code>XPath</code>, <code>XPathConstants</code></td><td>Parseo DOM/SAX/StAX, serialización JAXP y consultas XPath 1.0 nativas del JDK.</td></tr>
+                    <tr><td><code>org.jdom2.*</code></td><td><code>Document</code>, <code>Element</code>, <code>SAXBuilder</code>, <code>XMLOutputter</code>, <code>Format</code>, <code>Filters</code></td><td>Árbol XML idiomático en Java (siempre versión <code>2.0.6.1</code>) + XPath con <code>jaxen</code>.</td></tr>
+                    <tr><td><code>com.fasterxml.jackson.*</code></td><td><code>ObjectMapper</code>, <code>XmlMapper</code>, <code>TypeReference</code>, <code>JsonNode</code>, <code>ObjectNode</code>, <code>ArrayNode</code></td><td>Serialización/deserialización JSON y XML y conversión entre formatos (Jackson 2.x).</td></tr>
+                    <tr><td><code>com.opencsv.bean</code></td><td><code>StatefulBeanToCsvBuilder</code>, <code>CsvToBeanBuilder</code>, <code>@CsvBindByName</code></td><td>Mapeo bidireccional entre filas CSV y POJOs con captura de filas inválidas.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="chunk" data-chunk="c6-quiz" data-title="Test Complemento Maven y Java Base (10 Preguntas)">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE C6.2 · COMPROBACIÓN FINAL</span><h2 class="chunk-title">Test Complemento (10 Preguntas)</h2></div>
+                <span class="chip" id="c-score">0 / 10</span>
+              </div>
+              <div class="quiz-box" id="c-quiz"></div>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-go="c5" type="button">← Bloque 5</button>
+              <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                <a class="btn" href="./ra1-guia.html">← Volver a Guía RA-1</a>
+                <a class="btn primary" href="./ra1-ejercicios.html">Ir al Dojo de 20 Ejercicios →</a>
+              </div>
+            </div>
+          </section>
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const LS_KEY = 'dam2_ad_comp_done_v1';
+      let doneMap = {};
+      try { doneMap = JSON.parse(localStorage.getItem(LS_KEY) || '{}'); } catch { doneMap = {}; }
+
+      const views = Array.from(document.querySelectorAll('.view'));
+      const navBtns = Array.from(document.querySelectorAll('.nav-item[data-view]'));
+      const rail = document.getElementById('rail');
+
+      function showView(id) {
+        const target = document.getElementById('view-' + id) ? id : 'home';
+        views.forEach(v => v.classList.toggle('active', v.id === 'view-' + target));
+        navBtns.forEach(b => b.classList.toggle('active', b.dataset.view === target));
+        rail.classList.remove('open');
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        try {
+          const url = new URL(window.location.href);
+          if (target === 'home') url.searchParams.delete('view'); else url.searchParams.set('view', target);
+          history.replaceState(null, '', url.toString());
+        } catch {}
+      }
+
+      navBtns.forEach(b => b.addEventListener('click', () => showView(b.dataset.view)));
+      document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => showView(b.dataset.go)));
+      document.getElementById('mob-menu').addEventListener('click', () => rail.classList.toggle('open'));
+      document.getElementById('focus-btn').addEventListener('click', () => document.body.classList.toggle('focus-mode'));
+
+      const initView = new URLSearchParams(window.location.search).get('view');
+      if (initView) showView(initView);
+
+      // Progreso
+      const chunks = Array.from(document.querySelectorAll('.chunk[data-chunk]')).filter(c => c.querySelector('.done-btn'));
+      function refreshProgress() {
+        let total = chunks.length, done = 0;
+        const perMod = { c1: [0,0], c2: [0,0], c3: [0,0], c4: [0,0], c5: [0,0], c6: [0,0] };
+        chunks.forEach(c => {
+          const id = c.dataset.chunk, mod = id.split('-')[0];
+          const isDone = Boolean(doneMap[id]);
+          if (perMod[mod]) { perMod[mod][1]++; if (isDone) perMod[mod][0]++; }
+          if (isDone) done++;
+          const btn = c.querySelector('.done-btn');
+          if (btn) {
+            btn.classList.toggle('is-done', isDone);
+            btn.textContent = isDone ? '[✓] DOMINADO' : '[ ] MARCAR DOMINADO';
+          }
+        });
+        Object.keys(perMod).forEach(m => {
+          const el = document.getElementById('st-' + m);
+          if (el) el.textContent = `${perMod[m][0]}/${perMod[m][1]}`;
+        });
+        const pct = total ? Math.round((done / total) * 100) : 0;
+        document.getElementById('xp-val').textContent = (done * 25) + ' XP';
+        document.getElementById('xp-fill').style.width = pct + '%';
+        document.getElementById('xp-sub').textContent = `${done} de ${total} bloques dominados (${pct}%)`;
+      }
+      chunks.forEach(c => {
+        const btn = c.querySelector('.done-btn');
+        if (!btn) return;
+        btn.addEventListener('click', () => {
+          const id = c.dataset.chunk;
+          doneMap[id] = !doneMap[id];
+          try { localStorage.setItem(LS_KEY, JSON.stringify(doneMap)); } catch {}
+          refreshProgress();
+        });
+      });
+      refreshProgress();
+
+      // Buscador
+      const searchIn = document.getElementById('search-in');
+      const searchRes = document.getElementById('search-res');
+      const allChunks = Array.from(document.querySelectorAll('.chunk[data-chunk]'));
+      searchIn.addEventListener('input', () => {
+        const q = searchIn.value.trim().toLowerCase();
+        if (q.length < 2) { searchRes.classList.remove('open'); searchRes.innerHTML = ''; return; }
+        const hits = allChunks.filter(c => (c.dataset.title + ' ' + c.textContent).toLowerCase().includes(q)).slice(0, 8);
+        searchRes.innerHTML = hits.length
+          ? hits.map(c => {
+              const mod = c.closest('.view').id.replace('view-', '');
+              return `<button class="search-hit" data-mod="${mod}" data-cid="${c.dataset.chunk}" type="button"><span>${c.dataset.title}</span><strong>${mod.toUpperCase()}</strong></button>`;
+            }).join('')
+          : `<div class="search-hit"><span>Sin resultados para "${q}"</span></div>`;
+        searchRes.classList.add('open');
+        searchRes.querySelectorAll('.search-hit[data-mod]').forEach(btn => btn.addEventListener('click', () => {
+          showView(btn.dataset.mod);
+          const el = document.querySelector(`.chunk[data-chunk="${btn.dataset.cid}"]`);
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          searchRes.classList.remove('open');
+        }));
+      });
+      document.addEventListener('click', (e) => { if (!e.target.closest('.search-box')) searchRes.classList.remove('open'); });
+
+      // Copiar código
+      document.querySelectorAll('.copy-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const code = btn.closest('.code-win').querySelector('pre').textContent;
+          navigator.clipboard?.writeText(code).catch(() => {});
+          btn.textContent = 'COPIADO ✓';
+          setTimeout(() => { btn.textContent = 'COPIAR'; }, 1200);
+        });
+      });
+
+      // ===== VIZ #C1: MAVEN LIFECYCLE =====
+      (() => {
+        const all = ['clean', 'validate', 'compile', 'test', 'package', 'verify', 'install', 'deploy'];
+        const row = document.getElementById('vizc1-phases');
+        const out = document.getElementById('vizc1-out');
+        const btns = Array.from(document.querySelectorAll('#vizc1-btns .btn'));
+        const map = {
+          compile: { active: ['validate', 'compile'], txt: `<span class="hi">$ mvn compile</span>\n1. validate → Verifica que pom.xml y GAV son válidos.\n2. compile  → Invoca maven-compiler-plugin (javac --release 21) → genera target/classes/.` },
+          test: { active: ['validate', 'compile', 'test'], txt: `<span class="hi">$ mvn test</span>\nEjecuta validate → compile → test.\n3. test → Invoca maven-surefire-plugin sobre src/test/java sin crear todavía el .jar.` },
+          package: { active: ['validate', 'compile', 'test', 'package'], txt: `<span class="hi">$ mvn package</span>\nEjecuta validate → compile → test → package.\n4. package → Empaqueta target/classes + resources en target/ad-ra1-ficheros-1.0.0-SNAPSHOT.jar.` },
+          'clean-install': { active: ['clean', 'validate', 'compile', 'test', 'package', 'verify', 'install'], txt: `<span class="ok">$ mvn clean install</span> (Comando estándar en Eclipse Run As → Maven build)\n0. clean   → Borra completamente target/ para evitar clases huérfanas.\n1–6. default → Compila, testea, empaqueta e instala el artefacto en <span class="sky">~/.m2/repository</span>\n   para que otros módulos hijos del proyecto multimódulo puedan depender de él.` }
+        };
+        function render(cmd) {
+          const item = map[cmd];
+          btns.forEach(b => b.classList.toggle('primary', b.dataset.cmd === cmd));
+          row.innerHTML = all.map(p => {
+            const cls = item.active.includes(p) ? (p === 'clean' ? ' clean' : ' run') : '';
+            return `<span class="phase-chip${cls}">${p}</span>`;
+          }).join('');
+          out.innerHTML = item.txt;
+        }
+        btns.forEach(b => b.addEventListener('click', () => render(b.dataset.cmd)));
+        render('compile');
+      })();
+
+      // ===== VIZ #C2: TRY-WITH-RESOURCES =====
+      (() => {
+        const btns = Array.from(document.querySelectorAll('#vizc2-btns .btn'));
+        const out = document.getElementById('vizc2-out');
+        const map = {
+          ok: `<span class="hi">try (FileInputStream fis = ...; BufferedInputStream bis = new BufferedInputStream(fis))</span>\n` +
+            `────────────────────────────────────────────────────────\n` +
+            `1. Se abre fis (recurso 1)\n2. Se abre bis (recurso 2)\n3. Se ejecuta el cuerpo del try\n` +
+            `4. Cierre automático EN ORDEN INVERSO:\n   → <span class="ok">bis.close()</span> primero\n   → <span class="ok">fis.close()</span> después`,
+          suppressed: `<span class="hi">Escenario: el bloque try lanza IOException("Disco lleno") Y close() lanza IOException("Fallo cierre")</span>\n` +
+            `────────────────────────────────────────────────────────\n` +
+            `• En try-with-resources: la excepción capturada es <span class="ok">"Disco lleno" (causa real)</span>,\n` +
+            `  y "Fallo cierre" se guarda en <span class="sky">e.getSuppressed()[0]</span>.\n` +
+            `• En un finally manual antiguo: "Fallo cierre" machacaba y ocultaba "Disco lleno".`,
+          leak: `<span class="err">Bug clásico en varios PDFs: BufferedReader br = new BufferedReader(new FileReader("a.csv"));</span>\n` +
+            `────────────────────────────────────────────────────────\n` +
+            `Si parse() lanza una excepción antes de br.close(), la línea de cierre NUNCA se ejecuta:\n` +
+            `→ <span class="err">Fuga de descriptor de fichero</span> (en Windows impide borrar/sobrescribir el archivo).\n` +
+            `→ En escritura (BufferedWriter/XMLOutputter): el búfer de 8 KB puede quedar a medias (fichero vacío/truncado).`
+        };
+        function render(s) {
+          btns.forEach(b => b.classList.toggle('primary', b.dataset.s === s));
+          out.innerHTML = map[s];
+        }
+        btns.forEach(b => b.addEventListener('click', () => render(b.dataset.s)));
+        render('ok');
+      })();
+
+      // ===== VIZ #C3: TYPE ERASURE Y FAIL-FAST =====
+      (() => {
+        const btns = Array.from(document.querySelectorAll('#vizc3-btns .btn'));
+        const out = document.getElementById('vizc3-out');
+        const map = {
+          raw: `<span class="err">List&lt;Empleado&gt; xs = mapper.readValue(file, List.class);</span>\n` +
+            `────────────────────────────────────────────────────────\n` +
+            `Bytecode recibido por Jackson: únicamente <span class="err">java.util.List</span> (sin &lt;Empleado&gt;).\n` +
+            `Jackson rellena: [ LinkedHashMap{id=3, apellido="SEVILLA"}, ... ]\n` +
+            `Al hacer for (Empleado e : xs) → <span class="err">ClassCastException: LinkedHashMap cannot be cast to Empleado</span>`,
+          typeref: `<span class="ok">List&lt;Empleado&gt; xs = mapper.readValue(file, new TypeReference&lt;List&lt;Empleado&gt;&gt;() {});</span>\n` +
+            `────────────────────────────────────────────────────────\n` +
+            `Las llaves {} crean una subclase anónima cuya firma en bytecode conserva:\n` +
+            `<span class="sky">TypeReference&lt;java.util.List&lt;dam2.Empleado&gt;&gt;</span>\n` +
+            `Jackson la lee con getGenericSuperclass() → instancia <span class="ok">Empleado</span> directamente.`,
+          cme: `<span class="err">for (Element p : raiz.getChildren("persona")) { raiz.removeContent(p); }</span>\n` +
+            `────────────────────────────────────────────────────────\n` +
+            `1. El for-each crea un Iterator con expectedModCount = 5.\n` +
+            `2. raiz.removeContent(p) cambia la lista a modCount = 6 sin usar el Iterator.\n` +
+            `3. Siguiente it.next(): modCount (6) != expectedModCount (5) → <span class="err">ConcurrentModificationException</span>`,
+          iter: `<span class="ok">Iterator&lt;Element&gt; it = raiz.getChildren("persona").iterator();</span>\n` +
+            `while (it.hasNext()) { if ("25".equals(it.next().getChildText("edad"))) it.remove(); }\n` +
+            `────────────────────────────────────────────────────────\n` +
+            `it.remove() actualiza a la vez modCount y expectedModCount → <span class="ok">0 errores</span>.\n` +
+            `En listas Java estándar también vale: <span class="sky">empleados.removeIf(e -&gt; e.getId() == 3);</span>`
+        };
+        function render(k) {
+          btns.forEach(b => b.classList.toggle('primary', b.dataset.k === k));
+          out.innerHTML = map[k];
+        }
+        btns.forEach(b => b.addEventListener('click', () => render(b.dataset.k)));
+        render('raw');
+      })();
+
+      // ===== TEST 10 Q COMPLEMENTO =====
+      const quiz = [
+        { q: 'En un proyecto Maven multimódulo, ¿qué valor debe tener <code>&lt;packaging&gt;</code> en el POM padre?', opts: ['Debe ser jar para compilar los hijos', 'Debe ser pom porque agrega submódulos', 'Debe ser war para abrirlo desde Eclipse', 'Debe dejarse vacío para que sea módulo'], ans: 1, exp: 'Un Parent POM o proyecto agregador que contiene <modules> debe declarar <packaging>pom</packaging>.' },
+        { q: '¿Qué diferencia a <code>&lt;pluginManagement&gt;</code> de <code>&lt;plugins&gt;</code> en el POM padre?', opts: ['pluginManagement fija versiones sin forzar ejecución', 'plugins solo sirve para proyectos escritos en XML', 'pluginManagement borra la carpeta target cada vez', 'Ambos ejecutan exactamente los mismos plugins siempre'], ans: 0, exp: '<pluginManagement> centraliza versiones y configuración sin forzar su ejecución; los hijos activan en <plugins> solo lo que necesitan.' },
+        { q: '¿Por qué es mejor <code>&lt;maven.compiler.release&gt;17&lt;/maven.compiler.release&gt;</code> que usar <code>source</code> y <code>target</code>?', opts: ['Porque descarga automáticamente Eclipse m2e en Windows', 'Porque omite todos los tests de maven-surefire-plugin', 'Porque además valida que no uses APIs de JDK superiores', 'Porque convierte el código fuente Java a ficheros JSON'], ans: 2, exp: 'javac --release (JDK 9+) valida también el bootclasspath de la versión elegida, evitando NoSuchMethodError en producción.' },
+        { q: 'En Eclipse, acabas de añadir <code>opencsv:5.12.0</code> al <code>pom.xml</code> pero los imports siguen en rojo. ¿Qué atajo sincroniza <code>m2e</code>?', opts: ['Ctrl + S dentro del archivo pom.xml dos veces', 'Borrar manualmente la carpeta src/main/resources', 'Cambiar el packaging de jar a pom en el hijo', 'Alt + F5 (Maven → Update Project...) sobre el proyecto'], ans: 3, exp: 'Alt + F5 (Maven → Update Project) hace que Eclipse m2e relea el pom.xml y actualice el Build Path.' },
+        { q: 'En un bloque <code>try (A a = ...; B b = ...)</code>, ¿en qué orden llama Java a los métodos <code>close()</code>?', opts: ['Cierra primero b.close() y después a.close()', 'Cierra primero a.close() y después b.close()', 'Solo cierra el recurso que lance una excepción', 'No los cierra si ocurre un return dentro del try'], ans: 0, exp: 'Según JLS §14.20.3, try-with-resources cierra los recursos en orden inverso al de su declaración.' },
+        { q: 'Si tu programa abre <code>new File("personas.xml")</code> con ruta relativa, ¿en qué directorio busca la JVM por defecto?', opts: ['Siempre en la carpeta C:\\Windows\\System32', 'En System.getProperty("user.dir") (raíz del proyecto)', 'En System.getProperty("user.home") obligatoriamente', 'Dentro del repositorio local ~/.m2/repository'], ans: 1, exp: 'Las rutas relativas se resuelven respecto a user.dir (el directorio de trabajo actual, que en Eclipse es la raíz del proyecto).' },
+        { q: 'En Java, un método recibe <code>Libros misLibros</code> (inicialmente <code>null</code>) y dentro hace <code>misLibros = unmarshal(f)</code>. ¿Qué vale la variable original al volver?', opts: ['Apunta al nuevo objeto Libros cargado del XML', 'Se convierte automáticamente en un LinkedHashMap', 'Sigue valiendo null porque Java pasa referencias por valor', 'Lanza ConcurrentModificationException al salir'], ans: 2, exp: 'Java pasa siempre el valor de la referencia (JLS §8.4.1): reasignar el parámetro local no modifica la variable del llamador.' },
+        { q: '¿Por qué un Java <code>record</code> funciona directamente con Jackson 2.12+ pero no tiene constructor sin parámetros?', opts: ['Porque Jackson modifica el bytecode del record en disco', 'Porque Jackson solo soporta clases que hereden de File', 'Porque un record se serializa únicamente con OpenCSV', 'Porque Jackson detecta los componentes e invoca el canónico'], ans: 3, exp: 'Jackson soporta Java records desde 2.12+ leyendo sus componentes y llamando al constructor canónico automáticamente.' },
+        { q: '¿Cuál es el motivo técnico de que <code>for (Element e : lista) { lista.remove(e); }</code> lance <code>ConcurrentModificationException</code> sin usar hilos?', opts: ['El iterador fail-fast detecta cambio externo de modCount', 'La JVM crea un segundo hilo oculto al llamar a remove()', 'Element en JDOM2 no implementa la interfaz Serializable', 'El bucle for-each solo funciona sobre arrays primitivos'], ans: 0, exp: 'No tiene que ver con hilos: modificar la lista directamente desincroniza modCount respecto al expectedModCount del iterador fail-fast.' },
+        { q: '¿Por qué se prefiere <code>StringBuilder</code> sobre <code>StringBuffer</code> para ajustar cadenas de 10 chars en <code>RandomAccessFile</code>?', opts: ['Porque StringBuffer no dispone del método setLength()', 'Porque StringBuilder ofrece la misma API sin bloqueo synchronized', 'Porque StringBuffer escribe UTF-8 en vez de UTF-16BE', 'Porque StringBuilder cierra automáticamente el fichero'], ans: 1, exp: 'StringBuilder tiene idéntica API (incluido setLength) pero sin el sobrecoste de sincronización de StringBuffer en código monohilo.' }
+      ];
+      let score = 0;
+      const el = document.getElementById('c-quiz'), scEl = document.getElementById('c-score');
+      el.innerHTML = quiz.map((q, qi) => `
+        <div class="q-card" data-qi="${qi}">
+          <p class="q-stem">${qi + 1}. ${q.q}</p>
+          <div class="q-opts">${q.opts.map((o, oi) => `<button class="q-opt" type="button" data-oi="${oi}">${o}</button>`).join('')}</div>
+          <div class="q-fb"></div>
+        </div>`).join('');
+      el.querySelectorAll('.q-card').forEach(card => {
+        const q = quiz[Number(card.dataset.qi)];
+        const btns = Array.from(card.querySelectorAll('.q-opt'));
+        const fb = card.querySelector('.q-fb');
+        btns.forEach(btn => btn.addEventListener('click', () => {
+          if (card.dataset.done) return;
+          card.dataset.done = '1';
+          const oi = Number(btn.dataset.oi), ok = oi === q.ans;
+          if (ok) { score++; scEl.textContent = `${score} / ${quiz.length}`; }
+          btns.forEach((b, idx) => { b.disabled = true; if (idx === q.ans) b.classList.add('ok'); else if (idx === oi) b.classList.add('bad'); });
+          fb.textContent = (ok ? '✓ CORRECTO: ' : '✗ FALLO: ') + q.exp;
+          fb.classList.add('show');
+        }));
+      });
+    })();
+  </script>
+</body>
+</html>
