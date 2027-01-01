@@ -165,8 +165,8 @@
       font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; transition: all 180ms ease;
     }
     .byte-cell strong { display: block; color: #c6ff00; font-size: 0.78rem; margin-bottom: 0.15rem; }
-    .byte-cell.active { border-color: #c6ff00; background: rgba(198,255,0,0.16); }
-    .byte-cell.del { border-color: #ff4d1c; background: rgba(255,77,28,0.2); }
+    .byte-cell.active { border-color: #c6ff00; background: #263309; color: #f4f4f5; }
+    .byte-cell.del { border-color: #ff4d1c; background: #3b120c; color: #fecaca; }
 
     .raf-slots { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.4rem; margin-bottom: 0.75rem; }
     @media (max-width: 680px) { .raf-slots { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -174,15 +174,15 @@
       padding: 0.5rem; border: 2px solid #52525b; background: #18181f; color: #f4f4f5;
       font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; text-align: left;
     }
-    .raf-slot.sel { border-color: #c6ff00; background: rgba(198,255,0,0.16); }
-    .raf-slot.deleted { border-color: #ff4d1c; opacity: 0.78; }
+    .raf-slot.sel { border-color: #c6ff00; background: #263309; color: #f4f4f5; }
+    .raf-slot.deleted { border-color: #ff4d1c; background: #3b120c; color: #fecaca; opacity: 0.92; }
 
     .xml-tree { display: flex; flex-direction: column; gap: 0.35rem; margin-bottom: 0.7rem; }
     .xml-row {
       padding: 0.42rem 0.7rem; border: 2px solid #3f3f46; background: #18181f; color: #e4e4e7;
       font-family: 'JetBrains Mono', monospace; font-size: 0.76rem; transition: all 160ms ease;
     }
-    .xml-row.hit { border-color: #c6ff00; background: rgba(198,255,0,0.18); color: #c6ff00; font-weight: 800; }
+    .xml-row.hit { border-color: #c6ff00; background: #263309; color: #e9ff99; font-weight: 800; }
 
     .fc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.85rem; margin: 0.85rem 0; }
     .fc { perspective: 900px; height: 172px; cursor: pointer; background: transparent; border: 0; padding: 0; text-align: left; }
