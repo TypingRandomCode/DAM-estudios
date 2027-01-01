@@ -1,35 +1,74 @@
 // Cloudflare Worker para Cuaderno DAM2
-// - Sirve /api/radar agregando prensa tech/IA/videojuegos de España, Reino Unido y EE. UU.
-// - Traduce automáticamente los titulares UK/US al español y cachea en Cloudflare Edge 30 min (0 €).
+// - Sirve /api/radar agregando prensa IA, Dev/Tech, Ciencia y Videojuegos (ES, UK, US, Hacker News).
+// - Filtra ruido comercial, extrae resumen de 1-2 líneas, traduce titulares EN por lotes y cachea 30 min en Edge (0 €).
+// - Sirve /api/report para crear Issues en GitHub desde about.html.
 // - El resto de archivos estáticos se sirven directamente desde ASSETS.
 
 const FEEDS = [
-  { name: 'Xataka',       region: 'ES', lang: 'es', defCat: 'programming', limit: 3, url: 'https://www.xataka.com/feedburner.xml' },
-  { name: 'Genbeta',      region: 'ES', lang: 'es', defCat: 'programming', limit: 3, url: 'https://www.genbeta.com/feedburner.xml' },
-  { name: 'VidaExtra',    region: 'ES', lang: 'es', defCat: 'gamedev',     limit: 3, url: 'https://www.vidaextra.com/feedburner.xml' },
-  { name: 'BBC Tech',     region: 'UK', lang: 'en', defCat: 'programming', limit: 2, url: 'https://feeds.bbci.co.uk/news/technology/rss.xml' },
-  { name: 'Eurogamer',    region: 'UK', lang: 'en', defCat: 'gamedev',     limit: 2, url: 'https://www.eurogamer.net/feed/news' },
-  { name: 'The Verge',    region: 'US', lang: 'en', defCat: 'programming', limit: 2, url: 'https://www.theverge.com/rss/index.xml' },
-  { name: 'Ars Technica', region: 'US', lang: 'en', defCat: 'programming', limit: 2, url: 'https://feeds.arstechnica.com/arstechnica/index' }
+  { name: 'Genbeta',        region: 'ES',  lang: 'es', defCat: 'dev',     limit: 4, url: 'https://www.genbeta.com/feedburner.xml' },
+  { name: 'Xataka',         region: 'ES',  lang: 'es', defCat: 'dev',     limit: 4, url: 'https://www.xataka.com/feedburner.xml' },
+  { name: 'Xataka Ciencia', region: 'ES',  lang: 'es', defCat: 'science', limit: 3, url: 'https://www.xatakaciencia.com/feedburner.xml' },
+  { name: 'Agencia SINC',   region: 'ES',  lang: 'es', defCat: 'science', limit: 3, url: 'https://www.agenciasinc.es/feed/noticias' },
+  { name: 'Vandal',         region: 'ES',  lang: 'es', defCat: 'gamedev', limit: 3, url: 'https://vandal.elespanol.com/xml.cgi' },
+  { name: '3DJuegos',       region: 'ES',  lang: 'es', defCat: 'gamedev', limit: 3, url: 'https://www.3djuegos.com/universo/rss/rss.php' },
+  { name: 'Kotlin Blog',    region: 'INT', lang: 'en', defCat: 'dev',     limit: 2, url: 'https://blog.jetbrains.com/kotlin/feed/' },
+  { name: 'Ars Technica',   region: 'US',  lang: 'en', defCat: 'dev',     limit: 3, url: 'https://feeds.arstechnica.com/arstechnica/index' },
+  { name: 'NASA',           region: 'US',  lang: 'en', defCat: 'science', limit: 2, url: 'https://www.nasa.gov/news-release/feed/' },
+  { name: 'The Verge',      region: 'US',  lang: 'en', defCat: 'dev',     limit: 3, url: 'https://www.theverge.com/rss/index.xml' },
+  { name: 'BBC Tech',       region: 'UK',  lang: 'en', defCat: 'dev',     limit: 2, url: 'https://feeds.bbci.co.uk/news/technology/rss.xml' },
+  { name: 'Eurogamer',      region: 'UK',  lang: 'en', defCat: 'gamedev', limit: 2, url: 'https://www.eurogamer.net/feed/news' }
 ];
 
 const MONTHS_ES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+
+const NOISE_RE = /\b(chollo|chollos|ofertón|oferta relámpago|precio mínimo histórico|rebajas? de|black friday|prime day|dónde ver|horóscopo|lotería|sorteo de|mejores animes|estrenos de netflix|estrenos de hbo|estrenos de disney|cupones? descuento|guía de compra de colchones|receta de)\b/i;
 
 function decodeEntities(str) {
   if (!str) return '';
   return str
     .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
-    .replace(/<[^>]+>/g, '')
-    .replace(/&#x([0-9a-fA-F]+);/g, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
-    .replace(/&#(\d+);/g, (_, dec) => String.fromCodePoint(parseInt(dec, 10)))
+    .replace(/<script\b[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style\b[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&#x([0-9a-fA-F]+);/g, (_, hex) => {
+      try { return String.fromCodePoint(parseInt(hex, 16)); } catch { return ''; }
+    })
+    .replace(/&#(\d+);/g, (_, dec) => {
+      try { return String.fromCodePoint(parseInt(dec, 10)); } catch { return ''; }
+    })
     .replace(/&amp;/g, '&')
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
     .replace(/&quot;/g, '"')
-    .replace(/&apos;|&#39;/g, "'")
+    .replace(/&apos;|&#39;|&rsquo;|&lsquo;/g, "'")
+    .replace(/&ldquo;|&rdquo;/g, '"')
     .replace(/&nbsp;/g, ' ')
+    .replace(/&hellip;/g, '...')
+    .replace(/&mdash;|&ndash;/g, '—')
     .replace(/\s+/g, ' ')
     .trim();
+}
+
+function cleanSummary(raw, title) {
+  let s = decodeEntities(raw || '');
+  if (!s) return '';
+  s = s
+    .replace(/The post .*? appeared first on .*$/i, '')
+    .replace(/Continue reading\.\.\.?$/i, '')
+    .replace(/Leer (?:más|la noticia completa|artículo completo).*$/i, '')
+    .replace(/Ver más contenido.*$/i, '')
+    .replace(/Comments?\s*$/i, '')
+    .trim();
+  if (title && s.toLowerCase().startsWith(title.toLowerCase())) {
+    s = s.slice(title.length).replace(/^[\s.:—-]+/, '').trim();
+  }
+  if (s.length < 24) return '';
+  if (s.length > 165) {
+    const cut = s.slice(0, 165);
+    const sp = cut.lastIndexOf(' ');
+    s = (sp > 100 ? cut.slice(0, sp) : cut).replace(/[,;:\s]+$/, '') + '…';
+  }
+  return s;
 }
 
 function formatDateEs(raw) {
@@ -39,15 +78,18 @@ function formatDateEs(raw) {
   return `${d.getUTCDate()} ${MONTHS_ES[d.getUTCMonth()]}`;
 }
 
-function classifyItem(title, defCat) {
-  const t = title.toLowerCase();
-  if (/\b(ia|ai|openai|chatgpt|gemini|claude|anthropic|llm|copilot|deepmind|nvidia|modelo|inteligencia artificial|grok|deepseek|machine learning)\b/i.test(t)) {
+function classifyItem(title, summary, defCat) {
+  const blob = `${title} ${summary || ''}`.toLowerCase();
+  if (/\b(ia|ai|openai|chatgpt|gpt-?\d|gemini|claude|anthropic|llm|copilot|deepmind|nvidia|inteligencia artificial|grok|deepseek|machine learning|agente[s]? de ia|redes neuronales|hugging face|mistral|llama \d)\b/i.test(blob)) {
     return 'ai';
   }
-  if (defCat === 'gamedev' || /\b(juego|videojuego|game|gaming|playstation|ps5|xbox|nintendo|switch|steam|gta|epic games|unity|unreal|godot|esports|fps|rpg|dlc)\b/i.test(t)) {
+  if (defCat === 'science' || /\b(ciencia|science|cuántic[oa]|quantum|física|physics|astronomía|astronomy|nasa|esa\b|cern|telescopio|james webb|agujero negro|black hole|marte|mars|galaxia|galaxy|exoplaneta|biología|genética|adn|dna|crispr|neurociencia|vacuna|fósil|fusión nuclear|nuclear fusion|molécula|química|matemáticas|espacio|spacex|starship|órbita|asteroide|planeta|clima|volcán)\b/i.test(blob)) {
+    return 'science';
+  }
+  if (defCat === 'gamedev' || /\b(juego|videojuego|game|gaming|playstation|ps5|ps6|xbox|nintendo|switch|steam|gta|epic games|unity|unreal engine|godot|esports|fps|rpg|dlc|rockstar|valve|capcom|fromsoftware|zelda|gameplay|tráiler|consola|indie)\b/i.test(blob)) {
     return 'gamedev';
   }
-  return 'programming';
+  return 'dev';
 }
 
 function parseFeedXml(xml, feed) {
@@ -63,7 +105,7 @@ function parseFeedXml(xml, feed) {
     const titleMatch = block.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i);
     if (!titleMatch) continue;
     const title = decodeEntities(titleMatch[1]);
-    if (!title || title.length < 8) continue;
+    if (!title || title.length < 8 || NOISE_RE.test(title)) continue;
 
     let link = '';
     const atomLink = block.match(/<link\b[^>]*rel=["']alternate["'][^>]*href=["']([^"']+)["'][^>]*\/?>/i)
@@ -76,102 +118,224 @@ function parseFeedXml(xml, feed) {
     }
     if (!link || !/^https?:\/\//i.test(link)) continue;
 
-    const dateMatch = block.match(/<(?:pubDate|published|updated)\b[^>]*>([\s\S]*?)<\/(?:pubDate|published|updated)>/i);
+    const descMatch = block.match(/<(?:description|summary)\b[^>]*>([\s\S]*?)<\/(?:description|summary)>/i)
+      || block.match(/<content(?::encoded)?\b[^>]*>([\s\S]*?)<\/content(?::encoded)?>/i);
+    const summary = cleanSummary(descMatch ? descMatch[1] : '', title);
+
+    const dateMatch = block.match(/<(?:pubDate|published|updated|dc:date)\b[^>]*>([\s\S]*?)<\/(?:pubDate|published|updated|dc:date)>/i);
     const rawDate = dateMatch ? decodeEntities(dateMatch[1]) : '';
-    const ts = rawDate ? Date.parse(rawDate) || Date.now() : Date.now();
+    const parsedTs = rawDate ? Date.parse(rawDate) : NaN;
+    const ts = Number.isNaN(parsedTs) ? Date.now() : parsedTs;
 
     items.push({
-      cat: classifyItem(title, feed.defCat),
+      cat: classifyItem(title, summary, feed.defCat),
       media: feed.name,
       region: feed.region,
       lang: feed.lang,
       date: formatDateEs(rawDate),
       ts,
       title,
+      summary,
+      meta: '',
       url: link
     });
   }
   return items;
 }
 
-async function translateToEs(text) {
+async function fetchHackerNews(limit = 5) {
   try {
-    const res = await fetch(
-      `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text.slice(0, 260))}&langpair=en|es`,
-      { signal: AbortSignal.timeout(3000) }
+    const idsRes = await fetch('https://hacker-news.firebaseio.com/v0/topstories.json', {
+      signal: AbortSignal.timeout(3500)
+    });
+    if (!idsRes.ok) return [];
+    const ids = await idsRes.json();
+    if (!Array.isArray(ids)) return [];
+
+    const topIds = ids.slice(0, limit + 3);
+    const stories = await Promise.allSettled(
+      topIds.map(async (id) => {
+        const r = await fetch(`https://hacker-news.firebaseio.com/v0/item/${id}.json`, {
+          signal: AbortSignal.timeout(3000)
+        });
+        return r.ok ? r.json() : null;
+      })
     );
-    if (!res.ok) return { text, translated: false };
-    const data = await res.json();
-    const out = data && data.responseData && data.responseData.translatedText;
-    if (out && out.trim() && !/MYMEMORY WARNING/i.test(out)) {
-      return { text: out.trim(), translated: true };
+
+    const out = [];
+    for (const s of stories) {
+      if (out.length >= limit) break;
+      if (s.status !== 'fulfilled' || !s.value) continue;
+      const it = s.value;
+      if (!it.title || !it.url || !/^https?:\/\//i.test(it.url) || NOISE_RE.test(it.title)) continue;
+      const ts = it.time ? it.time * 1000 : Date.now();
+      let host = '';
+      try { host = new URL(it.url).hostname.replace(/^www\./, ''); } catch {}
+      const pts = Number(it.score || 0);
+      const com = Number(it.descendants || 0);
+      out.push({
+        cat: classifyItem(it.title, '', 'dev'),
+        media: 'Hacker News',
+        region: 'INT',
+        lang: 'en',
+        date: formatDateEs(new Date(ts).toISOString()),
+        ts,
+        title: it.title.trim(),
+        summary: host ? `Tendencia dev en ${host} · ${pts} puntos y ${com} comentarios en Hacker News.` : `${pts} puntos y ${com} comentarios en Hacker News.`,
+        meta: `${pts} pts · ${com} com.`,
+        url: it.url
+      });
     }
-  } catch {}
-  return { text, translated: false };
+    return out;
+  } catch {
+    return [];
+  }
+}
+
+async function translateBatchToEs(texts) {
+  if (!texts.length) return [];
+  const results = texts.map(t => ({ text: t, translated: false }));
+  const SEP = '\n[[[SEP]]]\n';
+
+  // Agrupamos en bloques <= 1400 chars para hacer solo 1-2 subrequests totales
+  const chunks = [];
+  let cur = [];
+  let curLen = 0;
+  texts.forEach((t, idx) => {
+    const clean = (t || '').replace(/\s+/g, ' ').trim().slice(0, 220);
+    if (cur.length && (curLen + clean.length + SEP.length > 1400 || cur.length >= 8)) {
+      chunks.push(cur);
+      cur = [];
+      curLen = 0;
+    }
+    cur.push({ idx, text: clean });
+    curLen += clean.length + SEP.length;
+  });
+  if (cur.length) chunks.push(cur);
+
+  await Promise.allSettled(
+    chunks.map(async (chunk) => {
+      const joined = chunk.map(c => c.text).join(SEP);
+      try {
+        const res = await fetch(
+          `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=es&dt=t&q=${encodeURIComponent(joined)}`,
+          {
+            headers: { 'User-Agent': 'Mozilla/5.0' },
+            signal: AbortSignal.timeout(4000)
+          }
+        );
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!Array.isArray(data) || !Array.isArray(data[0])) return;
+        const full = data[0].map(seg => (Array.isArray(seg) ? seg[0] : '')).join('');
+        const parts = full.split(/\s*\[\[\[SEP\]\]\]\s*/);
+        if (parts.length === chunk.length) {
+          chunk.forEach((c, i) => {
+            const tr = (parts[i] || '').trim();
+            if (tr && tr.toLowerCase() !== c.text.toLowerCase()) {
+              results[c.idx] = { text: tr, translated: true };
+            }
+          });
+        }
+      } catch {}
+    })
+  );
+
+  return results;
 }
 
 async function buildRadarPayload() {
-  const results = await Promise.allSettled(
-    FEEDS.map(async (feed) => {
-      const res = await fetch(feed.url, {
-        headers: {
-          'User-Agent': 'CuadernoDAM2-Radar/1.0 (+https://dam.cuaderno-estudios.workers.dev)',
-          'Accept': 'application/rss+xml, application/atom+xml, application/xml, text/xml;q=0.9'
-        },
-        signal: AbortSignal.timeout(4500)
-      });
-      if (!res.ok) return [];
-      const xml = await res.text();
-      return parseFeedXml(xml, feed);
-    })
-  );
+  const [rssResults, hnItems] = await Promise.all([
+    Promise.allSettled(
+      FEEDS.map(async (feed) => {
+        const res = await fetch(feed.url, {
+          headers: {
+            'User-Agent': 'CuadernoDAM2-Radar/2.0 (+https://dam.cuaderno-estudios.workers.dev)',
+            'Accept': 'application/rss+xml, application/atom+xml, application/xml, text/xml;q=0.9'
+          },
+          signal: AbortSignal.timeout(4500)
+        });
+        if (!res.ok) return [];
+        const xml = await res.text();
+        return parseFeedXml(xml, feed);
+      })
+    ),
+    fetchHackerNews(5)
+  ]);
 
-  const rawItems = results
-    .filter(r => r.status === 'fulfilled')
-    .flatMap(r => r.value);
+  const rawItems = [
+    ...rssResults.filter(r => r.status === 'fulfilled').flatMap(r => r.value),
+    ...hnItems
+  ];
 
-  // Translate English UK/US headlines to Spanish in parallel
-  const finalItems = await Promise.all(
-    rawItems.map(async (it) => {
-      if (it.lang === 'en') {
-        const tr = await translateToEs(it.title);
-        return {
-          cat: it.cat,
-          src: `${it.media.toUpperCase()} · ${it.region}${tr.translated ? ' (ES)' : ''}`,
-          region: it.region,
-          date: it.date,
-          ts: it.ts,
-          title: tr.text,
-          url: it.url
-        };
+  // Deduplicar antes de traducir para no gastar peticiones duplicadas
+  const seenPre = new Set();
+  const uniqueRaw = rawItems.filter(it => {
+    if (seenPre.has(it.url)) return false;
+    seenPre.add(it.url);
+    return true;
+  });
+
+  // Traducción por lotes de titulares (y resúmenes RSS en inglés)
+  const enIndices = [];
+  const enTitles = [];
+  const enSummaryIndices = [];
+  const enSummaries = [];
+
+  uniqueRaw.forEach((it, idx) => {
+    if (it.lang === 'en') {
+      enIndices.push(idx);
+      enTitles.push(it.title);
+      if (it.summary && it.media !== 'Hacker News') {
+        enSummaryIndices.push(idx);
+        enSummaries.push(it.summary);
       }
-      return {
-        cat: it.cat,
-        src: `${it.media.toUpperCase()} · ${it.region}`,
-        region: it.region,
-        date: it.date,
-        ts: it.ts,
-        title: it.title,
-        url: it.url
-      };
-    })
-  );
+    }
+  });
 
-  // Sort newest first while keeping a clean deduped list
-  const seen = new Set();
-  const deduped = finalItems
-    .sort((a, b) => b.ts - a.ts)
-    .filter(it => {
-      if (seen.has(it.url)) return false;
-      seen.add(it.url);
-      return true;
-    })
-    .map(({ ts, ...rest }) => rest);
+  const [trTitles, trSummaries] = await Promise.all([
+    translateBatchToEs(enTitles),
+    translateBatchToEs(enSummaries)
+  ]);
+
+  const titleMap = new Map();
+  enIndices.forEach((origIdx, i) => titleMap.set(origIdx, trTitles[i]));
+  const sumMap = new Map();
+  enSummaryIndices.forEach((origIdx, i) => sumMap.set(origIdx, trSummaries[i]));
+
+  const finalItems = uniqueRaw.map((it, idx) => {
+    const trT = titleMap.get(idx);
+    const trS = sumMap.get(idx);
+    const translated = Boolean(trT && trT.translated);
+    const finalTitle = translated ? trT.text : it.title;
+    const finalSummary = trS && trS.translated ? trS.text : it.summary;
+    // Reclasificar también con el texto traducido por si una keyword española aclara categoría
+    const finalCat = classifyItem(`${it.title} ${finalTitle}`, `${it.summary} ${finalSummary}`, it.cat);
+
+    return {
+      cat: finalCat,
+      src: `${it.media.toUpperCase()} · ${it.region}`,
+      media: it.media,
+      region: it.region,
+      lang: it.lang,
+      translated,
+      date: it.date,
+      ts: it.ts,
+      title: finalTitle,
+      originalTitle: translated ? it.title : '',
+      summary: finalSummary,
+      meta: it.meta || '',
+      url: it.url
+    };
+  });
+
+  // Ordenar por fecha más reciente primero
+  finalItems.sort((a, b) => b.ts - a.ts);
 
   return {
     updatedAt: new Date().toISOString(),
-    sources: FEEDS.map(f => `${f.name} (${f.region})`),
-    items: deduped
+    sources: [...FEEDS.map(f => `${f.name} (${f.region})`), 'Hacker News (INT)'],
+    items: finalItems
   };
 }
 
@@ -287,7 +451,7 @@ export default {
     if (url.pathname === '/api/radar') {
       const forceFresh = url.searchParams.get('fresh') === '1';
       const cache = caches.default;
-      const cacheKey = new Request(`${url.origin}/api/radar`, { method: 'GET' });
+      const cacheKey = new Request(`${url.origin}/api/radar?v=2`, { method: 'GET' });
 
       if (!forceFresh) {
         const cached = await cache.match(cacheKey);

@@ -204,6 +204,8 @@
     body[data-theme="minimal"] .radar-box,
     body[data-theme="minimal"] .otd-card,
     body[data-theme="minimal"] .nf-item,
+    body[data-theme="minimal"] .nf-card,
+    body[data-theme="minimal"] .nf-search,
     body[data-theme="minimal"] .modal-box,
     body[data-theme="minimal"] .term-win,
     body[data-theme="minimal"] .arch-slide,
@@ -306,9 +308,21 @@
     }
     body[data-theme="minimal"] .sc-key,
     body[data-theme="minimal"] .ev-sub,
-    body[data-theme="minimal"] .otd-year {
+    body[data-theme="minimal"] .otd-year,
+    body[data-theme="minimal"] .otd-ago,
+    body[data-theme="minimal"] .nf-cat,
+    body[data-theme="minimal"] .nf-save {
       background: #0f1217; color: #58a6ff; border: 1px solid #2d333b; border-radius: 4px;
     }
+    body[data-theme="minimal"] .nf-cat.ai { color: #d2a8ff; }
+    body[data-theme="minimal"] .nf-cat.science { color: #3fb950; }
+    body[data-theme="minimal"] .nf-cat.gamedev { color: #f78166; }
+    body[data-theme="minimal"] .nf-cat.dev { color: #58a6ff; }
+    body[data-theme="minimal"] .nf-save.saved { background: #1d2d44; color: #58a6ff; border-color: #58a6ff; }
+    body[data-theme="minimal"] .nf-card:hover { transform: none; border-color: #58a6ff !important; }
+    body[data-theme="minimal"] .nf-skel { animation: none; opacity: 0.55; }
+    body[data-theme="minimal"] .otd-link { background: #1d2d44; color: #58a6ff; border: 1px solid #30496b; border-radius: 6px; box-shadow: none; }
+    body[data-theme="minimal"] .otd-link:hover { background: #58a6ff; color: #0d1117; transform: none; }
     body[data-theme="minimal"] .snip-pre,
     body[data-theme="minimal"] .dev-ta { background: #0f1217; color: #d2dbe5; border: 1px solid #2d333b; border-radius: 6px; }
     body[data-theme="minimal"] .lb-pod.r1 { background: #1d2d44; color: #e6edf3; border: 1px solid #58a6ff; box-shadow: none; }
@@ -1056,30 +1070,107 @@
     @media (max-width: 560px) { .util-grid { grid-template-columns: 1fr; } }
     .util-card { background: var(--bg); border: 2.5px solid var(--border); padding: 0.8rem; display: flex; flex-direction: column; gap: 0.5rem; }
 
-    /* Radar: On This Day + Tech/AI/Gaming News */
+    /* Radar: On This Day + IA / Dev / Ciencia / Gaming News */
     .otd-card {
       background: var(--accent-3); color: #111111; border: 3px solid var(--border); box-shadow: 5px 5px 0 var(--border);
       padding: 1.1rem;
     }
     body[data-theme="dark"] .otd-card { background: #262216; color: #ffffff; }
-    .otd-top { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.45rem; }
-    .otd-year { background: #111111; color: var(--accent); padding: 0.16rem 0.55rem; font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 800; }
-    .otd-card h4 { font-family: 'Archivo Black', sans-serif; font-size: 1.05rem; margin: 0.2rem 0 0.35rem; line-height: 1.2; }
-    .otd-card p { margin: 0; font-size: 0.85rem; }
+    .otd-top { display: flex; justify-content: space-between; align-items: center; gap: 0.45rem; flex-wrap: wrap; margin-bottom: 0.45rem; }
+    .otd-pills { display: inline-flex; align-items: center; gap: 0.35rem; flex-wrap: wrap; }
+    .otd-year { background: #111111; color: var(--accent); padding: 0.16rem 0.52rem; font-family: 'Space Mono', monospace; font-size: 0.7rem; font-weight: 800; }
+    .otd-ago { background: var(--surface); color: var(--ink); border: 2px solid var(--border); padding: 0.12rem 0.45rem; font-family: 'Space Mono', monospace; font-size: 0.65rem; font-weight: 800; }
+    .otd-card h4 { font-family: 'Archivo Black', sans-serif; font-size: 1.05rem; margin: 0.25rem 0 0.35rem; line-height: 1.22; }
+    .otd-card p { margin: 0; font-size: 0.85rem; line-height: 1.48; }
+    .otd-foot { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-top: 0.8rem; flex-wrap: wrap; }
+    .otd-nav { display: inline-flex; align-items: center; gap: 0.35rem; flex-wrap: wrap; }
+    .otd-count { font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 800; padding: 0 0.2rem; }
+    .otd-meta-right { display: inline-flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
+    .otd-tag { font-family: 'Space Mono', monospace; font-size: 0.66rem; font-weight: 800; letter-spacing: 0.03em; opacity: 0.9; }
+    .otd-link {
+      display: inline-flex; align-items: center; gap: 0.25rem; text-decoration: none;
+      background: #111111; color: var(--accent); border: 2px solid #111111;
+      padding: 0.26rem 0.58rem; font-family: 'Space Mono', monospace; font-size: 0.67rem; font-weight: 800;
+      transition: transform 90ms ease, background 110ms ease, color 110ms ease;
+    }
+    .otd-link:hover { background: var(--accent); color: #111111; transform: translate(-1px, -1px); }
+    body[data-theme="dark"] .otd-link { border-color: var(--accent); }
+
+    .radar-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.55rem; }
+    .radar-status-wrap { display: inline-flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
+    .radar-updated { font-family: 'Space Mono', monospace; font-size: 0.64rem; font-weight: 700; color: var(--ink-muted); }
+    .radar-tools { display: flex; gap: 0.45rem; align-items: center; flex-wrap: wrap; margin-bottom: 0.7rem; }
+    .nf-search-wrap { position: relative; flex: 1 1 170px; min-width: 140px; }
+    .nf-search {
+      width: 100%; background: var(--bg); color: var(--ink); border: 2px solid var(--border);
+      padding: 0.34rem 1.75rem 0.34rem 0.6rem; font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 700;
+    }
+    .nf-search:focus { outline: none; border-color: var(--accent-2); }
+    .nf-search-clear {
+      position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
+      background: transparent; border: none; color: var(--ink-muted);
+      font-family: 'Space Mono', monospace; font-size: 0.74rem; font-weight: 800; padding: 0.1rem 0.3rem; cursor: pointer;
+      display: none;
+    }
+    .nf-search-clear.show { display: inline-block; }
 
     .news-feed { display: flex; flex-direction: column; gap: 0.65rem; }
     .nf-pager {
       display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;
       margin-top: 0.75rem; font-family: 'Space Mono', monospace; font-size: 0.7rem; font-weight: 700;
     }
-    .nf-item {
+    .nf-card {
       background: var(--surface-alt); color: var(--ink); border: 2.5px solid var(--border); box-shadow: 4px 4px 0 var(--border);
-      padding: 0.75rem 0.9rem; text-decoration: none; display: block;
-      transition: transform 90ms ease, background 110ms ease;
+      padding: 0.75rem 0.9rem; display: flex; flex-direction: column; gap: 0.32rem;
+      transition: transform 90ms ease, border-color 110ms ease, background 110ms ease;
     }
-    .nf-item:hover { background: var(--accent); color: var(--accent-ink); transform: translate(-2px, -2px); }
-    .nf-meta { display: flex; justify-content: space-between; gap: 0.5rem; font-family: 'Space Mono', monospace; font-size: 0.67rem; font-weight: 700; margin-bottom: 0.25rem; }
-    .nf-title { font-weight: 700; font-size: 0.88rem; line-height: 1.3; }
+    .nf-card:hover { transform: translate(-2px, -2px); border-color: var(--border); }
+    .nf-meta { display: flex; justify-content: space-between; align-items: center; gap: 0.45rem; flex-wrap: wrap; font-family: 'Space Mono', monospace; font-size: 0.66rem; font-weight: 700; }
+    .nf-meta-left { display: inline-flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; min-width: 0; }
+    .nf-meta-right { display: inline-flex; align-items: center; gap: 0.45rem; flex-shrink: 0; }
+    .nf-cat {
+      display: inline-block; padding: 0.08rem 0.38rem; border: 2px solid var(--border);
+      font-size: 0.62rem; font-weight: 800; letter-spacing: 0.04em; line-height: 1.25;
+    }
+    .nf-cat.ai { background: var(--accent-4); color: #111111; }
+    .nf-cat.dev { background: var(--accent); color: #111111; }
+    .nf-cat.science { background: var(--accent-5); color: #111111; }
+    .nf-cat.gamedev { background: var(--accent-2); color: var(--accent-2-ink); }
+    .nf-src { color: var(--ink-muted); }
+    .nf-lang { padding: 0.05rem 0.3rem; border: 1.5px solid var(--border); font-size: 0.58rem; color: var(--ink); background: var(--bg); }
+    .nf-date { color: var(--ink-muted); }
+    .nf-save {
+      background: var(--bg); color: var(--ink); border: 1.8px solid var(--border);
+      padding: 0.1rem 0.42rem; font-family: 'Space Mono', monospace; font-size: 0.6rem; font-weight: 800;
+      cursor: pointer; transition: background 100ms ease, color 100ms ease;
+    }
+    .nf-save:hover { background: var(--accent); color: #111111; }
+    .nf-save.saved { background: #111111; color: var(--accent); border-color: #111111; }
+    body[data-theme="dark"] .nf-save.saved { background: var(--accent); color: #111111; border-color: var(--accent); }
+    .nf-link {
+      color: var(--ink); text-decoration: none; font-weight: 800; font-size: 0.9rem; line-height: 1.3;
+      display: block;
+    }
+    .nf-link:hover { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 2px; }
+    .nf-desc {
+      margin: 0; font-size: 0.78rem; line-height: 1.42; color: var(--ink-muted);
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .nf-empty {
+      background: var(--bg); border: 2.5px dashed var(--border); padding: 1.15rem 1rem; text-align: center;
+      display: flex; flex-direction: column; align-items: center; gap: 0.55rem;
+      font-family: 'Space Mono', monospace; font-size: 0.76rem; color: var(--ink-muted);
+    }
+    .nf-skel {
+      height: 82px; background: var(--surface-alt); border: 2.5px solid var(--border);
+      position: relative; overflow: hidden; animation: skelPulse 1.15s ease-in-out infinite alternate;
+    }
+    @keyframes skelPulse { from { opacity: 0.45; } to { opacity: 0.85; } }
+    @media (max-width: 680px) {
+      .nf-search { font-size: 16px; }
+      .nf-card { padding: 0.68rem 0.75rem; }
+      .otd-foot { flex-direction: column; align-items: flex-start; }
+    }
 
     /* ================= 8. MODALS (RECURSOS + ADMIN JSON) ================= */
     .modal-bg { position: fixed; inset: 0; z-index: 2000; background: rgba(10, 10, 12, 0.78); display: none; align-items: center; justify-content: center; padding: 1.1rem; }
@@ -1798,36 +1889,58 @@ public class Maraton {
             </div>
           </div>
 
-          <!-- RIGHT: UN DÍA COMO HOY + ACTUALIDAD TECH / IA / VIDEOJUEGOS -->
+          <!-- RIGHT: UN DÍA COMO HOY + ACTUALIDAD IA / DEV / CIENCIA / VIDEOJUEGOS -->
           <div class="radar-box" data-reveal="right" style="--d:100ms;">
-            <!-- On This Day in Tech & Gaming -->
+            <!-- On This Day in Tech, Science & Gaming -->
             <div class="otd-card">
               <div class="otd-top">
-                <span style="font-family:'Space Mono',monospace;font-size:0.71rem;font-weight:800;" id="otd-date-lbl">UN DÍA COMO HOY · TECH &amp; GAMING</span>
-                <span class="otd-year" id="otd-year">1993</span>
+                <span style="font-family:'Space Mono',monospace;font-size:0.71rem;font-weight:800;" id="otd-date-lbl">EFEMÉRIDE TECH · HOY</span>
+                <div class="otd-pills">
+                  <span class="otd-ago" id="otd-ago">—</span>
+                  <span class="otd-year" id="otd-year">1983</span>
+                </div>
               </div>
               <h4 id="otd-title">Cargando efeméride tech...</h4>
               <p id="otd-desc"></p>
-              <div style="display:flex;gap:0.45rem;margin-top:0.75rem;flex-wrap:wrap;">
-                <button class="toy-btn" id="otd-next" type="button">OTRO DATO HISTÓRICO →</button>
-                <span style="font-family:'Space Mono',monospace;font-size:0.68rem;font-weight:700;align-self:center;" id="otd-tag">VIDEOJUEGOS</span>
+              <div class="otd-foot">
+                <div class="otd-nav">
+                  <button class="toy-btn" id="otd-prev" type="button" aria-label="Efeméride anterior">←</button>
+                  <span class="otd-count" id="otd-count">1 / 36</span>
+                  <button class="toy-btn" id="otd-next" type="button">SIGUIENTE →</button>
+                </div>
+                <div class="otd-meta-right">
+                  <span class="otd-tag" id="otd-tag">REDES</span>
+                  <a class="otd-link" id="otd-link" href="temas/psp/ra3-guia.html" style="display:none;">VER TEMARIO →</a>
+                </div>
               </div>
             </div>
 
-            <!-- Live Tech / AI / Gaming Radar -->
+            <!-- Live Tech / AI / Science / Gaming Radar -->
             <div>
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.65rem;">
-                <strong style="font-family:'Archivo Black',sans-serif;font-size:1.05rem;">RADAR ACTUALIDAD: IA · GAMING · TECH</strong>
-                <span style="font-family:'Space Mono',monospace;font-size:0.67rem;font-weight:700;padding:0.15rem 0.45rem;border:2px solid var(--border);background:var(--accent);color:#111;" id="feed-mode">CONECTANDO...</span>
+              <div class="radar-head">
+                <strong style="font-family:'Archivo Black',sans-serif;font-size:1.02rem;line-height:1.18;">RADAR ACTUALIDAD: IA · DEV · CIENCIA · GAMING</strong>
+                <div class="radar-status-wrap">
+                  <span class="radar-updated" id="feed-updated"></span>
+                  <span style="font-family:'Space Mono',monospace;font-size:0.65rem;font-weight:800;padding:0.15rem 0.45rem;border:2px solid var(--border);background:var(--accent);color:#111;" id="feed-mode">CONECTANDO...</span>
+                </div>
               </div>
-              <div class="ev-filter-row" id="news-cats" style="margin-bottom:0.7rem;">
+              <div class="ev-filter-row" id="news-cats" style="margin-bottom:0.55rem;">
                 <button class="ev-fbtn active" data-nc="all" type="button">TODO</button>
                 <button class="ev-fbtn" data-nc="ai" type="button">IA</button>
+                <button class="ev-fbtn" data-nc="dev" type="button">DEV &amp; TECH</button>
+                <button class="ev-fbtn" data-nc="science" type="button">CIENCIA</button>
                 <button class="ev-fbtn" data-nc="gamedev" type="button">VIDEOJUEGOS</button>
-                <button class="ev-fbtn" data-nc="programming" type="button">TECH &amp; DEV</button>
+                <button class="ev-fbtn" data-nc="saved" type="button">GUARDADAS</button>
+              </div>
+              <div class="radar-tools">
+                <div class="nf-search-wrap">
+                  <input class="nf-search" id="nf-search" type="text" placeholder="Buscar titular, ciencia, Kotlin, IA..." autocomplete="off" aria-label="Buscar en el radar de noticias" />
+                  <button class="nf-search-clear" id="nf-search-clear" type="button" aria-label="Limpiar búsqueda">X</button>
+                </div>
+                <button class="ev-fbtn" id="feed-lang-toggle" type="button" title="Alternar entre todos los medios o solo prensa en español">SOLO ES</button>
                 <button class="ev-fbtn" id="feed-refresh" type="button">ACTUALIZAR</button>
               </div>
-              <div class="news-feed" id="news-feed"></div>
+              <div class="news-feed" id="news-feed" aria-live="polite"></div>
               <div class="nf-pager" id="nf-pager">
                 <button class="ev-fbtn" id="nf-prev" type="button">← ANTERIORES</button>
                 <span id="nf-page-lbl">1 / 1</span>
@@ -2792,104 +2905,286 @@ public class Maraton {
         try { document.getElementById('u-b64-out').textContent = 'TXT: ' + decodeURIComponent(escape(atob(document.getElementById('u-b64-in').value.trim()))); } catch { document.getElementById('u-b64-out').textContent = 'Base64 inválido.'; }
       });
 
-      // ===== 8. UN DÍA COMO HOY (TECH & VIDEOJUEGOS) + RADAR ACTUALIDAD =====
+      // ===== 8. UN DÍA COMO HOY (TECH, CIENCIA & VIDEOJUEGOS) + RADAR ACTUALIDAD =====
       const historyDb = [
-        { m: 12, d: 28, y: 1969, tag: 'TECH & OS', t: 'Nace Linus Torvalds, creador de Linux y Git', desc: 'Sin su kernel Linux (en el que corre Android) y sin Git, literalmente no existiría el flujo moderno de DAM ni GitHub.' },
-        { m: 12, d: 10, y: 1993, tag: 'VIDEOJUEGOS', t: 'Se lanza DOOM de id Software', desc: 'Revolucionó los FPS, los motores 3D en tiempo real, el multijugador en red y el modding comunitario.' },
-        { m: 12, d: 3,  y: 1994, tag: 'VIDEOJUEGOS', t: 'Lanzamiento original de PlayStation en Japón', desc: 'Sony entró al mercado de consolas con gráficos 3D en CD-ROM y cambió la industria del videojuego para siempre.' },
-        { m: 11, d: 18, y: 2011, tag: 'VIDEOJUEGOS', t: 'Sale Minecraft 1.0 (programado en Java)', desc: 'La prueba definitiva de que con Java se puede construir el videojuego más vendido de toda la historia.' },
-        { m: 9,  d: 23, y: 2008, tag: 'MÓVIL · DAM', t: 'Se presenta el HTC Dream, primer móvil con Android', desc: 'Arranca la plataforma Android que hoy programamos en Kotlin con Jetpack Compose y Room.' },
-        { m: 6,  d: 12, y: 2017, tag: 'IA & CÓDIGO', t: 'Se publica el paper "Attention Is All You Need"', desc: 'Nace la arquitectura Transformer que dio origen a todos los modelos modernos de Inteligencia Artificial generativa.' },
-        { m: 2,  d: 15, y: 2016, tag: 'LENGUAJES', t: 'JetBrains lanza Kotlin 1.0 oficial', desc: 'El lenguaje pragmático 100% interoperable con Java que Google acabó adoptando como lenguaje principal de Android.' },
-        { m: 5,  d: 23, y: 1995, tag: 'LENGUAJES', t: 'Sun Microsystems anuncia Java 1.0', desc: '"Write once, run anywhere": la base de la JVM que atraviesa casi todo el ciclo de DAM.' },
-        { m: 3,  d: 3,  y: 2017, tag: 'VIDEOJUEGOS', t: 'Sale Nintendo Switch + Breath of the Wild', desc: 'Redefinió el diseño de mundos abiertos sistémicos y la arquitectura híbrida portátil/sobremesa.' },
-        { m: 6,  d: 6,  y: 1984, tag: 'VIDEOJUEGOS', t: 'Alexey Pajitnov crea Tetris', desc: 'Programado originalmente en un ordenador soviético Elektronika 60 sin gráficos, usando solo corchetes de texto.' }
+        { m: 1,  d: 1,  y: 1983, tag: 'REDES · PSP',   t: 'ARPANET adopta TCP/IP: nace el Internet moderno', desc: 'El «Día de la Bandera» en que la red abandonó NCP por TCP/IP, la misma pila sobre la que hoy abrimos sockets en PSP.', link: 'temas/psp/ra3-guia.html', linkLbl: 'VER PSP RA-3' },
+        { m: 1,  d: 1,  y: 1994, tag: 'UX · DI',       t: 'Jakob Nielsen formula sus 10 heurísticas de usabilidad', desc: 'El estándar de oro para auditar cualquier interfaz de escritorio, web o móvil en Desarrollo de Interfaces.', link: 'temas/di/ra1-guia.html', linkLbl: 'VER DI RA-1' },
+        { m: 1,  d: 9,  y: 2007, tag: 'MÓVIL',         t: 'Se presenta el primer iPhone con pantalla capacitiva', desc: 'Redefinió la interacción táctil, el diseño responsive y el ecosistema actual de aplicaciones móviles.' },
+        { m: 1,  d: 29, y: 1997, tag: 'DATOS · SGE',   t: 'Lanzamiento de PostgreSQL 6.0 open source', desc: 'El motor relacional libre que impulsa Odoo y miles de arquitecturas backend empresariales.', link: 'temas/sge/ra1-guia.html', linkLbl: 'VER SGE RA-1' },
+        { m: 2,  d: 1,  y: 2005, tag: 'ERP · SGE',     t: 'Fabien Pinckaers libera TinyERP, el origen de Odoo', desc: 'El ERP modular en Python y PostgreSQL que hoy gestiona inventario, RRHH, nóminas y TPV en SGE.', link: 'temas/sge/ra1-guia.html', linkLbl: 'VER SGE RA-1' },
+        { m: 2,  d: 10, y: 1998, tag: 'DATOS · AD',    t: 'El W3C publica la recomendación XML 1.0', desc: 'El estándar de intercambio estructurado que estudiamos con DOM, SAX, XPath y BaseX en Acceso a Datos.', link: 'temas/ad/ra1-guia.html', linkLbl: 'VER AD RA-1' },
+        { m: 2,  d: 14, y: 2014, tag: 'GAMEDEV',       t: 'Godot Engine se libera como código abierto (MIT)', desc: 'El motor 2D/3D ligero con soporte para GDScript y C# que conquistó la escena indie mundial.' },
+        { m: 2,  d: 15, y: 2016, tag: 'KOTLIN',        t: 'JetBrains lanza Kotlin 1.0 oficial', desc: 'El lenguaje pragmático, null-safe y 100% interoperable con Java que Google adoptó como oficial para Android.', link: 'temas/kotlin/ra1-guia.html', linkLbl: 'VER KOTLIN RA-1' },
+        { m: 3,  d: 3,  y: 2017, tag: 'VIDEOJUEGOS',   t: 'Sale Nintendo Switch junto a Breath of the Wild', desc: 'Redefinió el diseño de mundos abiertos sistémicos y la arquitectura híbrida portátil/sobremesa.' },
+        { m: 3,  d: 9,  y: 2016, tag: 'IA',            t: 'AlphaGo de DeepMind derrota a Lee Sedol en Go', desc: 'Demostró que el aprendizaje por refuerzo profundo podía superar la intuición humana en estrategia compleja.' },
+        { m: 3,  d: 12, y: 1989, tag: 'CIENCIA · WEB', t: 'Tim Berners-Lee propone la World Wide Web en el CERN', desc: 'Un documento interno para compartir papers físicos acabó convirtiéndose en HTTP, HTML y la web moderna.' },
+        { m: 3,  d: 20, y: 2013, tag: 'DEVOPS · AD',   t: 'Docker se presenta públicamente en PyCon', desc: 'Popularizó los contenedores ligeros con los que hoy levantamos MariaDB y MongoDB en segundos.', link: 'temas/ad/ra2-guia.html', linkLbl: 'VER AD RA-2' },
+        { m: 4,  d: 7,  y: 2005, tag: 'GIT · DEV',     t: 'Linus Torvalds hace el primer commit de Git', desc: 'Escrito en menos de dos semanas para gestionar el kernel Linux; hoy sostiene prácticamente todo el software mundial.' },
+        { m: 4,  d: 10, y: 2019, tag: 'CIENCIA',       t: 'Primera imagen real de un agujero negro (M87*)', desc: 'El telescopio EHT sincronizó radiotelescopios de todo el planeta y procesó petabytes con algoritmos en Python.' },
+        { m: 5,  d: 23, y: 1995, tag: 'JAVA · DAM',    t: 'Sun Microsystems anuncia Java 1.0', desc: '«Write once, run anywhere»: la base de la JVM que atraviesa Acceso a Datos, PSP y el ecosistema Android.', link: 'temas/ad/ra1-guia.html', linkLbl: 'VER AD RA-1' },
+        { m: 5,  d: 23, y: 2001, tag: 'ORM · AD',      t: 'Gavin King publica la primera versión de Hibernate', desc: 'El mapeo objeto-relacional que eliminó miles de líneas de SQL repetitivo y originó el estándar JPA.', link: 'temas/ad/ra3-guia.html', linkLbl: 'VER AD RA-3' },
+        { m: 6,  d: 1,  y: 1970, tag: 'SQL · AD',      t: 'E. F. Codd publica el modelo relacional de bases de datos', desc: 'El paper matemático que dio vida a las tablas, claves foráneas, SQL y los SGBD modernos.', link: 'temas/ad/ra2-guia.html', linkLbl: 'VER AD RA-2' },
+        { m: 6,  d: 6,  y: 1984, tag: 'VIDEOJUEGOS',   t: 'Alexey Pajitnov crea Tetris', desc: 'Programado originalmente en un Elektronika 60 sin gráficos, dibujando las piezas solo con corchetes de texto.' },
+        { m: 6,  d: 12, y: 2017, tag: 'IA & CÓDIGO',   t: 'Se publica el paper «Attention Is All You Need»', desc: 'Nace la arquitectura Transformer que dio origen a todos los modelos actuales de IA generativa.' },
+        { m: 6,  d: 22, y: 2000, tag: 'C# · DI',       t: 'Microsoft presenta C# y la plataforma .NET', desc: 'El lenguaje fuertemente tipado con el que diseñamos interfaces modernas en WPF y XAML.', link: 'temas/di/ra2-guia.html', linkLbl: 'VER DI RA-2' },
+        { m: 7,  d: 1,  y: 2006, tag: 'DATOS · AD',    t: 'Douglas Crockford especifica JSON en el RFC 4627', desc: 'El formato ligero clave-valor que hoy domina las APIs REST, MongoDB y la serialización con Jackson/Gson.', link: 'temas/ad/ra1-guia.html', linkLbl: 'VER AD RA-1' },
+        { m: 7,  d: 4,  y: 2012, tag: 'CIENCIA',       t: 'El CERN anuncia el descubrimiento del bosón de Higgs', desc: 'Confirmó el último eslabón del Modelo Estándar tras analizar billones de colisiones de protones en el LHC.' },
+        { m: 7,  d: 11, y: 2022, tag: 'CIENCIA',       t: 'Primera imagen de campo profundo del telescopio James Webb', desc: 'Reveló galaxias formadas hace más de 13.000 millones de años en infrarrojo con precisión histórica.' },
+        { m: 7,  d: 13, y: 2004, tag: 'MAVEN · AD',    t: 'Apache publica Maven 1.0', desc: 'Estandarizó la gestión de dependencias, el pom.xml y el ciclo de compilación en proyectos Java.', link: 'temas/ad/ra1-complemento.html', linkLbl: 'VER COMPLEMENTO' },
+        { m: 7,  d: 20, y: 1969, tag: 'CIENCIA · DEV', t: 'El Apolo 11 aluniza con el código de Margaret Hamilton', desc: 'El Apollo Guidance Computer corría con solo 72 KB de ROM y prioridad en tiempo real para evitar un aborto.' },
+        { m: 7,  d: 28, y: 2021, tag: 'COMPOSE',       t: 'Google lanza Jetpack Compose 1.0 estable', desc: 'Reemplazó las vistas XML por UI declarativa reactiva en Kotlin con StateFlow y recomposición inteligente.', link: 'temas/kotlin/ra2-guia.html', linkLbl: 'VER KOTLIN RA-2' },
+        { m: 8,  d: 25, y: 2012, tag: 'CIENCIA',       t: 'Voyager 1 entra en el espacio interestelar', desc: 'La sonda lanzada en 1977 sigue enviando datos científicos a más de 24.000 millones de kilómetros de la Tierra.' },
+        { m: 8,  d: 27, y: 2009, tag: 'NOSQL · AD',    t: 'Lanzamiento de MongoDB 1.0', desc: 'Popularizó las bases de datos documentales BSON sin esquema rígido para escalar datos heterogéneos.', link: 'temas/ad/ra4-guia.html', linkLbl: 'VER AD RA-4' },
+        { m: 9,  d: 12, y: 2003, tag: 'VIDEOJUEGOS',   t: 'Valve lanza Steam', desc: 'Empezó como un actualizador para Counter-Strike y se convirtió en la mayor plataforma de distribución de PC.' },
+        { m: 9,  d: 17, y: 1991, tag: 'LINUX · PSP',   t: 'Se publica la versión 0.01 del kernel Linux', desc: 'Poco más de 10.000 líneas en C que hoy mueven Android, la nube, supercomputadores y contenedores.', link: 'temas/psp/ra1-guia.html', linkLbl: 'VER PSP RA-1' },
+        { m: 9,  d: 23, y: 2008, tag: 'ANDROID',       t: 'Se presenta el HTC Dream, primer móvil con Android', desc: 'Arranca la plataforma móvil abierta que hoy programamos en Kotlin y Jetpack Compose.', link: 'temas/kotlin/ra1-guia.html', linkLbl: 'VER KOTLIN RA-1' },
+        { m: 9,  d: 27, y: 2016, tag: 'DISEÑO · DI',   t: 'Figma abre al público su editor colaborativo en navegador', desc: 'Llevó el diseño vectorial, Auto Layout y los sistemas de componentes al tiempo real con WebGL.', link: 'temas/di/ra3-guia.html', linkLbl: 'VER DI RA-3' },
+        { m: 9,  d: 30, y: 2004, tag: 'HILOS · PSP',   t: 'Java 5 introduce java.util.concurrent y Genéricos', desc: 'Llegaron ExecutorService, los bloqueos explícitos y las herramientas modernas de programación multihilo.', link: 'temas/psp/ra2-guia.html', linkLbl: 'VER PSP RA-2' },
+        { m: 10, d: 1,  y: 1950, tag: 'CIENCIA · IA',  t: 'Alan Turing publica «Computing Machinery and Intelligence»', desc: 'Planteó la pregunta «¿pueden pensar las máquinas?» y definió el célebre Test de Turing.' },
+        { m: 10, d: 29, y: 2009, tag: 'SQL · AD',      t: 'Primer lanzamiento público de MariaDB', desc: 'El fork comunitario de MySQL creado por Monty Widenius que usamos hoy en Docker con JDBC y Hibernate.', link: 'temas/ad/ra2-guia.html', linkLbl: 'VER AD RA-2' },
+        { m: 11, d: 6,  y: 2006, tag: 'WPF · DI',      t: 'Se lanza WPF (Windows Presentation Foundation)', desc: 'Introdujo XAML, renderizado acelerado por DirectX y Data Binding declarativo para apps de escritorio.', link: 'temas/di/ra4-guia.html', linkLbl: 'VER DI RA-4' },
+        { m: 11, d: 18, y: 2011, tag: 'VIDEOJUEGOS',   t: 'Sale Minecraft 1.0 (programado en Java)', desc: 'La prueba definitiva de que con Java se puede construir el videojuego más vendido de toda la historia.' },
+        { m: 11, d: 30, y: 2022, tag: 'IA',            t: 'OpenAI lanza ChatGPT al público', desc: 'Popularizó los asistentes conversacionales basados en LLMs y transformó el flujo de trabajo de los devs.' },
+        { m: 12, d: 3,  y: 1994, tag: 'VIDEOJUEGOS',   t: 'Lanzamiento original de PlayStation en Japón', desc: 'Sony entró al mercado de consolas con gráficos 3D en CD-ROM y cambió la industria para siempre.' },
+        { m: 12, d: 10, y: 1993, tag: 'VIDEOJUEGOS',   t: 'Se lanza DOOM de id Software', desc: 'Revolucionó los FPS, los motores 3D en tiempo real, el juego en red y el modding comunitario.' },
+        { m: 12, d: 28, y: 1969, tag: 'TECH & OS',     t: 'Nace Linus Torvalds, creador de Linux y Git', desc: 'Sin su kernel Linux (en el que corre Android) y sin Git, no existiría el flujo moderno de DAM.' }
       ];
-      // Sort so closest milestone to today's real month/day appears first!
-      const curM = today.getMonth() + 1, curD = today.getDate();
-      document.getElementById('otd-date-lbl').textContent = `EFEMÉRIDE TECH · ${pad2(curD)}/${pad2(curM)}`;
+
+      // Distancia circular real sobre 365 días (arregla el salto Dic -> Ene)
+      function dayOfYear365(m, d) {
+        const cum = [0, 0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
+        return (cum[m] || 0) + d;
+      }
+      function circularDayDist(m1, d1, m2, d2) {
+        const diff = Math.abs(dayOfYear365(m1, d1) - dayOfYear365(m2, d2));
+        return Math.min(diff, 365 - diff);
+      }
+
+      const curM = today.getMonth() + 1, curD = today.getDate(), curY = today.getFullYear();
       const sortedHist = [...historyDb].sort((a, b) => {
-        const da = Math.abs((a.m * 31 + a.d) - (curM * 31 + curD));
-        const db = Math.abs((b.m * 31 + b.d) - (curM * 31 + curD));
-        return da - db;
+        const da = circularDayDist(a.m, a.d, curM, curD);
+        const db = circularDayDist(b.m, b.d, curM, curD);
+        if (da !== db) return da - db;
+        return b.y - a.y;
       });
       let histIdx = 0;
       function showOtd() {
         const h = sortedHist[histIdx];
+        const exactToday = h.m === curM && h.d === curD;
+        const yearsAgo = curY - h.y;
+        document.getElementById('otd-date-lbl').textContent = exactToday
+          ? `UN DÍA COMO HOY · ${pad2(curD)}/${pad2(curM)}`
+          : `EFEMÉRIDE TECH · ${pad2(curD)}/${pad2(curM)}`;
         document.getElementById('otd-year').textContent = `${pad2(h.d)}/${pad2(h.m)} · ${h.y}`;
+        document.getElementById('otd-ago').textContent = yearsAgo > 0 ? `HACE ${yearsAgo} AÑOS` : 'ESTE AÑO';
         document.getElementById('otd-title').textContent = h.t;
         document.getElementById('otd-desc').textContent = h.desc;
         document.getElementById('otd-tag').textContent = h.tag;
+        document.getElementById('otd-count').textContent = `${histIdx + 1} / ${sortedHist.length}`;
+        const linkEl = document.getElementById('otd-link');
+        if (h.link) {
+          linkEl.href = h.link;
+          linkEl.textContent = `${h.linkLbl || 'VER TEMARIO'} →`;
+          linkEl.style.display = 'inline-flex';
+        } else {
+          linkEl.style.display = 'none';
+        }
       }
       showOtd();
       document.getElementById('otd-next').addEventListener('click', () => {
         histIdx = (histIdx + 1) % sortedHist.length; showOtd();
       });
+      document.getElementById('otd-prev').addEventListener('click', () => {
+        histIdx = (histIdx - 1 + sortedHist.length) % sortedHist.length; showOtd();
+      });
 
-      // Radar Tech / AI / Gaming en Español (prioriza español + traduce titulares en inglés con caché)
+      // Radar IA · Dev & Tech · Ciencia · Videojuegos + Guardadas + Búsqueda + Filtro ES
       const fallbackNews = [
-        { cat: 'ai', src: 'IA · ES', date: 'RADAR', title: 'Agentes de código y modelos multimodales: cómo integrarlos en apps Android y backend', url: 'https://dev.to/t/ai' },
-        { cat: 'gamedev', src: 'GAMING · ES', date: 'RADAR', title: 'Motores indie (Godot, Unity C#, Unreal) y optimización de shaders en tiempo real', url: 'https://dev.to/t/gamedev' },
-        { cat: 'programming', src: 'ANDROID · ES', date: 'RADAR', title: 'Kotlin Multiplatform + Jetpack Compose: un solo código para Android, Desktop e iOS', url: 'https://developer.android.com/compose' },
-        { cat: 'ai', src: 'IA · ES', date: 'RADAR', title: 'Modelos locales pequeños (SLMs) corriendo en móviles Android y portátiles sin nube', url: 'https://dev.to/t/machinelearning' },
-        { cat: 'gamedev', src: 'VIDEOJUEGOS · ES', date: 'RADAR', title: 'Cómo funciona la sincronización de red (Sockets y Netcode) en juegos multijugador', url: 'https://dev.to/t/gamedev' },
-        { cat: 'programming', src: 'TECH · ES', date: 'RADAR', title: 'De Java clásico a arquitecturas reactivas con Flows, Coroutines y ORM modernos', url: 'https://dev.to/t/kotlin' }
+        { cat: 'ai', src: 'IA · ES', region: 'ES', lang: 'es', translated: false, date: 'RADAR', ts: Date.now(), title: 'Agentes de código y modelos multimodales: cómo integrarlos en apps Android y backend', summary: 'Patrones prácticos para conectar LLMs mediante APIs REST, streaming y salidas estructuradas desde Kotlin y Java.', url: 'https://dev.to/t/ai' },
+        { cat: 'science', src: 'CIENCIA · ES', region: 'ES', lang: 'es', translated: false, date: 'RADAR', ts: Date.now() - 3600000, title: 'Computación cuántica y simulaciones científicas: qué problemas reales resuelve', summary: 'Cómo los qubits, la criptografía post-cuántica y el software de simulación están cambiando la física y la química.', url: 'https://www.agenciasinc.es/' },
+        { cat: 'dev', src: 'ANDROID · ES', region: 'ES', lang: 'es', translated: false, date: 'RADAR', ts: Date.now() - 7200000, title: 'Kotlin Multiplatform + Jetpack Compose: un solo código para Android, Desktop e iOS', summary: 'Compartir lógica de negocio, corrutinas y StateFlow entre plataformas sin perder rendimiento nativo.', url: 'https://developer.android.com/compose' },
+        { cat: 'gamedev', src: 'GAMING · ES', region: 'ES', lang: 'es', translated: false, date: 'RADAR', ts: Date.now() - 10800000, title: 'Motores indie (Godot, Unity C#, Unreal) y optimización de shaders en tiempo real', summary: 'Comparativa de flujo de trabajo, rendimiento en 2D/3D y arquitecturas orientadas a componentes.', url: 'https://dev.to/t/gamedev' },
+        { cat: 'science', src: 'ESPACIO · ES', region: 'ES', lang: 'es', translated: false, date: 'RADAR', ts: Date.now() - 14400000, title: 'Observación astronómica y análisis de datos masivos en telescopios espaciales', summary: 'Del espectro infrarrojo del James Webb a los pipelines de procesamiento distribuido abiertos a la comunidad.', url: 'https://www.xatakaciencia.com/' },
+        { cat: 'dev', src: 'JAVA · ES', region: 'ES', lang: 'es', translated: false, date: 'RADAR', ts: Date.now() - 18000000, title: 'De Java clásico a arquitecturas modernas con JPA/Hibernate, MongoDB y contenedores', summary: 'Cuándo elegir SQL relacional frente a bases de datos documentales NoSQL en proyectos reales.', url: 'https://dev.to/t/java' }
       ];
+
+      const CAT_META = {
+        ai:      { label: 'IA',          btn: 'IA' },
+        dev:     { label: 'DEV',         btn: 'DEV & TECH' },
+        science: { label: 'CIENCIA',     btn: 'CIENCIA' },
+        gamedev: { label: 'GAMING',      btn: 'VIDEOJUEGOS' }
+      };
+
+      const SAVED_KEY = 'dam2_radar_saved_v1';
+      let savedMap = {};
+      try { savedMap = JSON.parse(localStorage.getItem(SAVED_KEY) || '{}') || {}; } catch { savedMap = {}; }
+      function persistSaved() {
+        try { localStorage.setItem(SAVED_KEY, JSON.stringify(savedMap)); } catch {}
+      }
+
       let liveArticles = [];
+      let radarUpdatedAt = null;
       let curNewsCat = 'all';
+      let onlySpanish = false;
+      let newsQuery = '';
       let newsPage = 0;
+      let isLoadingRadar = false;
       const NEWS_PER_PAGE = 4;
 
-      const TR_KEY = 'dam2_radar_tr_es_v1';
-      let trCache = {};
-      try { trCache = JSON.parse(sessionStorage.getItem(TR_KEY) || '{}'); } catch { trCache = {}; }
-
-      function looksSpanish(str) {
-        return /[áéíóúñ¿¡]/i.test(str) || /\b(cómo|para|con|desde|guía|programación|videojuegos|inteligencia|aplicaciones|desarrollo)\b/i.test(str);
+      function normalizeCat(cat) {
+        if (cat === 'programming') return 'dev';
+        return CAT_META[cat] ? cat : 'dev';
       }
 
-      async function translateHeadlineToEs(text) {
-        if (!text || looksSpanish(text)) return { title: text, translated: false };
-        if (trCache[text]) return { title: trCache[text], translated: true };
-        try {
-          const r = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text.slice(0, 260))}&langpair=en|es`);
-          if (!r.ok) return { title: text, translated: false };
-          const data = await r.json();
-          const out = data && data.responseData && data.responseData.translatedText;
-          if (out && out.trim() && !/MYMEMORY WARNING/i.test(out)) {
-            trCache[text] = out.trim();
-            try { sessionStorage.setItem(TR_KEY, JSON.stringify(trCache)); } catch {}
-            return { title: out.trim(), translated: true };
-          }
-        } catch {}
-        return { title: text, translated: false };
+      function formatRelTime(ts, fallbackDate) {
+        if (!ts || Number.isNaN(Number(ts))) return fallbackDate || 'HOY';
+        const diffMs = Date.now() - Number(ts);
+        if (diffMs < 0) return fallbackDate || 'HOY';
+        const mins = Math.floor(diffMs / 60000);
+        if (mins < 5) return 'ahora';
+        if (mins < 60) return `hace ${mins} min`;
+        const hrs = Math.floor(mins / 60);
+        if (hrs < 24) return `hace ${hrs} h`;
+        const days = Math.floor(hrs / 24);
+        if (days === 1) return 'ayer';
+        if (days < 7) return `hace ${days} d`;
+        return fallbackDate || 'RECIENTE';
       }
 
-      function classifySpanishPost(x) {
-        const blob = (x.title + ' ' + (x.tag_list || []).join(' ')).toLowerCase();
-        if (/\b(ia|ai|llm|gpt|gemini|claude|machinelearning|openai|agente)\b/.test(blob)) return 'ai';
-        if (/\b(game|gamedev|unity|godot|unreal|videojuego|gaming)\b/.test(blob)) return 'gamedev';
-        return 'programming';
+      function updateRadarTimestamp() {
+        const el = document.getElementById('feed-updated');
+        if (!el) return;
+        if (!radarUpdatedAt) { el.textContent = ''; return; }
+        const d = new Date(radarUpdatedAt);
+        if (Number.isNaN(d.getTime())) { el.textContent = ''; return; }
+        const hh = pad2(d.getHours()), mm = pad2(d.getMinutes());
+        el.textContent = `ACT. ${hh}:${mm}`;
+      }
+
+      function getBasePool() {
+        const raw = liveArticles.length ? liveArticles : fallbackNews;
+        return raw.map(a => ({ ...a, cat: normalizeCat(a.cat) }));
+      }
+
+      function updateCatCounts(pool) {
+        const langFiltered = onlySpanish ? pool.filter(a => a.lang === 'es' || a.region === 'ES') : pool;
+        const counts = {
+          all: langFiltered.length,
+          ai: 0, dev: 0, science: 0, gamedev: 0,
+          saved: Object.keys(savedMap).length
+        };
+        langFiltered.forEach(a => { if (counts[a.cat] !== undefined) counts[a.cat]++; });
+
+        document.querySelectorAll('#news-cats .ev-fbtn[data-nc]').forEach(btn => {
+          const k = btn.dataset.nc;
+          const baseLbl = k === 'all' ? 'TODO' : k === 'saved' ? 'GUARDADAS' : CAT_META[k].btn;
+          btn.textContent = `${baseLbl} (${counts[k] || 0})`;
+        });
+      }
+
+      function renderSkeleton() {
+        const feedEl = document.getElementById('news-feed');
+        feedEl.innerHTML = Array.from({ length: NEWS_PER_PAGE }, () => '<div class="nf-skel" aria-hidden="true"></div>').join('');
       }
 
       function renderFeed() {
         const feedEl = document.getElementById('news-feed');
-        const source = liveArticles.length ? liveArticles : fallbackNews;
-        const filtered = curNewsCat === 'all' ? source : source.filter(a => a.cat === curNewsCat);
-        const list = filtered.length ? filtered : source;
-        const totalPages = Math.max(1, Math.ceil(list.length / NEWS_PER_PAGE));
-        if (newsPage >= totalPages) newsPage = 0;
-        const slice = list.slice(newsPage * NEWS_PER_PAGE, newsPage * NEWS_PER_PAGE + NEWS_PER_PAGE);
+        if (isLoadingRadar) { renderSkeleton(); return; }
 
-        feedEl.innerHTML = slice.map(a => `
-          <a class="nf-item" href="${escHtml(a.url)}" target="_blank" rel="noopener noreferrer">
-            <div class="nf-meta"><span>${escHtml(a.src)}</span><span>${escHtml(a.date)}</span></div>
-            <div class="nf-title">${escHtml(a.title)}</div>
-          </a>`).join('');
+        const pool = getBasePool();
+        updateCatCounts(pool);
+
+        let list;
+        if (curNewsCat === 'saved') {
+          list = Object.values(savedMap).sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
+        } else {
+          list = onlySpanish ? pool.filter(a => a.lang === 'es' || a.region === 'ES') : pool;
+          if (curNewsCat !== 'all') list = list.filter(a => a.cat === curNewsCat);
+        }
+
+        const q = newsQuery.trim().toLowerCase();
+        if (q) {
+          list = list.filter(a =>
+            (a.title || '').toLowerCase().includes(q) ||
+            (a.summary || '').toLowerCase().includes(q) ||
+            (a.src || '').toLowerCase().includes(q)
+          );
+        }
 
         const lbl = document.getElementById('nf-page-lbl');
         const prevB = document.getElementById('nf-prev');
         const nextB = document.getElementById('nf-next');
+
+        if (!list.length) {
+          const msg = curNewsCat === 'saved'
+            ? 'Todavía no tienes noticias guardadas. Pulsa GUARDAR en cualquier tarjeta para leerla luego.'
+            : q
+              ? `No hay noticias que coincidan con «${escHtml(newsQuery.trim())}».`
+              : 'No hay titulares en esta categoría ahora mismo con los filtros activos.';
+          feedEl.innerHTML = `
+            <div class="nf-empty">
+              <span>${msg}</span>
+              <button class="ev-fbtn" id="nf-reset-filters" type="button">MOSTRAR TODAS LAS NOTICIAS</button>
+            </div>`;
+          const resetBtn = document.getElementById('nf-reset-filters');
+          if (resetBtn) resetBtn.addEventListener('click', () => {
+            curNewsCat = 'all'; onlySpanish = false; newsQuery = ''; newsPage = 0;
+            document.getElementById('nf-search').value = '';
+            document.getElementById('nf-search-clear').classList.remove('show');
+            document.getElementById('feed-lang-toggle').classList.remove('active');
+            document.querySelectorAll('#news-cats .ev-fbtn[data-nc]').forEach(x => x.classList.toggle('active', x.dataset.nc === 'all'));
+            renderFeed();
+          });
+          if (lbl) lbl.textContent = 'PÁG 0 / 0';
+          if (prevB) prevB.disabled = true;
+          if (nextB) nextB.disabled = true;
+          return;
+        }
+
+        const totalPages = Math.max(1, Math.ceil(list.length / NEWS_PER_PAGE));
+        if (newsPage >= totalPages) newsPage = 0;
+        const slice = list.slice(newsPage * NEWS_PER_PAGE, newsPage * NEWS_PER_PAGE + NEWS_PER_PAGE);
+
+        feedEl.innerHTML = slice.map((a, idx) => {
+          const cm = CAT_META[a.cat] || CAT_META.dev;
+          const isSaved = Boolean(savedMap[a.url]);
+          const langTag = a.lang === 'en'
+            ? (a.translated ? '<span class="nf-lang" title="Traducido automáticamente del inglés">TRAD. ES</span>' : '<span class="nf-lang">EN</span>')
+            : '';
+          const relDate = formatRelTime(a.ts, a.date);
+          const origHint = a.originalTitle ? ` title="${escHtml('Original: ' + a.originalTitle)}"` : '';
+          return `
+            <article class="nf-card">
+              <div class="nf-meta">
+                <div class="nf-meta-left">
+                  <span class="nf-cat ${escHtml(a.cat)}">${escHtml(cm.label)}</span>
+                  <span class="nf-src">${escHtml(a.src)}</span>
+                  ${langTag}
+                </div>
+                <div class="nf-meta-right">
+                  <span class="nf-date">${escHtml(relDate)}</span>
+                  <button class="nf-save ${isSaved ? 'saved' : ''}" data-save-idx="${idx}" type="button" aria-pressed="${isSaved ? 'true' : 'false'}">${isSaved ? 'GUARDADA' : 'GUARDAR'}</button>
+                </div>
+              </div>
+              <a class="nf-link" href="${escHtml(a.url)}" target="_blank" rel="noopener noreferrer"${origHint}>${escHtml(a.title)}</a>
+              ${a.summary ? `<p class="nf-desc">${escHtml(a.summary)}</p>` : ''}
+            </article>`;
+        }).join('');
+
+        feedEl.querySelectorAll('.nf-save[data-save-idx]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const item = slice[Number(btn.dataset.saveIdx)];
+            if (!item || !item.url) return;
+            if (savedMap[item.url]) {
+              delete savedMap[item.url];
+            } else {
+              savedMap[item.url] = { ...item, savedAt: Date.now() };
+            }
+            persistSaved();
+            renderFeed();
+          });
+        });
+
         if (lbl) lbl.textContent = `PÁG ${newsPage + 1} / ${totalPages}`;
         if (prevB) prevB.disabled = newsPage === 0;
         if (nextB) nextB.disabled = newsPage >= totalPages - 1;
@@ -2898,8 +3193,10 @@ public class Maraton {
       async function fetchLiveRadar(forceFresh) {
         const badge = document.getElementById('feed-mode');
         badge.textContent = 'ACTUALIZANDO...';
+        isLoadingRadar = true;
+        renderSkeleton();
 
-        // 1. Fuente principal en Cloudflare Workers: /api/radar (Xataka, Genbeta, VidaExtra, BBC Tech, Eurogamer, The Verge, Ars Technica)
+        // 1. Fuente principal en Cloudflare Workers: /api/radar (ES + INT + Hacker News + Ciencia)
         if (window.location.protocol.startsWith('http')) {
           try {
             const r = await fetch(forceFresh ? './api/radar?fresh=1' : './api/radar');
@@ -2907,7 +3204,10 @@ public class Maraton {
               const data = await r.json();
               if (data && Array.isArray(data.items) && data.items.length) {
                 liveArticles = data.items;
-                badge.textContent = 'PRENSA ES · UK · US';
+                radarUpdatedAt = data.updatedAt || new Date().toISOString();
+                badge.textContent = 'EN VIVO · ES & INT';
+                isLoadingRadar = false;
+                updateRadarTimestamp();
                 renderFeed();
                 return;
               }
@@ -2915,45 +3215,35 @@ public class Maraton {
           } catch {}
         }
 
-        // 2. Respaldo para vista local (file://) sin Worker: DEV.to en español + traducción
+        // 2. Respaldo para vista local (file://) sin Worker: DEV.to por etiquetas
         try {
-          const [esRes, aiRes, gdRes, techRes] = await Promise.all([
+          const [esRes, aiRes, sciRes, gdRes] = await Promise.all([
             fetch('https://dev.to/api/articles?tag=spanish&top=14&per_page=4').then(r => r.ok ? r.json() : []).catch(() => []),
-            fetch('https://dev.to/api/articles?tag=ai&top=7&per_page=2').then(r => r.ok ? r.json() : []).catch(() => []),
-            fetch('https://dev.to/api/articles?tag=gamedev&top=7&per_page=2').then(r => r.ok ? r.json() : []).catch(() => []),
-            fetch('https://dev.to/api/articles?tag=programming&top=7&per_page=2').then(r => r.ok ? r.json() : []).catch(() => [])
+            fetch('https://dev.to/api/articles?tag=ai&top=7&per_page=3').then(r => r.ok ? r.json() : []).catch(() => []),
+            fetch('https://dev.to/api/articles?tag=science&top=14&per_page=3').then(r => r.ok ? r.json() : []).catch(() => []),
+            fetch('https://dev.to/api/articles?tag=gamedev&top=7&per_page=3').then(r => r.ok ? r.json() : []).catch(() => [])
           ]);
 
-          const esItems = (Array.isArray(esRes) ? esRes : []).map(x => {
-            const cat = classifySpanishPost(x);
-            return {
-              cat,
-              src: (cat === 'ai' ? 'IA' : cat === 'gamedev' ? 'GAMING' : 'TECH') + ' · ES',
-              date: x.readable_publish_date || 'HOY',
-              title: x.title,
-              url: x.url
-            };
-          });
-
-          const rawEn = [
-            ...(Array.isArray(aiRes) ? aiRes : []).map(x => ({ cat: 'ai', base: 'IA', date: x.readable_publish_date || 'HOY', title: x.title, url: x.url })),
-            ...(Array.isArray(gdRes) ? gdRes : []).map(x => ({ cat: 'gamedev', base: 'GAMING', date: x.readable_publish_date || 'HOY', title: x.title, url: x.url })),
-            ...(Array.isArray(techRes) ? techRes : []).map(x => ({ cat: 'programming', base: 'TECH', date: x.readable_publish_date || 'HOY', title: x.title, url: x.url }))
-          ];
-
-          const translatedEn = await Promise.all(rawEn.map(async item => {
-            const tr = await translateHeadlineToEs(item.title);
-            return {
-              cat: item.cat,
-              src: item.base + (tr.translated ? ' · TRAD. ES' : ' · LIVE'),
-              date: item.date,
-              title: tr.title,
-              url: item.url
-            };
+          const mapDevTo = (arr, defCat, lang) => (Array.isArray(arr) ? arr : []).map(x => ({
+            cat: defCat,
+            src: `DEV.TO · ${lang.toUpperCase()}`,
+            region: lang === 'es' ? 'ES' : 'INT',
+            lang,
+            translated: false,
+            date: x.readable_publish_date || 'HOY',
+            ts: x.published_timestamp ? Date.parse(x.published_timestamp) : Date.now(),
+            title: x.title,
+            summary: x.description || '',
+            url: x.url
           }));
 
           const seen = new Set();
-          const merged = [...esItems, ...translatedEn].filter(item => {
+          const merged = [
+            ...mapDevTo(esRes, 'dev', 'es'),
+            ...mapDevTo(aiRes, 'ai', 'en'),
+            ...mapDevTo(sciRes, 'science', 'en'),
+            ...mapDevTo(gdRes, 'gamedev', 'en')
+          ].filter(item => {
             if (!item.url || seen.has(item.url)) return false;
             seen.add(item.url);
             return true;
@@ -2961,13 +3251,16 @@ public class Maraton {
 
           if (merged.length) {
             liveArticles = merged;
-            badge.textContent = 'EN VIVO · ES';
+            radarUpdatedAt = new Date().toISOString();
+            badge.textContent = 'EN VIVO · LOCAL';
           } else {
             badge.textContent = 'MODO OFFLINE';
           }
         } catch {
           badge.textContent = 'MODO OFFLINE';
         }
+        isLoadingRadar = false;
+        updateRadarTimestamp();
         renderFeed();
       }
 
@@ -2975,10 +3268,35 @@ public class Maraton {
         document.querySelectorAll('#news-cats .ev-fbtn[data-nc]').forEach(x => x.classList.toggle('active', x === b));
         curNewsCat = b.dataset.nc; newsPage = 0; renderFeed();
       }));
+
+      const nfSearchInput = document.getElementById('nf-search');
+      const nfSearchClear = document.getElementById('nf-search-clear');
+      nfSearchInput.addEventListener('input', () => {
+        newsQuery = nfSearchInput.value;
+        nfSearchClear.classList.toggle('show', newsQuery.length > 0);
+        newsPage = 0;
+        renderFeed();
+      });
+      nfSearchClear.addEventListener('click', () => {
+        nfSearchInput.value = '';
+        newsQuery = '';
+        nfSearchClear.classList.remove('show');
+        newsPage = 0;
+        renderFeed();
+        nfSearchInput.focus();
+      });
+
+      const langToggleBtn = document.getElementById('feed-lang-toggle');
+      langToggleBtn.addEventListener('click', () => {
+        onlySpanish = !onlySpanish;
+        langToggleBtn.classList.toggle('active', onlySpanish);
+        newsPage = 0;
+        renderFeed();
+      });
+
       document.getElementById('nf-prev').addEventListener('click', () => { if (newsPage > 0) { newsPage--; renderFeed(); } });
       document.getElementById('nf-next').addEventListener('click', () => { newsPage++; renderFeed(); });
       document.getElementById('feed-refresh').addEventListener('click', () => { newsPage = 0; fetchLiveRadar(true); });
-      renderFeed();
       fetchLiveRadar(false);
 
       // Share button (compatible con file:// y https://)
