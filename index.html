@@ -211,6 +211,8 @@
     body[data-theme="minimal"] .grade-row,
     body[data-theme="minimal"] .todo-item,
     body[data-theme="minimal"] .note-pad,
+    body[data-theme="minimal"] .radio-now,
+    body[data-theme="minimal"] .radio-row,
     body[data-theme="minimal"] .modal-box,
     body[data-theme="minimal"] .term-win,
     body[data-theme="minimal"] .arch-slide,
@@ -335,6 +337,11 @@
     body[data-theme="minimal"] .grade-verdict.bad { background: #2d1619; color: #f85149; border-color: #da3633; }
     body[data-theme="minimal"] .todo-tag { background: #1d2d44; color: #58a6ff; border: 1px solid #30496b; border-radius: 4px; }
     body[data-theme="minimal"] .note-pad { background: #0f1217; color: #d2dbe5; }
+    body[data-theme="minimal"] .radio-now { background: #0f1217; color: #e6edf3; }
+    body[data-theme="minimal"] .radio-eq.on i { animation: none; height: 14px; }
+    body[data-theme="minimal"] .radio-row.active { background: #1d2d44; border-color: #58a6ff !important; }
+    body[data-theme="minimal"] .radio-global-btn { background: #1d2d44; color: #58a6ff; border: 1px solid #30496b; border-radius: 6px; box-shadow: none; }
+    body[data-theme="minimal"] .radio-global-btn:hover { background: #58a6ff; color: #0d1117; }
     body[data-theme="minimal"] .snip-pre,
     body[data-theme="minimal"] .dev-ta { background: #0f1217; color: #d2dbe5; border: 1px solid #2d333b; border-radius: 6px; }
     body[data-theme="minimal"] .lb-pod.r1 { background: #1d2d44; color: #e6edf3; border: 1px solid #58a6ff; box-shadow: none; }
@@ -1136,6 +1143,52 @@
       font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; line-height: 1.55; resize: vertical;
     }
     .note-foot { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+
+    /* 7D. RADIO LIVE TAB */
+    .radio-now {
+      background: var(--dark-band); color: var(--dark-text); border: 2.5px solid var(--border);
+      box-shadow: 4px 4px 0 var(--border); padding: 0.78rem 0.9rem;
+      display: flex; flex-direction: column; gap: 0.6rem;
+    }
+    .radio-now-top { display: flex; align-items: center; gap: 0.65rem; min-width: 0; }
+    .radio-eq { display: inline-flex; align-items: flex-end; gap: 3px; height: 20px; width: 22px; flex-shrink: 0; }
+    .radio-eq i { display: block; width: 4px; height: 5px; background: var(--accent); transition: height 140ms ease; }
+    .radio-eq.on i:nth-child(1) { animation: rEq 0.52s ease-in-out infinite alternate; }
+    .radio-eq.on i:nth-child(2) { animation: rEq 0.4s ease-in-out 0.1s infinite alternate; }
+    .radio-eq.on i:nth-child(3) { animation: rEq 0.62s ease-in-out 0.18s infinite alternate; }
+    .radio-eq.on i:nth-child(4) { animation: rEq 0.46s ease-in-out 0.06s infinite alternate; }
+    @keyframes rEq { from { height: 4px; } to { height: 20px; } }
+    .radio-now-info { min-width: 0; flex: 1; }
+    .radio-now-name {
+      font-family: 'Archivo Black', sans-serif; font-size: 0.92rem; color: #ffffff;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.2;
+    }
+    .radio-now-meta {
+      font-family: 'Space Mono', monospace; font-size: 0.63rem; color: #a1a1aa; margin-top: 0.15rem;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .radio-now-ctrls { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
+    .radio-vol { display: inline-flex; align-items: center; gap: 0.35rem; flex: 1; min-width: 95px; font-family: 'Space Mono', monospace; font-size: 0.62rem; font-weight: 700; color: #d4d4d8; }
+    .radio-vol input { flex: 1; accent-color: var(--accent); cursor: pointer; }
+    .radio-global-btn {
+      background: var(--accent-5); color: #111111; border: 2px solid #ffffff;
+      padding: 0.32rem 0.56rem; font-family: 'Space Mono', monospace; font-size: 0.64rem; font-weight: 800;
+      cursor: pointer; white-space: nowrap;
+    }
+    .radio-global-btn:hover { background: var(--accent); color: #111111; }
+    .radio-search-row { display: flex; gap: 0.4rem; align-items: center; flex-wrap: wrap; }
+    .radio-list { display: flex; flex-direction: column; gap: 0.38rem; max-height: 205px; overflow-y: auto; padding-right: 2px; }
+    .radio-row {
+      background: var(--bg); color: var(--ink); border: 2px solid var(--border); padding: 0.48rem 0.62rem;
+      display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+      transition: background 100ms ease, transform 90ms ease;
+    }
+    .radio-row.active { background: var(--accent); color: var(--accent-ink); }
+    .radio-row-main { min-width: 0; flex: 1; cursor: pointer; background: none; border: none; padding: 0; text-align: left; color: inherit; font-family: inherit; }
+    .radio-row-name { font-weight: 800; font-size: 0.8rem; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .radio-row-sub { font-family: 'Space Mono', monospace; font-size: 0.61rem; opacity: 0.78; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 0.1rem; }
+    .radio-row-acts { display: inline-flex; align-items: center; gap: 0.3rem; flex-shrink: 0; }
+    .radio-hint { font-family: 'Space Mono', monospace; font-size: 0.63rem; color: var(--ink-muted); line-height: 1.4; }
     @media (max-width: 680px) {
       .study-box { padding: 1.05rem; }
       .grade-head-row, .grade-row { grid-template-columns: 1fr 62px 62px 30px; gap: 0.3rem; }
@@ -2009,7 +2062,9 @@ public class Maraton {
             <div class="tab-strip" id="study-tabs">
               <button class="tab-btn active" data-sp="calc" type="button">CALCULADORA DE NOTAS</button>
               <button class="tab-btn" data-sp="notes" id="study-notes-tab" type="button">BLOC &amp; TO-DO (0)</button>
+              <button class="tab-btn" data-sp="radio" id="study-radio-tab" type="button">RADIO LIVE</button>
             </div>
+            <audio id="dam2-radio-audio" preload="none"></audio>
 
             <!-- Study Pane 1: Calculadora de Nota Media / ¿Cuánto necesito? -->
             <div class="study-pane active" id="sp-calc">
@@ -2102,6 +2157,48 @@ public class Maraton {
                   </div>
                 </div>
               </div>
+            </div>
+
+            <!-- Study Pane 3: Radio Mundial en Vivo -->
+            <div class="study-pane" id="sp-radio">
+              <div class="radio-now">
+                <div class="radio-now-top">
+                  <span class="radio-eq" id="radio-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                  <div class="radio-now-info">
+                    <div class="radio-now-name" id="radio-cur-name">Hardcore Radio</div>
+                    <div class="radio-now-meta" id="radio-cur-meta">ELECTRÓNICA · Pulsa PLAY o elige una emisora</div>
+                  </div>
+                  <span style="font-family:'Space Mono',monospace;font-size:0.6rem;font-weight:800;color:var(--accent);" id="radio-status">LISTO</span>
+                </div>
+                <div class="radio-now-ctrls">
+                  <button class="toy-btn" id="radio-prev" type="button" aria-label="Emisora anterior">←</button>
+                  <button class="toy-btn" id="radio-play" type="button" style="background:var(--accent);color:var(--accent-ink);">PLAY</button>
+                  <button class="toy-btn" id="radio-next" type="button" aria-label="Siguiente emisora">→</button>
+                  <label class="radio-vol">
+                    <span>VOL</span>
+                    <input id="radio-vol" type="range" min="0" max="100" value="75" aria-label="Volumen de la radio" />
+                  </label>
+                  <button class="radio-global-btn" id="radio-popout" type="button" title="Abre una miniventana sincronizada para que la radio siga sonando sin cortes en toda la web">MODO GLOBAL ↗</button>
+                </div>
+              </div>
+
+              <div class="ev-filter-row" id="radio-genres">
+                <button class="ev-fbtn active" data-rg="electronic" type="button">ELECTRÓNICA</button>
+                <button class="ev-fbtn" data-rg="pop" type="button">POP</button>
+                <button class="ev-fbtn" data-rg="rock" type="button">ROCK</button>
+                <button class="ev-fbtn" data-rg="rap" type="button">RAP</button>
+                <button class="ev-fbtn" data-rg="reggaeton" type="button">REGUETÓN</button>
+                <button class="ev-fbtn" data-rg="favs" id="radio-favs-btn" type="button">FAVORITAS (1)</button>
+              </div>
+
+              <form class="radio-search-row" id="radio-search-form">
+                <input class="todo-in" id="radio-search-in" type="text" maxlength="60" placeholder="Buscar radio mundial: Hardcore, Los 40, Reggaeton, Tokyo..." autocomplete="off" aria-label="Buscar emisoras de radio" />
+                <button class="toy-btn" type="submit">BUSCAR</button>
+              </form>
+
+              <div class="radio-list" id="radio-list" aria-live="polite"></div>
+
+              <div class="radio-hint" id="radio-hint">Consejo: pulsa <strong>MODO GLOBAL ↗</strong> para abrir el minirreproductor y seguir escuchando sin cortes mientras navegas por los apuntes y asignaturas.</div>
             </div>
           </div>
           </div>
@@ -3530,12 +3627,15 @@ public class Maraton {
         b._t = setTimeout(() => { b.textContent = 'GUARDADO LOCAL'; }, 1400);
       }
 
-      // Pestañas Calculadora <-> Bloc & To-Do
+      // Pestañas Calculadora <-> Bloc & To-Do <-> Radio Live
       function setStudyTab(tab) {
-        const valid = tab === 'notes' ? 'notes' : 'calc';
+        const valid = ['calc', 'notes', 'radio'].includes(tab) ? tab : 'calc';
         document.querySelectorAll('#study-tabs .tab-btn').forEach(b => b.classList.toggle('active', b.dataset.sp === valid));
         document.querySelectorAll('.study-pane').forEach(p => p.classList.toggle('active', p.id === 'sp-' + valid));
         try { localStorage.setItem(LS_STUDY_TAB, valid); } catch {}
+        if (valid === 'radio' && typeof window.__dam2EnsureRadioLoaded === 'function') {
+          window.__dam2EnsureRadioLoaded();
+        }
       }
       document.querySelectorAll('#study-tabs .tab-btn').forEach(b => {
         b.addEventListener('click', () => setStudyTab(b.dataset.sp));
@@ -3908,6 +4008,375 @@ public class Maraton {
       });
 
       renderTodos();
+
+      // --- PESTAÑA 3: RADIO MUNDIAL EN VIVO (ELECTRÓNICA · POP · ROCK · RAP · REGUETÓN + MODO GLOBAL) ---
+      const LS_RADIO_STATE = 'dam2_radio_state_v1';
+      const LS_RADIO_FAVS  = 'dam2_radio_favs_v1';
+      const LS_RADIO_HOST  = 'dam2_radio_host_ts';
+
+      const RADIO_FALLBACK = {
+        electronic: [
+          { id: 'hcr-nl', name: 'Hardcore Radio', country: 'Netherlands', cc: 'NL', tags: 'hardcore · electronic', bitrate: 192, codec: 'MP3', url: 'https://shoutcast.hardcoreradio.nl/hcr.mp3' },
+          { id: 'soma-groove', name: 'SomaFM Groove Salad', country: 'USA', cc: 'US', tags: 'electronic · ambient · chill', bitrate: 128, codec: 'MP3', url: 'https://ice2.somafm.com/groovesalad-128-mp3' },
+          { id: 'soma-defcon', name: 'SomaFM DEF CON Radio', country: 'USA', cc: 'US', tags: 'electronic · techno · hacker', bitrate: 128, codec: 'MP3', url: 'https://ice2.somafm.com/defcon-128-mp3' }
+        ],
+        pop: [
+          { id: 'soma-poptron', name: 'SomaFM PopTron', country: 'USA', cc: 'US', tags: 'electropop · indie pop', bitrate: 128, codec: 'MP3', url: 'https://ice2.somafm.com/poptron-128-mp3' },
+          { id: 'r-swiss-pop', name: 'Radio Swiss Pop', country: 'Switzerland', cc: 'CH', tags: 'pop · hits', bitrate: 128, codec: 'MP3', url: 'https://stream.srg-ssr.ch/m/rsp/mp3_128' }
+        ],
+        rock: [
+          { id: 'soma-metal', name: 'SomaFM Metal Detector', country: 'USA', cc: 'US', tags: 'rock · metal', bitrate: 128, codec: 'MP3', url: 'https://ice2.somafm.com/metal-128-mp3' },
+          { id: 'soma-bagel', name: 'SomaFM BAGeL Radio', country: 'USA', cc: 'US', tags: 'indie rock · alternative', bitrate: 128, codec: 'MP3', url: 'https://ice2.somafm.com/bagel-128-mp3' }
+        ],
+        rap: [
+          { id: 'rp-hiphop', name: '181.FM The Beat (HipHop/R&B)', country: 'USA', cc: 'US', tags: 'rap · hiphop', bitrate: 128, codec: 'MP3', url: 'https://listen.181fm.com/181-beat_128k.mp3' },
+          { id: 'rp-oldschool', name: '181.FM Old School HipHop', country: 'USA', cc: 'US', tags: 'rap · classic hiphop', bitrate: 128, codec: 'MP3', url: 'https://listen.181fm.com/181-oldschool_128k.mp3' }
+        ],
+        reggaeton: [
+          { id: 'reg-181-salsa', name: '181.FM Salsa & Urbano', country: 'USA', cc: 'US', tags: 'latin · reggaeton · urbano', bitrate: 128, codec: 'MP3', url: 'https://listen.181fm.com/181-salsa_128k.mp3' },
+          { id: 'reg-latino', name: 'Latino FM', country: 'Spain', cc: 'ES', tags: 'reggaeton · latino', bitrate: 128, codec: 'MP3', url: 'https://stream.latinofm.es/latinofm.mp3' }
+        ]
+      };
+
+      const radioAudio = document.getElementById('dam2-radio-audio');
+      const radioEq = document.getElementById('radio-eq');
+      const radioCurName = document.getElementById('radio-cur-name');
+      const radioCurMeta = document.getElementById('radio-cur-meta');
+      const radioStatus = document.getElementById('radio-status');
+      const radioPlayBtn = document.getElementById('radio-play');
+      const radioVolIn = document.getElementById('radio-vol');
+      const radioListEl = document.getElementById('radio-list');
+      const radioTabBtn = document.getElementById('study-radio-tab');
+      const radioFavsBtn = document.getElementById('radio-favs-btn');
+      const radioHintEl = document.getElementById('radio-hint');
+
+      const radioBc = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('dam2_radio_sync') : null;
+      let radioHostAlive = false;
+      let radioLoadedOnce = false;
+      let radioGenre = 'electronic';
+      let radioStations = [...RADIO_FALLBACK.electronic];
+      let radioCurrent = RADIO_FALLBACK.electronic[0];
+      let radioPlaying = false;
+      let radioVolume = 0.75;
+      let radioFavs = [];
+
+      try {
+        const sf = JSON.parse(localStorage.getItem(LS_RADIO_FAVS) || 'null');
+        if (Array.isArray(sf)) radioFavs = sf;
+        else radioFavs = [RADIO_FALLBACK.electronic[0]];
+      } catch { radioFavs = [RADIO_FALLBACK.electronic[0]]; }
+
+      try {
+        const rs = JSON.parse(localStorage.getItem(LS_RADIO_STATE) || 'null');
+        if (rs && rs.station && rs.station.url) {
+          radioCurrent = rs.station;
+          if (typeof rs.volume === 'number') radioVolume = Math.min(1, Math.max(0, rs.volume));
+          if (rs.genre) radioGenre = rs.genre;
+        }
+      } catch {}
+
+      radioAudio.volume = radioVolume;
+      radioVolIn.value = String(Math.round(radioVolume * 100));
+
+      function isRadioHostAlive() {
+        try {
+          const ts = Number(localStorage.getItem(LS_RADIO_HOST) || 0);
+          return ts > 0 && (Date.now() - ts) < 6000;
+        } catch { return false; }
+      }
+
+      function saveRadioState(playingFlag) {
+        try {
+          localStorage.setItem(LS_RADIO_STATE, JSON.stringify({
+            station: radioCurrent,
+            queue: radioStations.slice(0, 18),
+            genre: radioGenre === 'favs' ? 'electronic' : radioGenre,
+            playing: playingFlag,
+            volume: radioVolume,
+            updatedAt: Date.now()
+          }));
+        } catch {}
+      }
+
+      function saveRadioFavs() {
+        try { localStorage.setItem(LS_RADIO_FAVS, JSON.stringify(radioFavs)); } catch {}
+        if (radioFavsBtn) radioFavsBtn.textContent = `FAVORITAS (${radioFavs.length})`;
+      }
+
+      function renderRadioNow() {
+        const s = radioCurrent || {};
+        radioCurName.textContent = s.name || 'Sin emisora';
+        const metaParts = [s.country || s.cc, s.bitrate ? `${s.bitrate} kbps` : '', s.tags].filter(Boolean);
+        radioCurMeta.textContent = metaParts.join(' · ') || 'Stream en directo';
+        radioPlayBtn.textContent = radioPlaying ? 'PAUSAR' : 'PLAY';
+        radioEq.classList.toggle('on', radioPlaying);
+        if (radioTabBtn) radioTabBtn.textContent = radioPlaying ? 'RADIO LIVE · ON' : 'RADIO LIVE';
+        if (radioHintEl) {
+          radioHintEl.innerHTML = radioHostAlive
+            ? '<strong>MODO GLOBAL ACTIVO:</strong> sonando desde la miniventana sincronizada. Puedes cambiar de página sin que se corte la música.'
+            : 'Consejo: pulsa <strong>MODO GLOBAL ↗</strong> para abrir el minirreproductor y seguir escuchando sin cortes mientras navegas por los apuntes y asignaturas.';
+        }
+      }
+
+      function renderRadioList() {
+        if (radioFavsBtn) radioFavsBtn.textContent = `FAVORITAS (${radioFavs.length})`;
+        document.querySelectorAll('#radio-genres .ev-fbtn').forEach(b => {
+          b.classList.toggle('active', b.dataset.rg === radioGenre);
+        });
+        const list = radioGenre === 'favs' ? radioFavs : radioStations;
+        if (!list.length) {
+          radioListEl.innerHTML = '<div class="todo-empty">No se encontraron emisoras HTTPS disponibles. Prueba otro género o término de búsqueda.</div>';
+          return;
+        }
+        radioListEl.innerHTML = list.map((st, idx) => {
+          const isCur = radioCurrent && radioCurrent.url === st.url;
+          const isFav = radioFavs.some(f => f.url === st.url);
+          const sub = [st.country || st.cc, st.bitrate ? `${st.bitrate} kbps` : '', st.tags].filter(Boolean).join(' · ');
+          return `
+            <div class="radio-row ${isCur ? 'active' : ''}" data-ri="${idx}">
+              <button class="radio-row-main" type="button" data-rplay="${idx}">
+                <div class="radio-row-name">${isCur && radioPlaying ? '▶ ' : ''}${escHtml(st.name)}</div>
+                <div class="radio-row-sub">${escHtml(sub || 'LIVE STREAM')}</div>
+              </button>
+              <div class="radio-row-acts">
+                <button class="nf-save ${isFav ? 'saved' : ''}" type="button" data-rfav="${idx}">${isFav ? 'FAV ★' : 'FAV'}</button>
+              </div>
+            </div>`;
+        }).join('');
+
+        radioListEl.querySelectorAll('[data-rplay]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const st = list[Number(btn.dataset.rplay)];
+            if (st) tuneStation(st, list);
+          });
+        });
+        radioListEl.querySelectorAll('[data-rfav]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const st = list[Number(btn.dataset.rfav)];
+            if (!st) return;
+            const i = radioFavs.findIndex(f => f.url === st.url);
+            if (i >= 0) radioFavs.splice(i, 1);
+            else radioFavs.unshift(st);
+            saveRadioFavs();
+            renderRadioList();
+          });
+        });
+      }
+
+      async function tuneStation(st, queueList) {
+        if (!st || !st.url) return;
+        radioCurrent = st;
+        const activeQueue = Array.isArray(queueList) && queueList.length ? queueList : radioStations;
+        radioHostAlive = isRadioHostAlive();
+
+        if (radioHostAlive && radioBc) {
+          radioAudio.pause();
+          radioStatus.textContent = 'ENVIANDO A GLOBAL...';
+          renderRadioNow();
+          renderRadioList();
+          radioBc.postMessage({ type: 'CMD_PLAY', station: st, queue: activeQueue.slice(0, 18), genre: radioGenre === 'favs' ? 'electronic' : radioGenre });
+          return;
+        }
+
+        radioStatus.textContent = 'CONECTANDO...';
+        renderRadioNow();
+        renderRadioList();
+        try {
+          radioAudio.pause();
+          radioAudio.src = st.url;
+          radioAudio.load();
+          await radioAudio.play();
+          radioPlaying = true;
+          radioStatus.textContent = 'EN VIVO';
+          saveRadioState(true);
+          if (radioBc) radioBc.postMessage({ type: 'LOCAL_PLAYING' });
+        } catch {
+          radioPlaying = false;
+          radioStatus.textContent = 'STREAM CAÍDO · PRUEBA OTRO';
+          saveRadioState(false);
+        }
+        renderRadioNow();
+        renderRadioList();
+      }
+
+      function toggleRadioPlay() {
+        radioHostAlive = isRadioHostAlive();
+        if (radioHostAlive && radioBc) {
+          radioBc.postMessage({ type: 'CMD_TOGGLE' });
+          return;
+        }
+        if (radioPlaying) {
+          radioAudio.pause();
+          radioPlaying = false;
+          radioStatus.textContent = 'EN PAUSA';
+          saveRadioState(false);
+          renderRadioNow();
+          renderRadioList();
+        } else {
+          tuneStation(radioCurrent);
+        }
+      }
+
+      function stepRadio(delta) {
+        radioHostAlive = isRadioHostAlive();
+        if (radioHostAlive && radioBc) {
+          radioBc.postMessage({ type: delta > 0 ? 'CMD_NEXT' : 'CMD_PREV' });
+          return;
+        }
+        const list = radioGenre === 'favs' ? radioFavs : radioStations;
+        if (!list.length) return;
+        const idx = list.findIndex(x => x.url === (radioCurrent && radioCurrent.url));
+        const nextSt = list[(idx === -1 ? 0 : idx + delta + list.length) % list.length];
+        tuneStation(nextSt, list);
+      }
+
+      async function fetchRadioStations(opts) {
+        const { genre, q } = opts || {};
+        radioListEl.innerHTML = '<div class="todo-empty">Buscando emisoras HTTPS en directo...</div>';
+        let fetched = [];
+
+        if (window.location.protocol.startsWith('http')) {
+          try {
+            const url = q
+              ? `./api/radio?q=${encodeURIComponent(q)}`
+              : `./api/radio?genre=${encodeURIComponent(genre || 'electronic')}`;
+            const r = await fetch(url);
+            if (r.ok) {
+              const data = await r.json();
+              if (data && Array.isArray(data.stations)) fetched = data.stations;
+            }
+          } catch {}
+        }
+
+        // Respaldo directo a Radio-Browser en modo local (file://)
+        if (!fetched.length) {
+          try {
+            const tagMap = { electronic: 'electronic', pop: 'pop', rock: 'rock', rap: 'hiphop', reggaeton: 'reggaeton' };
+            const qs = q
+              ? `name=${encodeURIComponent(q)}&limit=20`
+              : `tag=${encodeURIComponent(tagMap[genre] || 'electronic')}&limit=24`;
+            const r = await fetch(`https://de1.api.radio-browser.info/json/stations/search?${qs}&hidebroken=true&order=clickcount&reverse=true`);
+            if (r.ok) {
+              const arr = await r.json();
+              if (Array.isArray(arr)) {
+                fetched = arr
+                  .filter(s => s && /^https:\/\//i.test(s.url_resolved || '') && !/\.(m3u8?|pls|asx)(\?|$)/i.test(s.url_resolved || ''))
+                  .slice(0, 16)
+                  .map(s => ({
+                    id: s.stationuuid || s.url_resolved,
+                    name: String(s.name || '').trim().slice(0, 64),
+                    country: String(s.country || s.countrycode || 'INT').slice(0, 28),
+                    cc: String(s.countrycode || '').toUpperCase().slice(0, 3),
+                    tags: String(s.tags || '').split(',').map(x => x.trim()).filter(Boolean).slice(0, 3).join(' · '),
+                    bitrate: Number(s.bitrate) || 0,
+                    codec: String(s.codec || 'STREAM').toUpperCase(),
+                    url: s.url_resolved
+                  }));
+              }
+            }
+          } catch {}
+        }
+
+        if (!fetched.length && !q) {
+          fetched = [...(RADIO_FALLBACK[genre] || RADIO_FALLBACK.electronic)];
+        }
+        radioStations = fetched;
+        renderRadioList();
+      }
+
+      window.__dam2EnsureRadioLoaded = () => {
+        if (radioLoadedOnce) return;
+        radioLoadedOnce = true;
+        if (radioGenre === 'favs') renderRadioList();
+        else fetchRadioStations({ genre: radioGenre });
+      };
+
+      radioPlayBtn.addEventListener('click', toggleRadioPlay);
+      document.getElementById('radio-prev').addEventListener('click', () => stepRadio(-1));
+      document.getElementById('radio-next').addEventListener('click', () => stepRadio(1));
+
+      radioVolIn.addEventListener('input', () => {
+        radioVolume = Number(radioVolIn.value) / 100;
+        radioAudio.volume = radioVolume;
+        if (isRadioHostAlive() && radioBc) radioBc.postMessage({ type: 'CMD_VOLUME', volume: radioVolume });
+        saveRadioState(radioPlaying);
+      });
+
+      document.getElementById('radio-popout').addEventListener('click', () => {
+        saveRadioState(true);
+        if (radioPlaying) {
+          radioAudio.pause();
+          radioPlaying = false;
+        }
+        window.open('./radio-player.html?autoplay=1', 'dam2_radio_player', 'width=410,height=320,resizable=yes,scrollbars=no');
+        radioStatus.textContent = 'ABRIENDO GLOBAL...';
+        renderRadioNow();
+      });
+
+      document.querySelectorAll('#radio-genres .ev-fbtn').forEach(b => {
+        b.addEventListener('click', () => {
+          radioGenre = b.dataset.rg;
+          radioLoadedOnce = true;
+          document.getElementById('radio-search-in').value = '';
+          if (radioGenre === 'favs') renderRadioList();
+          else fetchRadioStations({ genre: radioGenre });
+        });
+      });
+
+      document.getElementById('radio-search-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const q = document.getElementById('radio-search-in').value.trim();
+        if (!q) {
+          if (radioGenre === 'favs') renderRadioList();
+          else fetchRadioStations({ genre: radioGenre });
+          return;
+        }
+        radioLoadedOnce = true;
+        radioGenre = 'search';
+        document.querySelectorAll('#radio-genres .ev-fbtn').forEach(b => b.classList.remove('active'));
+        fetchRadioStations({ q });
+      });
+
+      radioAudio.addEventListener('error', () => {
+        radioPlaying = false;
+        radioStatus.textContent = 'STREAM NO DISPONIBLE';
+        saveRadioState(false);
+        renderRadioNow();
+        renderRadioList();
+      });
+
+      if (radioBc) {
+        radioBc.onmessage = (ev) => {
+          const msg = ev.data || {};
+          if ((msg.type === 'HOST_STATE' || msg.type === 'PONG') && msg.state) {
+            radioHostAlive = true;
+            if (!radioAudio.paused) radioAudio.pause();
+            if (msg.state.station) radioCurrent = msg.state.station;
+            radioPlaying = Boolean(msg.state.playing);
+            if (typeof msg.state.volume === 'number') {
+              radioVolume = msg.state.volume;
+              radioVolIn.value = String(Math.round(radioVolume * 100));
+            }
+            radioStatus.textContent = radioPlaying ? 'EN VIVO · GLOBAL' : 'PAUSA · GLOBAL';
+            renderRadioNow();
+            renderRadioList();
+          } else if (msg.type === 'HOST_CLOSED') {
+            radioHostAlive = false;
+            radioPlaying = false;
+            radioStatus.textContent = 'LISTO';
+            renderRadioNow();
+            renderRadioList();
+          }
+        };
+        radioBc.postMessage({ type: 'PING' });
+      }
+
+      radioHostAlive = isRadioHostAlive();
+      renderRadioNow();
+      renderRadioList();
+      if (document.getElementById('sp-radio').classList.contains('active')) {
+        window.__dam2EnsureRadioLoaded();
+      }
 
       // Share button (compatible con file:// y https://)
       const shareBtn = document.getElementById('share-btn');

@@ -440,12 +440,140 @@ async function handleReport(request, env, ctx) {
   }
 }
 
+const RADIO_MIRRORS = [
+  'https://de1.api.radio-browser.info',
+  'https://fi1.api.radio-browser.info',
+  'https://at1.api.radio-browser.info'
+];
+
+const RADIO_GENRES = {
+  electronic: ['tag=electronic&limit=32', 'name=hardcore%20radio&limit=6'],
+  pop:        ['tag=pop&limit=32'],
+  rock:       ['tag=rock&limit=32'],
+  rap:        ['tag=rap&limit=22', 'tag=hiphop&limit=20'],
+  reggaeton:  ['tag=reggaeton&limit=26', 'tag=latin&limit=16']
+};
+
+async function queryRadioMirror(pathAndQuery) {
+  for (const base of RADIO_MIRRORS) {
+    try {
+      const res = await fetch(`${base}${pathAndQuery}`, {
+        headers: {
+          'User-Agent': 'CuadernoDAM2-Radio/1.0 (+https://dam.cuaderno-estudios.workers.dev)',
+          'Accept': 'application/json'
+        },
+        signal: AbortSignal.timeout(4000)
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data)) return data;
+      }
+    } catch {}
+  }
+  return [];
+}
+
+function normalizeRadioStations(rawList, max = 18) {
+  const seenUrl = new Set();
+  const seenName = new Set();
+  const out = [];
+
+  for (const st of rawList) {
+    if (!st || st.lastcheckok === 0) continue;
+    const streamUrl = String(st.url_resolved || st.url || '').trim();
+    if (!/^https:\/\//i.test(streamUrl)) continue;
+    if (/\.(m3u8?|pls|asx)(\?|$)/i.test(streamUrl)) continue;
+    const codec = String(st.codec || '').toUpperCase();
+    if (codec && !/^(MP3|AAC\+?|OGG|OPUS|UNKNOWN)$/.test(codec) && !codec.includes('MP3') && !codec.includes('AAC')) continue;
+
+    const cleanName = String(st.name || '').replace(/\s+/g, ' ').trim().slice(0, 64);
+    if (!cleanName) continue;
+    const nameKey = cleanName.toLowerCase();
+    if (seenUrl.has(streamUrl) || seenName.has(nameKey)) continue;
+    seenUrl.add(streamUrl);
+    seenName.add(nameKey);
+
+    const tags = String(st.tags || '')
+      .split(',')
+      .map(t => t.trim())
+      .filter(Boolean)
+      .slice(0, 3)
+      .join(' · ');
+
+    out.push({
+      id: st.stationuuid || streamUrl,
+      name: cleanName,
+      country: String(st.country || st.countrycode || 'INT').slice(0, 28),
+      cc: String(st.countrycode || '').toUpperCase().slice(0, 3),
+      tags,
+      bitrate: Number(st.bitrate) || 0,
+      codec: codec || 'STREAM',
+      url: streamUrl,
+      homepage: /^https?:\/\//i.test(st.homepage || '') ? st.homepage : ''
+    });
+    if (out.length >= max) break;
+  }
+  return out;
+}
+
+async function handleRadio(request, url, ctx) {
+  const q = (url.searchParams.get('q') || '').trim().slice(0, 60);
+  const rawGenre = (url.searchParams.get('genre') || 'electronic').toLowerCase();
+  const genre = RADIO_GENRES[rawGenre] ? rawGenre : 'electronic';
+
+  const cache = caches.default;
+  const cacheKey = new Request(
+    `${url.origin}/api/radio?v=1&${q ? 'q=' + encodeURIComponent(q.toLowerCase()) : 'genre=' + genre}`,
+    { method: 'GET' }
+  );
+
+  const cached = await cache.match(cacheKey);
+  if (cached) return cached;
+
+  let raw = [];
+  if (q) {
+    const enc = encodeURIComponent(q);
+    const [byName, byTag] = await Promise.all([
+      queryRadioMirror(`/json/stations/search?name=${enc}&hidebroken=true&order=clickcount&reverse=true&limit=24`),
+      queryRadioMirror(`/json/stations/search?tag=${enc}&hidebroken=true&order=clickcount&reverse=true&limit=16`)
+    ]);
+    raw = [...byName, ...byTag];
+  } else {
+    const queries = RADIO_GENRES[genre];
+    const batches = await Promise.all(
+      queries.map(qs => queryRadioMirror(`/json/stations/search?${qs}&hidebroken=true&order=clickcount&reverse=true`))
+    );
+    // Para electrónica priorizamos Hardcore Radio al principio si apareció
+    raw = genre === 'electronic' && batches.length > 1
+      ? [...batches[1], ...batches[0]]
+      : batches.flat();
+  }
+
+  const stations = normalizeRadioStations(raw, 18);
+  const response = new Response(JSON.stringify({ ok: true, genre, q, stations }), {
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'public, max-age=900',
+      'Access-Control-Allow-Origin': '*'
+    }
+  });
+
+  if (stations.length > 0) {
+    ctx.waitUntil(cache.put(cacheKey, response.clone()));
+  }
+  return response;
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
 
     if (url.pathname === '/api/report') {
       return handleReport(request, env, ctx);
+    }
+
+    if (url.pathname === '/api/radio') {
+      return handleRadio(request, url, ctx);
     }
 
     if (url.pathname === '/api/radar') {

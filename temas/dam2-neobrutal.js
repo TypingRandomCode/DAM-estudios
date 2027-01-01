@@ -132,6 +132,14 @@
     applyTheme(current);
     setTimeout(() => applyTheme(localStorage.getItem(LS_THEME) || 'acid'), 60);
     initBackticks();
+    // Carga el mini-dock sincronizado de Radio Global si existe en la raíz
+    if (!document.getElementById('dam2-radio-dock-js')) {
+      const rs = document.createElement('script');
+      rs.id = 'dam2-radio-dock-js';
+      rs.defer = true;
+      rs.src = '../../radio-dock.js';
+      document.body.appendChild(rs);
+    }
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountBar);
