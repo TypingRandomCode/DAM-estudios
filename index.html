@@ -1489,15 +1489,38 @@
     .vs-item.top-btn:hover { background: var(--accent); color: #111111; }
     .vs-dot { width: 8px; height: 8px; background: #22c55e; display: inline-block; }
 
-    /* Matrix Easter Egg Overlay */
+    /* Matrix Visual Synthesizer Overlay */
     .matrix-ov {
-      position: fixed; inset: 0; z-index: 3000; background: #050a05; display: none; cursor: pointer;
+      position: fixed; inset: 0; z-index: 3000; background: #030704; display: none; cursor: crosshair;
+      user-select: none; overflow: hidden;
     }
     .matrix-ov.on { display: block; }
+    .matrix-ov::after {
+      content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 3001;
+      background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0) 0px, rgba(0, 0, 0, 0) 2px, rgba(0, 0, 0, 0.22) 3px, rgba(0, 0, 0, 0.22) 4px);
+    }
+    #matrix-canvas { display: block; width: 100%; height: 100%; }
     .matrix-hud {
-      position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%); z-index: 3001;
-      background: #111111; color: #c6ff00; border: 3px solid #c6ff00; box-shadow: 6px 6px 0 #ff4d1c;
-      padding: 0.6rem 1.15rem; font-family: 'Space Mono', monospace; font-size: 0.78rem; font-weight: 700;
+      position: fixed; bottom: 1.2rem; left: 50%; transform: translateX(-50%); z-index: 3005;
+      background: rgba(10, 14, 11, 0.92); color: #c6ff00; border: 2.5px solid #c6ff00;
+      box-shadow: 5px 5px 0 #ff4d1c; padding: 0.48rem 0.72rem;
+      display: flex; align-items: center; gap: 0.36rem; flex-wrap: wrap; justify-content: center;
+      max-width: calc(100vw - 24px); font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 700;
+      cursor: default;
+    }
+    .mx-btn {
+      background: #141c15; color: #d9f99d; border: 1.8px solid #3f6212;
+      padding: 0.24rem 0.5rem; font-family: inherit; font-size: 0.64rem; font-weight: 800;
+      cursor: pointer; white-space: nowrap; transition: background 100ms ease, color 100ms ease;
+    }
+    .mx-btn:hover { border-color: #c6ff00; color: #ffffff; }
+    .mx-btn.active { background: #c6ff00; color: #090d09; border-color: #c6ff00; }
+    .mx-btn.exit { background: #ff4d1c; color: #ffffff; border-color: #ff4d1c; }
+    .mx-sep { width: 1.5px; height: 18px; background: rgba(198, 255, 0, 0.35); margin: 0 0.15rem; }
+    @media (max-width: 680px) {
+      .matrix-hud { padding: 0.4rem 0.5rem; gap: 0.28rem; }
+      .mx-btn { padding: 0.2rem 0.38rem; font-size: 0.58rem; }
+      .mx-sep { display: none; }
     }
 
     /* ================= 10. PULIDO MÓVIL (<= 640px) ================= */
@@ -2385,10 +2408,20 @@ public class Maraton {
     </div>
   </div>
 
-  <!-- EASTER EGG: MATRIX CODE RAIN OVERLAY -->
-  <div class="matrix-ov" id="matrix-ov" aria-label="Easter Egg Matrix">
+  <!-- EASTER EGG: MATRIX VISUAL SYNTHESIZER OVERLAY -->
+  <div class="matrix-ov" id="matrix-ov" aria-label="Visuales Matrix DAM2">
     <canvas id="matrix-canvas"></canvas>
-    <div class="matrix-hud">MODO MATRIX DAM2 ACTIVADO · PULSA ESC O HAZ CLIC PARA SALIR</div>
+    <div class="matrix-hud" id="matrix-hud" role="toolbar" aria-label="Controles de visuales Matrix">
+      <button class="mx-btn active" data-mx="holo" type="button">1 · HOLOGRAMA</button>
+      <button class="mx-btn" data-mx="torus" type="button">2 · TOROIDE 3D</button>
+      <button class="mx-btn" data-mx="tunnel" type="button">3 · VÓRTICE</button>
+      <button class="mx-btn" data-mx="plasma" type="button">4 · PLASMA</button>
+      <button class="mx-btn" data-mx="wave" type="button">5 · LLUVIA + ONDA</button>
+      <span class="mx-sep" aria-hidden="true"></span>
+      <button class="mx-btn" id="mx-palette" type="button" title="Cambiar paleta (tecla C)">COLOR: ÁCIDO</button>
+      <button class="mx-btn" id="mx-auto" type="button" title="Alternar cambio automático de visuales">AUTO: OFF</button>
+      <button class="mx-btn exit" id="mx-exit" type="button">SALIR [ESC]</button>
+    </div>
   </div>
 
   <!-- #5 MINIMAPA LATERAL ESTILO VS CODE -->
@@ -4922,41 +4955,420 @@ public class Maraton {
       if (document.readyState === 'complete') initScrollEngine();
       else window.addEventListener('load', initScrollEngine);
 
-      // ===== 11. MINI-TERMINAL INTERACTIVA + EASTER EGG MATRIX + STATUS BAR VS CODE =====
+      // ===== 11. MINI-TERMINAL INTERACTIVA + MOTOR VISUAL MATRIX (5 ESCENAS ASCII) + STATUS BAR =====
       const termOut = document.getElementById('term-out');
       const termIn = document.getElementById('term-in');
       const matrixOv = document.getElementById('matrix-ov');
+      const matrixHud = document.getElementById('matrix-hud');
       const matrixCanvas = document.getElementById('matrix-canvas');
-      let matrixTimer = null;
+      const mxPaletteBtn = document.getElementById('mx-palette');
+      const mxAutoBtn = document.getElementById('mx-auto');
 
-      function startMatrix() {
-        matrixOv.classList.add('on');
-        const ctx = matrixCanvas.getContext('2d');
-        matrixCanvas.width = window.innerWidth;
-        matrixCanvas.height = window.innerHeight;
-        const tokens = ['KT', '01', 'val', 'fun', 'SQL', 'TCP', 'C#', 'VM', '0x', '{}', '=>'];
-        const cols = Math.floor(matrixCanvas.width / 26);
-        const drops = Array(cols).fill(1);
-        clearInterval(matrixTimer);
-        matrixTimer = setInterval(() => {
-          ctx.fillStyle = 'rgba(5, 10, 5, 0.14)';
-          ctx.fillRect(0, 0, matrixCanvas.width, matrixCanvas.height);
-          ctx.fillStyle = '#c6ff00';
-          ctx.font = '700 14px JetBrains Mono, monospace';
-          for (let i = 0; i < drops.length; i++) {
-            const txt = tokens[Math.floor(Math.random() * tokens.length)];
-            ctx.fillText(txt, i * 26, drops[i] * 20);
-            if (drops[i] * 20 > matrixCanvas.height && Math.random() > 0.96) drops[i] = 0;
-            drops[i]++;
-          }
-        }, 55);
+      const MX_MODES = ['holo', 'torus', 'tunnel', 'plasma', 'wave'];
+      const MX_PALETTES = [
+        { name: 'ÁCIDO',   bg: '#040804', fade: 'rgba(4, 8, 4, 0.16)',   main: [198, 255, 0],  head: '#ffffff', accent: '#ff4d1c' },
+        { name: 'CLÁSICO', bg: '#020904', fade: 'rgba(2, 9, 4, 0.15)',   main: [0, 255, 102],  head: '#e6fff0', accent: '#00ff66' },
+        { name: 'CYBER',   bg: '#04070d', fade: 'rgba(4, 7, 13, 0.17)',  main: [45, 212, 191], head: '#ffffff', accent: '#c084fc' }
+      ];
+      const MX_GLYPHS = '01アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホ{}[]<>=/+*#$%@0123456789ABCDEF';
+      const MX_SHADE  = ' .,:;-~=+*#%@';
+      const MX_WORDS  = ['DAM2', 'KOTLIN', 'JAVA', 'SQL', 'C#', 'LINUX', 'NOSQL'];
+
+      let mxRaf = null;
+      let mxMode = 'holo';
+      let mxPalIdx = 0;
+      let mxAuto = false;
+      let mxAutoTimer = 0;
+      let mxT = 0;
+      let mxLastTs = 0;
+      let mxW = 0, mxH = 0;
+      let mxMouse = { x: 0.5, y: 0.5, active: false };
+      let mxRipples = [];
+      let mxDrops = [];
+      let mxWordIdx = 0;
+      let mxWordTimer = 0;
+      let mxWordMask = null;
+      let mxWordGridW = 0, mxWordGridH = 0;
+      const mxOff = document.createElement('canvas');
+
+      function buildWordMask(word, gw, gh) {
+        mxWordGridW = gw;
+        mxWordGridH = gh;
+        mxOff.width = gw;
+        mxOff.height = gh;
+        const octx = mxOff.getContext('2d');
+        octx.clearRect(0, 0, gw, gh);
+        octx.fillStyle = '#ffffff';
+        octx.textAlign = 'center';
+        octx.textBaseline = 'middle';
+        const fontSize = Math.max(10, Math.min(gh * 0.56, (gw * 0.84) / Math.max(2.6, word.length * 0.62)));
+        octx.font = `900 ${Math.floor(fontSize)}px "Archivo Black", Impact, sans-serif`;
+        octx.fillText(word, gw / 2, gh * 0.48);
+        const img = octx.getImageData(0, 0, gw, gh).data;
+        const mask = new Uint8Array(gw * gh);
+        for (let i = 0; i < gw * gh; i++) {
+          mask[i] = img[i * 4 + 3] > 90 ? 1 : 0;
+        }
+        mxWordMask = mask;
       }
+
+      function initMatrixDrops() {
+        const colStep = mxW < 640 ? 16 : 18;
+        const cols = Math.ceil(mxW / colStep);
+        mxDrops = Array.from({ length: cols }, (_, i) => ({
+          x: i * colStep,
+          y: Math.random() * mxH,
+          speed: 75 + Math.random() * 145,
+          depth: 0.45 + Math.random() * 0.55,
+          char: MX_GLYPHS[Math.floor(Math.random() * MX_GLYPHS.length)]
+        }));
+      }
+
+      function resizeMatrix() {
+        mxW = window.innerWidth;
+        mxH = window.innerHeight;
+        matrixCanvas.width = mxW;
+        matrixCanvas.height = mxH;
+        initMatrixDrops();
+        const cell = mxW < 640 ? 12 : 14;
+        buildWordMask(MX_WORDS[mxWordIdx], Math.max(28, Math.floor(mxW / cell)), Math.max(18, Math.floor(mxH / cell)));
+      }
+
+      function setMatrixMode(mode) {
+        if (!MX_MODES.includes(mode)) return;
+        mxMode = mode;
+        mxAutoTimer = 0;
+        matrixHud.querySelectorAll('.mx-btn[data-mx]').forEach(b => b.classList.toggle('active', b.dataset.mx === mxMode));
+        const ctx = matrixCanvas.getContext('2d');
+        if (ctx) {
+          ctx.fillStyle = MX_PALETTES[mxPalIdx].bg;
+          ctx.fillRect(0, 0, mxW, mxH);
+        }
+      }
+
+      function cycleMatrixPalette() {
+        mxPalIdx = (mxPalIdx + 1) % MX_PALETTES.length;
+        const p = MX_PALETTES[mxPalIdx];
+        mxPaletteBtn.textContent = `COLOR: ${p.name}`;
+        matrixHud.style.borderColor = `rgb(${p.main.join(',')})`;
+        matrixHud.style.color = `rgb(${p.main.join(',')})`;
+      }
+
+      function addMatrixRipple(px, py) {
+        mxRipples.push({ x: px, y: py, t: mxT });
+        if (mxRipples.length > 6) mxRipples.shift();
+      }
+
+      function renderMatrixFrame(now) {
+        if (!matrixOv.classList.contains('on')) return;
+        const dt = Math.min(0.05, mxLastTs ? (now - mxLastTs) / 1000 : 0.016);
+        mxLastTs = now;
+        const beatBoost = radioPlaying ? 1.25 : 1.0;
+        mxT += dt * beatBoost;
+
+        if (mxAuto) {
+          mxAutoTimer += dt;
+          if (mxAutoTimer > 12) {
+            const next = MX_MODES[(MX_MODES.indexOf(mxMode) + 1) % MX_MODES.length];
+            setMatrixMode(next);
+          }
+        }
+
+        const ctx = matrixCanvas.getContext('2d');
+        const pal = MX_PALETTES[mxPalIdx];
+        const [cr, cg, cb] = pal.main;
+
+        // 1. MODO HOLOGRAMA: lluvia viva esculpiendo palabras DAM2 en bloques de caracteres
+        if (mxMode === 'holo') {
+          mxWordTimer += dt;
+          const cell = mxW < 640 ? 12 : 14;
+          const gw = Math.max(28, Math.floor(mxW / cell));
+          const gh = Math.max(18, Math.floor(mxH / cell));
+          if (mxWordTimer > 4.2 || !mxWordMask || mxWordGridW !== gw || mxWordGridH !== gh) {
+            if (mxWordTimer > 4.2) {
+              mxWordTimer = 0;
+              mxWordIdx = (mxWordIdx + 1) % MX_WORDS.length;
+              addMatrixRipple(mxW * 0.5, mxH * 0.48);
+            }
+            buildWordMask(MX_WORDS[mxWordIdx], gw, gh);
+          }
+
+          ctx.fillStyle = pal.fade;
+          ctx.fillRect(0, 0, mxW, mxH);
+          ctx.font = `700 ${cell - 1}px "JetBrains Mono", monospace`;
+          ctx.textBaseline = 'top';
+
+          // Lluvia de fondo suave
+          for (let i = 0; i < mxDrops.length; i++) {
+            const d = mxDrops[i];
+            d.y += d.speed * d.depth * dt;
+            if (d.y > mxH + 20) { d.y = -20; d.speed = 70 + Math.random() * 140; }
+            if (Math.random() < 0.28) d.char = MX_GLYPHS[Math.floor(Math.random() * MX_GLYPHS.length)];
+            ctx.fillStyle = `rgba(${cr},${cg},${cb},${(0.18 + d.depth * 0.26).toFixed(2)})`;
+            ctx.fillText(d.char, d.x, d.y);
+          }
+
+          // Escultura holográfica de caracteres
+          const glitchX = (mxWordTimer < 0.25 || Math.sin(mxT * 9) > 0.96) ? Math.round((Math.random() - 0.5) * 3) : 0;
+          const scanY = Math.floor(((mxT * 0.55) % 1) * gh);
+          const mxPx = mxMouse.x * mxW;
+          const myPx = mxMouse.y * mxH;
+
+          for (let gy = 0; gy < gh; gy++) {
+            for (let gx = 0; gx < gw; gx++) {
+              if (!mxWordMask[gy * gw + gx]) continue;
+              const px = (gx + (gy % 5 === 0 ? glitchX : 0)) * cell;
+              const py = gy * cell;
+              const distM = Math.hypot(px - mxPx, py - myPx);
+              const nearMouse = mxMouse.active && distM < 110;
+              const onScan = Math.abs(gy - scanY) <= 1;
+              const ch = MX_GLYPHS[Math.floor((gx * 7 + gy * 13 + mxT * 11) % MX_GLYPHS.length)];
+              if (onScan || nearMouse) {
+                ctx.fillStyle = pal.head;
+              } else {
+                const pulse = 0.72 + 0.28 * Math.sin(mxT * 4 + gx * 0.25 + gy * 0.18);
+                ctx.fillStyle = `rgba(${cr},${cg},${cb},${pulse.toFixed(2)})`;
+              }
+              ctx.fillText(ch, px, py);
+            }
+          }
+        }
+
+        // 2. MODO TOROIDE 3D: donut 3D giratorio con proyección z-buffer y sombreado ASCII Matrix
+        else if (mxMode === 'torus') {
+          ctx.fillStyle = pal.bg;
+          ctx.fillRect(0, 0, mxW, mxH);
+
+          // Estrellas/lluvia sutil de fondo
+          ctx.font = '700 13px "JetBrains Mono", monospace';
+          for (let i = 0; i < mxDrops.length; i += 2) {
+            const d = mxDrops[i];
+            d.y += d.speed * 0.45 * dt;
+            if (d.y > mxH) d.y = -16;
+            ctx.fillStyle = `rgba(${cr},${cg},${cb},0.14)`;
+            ctx.fillText(d.char, d.x, d.y);
+          }
+
+          const cellX = mxW < 640 ? 10 : 12;
+          const cellY = mxW < 640 ? 13 : 15;
+          const cols = Math.floor(mxW / cellX);
+          const rows = Math.floor(mxH / cellY);
+          const size = cols * rows;
+          const zbuf = new Float32Array(size);
+          const lbuf = new Float32Array(size);
+
+          const A = mxT * 0.95 + (mxMouse.y - 0.5) * 1.4;
+          const B = mxT * 0.62 + (mxMouse.x - 0.5) * 1.8;
+          const cosA = Math.cos(A), sinA = Math.sin(A);
+          const cosB = Math.cos(B), sinB = Math.sin(B);
+          const scaleX = Math.min(cols, rows * 1.55) * 0.52;
+          const scaleY = scaleX * 0.68;
+
+          for (let theta = 0; theta < 6.283; theta += 0.09) {
+            const cost = Math.cos(theta), sint = Math.sin(theta);
+            for (let phi = 0; phi < 6.283; phi += 0.045) {
+              const cosp = Math.cos(phi), sinp = Math.sin(phi);
+              const h = cost + 2.05;
+              const D = 1 / (sinp * h * sinA + sint * cosA + 5.1);
+              const t = sinp * h * cosA - sint * sinA;
+              const x = Math.floor(cols * 0.5 + scaleX * D * (cosp * h * cosB - t * sinB));
+              const y = Math.floor(rows * 0.48 + scaleY * D * (cosp * h * sinB + t * cosB));
+              const L = (sint * sinA - sinp * cost * cosA) * cosB - sinp * cost * sinA - sint * cosA - cosp * cost * sinB;
+              if (y >= 0 && y < rows && x >= 0 && x < cols) {
+                const idx = x + cols * y;
+                if (D > zbuf[idx]) {
+                  zbuf[idx] = D;
+                  lbuf[idx] = Math.max(0.08, (L + 1.1) * 0.55);
+                }
+              }
+            }
+          }
+
+          ctx.font = `700 ${cellY - 1}px "JetBrains Mono", monospace`;
+          ctx.textBaseline = 'top';
+          for (let y = 0; y < rows; y++) {
+            for (let x = 0; x < cols; x++) {
+              const idx = x + cols * y;
+              if (zbuf[idx] <= 0) continue;
+              const lum = Math.min(1, lbuf[idx]);
+              const sIdx = Math.min(MX_SHADE.length - 1, Math.floor(lum * (MX_SHADE.length - 1)));
+              const ch = lum > 0.82
+                ? MX_GLYPHS[(x * 3 + y * 5 + Math.floor(mxT * 8)) % MX_GLYPHS.length]
+                : MX_SHADE[sIdx];
+              ctx.fillStyle = lum > 0.88 ? pal.head : `rgba(${cr},${cg},${cb},${(0.25 + lum * 0.75).toFixed(2)})`;
+              ctx.fillText(ch, x * cellX, y * cellY);
+            }
+          }
+        }
+
+        // 3. MODO VÓRTICE / TÚNEL HIPERESPACIAL DE CARACTERES
+        else if (mxMode === 'tunnel') {
+          ctx.fillStyle = pal.bg;
+          ctx.fillRect(0, 0, mxW, mxH);
+          const step = mxW < 640 ? 15 : 17;
+          const cx = mxW * (0.35 + mxMouse.x * 0.3);
+          const cy = mxH * (0.35 + mxMouse.y * 0.3);
+          ctx.font = `700 ${step - 2}px "JetBrains Mono", monospace`;
+          ctx.textBaseline = 'top';
+
+          for (let y = 0; y < mxH; y += step) {
+            for (let x = 0; x < mxW; x += step) {
+              const dx = (x - cx) / Math.max(mxW, mxH);
+              const dy = (y - cy) / Math.max(mxW, mxH);
+              const dist = Math.hypot(dx, dy) + 0.035;
+              const angle = Math.atan2(dy, dx);
+              const u = (0.38 / dist) - mxT * 1.45;
+              const v = (angle / Math.PI) * 6 + Math.sin(mxT * 0.7) * 1.4 + u * 0.35;
+              const wave = Math.sin(u * 5.2) * Math.cos(v * 3.1);
+              const intensity = Math.max(0, Math.min(1, (wave + 1) * 0.5 * Math.min(1, dist * 4.2)));
+              if (intensity < 0.14) continue;
+              const gIdx = Math.abs(Math.floor(u * 11 + v * 7)) % MX_GLYPHS.length;
+              ctx.fillStyle = intensity > 0.86 ? pal.head : `rgba(${cr},${cg},${cb},${(intensity * 0.92).toFixed(2)})`;
+              ctx.fillText(MX_GLYPHS[gIdx], x, y);
+            }
+          }
+        }
+
+        // 4. MODO PLASMA / INTERFERENCIA DE ONDAS CON ONDAS DE CHOQUE AL CLIC
+        else if (mxMode === 'plasma') {
+          ctx.fillStyle = pal.bg;
+          ctx.fillRect(0, 0, mxW, mxH);
+          const step = mxW < 640 ? 15 : 17;
+          ctx.font = `700 ${step - 2}px "JetBrains Mono", monospace`;
+          ctx.textBaseline = 'top';
+
+          mxRipples = mxRipples.filter(r => mxT - r.t < 4.5);
+
+          for (let y = 0; y < mxH; y += step) {
+            for (let x = 0; x < mxW; x += step) {
+              const nx = x / 110;
+              const ny = y / 110;
+              let val = Math.sin(nx + mxT * 1.4)
+                + Math.sin(ny * 1.2 - mxT * 1.1)
+                + Math.sin((nx + ny) * 0.85 + mxT)
+                + Math.cos(Math.hypot(nx - mxMouse.x * 8, ny - mxMouse.y * 5) * 1.6 - mxT * 2.2);
+
+              for (let r = 0; r < mxRipples.length; r++) {
+                const rp = mxRipples[r];
+                const age = mxT - rp.t;
+                const d = Math.hypot(x - rp.x, y - rp.y);
+                const ring = Math.abs(d - age * 260);
+                if (ring < 48) val += Math.cos((ring / 48) * Math.PI * 0.5) * (2.6 * (1 - age / 4.5));
+              }
+
+              const norm = Math.max(0, Math.min(1, (val + 3.5) / 7));
+              if (norm < 0.2) continue;
+              const ch = norm > 0.78
+                ? MX_GLYPHS[(Math.floor(x / step) * 5 + Math.floor(y / step) * 9 + Math.floor(mxT * 9)) % MX_GLYPHS.length]
+                : MX_SHADE[Math.min(MX_SHADE.length - 1, Math.floor(norm * (MX_SHADE.length - 1)))];
+              ctx.fillStyle = norm > 0.86 ? pal.head : `rgba(${cr},${cg},${cb},${(0.18 + norm * 0.82).toFixed(2)})`;
+              ctx.fillText(ch, x, y);
+            }
+          }
+        }
+
+        // 5. MODO LLUVIA + ONDA: lluvia 3D paralaje con cabezas brillantes + ecualizador ASCII reactivo
+        else {
+          ctx.fillStyle = pal.fade;
+          ctx.fillRect(0, 0, mxW, mxH);
+          ctx.textBaseline = 'top';
+
+          for (let i = 0; i < mxDrops.length; i++) {
+            const d = mxDrops[i];
+            d.y += d.speed * d.depth * dt * 1.15;
+            if (d.y > mxH + 24) { d.y = -24; d.speed = 80 + Math.random() * 170; }
+            if (Math.random() < 0.35) d.char = MX_GLYPHS[Math.floor(Math.random() * MX_GLYPHS.length)];
+            const sz = Math.round(11 + d.depth * 6);
+            ctx.font = `700 ${sz}px "JetBrains Mono", monospace`;
+            ctx.fillStyle = d.depth > 0.82 ? pal.head : `rgba(${cr},${cg},${cb},${(0.35 + d.depth * 0.65).toFixed(2)})`;
+            ctx.fillText(d.char, d.x, d.y);
+          }
+
+          // Onda / ecualizador de caracteres en la mitad inferior
+          const barStep = mxW < 640 ? 14 : 18;
+          const baseY = mxH * 0.78;
+          const amp = (radioPlaying ? 1.35 : 0.9) * Math.min(130, mxH * 0.22);
+          ctx.font = '800 13px "JetBrains Mono", monospace';
+          for (let x = 0; x < mxW; x += barStep) {
+            const ratio = x / mxW;
+            const h = Math.abs(
+              Math.sin(ratio * 11 + mxT * 3.4) * 0.55 +
+              Math.cos(ratio * 23 - mxT * 5.2) * 0.32 +
+              Math.sin((ratio - mxMouse.x) * 18) * 0.22
+            ) * amp;
+            const steps = Math.max(1, Math.floor(h / 14));
+            for (let s = 0; s < steps; s++) {
+              const py = baseY - s * 14;
+              const topEdge = s === steps - 1;
+              const ch = topEdge ? '=' : (s % 2 === 0 ? '#' : '+');
+              ctx.fillStyle = topEdge ? pal.head : `rgba(${cr},${cg},${cb},${(0.35 + (s / steps) * 0.65).toFixed(2)})`;
+              ctx.fillText(ch, x, py);
+            }
+          }
+        }
+
+        mxRaf = requestAnimationFrame(renderMatrixFrame);
+      }
+
+      function startMatrix(initialMode) {
+        matrixOv.classList.add('on');
+        if (initialMode && MX_MODES.includes(initialMode)) setMatrixMode(initialMode);
+        else setMatrixMode(mxMode);
+        resizeMatrix();
+        mxLastTs = 0;
+        cancelAnimationFrame(mxRaf);
+        mxRaf = requestAnimationFrame(renderMatrixFrame);
+      }
+
       function stopMatrix() {
         matrixOv.classList.remove('on');
-        clearInterval(matrixTimer); matrixTimer = null;
+        cancelAnimationFrame(mxRaf);
+        mxRaf = null;
       }
-      matrixOv.addEventListener('click', stopMatrix);
-      window.addEventListener('keydown', e => { if (e.key === 'Escape' && matrixOv.classList.contains('on')) stopMatrix(); });
+
+      matrixHud.addEventListener('click', (e) => e.stopPropagation());
+      matrixHud.querySelectorAll('.mx-btn[data-mx]').forEach(btn => {
+        btn.addEventListener('click', () => setMatrixMode(btn.dataset.mx));
+      });
+      mxPaletteBtn.addEventListener('click', cycleMatrixPalette);
+      mxAutoBtn.addEventListener('click', () => {
+        mxAuto = !mxAuto;
+        mxAutoTimer = 0;
+        mxAutoBtn.textContent = mxAuto ? 'AUTO: ON' : 'AUTO: OFF';
+        mxAutoBtn.classList.toggle('active', mxAuto);
+      });
+      document.getElementById('mx-exit').addEventListener('click', stopMatrix);
+
+      matrixCanvas.addEventListener('mousemove', (e) => {
+        mxMouse.x = e.clientX / Math.max(1, mxW);
+        mxMouse.y = e.clientY / Math.max(1, mxH);
+        mxMouse.active = true;
+      });
+      matrixCanvas.addEventListener('mouseleave', () => { mxMouse.active = false; });
+      matrixCanvas.addEventListener('click', (e) => {
+        addMatrixRipple(e.clientX, e.clientY);
+        if (mxMode === 'holo') {
+          mxWordTimer = 0;
+          mxWordIdx = (mxWordIdx + 1) % MX_WORDS.length;
+          buildWordMask(MX_WORDS[mxWordIdx], mxWordGridW || 60, mxWordGridH || 34);
+        }
+      });
+      matrixCanvas.addEventListener('touchmove', (e) => {
+        if (!e.touches || !e.touches[0]) return;
+        mxMouse.x = e.touches[0].clientX / Math.max(1, mxW);
+        mxMouse.y = e.touches[0].clientY / Math.max(1, mxH);
+        mxMouse.active = true;
+      }, { passive: true });
+      window.addEventListener('resize', () => {
+        if (matrixOv.classList.contains('on')) resizeMatrix();
+      });
+      window.addEventListener('keydown', (e) => {
+        if (!matrixOv.classList.contains('on')) return;
+        if (e.key === 'Escape') { stopMatrix(); return; }
+        if (e.key >= '1' && e.key <= '5') { setMatrixMode(MX_MODES[Number(e.key) - 1]); return; }
+        if (e.key === 'c' || e.key === 'C') { cycleMatrixPalette(); return; }
+        if (e.code === 'Space') { e.preventDefault(); addMatrixRipple(mxW * 0.5, mxH * 0.5); }
+      });
 
       function tPrint(cls, txt) {
         const d = document.createElement('div');
@@ -5004,9 +5416,10 @@ public class Maraton {
           const nxt = themeOrder.includes(c) ? c : themeOrder[(themeOrder.indexOf(cur) + 1) % themeOrder.length];
           setTheme(nxt);
           tPrint('hi', `Paleta cambiada a: ${themeNames[nxt]}`);
-        } else if (c === 'matrix' || c === 'secret') {
-          tPrint('hi', 'Iniciando protocolo Matrix DAM2... (ESC o clic para volver)');
-          startMatrix();
+        } else if (c === 'matrix' || c === 'secret' || /^matrix\s+[1-5]$/.test(c)) {
+          const mNum = c.match(/^matrix\s+([1-5])$/);
+          tPrint('hi', 'Iniciando Matrix Visual Engine DAM2... (teclas 1-5: visuales | C: color | clic: pulso | ESC: salir)');
+          startMatrix(mNum ? MX_MODES[Number(mNum[1]) - 1] : undefined);
         } else {
           const rawTarget = c.replace(/^open\s+/, '').trim();
           const aliasMap = {
