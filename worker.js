@@ -447,11 +447,61 @@ const RADIO_MIRRORS = [
 ];
 
 const RADIO_GENRES = {
-  electronic: ['tag=electronic&limit=32', 'name=hardcore%20radio&limit=6'],
-  pop:        ['tag=pop&limit=32'],
-  rock:       ['tag=rock&limit=32'],
-  rap:        ['tag=rap&limit=22', 'tag=hiphop&limit=20'],
-  reggaeton:  ['tag=reggaeton&limit=26', 'tag=latin&limit=16']
+  electronic: {
+    queries: ['name=hardcore%20radio&limit=8', 'tag=electronic&limit=55', 'tag=techno&limit=25', 'tag=hardstyle&limit=15'],
+    include: /\b(electronic|electronica|techno|house|hardcore|hardstyle|trance|edm|dnb|drum and bass|dubstep|synthwave|electro|minimal|progressive house|gabber|frenchcore|dance)\b/i,
+    exclude: /\b(reggaeton|regueton|salsa|bachata|cumbia|merengue|country|classical|clásica|heavy metal|death metal|thrash|punk|classic rock|indie rock|hard rock|rap|hiphop|hip-hop|hip hop|christian|gospel|news|talk|sports|podcast|audiobook|christmas|navidad|schlager|folk|jazz|blues)\b/i
+  },
+  pop: {
+    queries: ['tag=pop&limit=65', 'tag=electropop&limit=20'],
+    include: /\b(pop|top 40|top40|hits|electropop|indie pop|synthpop|pop music|latino pop|spanish pop)\b/i,
+    exclude: /\b(hardcore|hardstyle|metal|death metal|punk|techno|trance|dubstep|dnb|reggaeton|regueton|salsa|bachata|cumbia|rap|hiphop|hip-hop|hip hop|trap|classical|jazz|blues|country|news|talk|sports|christian|gospel|ambient|meditation|rock)\b/i
+  },
+  rock: {
+    queries: ['tag=rock&limit=65', 'tag=classic%20rock&limit=25'],
+    include: /\b(rock|classic rock|indie rock|alternative rock|hard rock|metal|punk|grunge|alt rock|rock en español|rock nacional)\b/i,
+    exclude: /\b(reggaeton|regueton|salsa|bachata|cumbia|edm|techno|house|trance|hardstyle|dubstep|dnb|dance|club|rap|hiphop|hip-hop|hip hop|trap|pop|top 40|top40|classical|jazz|ambient|news|talk|sports|christian|gospel|rnb|r&b)\b/i
+  },
+  rap: {
+    queries: ['tag=rap&limit=45', 'tag=hiphop&limit=45'],
+    include: /\b(rap|hiphop|hip-hop|hip hop|boom bap|old school hip|gangsta rap|trap|freestyle|west coast|east coast)\b/i,
+    exclude: /\b(rock|metal|punk|techno|house|trance|hardstyle|hardcore|edm|dnb|reggaeton|regueton|salsa|bachata|cumbia|pop|top 40|top40|classical|jazz|country|news|talk|sports|christian|gospel|ambient|disco|80s|70s)\b/i
+  },
+  reggaeton: {
+    queries: ['tag=reggaeton&limit=55', 'name=reggaeton&limit=20', 'tag=urbano&limit=20'],
+    include: /\b(reggaeton|regueton|reguetón|perreo|dembow|urbano|urban latin|latin urban|latino)\b/i,
+    exclude: /\b(rock|metal|punk|techno|house|trance|hardstyle|hardcore|dubstep|dnb|classical|jazz|blues|country|news|talk|sports|christian|gospel|ambient|indie|k-pop|kpop|anime|schlager)\b/i
+  }
+};
+
+// Detecta emisoras spam de Shoutcast que rellenan el nombre con símbolos/palabras clave o meten 15+ géneros contradictorios
+const RADIO_SPAM_NAME_RE = /(^\s*[#*!~=>]|->|\|\||\|.*\|.*\|)|(\btop\s*100\s*club\b|\bimmer\s+aktuell\b|\bcharts\s*\|\s*dj\b)/i;
+
+const COUNTRY_SHORT = {
+  'The United Kingdom Of Great Britain And Northern Ireland': 'UK',
+  'United Kingdom': 'UK',
+  'The United States Of America': 'USA',
+  'United States': 'USA',
+  'The Russian Federation': 'Rusia',
+  'The Netherlands': 'Países Bajos',
+  'Netherlands': 'Países Bajos',
+  'Germany': 'Alemania',
+  'Spain': 'España',
+  'France': 'Francia',
+  'Italy': 'Italia',
+  'Colombia': 'Colombia',
+  'Mexico': 'México',
+  'Puerto Rico': 'Puerto Rico',
+  'Dominican Republic': 'Rep. Dominicana',
+  'Argentina': 'Argentina',
+  'Chile': 'Chile',
+  'Peru': 'Perú',
+  'Switzerland': 'Suiza',
+  'Poland': 'Polonia',
+  'Sweden': 'Suecia',
+  'Japan': 'Japón',
+  'Brazil': 'Brasil',
+  'Canada': 'Canadá'
 };
 
 async function queryRadioMirror(pathAndQuery) {
@@ -459,7 +509,7 @@ async function queryRadioMirror(pathAndQuery) {
     try {
       const res = await fetch(`${base}${pathAndQuery}`, {
         headers: {
-          'User-Agent': 'CuadernoDAM2-Radio/1.0 (+https://dam.cuaderno-estudios.workers.dev)',
+          'User-Agent': 'CuadernoDAM2-Radio/2.0 (+https://dam.cuaderno-estudios.workers.dev)',
           'Accept': 'application/json'
         },
         signal: AbortSignal.timeout(4000)
@@ -473,47 +523,85 @@ async function queryRadioMirror(pathAndQuery) {
   return [];
 }
 
-function normalizeRadioStations(rawList, max = 18) {
+function normalizeRadioStations(rawList, opts = {}) {
+  const { max = 16, genreKey = '', searchQuery = '' } = opts;
+  const genreRule = genreKey ? RADIO_GENRES[genreKey] : null;
+  const qLower = (searchQuery || '').toLowerCase().trim();
+
   const seenUrl = new Set();
   const seenName = new Set();
-  const out = [];
+  const scored = [];
 
   for (const st of rawList) {
     if (!st || st.lastcheckok === 0) continue;
     const streamUrl = String(st.url_resolved || st.url || '').trim();
     if (!/^https:\/\//i.test(streamUrl)) continue;
     if (/\.(m3u8?|pls|asx)(\?|$)/i.test(streamUrl)) continue;
+
     const codec = String(st.codec || '').toUpperCase();
     if (codec && !/^(MP3|AAC\+?|OGG|OPUS|UNKNOWN)$/.test(codec) && !codec.includes('MP3') && !codec.includes('AAC')) continue;
 
-    const cleanName = String(st.name || '').replace(/\s+/g, ' ').trim().slice(0, 64);
-    if (!cleanName) continue;
+    const rawName = String(st.name || '').replace(/\s+/g, ' ').trim();
+    if (!rawName || rawName.length < 2 || RADIO_SPAM_NAME_RE.test(rawName)) continue;
+    const cleanName = rawName.slice(0, 56);
     const nameKey = cleanName.toLowerCase();
     if (seenUrl.has(streamUrl) || seenName.has(nameKey)) continue;
+
+    const tagArr = String(st.tags || '')
+      .split(',')
+      .map(t => t.trim())
+      .filter(Boolean);
+
+    // Descarta emisoras "tag-stuffed" (más de 10 etiquetas suelen ser listas que mezclan todos los géneros)
+    if (tagArr.length > 10) continue;
+
+    const blob = `${cleanName} ${tagArr.join(' ')}`;
+
+    if (genreRule) {
+      if (!genreRule.include.test(blob)) continue;
+      if (genreRule.exclude.test(blob)) continue;
+      // En electrónica evita hardcore punk/metal; en rock evita dance/club
+      if (genreKey === 'electronic' && /\b(hardcore)\b/i.test(blob) && /\b(punk|metalcore|screamo|emo)\b/i.test(blob)) continue;
+    }
+
+    if (qLower) {
+      const inName = nameKey.includes(qLower);
+      const inTags = tagArr.some(t => t.toLowerCase().includes(qLower));
+      if (!inName && !inTags) continue;
+    }
+
     seenUrl.add(streamUrl);
     seenName.add(nameKey);
 
-    const tags = String(st.tags || '')
-      .split(',')
-      .map(t => t.trim())
-      .filter(Boolean)
-      .slice(0, 3)
-      .join(' · ');
+    const rawCountry = String(st.country || st.countrycode || 'INT').trim();
+    const country = COUNTRY_SHORT[rawCountry] || (rawCountry.length > 18 ? (String(st.countrycode || 'INT').toUpperCase()) : rawCountry);
 
-    out.push({
-      id: st.stationuuid || streamUrl,
-      name: cleanName,
-      country: String(st.country || st.countrycode || 'INT').slice(0, 28),
-      cc: String(st.countrycode || '').toUpperCase().slice(0, 3),
-      tags,
-      bitrate: Number(st.bitrate) || 0,
-      codec: codec || 'STREAM',
-      url: streamUrl,
-      homepage: /^https?:\/\//i.test(st.homepage || '') ? st.homepage : ''
+    // Puntuación de relevancia: coincidencia exacta en nombre + votos/clics + menos ruido de tags
+    let score = Math.min(500, Number(st.clickcount || 0) / 20) + Math.min(200, Number(st.votes || 0) / 5);
+    if (qLower && nameKey.includes(qLower)) score += 1000;
+    if (qLower && nameKey.startsWith(qLower)) score += 400;
+    if (genreKey === 'electronic' && /hardcore radio/i.test(cleanName)) score += 1500;
+    if (genreKey === 'reggaeton' && /\b(reggaeton|regueton|reguetón)\b/i.test(blob)) score += 600;
+    if (tagArr.length <= 5) score += 80;
+
+    scored.push({
+      score,
+      item: {
+        id: st.stationuuid || streamUrl,
+        name: cleanName,
+        country,
+        cc: String(st.countrycode || '').toUpperCase().slice(0, 3),
+        tags: tagArr.slice(0, 3).join(' · '),
+        bitrate: Number(st.bitrate) || 0,
+        codec: codec || 'STREAM',
+        url: streamUrl,
+        homepage: /^https?:\/\//i.test(st.homepage || '') ? st.homepage : ''
+      }
     });
-    if (out.length >= max) break;
   }
-  return out;
+
+  scored.sort((a, b) => b.score - a.score);
+  return scored.slice(0, max).map(x => x.item);
 }
 
 async function handleRadio(request, url, ctx) {
@@ -523,7 +611,7 @@ async function handleRadio(request, url, ctx) {
 
   const cache = caches.default;
   const cacheKey = new Request(
-    `${url.origin}/api/radio?v=1&${q ? 'q=' + encodeURIComponent(q.toLowerCase()) : 'genre=' + genre}`,
+    `${url.origin}/api/radio?v=2&${q ? 'q=' + encodeURIComponent(q.toLowerCase()) : 'genre=' + genre}`,
     { method: 'GET' }
   );
 
@@ -534,22 +622,24 @@ async function handleRadio(request, url, ctx) {
   if (q) {
     const enc = encodeURIComponent(q);
     const [byName, byTag] = await Promise.all([
-      queryRadioMirror(`/json/stations/search?name=${enc}&hidebroken=true&order=clickcount&reverse=true&limit=24`),
-      queryRadioMirror(`/json/stations/search?tag=${enc}&hidebroken=true&order=clickcount&reverse=true&limit=16`)
+      queryRadioMirror(`/json/stations/search?name=${enc}&hidebroken=true&order=clickcount&reverse=true&limit=35`),
+      queryRadioMirror(`/json/stations/search?tag=${enc}&hidebroken=true&order=clickcount&reverse=true&limit=25`)
     ]);
     raw = [...byName, ...byTag];
   } else {
-    const queries = RADIO_GENRES[genre];
+    const queries = RADIO_GENRES[genre].queries;
     const batches = await Promise.all(
       queries.map(qs => queryRadioMirror(`/json/stations/search?${qs}&hidebroken=true&order=clickcount&reverse=true`))
     );
-    // Para electrónica priorizamos Hardcore Radio al principio si apareció
-    raw = genre === 'electronic' && batches.length > 1
-      ? [...batches[1], ...batches[0]]
-      : batches.flat();
+    raw = batches.flat();
   }
 
-  const stations = normalizeRadioStations(raw, 18);
+  const stations = normalizeRadioStations(raw, {
+    max: 16,
+    genreKey: q ? '' : genre,
+    searchQuery: q
+  });
+
   const response = new Response(JSON.stringify({ ok: true, genre, q, stations }), {
     headers: {
       'Content-Type': 'application/json; charset=utf-8',
