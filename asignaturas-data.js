@@ -36,12 +36,84 @@ window.DAM2_ASIGNATURAS = {
     order: '02',
     short: 'DI',
     name: 'Desarrollo de Interfaces',
-    tagline: 'C# · WPF · XAML · DATA BINDING',
+    tagline: 'UX/UI · WCAG 2.2 · PROTOTIPADO · C# / WPF',
     accentVar: '--accent-3',
     badgeBg: '#ffd60a',
     badgeInk: '#111111',
-    description: 'Diseño y programación de interfaces gráficas modernas de escritorio con C#, WPF, XAML declarativo, Data Binding reactivo, usabilidad y empaquetado de aplicaciones.',
-    ras: []
+    description: 'Planificación y programación de interfaces gráficas: UX vs UI, usabilidad, HCI, accesibilidad W3C WCAG 2.2, sistemas de diseño, prototipado (Figma/Penpot) y desarrollo con C#, WPF y XAML.',
+    ras: [
+      {
+        id: 'RA-1',
+        title: 'Planificación de Interfaces Gráficas: UX/UI, Usabilidad, HCI, WCAG 2.2 y Prototipado',
+        summary: 'Unificación de los 7 documentos de clase (Unidad 01, Cheat Sheet, Diapositivas, Características, Ampliación UX/UI, Cuestionario 30 Q y Guía 60 Q), verificada contra W3C WCAG 2.2, ISO 9241/11064, NN/g, Material 3, Fluent 2, Apple HIG y Figma/Penpot.',
+        topics: [
+          {
+            id: 'di-ra1-t1',
+            tag: 'TEMA 01 · FUNDAMENTOS',
+            title: 'UX vs UI, Roles (UXD/UID) y 6 Tipos de Interfaz',
+            summary: 'Analogía de la casa, UX actúa primero y Branding es UI, modelos mentales, diseño emocional/tareas, 6 tipos de GUI (escritorio, móvil, híbridas, AR/VR, gestuales visionOS/WebXR/MediaPipe, VUI) y simulador animado.',
+            keywords: ['UX vs UI', 'Branding', '6 Tipos GUI', 'visionOS / WebXR'],
+            href: './temas/di/ra1-guia.html?view=m1'
+          },
+          {
+            id: 'di-ra1-t2',
+            tag: 'TEMA 02 · USABILIDAD',
+            title: 'Métricas (SUS), 10 Heurísticas de Nielsen y Reglas de Oro',
+            summary: 'Eficacia/eficiencia/satisfacción, SUS (John Brooke, media 68), 10 Heurísticas de Nielsen, tiempos 0,1/1/10 s + CWV, Miller 7±2 vs Cowan 4±1, 3 clics no dogma, Error 404 y lab animado de feedback.',
+            keywords: ['10 Heurísticas', 'SUS (68)', 'Miller 7±2', '0.1 / 1 / 10 s'],
+            href: './temas/di/ra1-guia.html?view=m2'
+          },
+          {
+            id: 'di-ra1-t3',
+            tag: 'TEMA 03 · HCI Y WCAG 2.2',
+            title: 'HCI, Kansei, ISO 9241/11064 y Accesibilidad WCAG 2.2',
+            summary: '6 criterios HCI en onboarding, 9 reglas, Ingeniería de Kansei, ISO 9241-11/-210 vs 11064, W3C/WAI-ARIA, ratios 4.5:1/3:1/7:1, targets 24/44/48 y comprobador matemático de contraste + TabOrder.',
+            keywords: ['WCAG 2.2', '4.5:1 / 3:1', 'ISO 9241', 'Kansei / TabOrder'],
+            href: './temas/di/ra1-guia.html?view=m3'
+          },
+          {
+            id: 'di-ra1-t4',
+            tag: 'TEMA 04 · DISEÑO VISUAL',
+            title: '6 Leyes de Gestalt, Colorimetría, Tipografía y LTR/RTL',
+            summary: 'Playground animado de Gestalt (Proximidad, Semejanza, Figura-Fondo, Continuidad, Simetría), RGB/HSL/HEX, máx. 4–5 colores, 5 familias (16 px / 1.4–1.6 / 50–75 ch) y corrección Slide 16 (Occidente LTR).',
+            keywords: ['Gestalt', 'RGB / HSL', '16 px / 1.5', 'LTR vs RTL'],
+            href: './temas/di/ra1-guia.html?view=m4'
+          },
+          {
+            id: 'di-ra1-t5',
+            tag: 'TEMA 05 · SISTEMAS Y UI',
+            title: 'Design Systems (M3, Fluent 2, HIG), Modales, SDI/MDI y Forms',
+            summary: 'Design Tokens CSS, Material 3 vs Fluent 2 vs Apple HIG, Ventanas Modales vs No Modales, SDI vs MDI, Grid 8 px, Radio (≤5) vs Select (>8–10), diálogo de borrado simple y decisor de controles.',
+            keywords: ['Material 3 / HIG', 'Tokens', 'Modal / SDI-MDI', 'Grid 8 px'],
+            href: './temas/di/ra1-guia.html?view=m5'
+          },
+          {
+            id: 'di-ra1-t6',
+            tag: 'TEMA 06 · PROTOTIPADO + 30 Q',
+            title: 'Personas, Wireframe→Prototipo, Figma/Penpot y 30 Preguntas',
+            summary: 'Flujo de 7 fases, simulador Wireframe→Mockup→Prototipo, Figma/Penpot/Balsamiq/Sketch (nota Adobe XD mantenimiento), entrenador interactivo de las 30 preguntas DAM2 y 6 flashcards 3D.',
+            keywords: ['Figma / Penpot', 'Wireframe→Proto', '30 Preguntas', 'Adobe XD ⚠️'],
+            href: './temas/di/ra1-guia.html?view=m6'
+          },
+          {
+            id: 'di-ra1-t7',
+            tag: 'TEMA 07 · REPASO GLOBAL',
+            title: 'Top 12 Trampas (incl. Erratas) + Examen Global DI RA-1 (20 Q)',
+            summary: 'Chuleta definitiva con las 12 trampas y correcciones más preguntadas en DI RA-1 y simulacro interactivo barajable de 20 preguntas con explicación inmediata.',
+            keywords: ['Top 12 Trampas', 'Erratas Clase', 'Examen 20 Q'],
+            href: './temas/di/ra1-guia.html?view=m7'
+          },
+          {
+            id: 'di-ra1-t8',
+            tag: 'TEMA 08 · PRÁCTICA + LABS',
+            title: '20 Ejercicios Progresivos: UX/UI, WCAG 2.2 y Labs Prototipo',
+            summary: '5 niveles progresivos: caza fallos WCAG/UI, completa cifras estándar, diagnóstico de casos reales (60 Q), 5 auditorías del Cuestionario DAM2 y 3 labs prácticos de Tokens CSS, HTML semántico y Figma/Penpot.',
+            keywords: ['20 Ejercicios', 'Auditorías DAM2', 'Labs WCAG/Tokens'],
+            href: './temas/di/ra1-ejercicios.html'
+          }
+        ]
+      }
+    ]
   },
   psp: {
     id: 'psp',

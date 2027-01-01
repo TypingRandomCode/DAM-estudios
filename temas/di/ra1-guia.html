@@ -1,0 +1,1560 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DI · RA-1 — Planificación de Interfaces Gráficas, UX/UI, Usabilidad, WCAG 2.2 y Prototipado</title>
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg?v=2" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../dam2-neobrutal.css" />
+  <script src="../dam2-neobrutal.js" data-back="../../asignatura.html?id=di" data-back-label="← VOLVER A DI (RA-1)" data-tag="DI · RA-1 · UX/UI, USABILIDAD Y PROTOTIPADO"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html { font-size: 16px; scroll-behavior: smooth; }
+    body { margin: 0; line-height: 1.6; min-height: 100vh; }
+    button, input, select { font-family: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 3px solid var(--nb-accent-2); outline-offset: 2px; }
+
+    .app-frame { display: grid; grid-template-columns: 276px minmax(0, 1fr); min-height: calc(100vh - 46px); }
+    body.focus-mode .app-frame { grid-template-columns: minmax(0, 1fr); }
+    body.focus-mode .rail { display: none; }
+    body.focus-mode .stage-inner { max-width: 900px; }
+
+    .rail {
+      position: sticky; top: 46px; height: calc(100vh - 46px); overflow-y: auto;
+      padding: 1.1rem 0.95rem 1.5rem; display: flex; flex-direction: column; gap: 1rem; z-index: 30;
+    }
+    .rail-brand { display: flex; align-items: center; gap: 0.65rem; padding: 0.3rem; }
+    .rail-logo {
+      width: 38px; height: 38px; display: grid; place-items: center;
+      background: var(--nb-accent); color: #111111; border: 2.5px solid var(--nb-border);
+      box-shadow: 3px 3px 0 var(--nb-accent-2); font-family: 'Archivo Black', sans-serif; font-size: 0.88rem;
+    }
+    .rail-title { font-family: 'Archivo Black', sans-serif; font-size: 0.92rem; line-height: 1.1; }
+    .rail-sub { font-family: 'Space Mono', monospace; font-size: 0.67rem; color: var(--text-muted); }
+
+    .xp-card {
+      background: var(--nb-surface-alt); border: 2.5px solid var(--nb-border); box-shadow: 4px 4px 0 var(--nb-border);
+      padding: 0.75rem; display: flex; flex-direction: column; gap: 0.45rem;
+    }
+    .xp-top { display: flex; justify-content: space-between; align-items: baseline; font-family: 'Space Mono', monospace; font-weight: 800; font-size: 0.78rem; }
+    .xp-bar { height: 12px; border: 2px solid var(--nb-border); background: var(--nb-bg); overflow: hidden; }
+    .xp-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--nb-accent-2), var(--nb-accent)); transition: width 260ms ease; }
+    .xp-sub { font-family: 'Space Mono', monospace; font-size: 0.66rem; color: var(--text-muted); }
+
+    .rail-label { font-family: 'Space Mono', monospace; font-size: 0.66rem; font-weight: 800; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.35rem; }
+    .nav-list { display: flex; flex-direction: column; gap: 0.34rem; }
+    .nav-item {
+      width: 100%; display: flex; align-items: center; gap: 0.55rem; padding: 0.48rem 0.6rem;
+      background: transparent; color: var(--text); text-align: left; font-size: 0.82rem; font-weight: 700;
+      transition: transform 90ms ease;
+    }
+    .nav-badge {
+      width: 24px; height: 24px; flex-shrink: 0; display: grid; place-items: center;
+      background: var(--nb-ink); color: var(--nb-accent); font-family: 'Space Mono', monospace; font-size: 0.7rem; font-weight: 800;
+    }
+    .nav-text { flex: 1; min-width: 0; line-height: 1.2; }
+    .nav-stat { font-family: 'Space Mono', monospace; font-size: 0.66rem; opacity: 0.8; }
+
+    .main-col { min-width: 0; display: flex; flex-direction: column; }
+    .topbar {
+      position: sticky; top: 46px; z-index: 25;
+      padding: 0.62rem 1.2rem; display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap;
+    }
+    .search-box { position: relative; flex: 1; min-width: 200px; max-width: 440px; }
+    .search-box input { width: 100%; padding: 0.46rem 0.75rem; font-size: 0.84rem; font-weight: 600; }
+    .search-results {
+      position: absolute; top: calc(100% + 6px); left: 0; right: 0; max-height: 300px; overflow-y: auto;
+      background: var(--nb-surface); border: 2.5px solid var(--nb-border); box-shadow: 6px 6px 0 var(--nb-border);
+      display: none; z-index: 60;
+    }
+    .search-results.open { display: block; }
+    .search-hit {
+      width: 100%; text-align: left; padding: 0.55rem 0.75rem; background: transparent; color: var(--text);
+      border: 0; border-bottom: 1.5px solid var(--nb-border); display: flex; justify-content: space-between; gap: 0.5rem; font-size: 0.8rem;
+    }
+    .search-hit:hover { background: var(--nb-accent); color: #111111; }
+
+    .tb-actions { display: flex; align-items: center; gap: 0.45rem; margin-left: auto; flex-wrap: wrap; }
+    .pill-btn {
+      padding: 0.36rem 0.68rem; font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 800;
+      text-transform: uppercase; background: var(--nb-surface); color: var(--nb-ink);
+    }
+    .pill-btn.running { background: var(--nb-accent-2) !important; color: #ffffff !important; }
+
+    .stage { padding: 1.5rem 1.35rem 4rem; min-width: 0; }
+    .stage-inner { max-width: 1020px; margin: 0 auto; min-width: 0; }
+    .view { display: none; animation: fadeIn 180ms ease; }
+    .view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .hero-panel { padding: 1.7rem 1.85rem; margin-bottom: 1.4rem; }
+    .hero-panel h1 { margin: 0.45rem 0 0.55rem; font-size: clamp(1.55rem, 3.1vw, 2.3rem); line-height: 1.05; }
+    .hero-panel p { margin: 0; font-size: 0.96rem; max-width: 68ch; }
+    .chips { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+    .chip { padding: 0.18rem 0.55rem; font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 800; }
+
+    .bento { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin-top: 1.2rem; }
+    .bento-card { padding: 1.15rem; display: flex; flex-direction: column; gap: 0.5rem; text-align: left; color: var(--text); }
+    .bento-card h3 { margin: 0; font-family: 'Archivo Black', sans-serif; font-size: 1.02rem; }
+    .bento-card p { margin: 0; font-size: 0.85rem; color: var(--text-soft); flex: 1; }
+    .bento-foot { display: flex; justify-content: space-between; align-items: center; font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 800; margin-top: 0.4rem; }
+
+    .chunk { padding: 1.35rem 1.45rem; margin-bottom: 1.2rem; min-width: 0; }
+    .chunk-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.8rem; flex-wrap: wrap; margin-bottom: 0.8rem; }
+    .chunk-kicker { font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 800; text-transform: uppercase; color: var(--text-muted); display: block; }
+    .chunk-title { margin: 0.15rem 0 0; font-size: 1.22rem; line-height: 1.15; }
+    .done-btn {
+      padding: 0.34rem 0.68rem; font-family: 'Space Mono', monospace; font-size: 0.7rem; font-weight: 800;
+      background: var(--nb-surface-alt); color: var(--nb-ink); border: 2px solid var(--nb-border); box-shadow: 2px 2px 0 var(--nb-border);
+    }
+    .done-btn.is-done { background: var(--nb-accent); color: #111111; }
+
+    .g2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.9rem; margin: 0.75rem 0; }
+    .g3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.8rem; margin: 0.75rem 0; }
+    .card-sm { padding: 0.95rem 1rem; min-width: 0; }
+    .card-sm h4 { margin: 0 0 0.35rem; font-family: 'Archivo Black', sans-serif; font-size: 0.94rem; }
+    .card-sm p, .card-sm li { margin: 0; font-size: 0.86rem; color: var(--text-soft); }
+    .card-sm ul { margin: 0.35rem 0 0; padding-left: 1.1rem; }
+
+    .alert { padding: 0.85rem 1rem; margin: 0.85rem 0; font-size: 0.88rem; }
+    .alert strong { font-weight: 800; }
+
+    .code-win { margin: 0.85rem 0; overflow: hidden; }
+    .code-bar {
+      padding: 0.45rem 0.85rem; display: flex; justify-content: space-between; align-items: center;
+      font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 700; color: #f4f4f0;
+    }
+    .copy-btn {
+      padding: 0.2rem 0.55rem; background: var(--nb-accent); color: #111111;
+      border: 2px solid #000000; font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 800;
+    }
+    .code-win pre {
+      margin: 0; padding: 0.95rem 1rem; overflow-x: auto; font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem; line-height: 1.55; color: #f4f4f0;
+    }
+
+    .tbl-wrap { overflow-x: auto; margin: 0.85rem 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { padding: 0.58rem 0.72rem; text-align: left; border: 2px solid var(--nb-border); vertical-align: top; }
+
+    .lab { padding: 1.05rem; margin: 0.9rem 0; }
+    .lab-head { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.7rem; }
+    .lab-title { font-family: 'Space Mono', monospace; font-size: 0.74rem; font-weight: 800; text-transform: uppercase; background: #111111; color: var(--nb-accent); padding: 0.2rem 0.55rem; }
+    .lab-btns { display: flex; gap: 0.45rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+    .btn { padding: 0.42rem 0.78rem; font-size: 0.76rem; background: var(--nb-surface); color: var(--nb-ink); }
+    .lab-out {
+      padding: 0.9rem 1rem; background: #111111; color: #f4f4f0; border: 2.5px solid var(--nb-border);
+      font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; line-height: 1.55; white-space: pre-wrap;
+    }
+    .lab-out .hi { color: #c6ff00; font-weight: 700; }
+    .lab-out .err { color: #ff6b4a; font-weight: 700; }
+    .lab-out .ok { color: #4ade80; font-weight: 700; }
+
+    /* Estilos específicos de visualizadores DI RA-1 */
+    .skel-bar {
+      height: 14px; background: linear-gradient(90deg, #27272a 25%, #3f3f46 50%, #27272a 75%);
+      background-size: 200% 100%; animation: skelMove 1.2s infinite linear; margin: 0.35rem 0;
+    }
+    @keyframes skelMove { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+    .spin-ring {
+      width: 28px; height: 28px; border: 4px solid #3f3f46; border-top-color: #c6ff00;
+      border-radius: 50%; animation: spinAnim 0.8s linear infinite; display: inline-block;
+    }
+    @keyframes spinAnim { to { transform: rotate(360deg); } }
+
+    .wcag-sample {
+      padding: 1rem 1.15rem; border: 3px solid #ffffff; transition: background 220ms ease, color 220ms ease;
+      display: flex; flex-direction: column; gap: 0.35rem;
+    }
+    .tab-node {
+      padding: 0.45rem 0.65rem; border: 2px solid #52525b; background: #1c1c22; color: #f4f4f5;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; text-align: center; transition: all 220ms ease;
+    }
+    .tab-node.active {
+      background: #c6ff00; color: #111111; border-color: #ffffff; transform: translateY(-2px);
+      box-shadow: 0 0 0 3px #ff4d1c; font-weight: 800;
+    }
+
+    .gestalt-canvas {
+      min-height: 155px; display: flex; align-items: center; justify-content: center; gap: 0.75rem;
+      flex-wrap: wrap; padding: 0.8rem; position: relative; transition: all 260ms ease;
+    }
+    .g-dot {
+      width: 34px; height: 34px; border: 2.5px solid #ffffff; background: #27272a;
+      display: grid; place-items: center; font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 800; color: #fff;
+      transition: all 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .g-dot.lime { background: #c6ff00; color: #111111; border-color: #111111; }
+    .g-dot.ora { background: #ff4d1c; color: #ffffff; border-color: #ffffff; }
+    .g-dot.round { border-radius: 50%; }
+    .g-group { display: flex; gap: 0.35rem; padding: 0.4rem; border: 2px dashed transparent; transition: all 280ms ease; }
+    .g-group.box { border-color: #c6ff00; background: rgba(198,255,0,0.08); }
+
+    .fid-card {
+      padding: 0.95rem; border: 2.5px solid #52525b; background: #18181f; transition: all 260ms ease;
+    }
+    .fid-card.wf { border-style: dashed; background: #18181f; color: #a1a1aa; font-family: 'Space Mono', monospace; }
+    .fid-card.mk { border: 3px solid #c6ff00; background: #fafafa; color: #111111; box-shadow: 5px 5px 0 #c6ff00; }
+    .fid-card.pr { border: 3px solid #ff4d1c; background: #ffffff; color: #111111; box-shadow: 5px 5px 0 #ff4d1c; }
+
+    .oral-nav { display: flex; gap: 0.35rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+    .oral-pill { padding: 0.28rem 0.48rem; border: 2px solid var(--nb-border); background: var(--nb-surface); color: var(--nb-ink); font-family: 'Space Mono', monospace; font-size: 0.7rem; font-weight: 800; }
+    .oral-pill.active { background: var(--nb-accent); color: #111111; }
+
+    .fc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.85rem; margin: 0.85rem 0; }
+    .fc { perspective: 900px; height: 162px; cursor: pointer; background: transparent; border: 0; padding: 0; text-align: left; }
+    .fc-inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 380ms cubic-bezier(.2,.8,.2,1); }
+    .fc.flipped .fc-inner { transform: rotateY(180deg); }
+    .fc-face {
+      position: absolute; inset: 0; backface-visibility: hidden; padding: 0.9rem;
+      display: flex; flex-direction: column; justify-content: space-between;
+      border: 2.5px solid var(--nb-border); box-shadow: 4px 4px 0 var(--nb-border);
+    }
+    .fc-front { background: var(--nb-surface); color: var(--nb-ink); }
+    .fc-back { background: #111111; color: #f4f4f0; transform: rotateY(180deg); }
+    .fc-tag { font-family: 'Space Mono', monospace; font-size: 0.64rem; font-weight: 800; text-transform: uppercase; opacity: 0.75; }
+    .fc-q { font-weight: 800; font-size: 0.88rem; line-height: 1.3; }
+    .fc-a { font-size: 0.81rem; line-height: 1.38; color: var(--nb-accent); font-weight: 700; }
+
+    .quiz-box { display: flex; flex-direction: column; gap: 0.85rem; margin-top: 0.7rem; }
+    .q-card { padding: 1rem; border: 2.5px solid var(--nb-border); background: var(--nb-surface); box-shadow: 4px 4px 0 var(--nb-border); }
+    .q-stem { font-weight: 800; font-size: 0.92rem; margin: 0 0 0.65rem; }
+    .q-opts { display: grid; gap: 0.45rem; }
+    .q-opt {
+      width: 100%; text-align: left; padding: 0.55rem 0.75rem; font-size: 0.84rem; font-weight: 600;
+      background: var(--nb-surface-alt); color: var(--nb-ink); border: 2px solid var(--nb-border);
+    }
+    .q-opt:hover:not(:disabled) { background: var(--nb-accent); color: #111111; }
+    .q-opt.ok { background: #c6ff00 !important; color: #111111 !important; font-weight: 800; }
+    .q-opt.bad { background: #ff4500 !important; color: #ffffff !important; }
+    .q-fb { margin-top: 0.55rem; font-size: 0.82rem; font-weight: 700; display: none; padding: 0.48rem 0.65rem; border-left: 4px solid var(--nb-border); background: var(--nb-surface-alt); }
+    .q-fb.show { display: block; }
+
+    .mod-footer { display: flex; justify-content: space-between; align-items: center; gap: 0.7rem; flex-wrap: wrap; margin-top: 1.4rem; padding-top: 1rem; border-top: 2.5px solid var(--nb-border); }
+    .mob-menu-btn { display: none; }
+    .sr-ref { font-size: 0.76rem; color: var(--text-muted); margin-top: 0.75rem; border-top: 1.5px dashed var(--nb-border); padding-top: 0.55rem; }
+    .sr-ref a { color: inherit; font-weight: 700; }
+
+    @media (max-width: 900px) {
+      .app-frame { grid-template-columns: minmax(0, 1fr); }
+      .rail { position: fixed; left: 0; top: 46px; bottom: 0; width: 280px; transform: translateX(-105%); transition: transform 180ms ease; z-index: 60; }
+      .rail.open { transform: translateX(0); }
+      .mob-menu-btn { display: inline-flex; }
+      .stage { padding: 1rem 0.85rem 3.5rem; }
+      .hero-panel { padding: 1.2rem; }
+      .chunk { padding: 1.05rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-frame">
+    <aside class="rail" id="rail" aria-label="Navegación de módulos DI RA-1">
+      <div class="rail-brand">
+        <div class="rail-logo">R1</div>
+        <div>
+          <div class="rail-title">DI · RA-1</div>
+          <div class="rail-sub">UX/UI · WCAG 2.2 · PROTOTIPADO</div>
+        </div>
+      </div>
+
+      <div class="xp-card">
+        <div class="xp-top"><span>PROGRESO RA-1</span><span id="xp-val">0 XP</span></div>
+        <div class="xp-bar"><div class="xp-fill" id="xp-fill"></div></div>
+        <div class="xp-sub" id="xp-sub">0 de 24 bloques dominados</div>
+      </div>
+
+      <div>
+        <div class="rail-label">Mapa de Módulos (0–7)</div>
+        <div class="nav-list">
+          <button class="nav-item active" data-view="home" type="button"><span class="nav-badge">0</span><span class="nav-text">Panel Bento RA-1</span></button>
+          <button class="nav-item" data-view="m1" type="button"><span class="nav-badge">1</span><span class="nav-text">UX vs UI y Tipos de GUI</span><span class="nav-stat" data-stat="m1">0/4</span></button>
+          <button class="nav-item" data-view="m2" type="button"><span class="nav-badge">2</span><span class="nav-text">Usabilidad, Nielsen y Reglas</span><span class="nav-stat" data-stat="m2">0/4</span></button>
+          <button class="nav-item" data-view="m3" type="button"><span class="nav-badge">3</span><span class="nav-text">HCI, Kansei y WCAG 2.2</span><span class="nav-stat" data-stat="m3">0/4</span></button>
+          <button class="nav-item" data-view="m4" type="button"><span class="nav-badge">4</span><span class="nav-text">Gestalt, Color y Tipografía</span><span class="nav-stat" data-stat="m4">0/4</span></button>
+          <button class="nav-item" data-view="m5" type="button"><span class="nav-badge">5</span><span class="nav-text">Design Systems y Formularios</span><span class="nav-stat" data-stat="m5">0/4</span></button>
+          <button class="nav-item" data-view="m6" type="button"><span class="nav-badge">6</span><span class="nav-text">Prototipado + 30 Preguntas</span><span class="nav-stat" data-stat="m6">0/4</span></button>
+          <button class="nav-item" data-view="m7" type="button"><span class="nav-badge">7</span><span class="nav-text">Chuleta + Examen 20 Q</span></button>
+        </div>
+      </div>
+
+      <div style="margin-top:auto;">
+        <a class="btn primary" href="./ra1-ejercicios.html" style="display:block;text-align:center;text-decoration:none;width:100%;">IR A 20 EJERCICIOS →</a>
+      </div>
+    </aside>
+
+    <div class="main-col">
+      <header class="topbar">
+        <button class="pill-btn mob-menu-btn" id="btn-menu" type="button">☰ TEMARIO</button>
+        <div class="search-box">
+          <input type="search" id="search-input" placeholder="Buscar en DI RA-1 (atajo /): WCAG, Nielsen, Gestalt, SUS, Figma..." autocomplete="off" />
+          <div class="search-results" id="search-results"></div>
+        </div>
+        <div class="tb-actions">
+          <button class="pill-btn" id="btn-pomo" type="button" title="Clic para iniciar/pausar · Doble clic reinicia">⏱ <span id="pomo-txt">10:00</span></button>
+          <button class="pill-btn" id="btn-focus" type="button">MODO FOCO</button>
+          <button class="pill-btn" id="btn-resume" type="button">CONTINUAR →</button>
+        </div>
+      </header>
+
+      <main class="stage">
+        <div class="stage-inner">
+
+          <!-- ==================== HOME: PANEL BENTO ==================== -->
+          <section class="view active" id="view-home">
+            <div class="hero-panel">
+              <div class="chips">
+                <span class="chip">DI · RA-1 · UNIDAD 01</span>
+                <span class="chip">7 DOCUMENTOS UNIFICADOS</span>
+                <span class="chip">VERIFICADO CONTRA W3C WCAG 2.2 · ISO 9241 · NN/G</span>
+              </div>
+              <h1>Planificación de Interfaces Gráficas: UX/UI, Usabilidad, WCAG 2.2 y Prototipado</h1>
+              <p>Todos los materiales del profesor unificados sin ruido (temario UT1, Cheat Sheet, Diapositivas, Características, Ampliación UX vs UI, <strong>Cuestionario de 30 preguntas</strong> y <strong>Guía de 60 test</strong>), contrastados con estándares primarios vigentes y equipados con <strong>4 laboratorios visuales animados</strong>.</p>
+            </div>
+
+            <div class="alert warn">
+              <strong>6 correcciones/actualizaciones clave ya señaladas en esta guía:</strong> (1) Diapositiva 16 corregida: Occidente lee <strong>LTR (izq → der)</strong>, no al revés; (2) Ley de Miller es <strong>7 ± 2</strong> (corrigiendo la errata P19 <code>5 ± 2</code>) y Cowan matiza <strong>4 ± 1</strong>; (3) Regla de 3 clics = guía, no dogma; (4) <strong>WCAG 2.2</strong> incorpora <code>24×24 CSS px</code> (AA) y <code>Focus Not Obscured</code>; (5) <strong>Adobe XD</strong> está en modo mantenimiento (usa Figma o Penpot); (6) <strong>Kinect</strong> fue discontinuado (relevo: visionOS / WebXR / MediaPipe) e <strong>ISO 11064</strong> regula centros de control.
+            </div>
+
+            <div class="bento">
+              <button class="bento-card" data-goto="m1" type="button">
+                <span class="chip">MÓDULO 01 · FUNDAMENTOS</span>
+                <h3>UX vs UI, Roles y 6 Tipos de Interfaz</h3>
+                <p>Analogía de la casa, UXD (8 tareas) vs UID (7), modelos mentales, diseño emocional y comparador de escritorio, móvil, híbridas, AR/VR, gestuales y VUI.</p>
+                <div class="bento-foot"><span>VISUAL #1 INCLUIDO</span><span data-stat="m1">0/4</span></div>
+              </button>
+
+              <button class="bento-card" data-goto="m2" type="button">
+                <span class="chip">MÓDULO 02 · USABILIDAD</span>
+                <h3>Métricas (SUS), 10 Heurísticas y Reglas</h3>
+                <p>Eficacia/eficiencia/satisfacción, las 10 Heurísticas de Nielsen, tiempos 0.1/1/10 s + CWV, Miller 7±2, 3 clics, Error 404 y lab animado de feedback.</p>
+                <div class="bento-foot"><span>VISUAL #2 INCLUIDO</span><span data-stat="m2">0/4</span></div>
+              </button>
+
+              <button class="bento-card" data-goto="m3" type="button">
+                <span class="chip">MÓDULO 03 · HCI Y ACCESIBILIDAD</span>
+                <h3>HCI, Kansei, ISO 9241 y WCAG 2.2</h3>
+                <p>6 criterios HCI, 9 reglas, Ingeniería de Kansei, W3C/WAI-ARIA, ratios 4.5:1 / 3:1 / 7:1, targets 24/44/48 y comprobador vivo de contraste + TabOrder.</p>
+                <div class="bento-foot"><span>VISUAL #3 INCLUIDO</span><span data-stat="m3">0/4</span></div>
+              </button>
+
+              <button class="bento-card" data-goto="m4" type="button">
+                <span class="chip">MÓDULO 04 · DISEÑO VISUAL</span>
+                <h3>Gestalt, Color, Tipografía y Semiótica</h3>
+                <p>6 Leyes de Gestalt animadas en vivo, RGB/HSL/HEX, máx. 4–5 colores, 5 familias tipográficas (16 px / 1.4–1.6 / 50–75 ch), LTR vs RTL y simetría.</p>
+                <div class="bento-foot"><span>VISUAL #4 INCLUIDO</span><span data-stat="m4">0/4</span></div>
+              </button>
+
+              <button class="bento-card" data-goto="m5" type="button">
+                <span class="chip">MÓDULO 05 · SISTEMAS Y CONTROLES</span>
+                <h3>Design Systems, Modales, SDI/MDI y Formularios</h3>
+                <p>Material 3, Fluent 2 y Apple HIG, Design Tokens, Modales vs No Modales, SDI vs MDI, Grid 8 px, Radio ≤5 vs Select y diálogo de borrado simple.</p>
+                <div class="bento-foot"><span>SIMULADOR CONTROLES</span><span data-stat="m5">0/4</span></div>
+              </button>
+
+              <button class="bento-card" data-goto="m6" type="button">
+                <span class="chip">MÓDULO 06 · PLANIFICACIÓN + BANCO</span>
+                <h3>Personas, Wireframes, Figma y 30 Preguntas</h3>
+                <p>Flujo en 7 fases, simulador Wireframe→Mockup→Prototipo, Figma/Penpot/Balsamiq (nota Adobe XD), entrenador de las 30 preguntas DAM2 y flashcards.</p>
+                <div class="bento-foot"><span>30 PREGUNTAS + 6 FC</span><span data-stat="m6">0/4</span></div>
+              </button>
+
+              <button class="bento-card" data-goto="m7" type="button">
+                <span class="chip">MÓDULO 07 · EXAMEN</span>
+                <h3>Top 12 Trampas + Examen Global (20 Q)</h3>
+                <p>Chuleta definitiva de las 12 trampas y correcciones más preguntadas en DI RA-1 + simulacro barajable de 20 preguntas con explicación inmediata.</p>
+                <div class="bento-foot"><span>SIMULACRO 20 Q</span><span>TEST</span></div>
+              </button>
+
+              <a class="bento-card" href="./ra1-ejercicios.html" style="text-decoration:none;">
+                <span class="chip">DOJO PRÁCTICO · 5 NIVELES</span>
+                <h3>20 Ejercicios Progresivos + Labs UI/WCAG</h3>
+                <p>Caza el fallo UX en pantalla, completa estándares, audita formularios/contraste/SDI-MDI y resuelve 3 mini-labs con tokens 8 px y WCAG 2.2.</p>
+                <div class="bento-foot"><span>ABRIR DOJO →</span><span>20 EX</span></div>
+              </a>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 1 ==================== -->
+          <section class="view" id="view-m1">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 01</span><span class="chip">FUNDAMENTOS GUI · UX vs UI · TIPOS</span></div>
+              <h1>UX vs UI, Roles del Equipo y Tipos de Interfaces</h1>
+              <p>Antes de abrir Figma o escribir una línea de XAML/Compose, debes separar claramente <strong>qué resuelve el usuario (UX)</strong> de <strong>cómo se ve y se toca la pantalla (UI)</strong>, y adaptar la interfaz al dispositivo.</p>
+            </div>
+
+            <article class="chunk" data-block="m1:1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 1.1 · GUI, OBJETIVOS Y FRONTERA UX vs UI</span><h2 class="chunk-title">Analogía de la Casa: UX actúa primero, UI solo vive en lo digital</h2></div>
+                <button class="done-btn" data-done="m1:1" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <p>Una <strong>GUI (Interfaz Gráfica de Usuario)</strong> permite interactuar con un sistema mediante elementos visuales (ventanas, iconos, botones, gestos) apoyándose en metáforas reconocibles y <em>feedback</em> inmediato. Toda buena interfaz persigue <strong>3 objetivos fundamentales</strong>:</p>
+              <div class="g3">
+                <div class="card-sm"><h4>1. Facilitar la interacción</h4><p>Reducir fricción, pasos inútiles y carga mental para que el usuario cumpla su tarea a la primera.</p></div>
+                <div class="card-sm"><h4>2. Transmitir información</h4><p>Ordenar los datos con jerarquía visual clara para comprender qué ocurre en milisegundos.</p></div>
+                <div class="card-sm"><h4>3. Generar confianza</h4><p>Un aspecto cuidado, coherente y sin errores transmite seguridad y profesionalidad (clave en pagos o datos personales).</p></div>
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Dimensión</th><th>UX (User Experience / Experiencia de Usuario)</th><th>UI (User Interface / Interfaz de Usuario)</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>Analogía de la casa</strong></td><td>El <strong>plano arquitectónico</strong>: distribución de habitaciones, pasillos, luz y recorrido cómodo.</td><td>La <strong>decoración e interiorismo</strong>: pintura, muebles, pomos, iluminación estética y acabados.</td></tr>
+                    <tr><td><strong>Pregunta clave</strong></td><td>¿Cómo se <em>siente</em> el usuario y cuán fácil/útil es resolver su problema de principio a fin?</td><td>¿Cómo se <em>ve</em> y responde visualmente cada pantalla, botón, color, icono y tipografía?</td></tr>
+                    <tr><td><strong>Orden en el proyecto</strong></td><td><strong>Actúa PRIMERO</strong> (investigación, arquitectura, flujos, wireframes y pruebas).</td><td><strong>Actúa DESPUÉS</strong> de definir flujos y estructura (estética, guía de estilo, prototipo visual).</td></tr>
+                    <tr><td><strong>Ámbito de aplicación</strong></td><td>Aplica a <strong>cualquier producto o servicio</strong> (físico o digital: una cafetería, una caja o una app).</td><td>Aplica <strong>exclusivamente a interfaces digitales</strong> (web, móvil, escritorio, TV, smartwatch).</td></tr>
+                    <tr><td><strong>Branding / Marca</strong></td><td><strong>NO</strong> es tarea del UX Designer (aunque la respeta).</td><td><strong>SÍ</strong> es tarea directa del UI Designer (identidad visual, paleta, estilo gráfico).</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="alert"><strong>Ejemplos clásicos de clase:</strong> <strong>Spotify</strong> y <strong>OnePlus</strong> se citan como referentes de gran UX/UI por combinar flujos limpios, velocidad percibida y coherencia visual.</div>
+            </article>
+
+            <article class="chunk" data-block="m1:2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 1.2 · ROLES, MODELOS MENTALES Y DISEÑO EMOCIONAL</span><h2 class="chunk-title">UXD (8 tareas) vs UID (7 tareas) y Psicología del Usuario</h2></div>
+                <button class="done-btn" data-done="m1:2" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4>UX Designer (UXD) — 8 tareas principales</h4>
+                  <ul>
+                    <li>Análisis de la competencia y contexto.</li>
+                    <li>Investigación de usuarios (entrevistas, <em>Personas</em>).</li>
+                    <li>Arquitectura de información y <strong>wireframing</strong>.</li>
+                    <li>Prototipado funcional de flujos.</li>
+                    <li>Testing de usabilidad con usuarios reales.</li>
+                    <li>Coordinación con UI Designer.</li>
+                    <li>Coordinación con desarrolladores (viabilidad).</li>
+                    <li>Análisis de métricas e <strong>iteración continua</strong>.</li>
+                  </ul>
+                </div>
+                <div class="card-sm">
+                  <h4>UI Designer (UID) — 7 tareas principales</h4>
+                  <ul>
+                    <li><strong>Branding</strong> e identidad visual de producto.</li>
+                    <li>Diseño gráfico de pantallas y componentes.</li>
+                    <li>Prototipado visual de alta fidelidad (<em>mockups</em>).</li>
+                    <li>Creación y mantenimiento de la <strong>guía de estilo</strong>.</li>
+                    <li>Diseño de interacción (estados hover/focus, microanimaciones).</li>
+                    <li>Diseño <strong>responsive / adaptativo</strong> multidispositivo.</li>
+                    <li>Coordinación y traspaso (<em>handoff</em>) a Front-end Devs.</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="g3">
+                <div class="card-sm"><h4>Modelos mentales</h4><p>El usuario llega con expectativas previas: una <strong>lupa</strong> busca, una <strong>papelera</strong> borra y un <strong>disquete</strong> guarda. Aprovechar estas convenciones evita explicar lo obvio.</p></div>
+                <div class="card-sm"><h4>Diseño emocional</h4><p>Cuidar microdetalles y empatía elimina fricción. Ejemplo de clase: en una ONG, un botón <em>«Donar ahora»</em> claro, humano y sin 15 campos obligatorios multiplica la conversión.</p></div>
+                <div class="card-sm"><h4>Diseño centrado en tareas</h4><p>Prioriza la acción #1 nada más abrir la app. Ejemplo de clase: una app de taxis abre directamente con <em>«¿A dónde vas?»</em> y mapa, no con noticias de la empresa.</p></div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m1:3">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 1.3 · ECOSISTEMA DE DISPOSITIVOS</span><h2 class="chunk-title">Los 6 Tipos de Interfaces Gráficas (y Relevos Actuales 2026)</h2></div>
+                <button class="done-btn" data-done="m1:3" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Tipo de interfaz</th><th>Plataformas / Ejemplos</th><th>Rasgos clave y retos de diseño</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>1. Escritorio (Desktop)</strong></td><td>Windows, macOS, Linux (GNOME/KDE); apps WPF, JavaFX, Electron.</td><td>Pantallas grandes, teclado + ratón precisos, multiventana (SDI/MDI), menús complejos y atajos de teclado.</td></tr>
+                    <tr><td><strong>2. Móviles</strong></td><td>Android (ecosistema abierto, fragmentación) vs iOS (ecosistema cerrado y uniforme).</td><td>Táctil, uso con <strong>una mano</strong> (zona del pulgar), gestos (<em>swipe, pinch</em>), pantallas pequeñas y conectividad variable.</td></tr>
+                    <tr><td><strong>3. Híbridas / Multiplataforma</strong></td><td>React Native, Flutter, Ionic, Quasar, Kotlin Multiplatform (KMP).</td><td>Una base de código para varias plataformas; reto: respetar convenciones nativas y mantener fluidez 60/120 fps.</td></tr>
+                    <tr><td><strong>4. AR y VR (Espaciales)</strong></td><td><strong>AR:</strong> superpone digital sobre mundo real (Pokémon Go, IKEA). <strong>VR:</strong> entorno 100 % inmersivo con gafas.</td><td>Ergonomía 3D, evitar cinetosis/mareos, seguimiento ocular + manos (<strong>Apple visionOS</strong> exige targets de <strong>60 × 60 pt</strong>).</td></tr>
+                    <tr><td><strong>5. Gestuales / NUI</strong></td><td>Histórico: Kinect (<strong>discontinuado</strong>). Hoy: <strong>visionOS</strong>, <strong>W3C WebXR Hand Input</strong>, <strong>Google MediaPipe</strong> (cámara RGB).</td><td>Interacción sin mandos físicos; reto: fatiga de brazos («brazo de gorila»), falsos positivos y precisión de cámara.</td></tr>
+                    <tr><td><strong>6. Voz (VUI)</strong></td><td>Siri, Alexa, Google Assistant, asistentes en coche/hogar.</td><td>Manos libres y accesibilidad visual; retos: ruido ambiental, acentos, comprensión de contexto (NLP) y falta de memoria visual.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="alert warn"><strong>Actualización 2026 frente al PDF de clase:</strong> Microsoft discontinuó Xbox Kinect (2017) y <strong>Azure Kinect DK en octubre de 2023</strong>. Si te preguntan por interfaces gestuales hoy, menciona Kinect como hito histórico pero cita <strong>Apple visionOS</strong>, <strong>W3C WebXR</strong> y <strong>MediaPipe</strong> (detección de manos con webcam normal sin hardware dedicado).</div>
+            </article>
+
+            <article class="chunk" data-block="m1:4">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 1.4 · VISUALIZADOR ANIMADO #1 + MINI-QUIZ</span><h2 class="chunk-title">Radar UX vs UI y Selector de Interfaz en Vivo</h2></div>
+                <button class="done-btn" data-done="m1:4" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="viz-lab">
+                <div class="viz-head">
+                  <span class="viz-tag">⚡ VISUAL #1 · SIMULADOR UX vs UI + 6 INTERFACES</span>
+                  <span class="viz-sub">Pulsa cada escenario para ver quién lo lidera y qué restricciones manda el dispositivo</span>
+                </div>
+                <div class="viz-btns" id="v1-btns">
+                  <button class="btn primary" data-v1="ux1" type="button">Entrevistas + Personas</button>
+                  <button class="btn" data-v1="ui1" type="button">Branding + Paleta</button>
+                  <button class="btn" data-v1="ux2" type="button">Flujo Checkout 3 pasos</button>
+                  <button class="btn" data-v1="ui2" type="button">Estados Hover / Focus</button>
+                  <button class="btn" data-v1="dev1" type="button">App Móvil (1 mano)</button>
+                  <button class="btn" data-v1="dev2" type="button">Espacial / Gestual 2026</button>
+                </div>
+                <div class="viz-stage">
+                  <div class="viz-grid-3">
+                    <div class="viz-box" id="v1-ux"><strong>FASE 1 · UX (PLANO)</strong><div id="v1-ux-t" style="margin-top:.35rem;">Investigación y estructura</div></div>
+                    <div class="viz-box" id="v1-ui"><strong>FASE 2 · UI (DECORACIÓN)</strong><div id="v1-ui-t" style="margin-top:.35rem;">Visual, branding e interacción</div></div>
+                    <div class="viz-box" id="v1-fe"><strong>FASE 3 · FRONT-END / DISP.</strong><div id="v1-fe-t" style="margin-top:.35rem;">Código real y ergonomía</div></div>
+                  </div>
+                </div>
+                <div class="viz-caption" id="v1-cap">Selecciona un escenario para iluminar qué rol toma el mando en la tubería UX → UI → Código.</div>
+              </div>
+              <div class="quiz-box" id="quiz-m1"></div>
+              <div class="sr-ref"><strong>Fuentes primarias verificadas:</strong> <a href="https://developer.apple.com/design/human-interface-guidelines/designing-for-visionos" target="_blank" rel="noopener noreferrer">Apple HIG · visionOS</a> · <a href="https://www.w3.org/TR/webxr/" target="_blank" rel="noopener noreferrer">W3C WebXR</a> · <a href="https://ai.google.dev/edge/mediapipe/solutions/vision/gesture_recognizer" target="_blank" rel="noopener noreferrer">Google MediaPipe Gesture Recognizer</a> · <a href="https://techcommunity.microsoft.com/blog/mixedrealityblog/microsoft%E2%80%99s-azure-kinect-developer-kit-technology-transfers-to-partner-ecosystem/3899122" target="_blank" rel="noopener noreferrer">Microsoft Azure Kinect Discontinuation (2023)</a></div>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-goto="home" type="button">← PANEL BENTO</button>
+              <button class="btn primary" data-goto="m2" type="button">SIGUIENTE: M2 USABILIDAD Y NIELSEN →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 2 ==================== -->
+          <section class="view" id="view-m2">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 02</span><span class="chip">USABILIDAD · SUS · 10 HEURÍSTICAS · REGLAS DE ORO</span></div>
+              <h1>Usabilidad, Métricas (SUS), 10 Heurísticas de Nielsen y Reglas</h1>
+              <p>La usabilidad no es una opinión estética: se mide con <strong>eficacia, eficiencia y satisfacción (ISO 9241-11)</strong>, se audita con las <strong>10 Heurísticas de Jakob Nielsen</strong> y se protege respetando los límites reales de la atención humana.</p>
+            </div>
+
+            <article class="chunk" data-block="m2:1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 2.1 · 5 ATRIBUTOS Y MÉTRICAS ISO / SUS</span><h2 class="chunk-title">Medir la Usabilidad: Eficacia, Eficiencia, Satisfacción y SUS</h2></div>
+                <button class="done-btn" data-done="m2:1" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <p>La <strong>usabilidad</strong> mide cuán fácil y eficiente es usar una interfaz (5 atributos clásicos de Nielsen: <strong>Facilidad de aprendizaje</strong>, <strong>Eficiencia</strong>, <strong>Memorabilidad</strong>, <strong>Baja tasa de errores</strong> y <strong>Satisfacción</strong>). La <strong>UX</strong> es más amplia: abarca emociones, utilidad, marca y todo el viaje del cliente.</p>
+              <div class="g3">
+                <div class="card-sm"><h4>Eficacia (% éxito)</h4><p>Porcentaje de usuarios que logran completar la tarea con exactitud sin ayuda externa (ej. 9/10 completan la compra = 90 %).</p></div>
+                <div class="card-sm"><h4>Eficiencia (coste)</h4><p>Recursos consumidos para lograr el objetivo: tiempo en segundos, número de clics/toques o errores cometidos.</p></div>
+                <div class="card-sm"><h4>Satisfacción (SUS / NPS)</h4><p>Percepción subjetiva del usuario medida con encuestas validadas como <strong>SUS</strong> o recomendación <strong>NPS</strong>.</p></div>
+              </div>
+              <div class="alert">
+                <strong>System Usability Scale (SUS — John Brooke, 1986):</strong> cuestionario de <strong>10 afirmaciones</strong> alternando ítems positivos (impares) y negativos (pares) en escala Likert de 1 a 5. Fórmula: impares = <code>valor − 1</code>; pares = <code>5 − valor</code>; la suma total (0–40) se multiplica por <strong>2,5</strong> para obtener una nota de <strong>0 a 100</strong>. <strong>Ojo: NO es un porcentaje</strong>; la media histórica de la industria es <strong>~68</strong> (por encima de 80,3 equivale a sobresaliente / grado A).
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m2:2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 2.2 · EVALUACIÓN HEURÍSTICA Y CARACTERÍSTICAS</span><h2 class="chunk-title">Las 10 Heurísticas de Jakob Nielsen + 7 Principios de Clase</h2></div>
+                <button class="done-btn" data-done="m2:2" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>#</th><th>Heurística oficial (NN/g)</th><th>Regla práctica en desarrollo DAM</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>1</strong></td><td><strong>Visibilidad del estado del sistema</strong></td><td>Informar siempre qué pasa: barra de carga, «Guardado hace 2 s», pestaña activa resaltada.</td></tr>
+                    <tr><td><strong>2</strong></td><td><strong>Correspondencia con el mundo real</strong></td><td>Hablar el idioma del usuario («Carrito», «Papelera»), nunca «ERR_SQL_409_CONSTRAINT».</td></tr>
+                    <tr><td><strong>3</strong></td><td><strong>Control y libertad del usuario</strong></td><td>Salidas de emergencia claras: <em>Cancelar</em>, <em>Volver</em>, <em>Deshacer (Ctrl+Z)</em> sin castigos.</td></tr>
+                    <tr><td><strong>4</strong></td><td><strong>Consistencia y estándares</strong></td><td>Misma palabra, icono y posición para la misma acción en toda la app y según el SO.</td></tr>
+                    <tr><td><strong>5</strong></td><td><strong>Prevención de errores</strong></td><td>Mejor evitar el error que explicarlo: validar en tiempo real, deshabilitar botón incompleto o pedir confirmación al borrar.</td></tr>
+                    <tr><td><strong>6</strong></td><td><strong>Reconocimiento antes que recuerdo</strong></td><td>Mostrar opciones visibles (historial, autocompletado, iconos + texto) en vez de exigir memorizar códigos.</td></tr>
+                    <tr><td><strong>7</strong></td><td><strong>Flexibilidad y eficiencia de uso</strong></td><td>Aceleradores (atajos de teclado, favoritos, filtros guardados) para expertos sin estorbar a novatos.</td></tr>
+                    <tr><td><strong>8</strong></td><td><strong>Diseño estético y minimalista</strong></td><td>Eliminar ruido visual y funciones sin valor (<em>feature creep</em>); cada bloque extra compite por la atención.</td></tr>
+                    <tr><td><strong>9</strong></td><td><strong>Reconocer, diagnosticar y recuperarse de errores</strong></td><td>Mensaje claro junto al campo erróneo explicando qué falló y cómo arreglarlo («La contraseña requiere 8 caracteres»).</td></tr>
+                    <tr><td><strong>10</strong></td><td><strong>Ayuda y documentación</strong></td><td>Idealmente innecesaria; si existe, debe ser buscable, breve y orientada a tareas concretas.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="g2">
+                <div class="card-sm"><h4>7 Principios + Buenas características (Clase)</h4><p><strong>Sencilla, Clara, Predecible, Flexible, Consistente, Intuitiva y Coherente.</strong> Suma espacio en blanco, vista por rol, responsive, atajos y evitar blanco/negro puros que fatigan la vista.</p></div>
+                <div class="card-sm"><h4>Malas características que hunden la UX</h4><p>Controles muertos sin acción, textos recortados (<em>overflow</em>), pop-ups/anuncios invasivos, cambios bruscos que suben la curva de aprendizaje, mezcla de idiomas y faltas de ortografía.</p></div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m2:3">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 2.3 · REGLAS DE ORO VERIFICADAS (CON ERRATAS CORREGIDAS)</span><h2 class="chunk-title">Tiempos de Respuesta, Miller 7 ± 2, 3 Clics, Error 404 y Breadcrumbs</h2></div>
+                <button class="done-btn" data-done="m2:3" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4>Límites de Nielsen + Core Web Vitals</h4>
+                  <ul>
+                    <li><strong>0,1 s:</strong> se siente <strong>instantáneo</strong> (sin indicador de carga).</li>
+                    <li><strong>1,0 s:</strong> mantiene el flujo mental; a partir de ~1–2 s mostrar <strong>spinner</strong>.</li>
+                    <li><strong>&gt; 3 s / 5–8 s:</strong> usar <strong>barra de progreso por etapas</strong> o <strong>skeleton screens</strong>.</li>
+                    <li><strong>10 s:</strong> límite de atención; sin progreso claro el usuario abandona.</li>
+                    <li><strong>Core Web Vitals (p75):</strong> <code>LCP ≤ 2,5 s</code> · <code>INP ≤ 200 ms</code> · <code>CLS ≤ 0,1</code>.</li>
+                  </ul>
+                </div>
+                <div class="card-sm">
+                  <h4>Leyes cognitivas y navegación</h4>
+                  <ul>
+                    <li><strong>Ley de Miller (1956):</strong> memoria inmediata de <strong>7 ± 2 unidades</strong> (agrupar / <em>chunking</em>). <strong>Matiz Cowan (2001):</strong> <strong>4 ± 1</strong> bloques puros sin repaso.</li>
+                    <li><strong>Regla de los 3 clics:</strong> útil como guía para evitar laberintos, pero <strong>NO es dogma</strong> (Porter 2003 y NN/g demostraron que importa el <em>information scent</em> —claridad en cada paso— más que contar clics).</li>
+                    <li><strong>Error 404:</strong> debe mantener el diseño de la guía de estilo y ofrecer botón directo al inicio o buscador.</li>
+                    <li><strong>Migas de pan (Breadcrumbs) y Protección:</strong> ubican al usuario en jerarquías profundas; el <strong>autoguardado</strong> y <strong>Deshacer</strong> protegen su trabajo.</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="alert warn"><strong>⚠️ Errata detectada en la Guía de Estudio de clase:</strong> la pregunta <strong>P19</strong> pone <code>5 ± 2</code> mientras la <strong>P32</strong> y el temario ponen <strong><code>7 ± 2</code></strong>. El artículo original de George A. Miller (1956) es inequívocamente <strong><code>7 ± 2</code></strong> (y el matiz moderno de Nelson Cowan es <code>4 ± 1</code>).</div>
+            </article>
+
+            <article class="chunk" data-block="m2:4">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 2.4 · VISUALIZADOR ANIMADO #2 + MINI-QUIZ</span><h2 class="chunk-title">Laboratorio de Tiempos de Respuesta y Feedback Visual</h2></div>
+                <button class="done-btn" data-done="m2:4" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="viz-lab">
+                <div class="viz-head">
+                  <span class="viz-tag">⚡ VISUAL #2 · PERCEPCIÓN DE ESPERA (NIELSEN + CWV)</span>
+                  <span class="viz-sub">Simula una petición y comprueba qué indicador exige cada umbral de tiempo</span>
+                </div>
+                <div class="viz-btns" id="v2-btns">
+                  <button class="btn primary" data-v2="t01" type="button">0,1 s · Instantáneo</button>
+                  <button class="btn" data-v2="t15" type="button">1,5 s · Spinner (&lt; 2 s)</button>
+                  <button class="btn" data-v2="t40" type="button">4,0 s · Barra + Etapas</button>
+                  <button class="btn" data-v2="t65" type="button">6,5 s · Skeleton Screen</button>
+                  <button class="btn" data-v2="t12" type="button">12 s · Sin Feedback (Fallo)</button>
+                </div>
+                <div class="viz-stage">
+                  <div class="viz-grid-2">
+                    <div class="viz-box" id="v2-ui-box">
+                      <div style="font-size:.68rem;opacity:.75;margin-bottom:.45rem;">VISTA DEL USUARIO EN PANTALLA</div>
+                      <div id="v2-demo" style="min-height:74px;display:flex;flex-direction:column;justify-content:center;gap:.4rem;"></div>
+                    </div>
+                    <div class="viz-box" id="v2-met-box">
+                      <div style="font-size:.68rem;opacity:.75;margin-bottom:.45rem;">UMBRAL PERCEPTUAL Y PROGRESO</div>
+                      <div class="viz-bar-track"><div class="viz-bar-fill" id="v2-bar"></div></div>
+                      <div id="v2-stats" style="margin-top:.55rem;font-size:.75rem;"></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="viz-caption" id="v2-cap">Pulsa un escenario para ver cómo percibe el usuario la latencia y qué patrón UX aplicar.</div>
+              </div>
+              <div class="quiz-box" id="quiz-m2"></div>
+              <div class="sr-ref"><strong>Fuentes primarias verificadas:</strong> <a href="https://www.nngroup.com/articles/ten-usability-heuristics/" target="_blank" rel="noopener noreferrer">NN/g · 10 Usability Heuristics</a> · <a href="https://www.nngroup.com/articles/response-times-3-important-limits/" target="_blank" rel="noopener noreferrer">NN/g · Response Times (0.1 / 1 / 10 s)</a> · <a href="https://web.dev/articles/defining-core-web-vitals-thresholds" target="_blank" rel="noopener noreferrer">web.dev · Core Web Vitals</a> · <a href="https://measuringu.com/sus/" target="_blank" rel="noopener noreferrer">MeasuringU · SUS</a> · <a href="https://www.nngroup.com/articles/three-click-rule/" target="_blank" rel="noopener noreferrer">NN/g · 3-Click Rule</a> · <a href="https://doi.org/10.1037/h0043158" target="_blank" rel="noopener noreferrer">Miller (1956)</a></div>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-goto="m1" type="button">← M1 UX vs UI</button>
+              <button class="btn primary" data-goto="m3" type="button">SIGUIENTE: M3 HCI Y WCAG 2.2 →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 3 ==================== -->
+          <section class="view" id="view-m3">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 03</span><span class="chip">HCI · KANSEI · ISO 9241 · W3C WCAG 2.2</span></div>
+              <h1>HCI, Ingeniería de Kansei, Normas ISO y Accesibilidad WCAG 2.2</h1>
+              <p>Diseñar para personas reales exige entender la disciplina <strong>HCI</strong>, aplicar los <strong>6 criterios de diseño centrado en el humano</strong> y garantizar accesibilidad verificable según <strong>W3C WCAG 2.2</strong>.</p>
+            </div>
+
+            <article class="chunk" data-block="m3:1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 3.1 · HCI, KANSEI Y ESTÁNDARES ISO</span><h2 class="chunk-title">ISO 9241-11/-210, ISO 11064 e Ingeniería de Kansei</h2></div>
+                <button class="done-btn" data-done="m3:1" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <p><strong>HCI (Human-Computer Interaction / IPO)</strong> estudia cómo diseñamos, evaluamos e implementamos sistemas interactivos para seres humanos. Debemos <strong>rediseñar</strong> una interfaz cuando aumentan los errores de usuario, cae la tasa de finalización, suben las incidencias de soporte o la tecnología/contexto queda obsoleto.</p>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Referente / Norma</th><th>Qué regula exactamente (verificado)</th><th>Aplicación en DI</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>ISO 9241-11:2018</strong></td><td>Define la <strong>usabilidad</strong> oficial como resultado del uso: <em>eficacia, eficiencia y satisfacción</em> en un contexto especificado.</td><td>Base de toda auditoría y prueba de usabilidad software.</td></tr>
+                    <tr><td><strong>ISO 9241-210:2019</strong></td><td>Ciclo iterativo del <strong>Diseño Centrado en el Humano (HCD)</strong>: contexto → requisitos → diseño → evaluación.</td><td>Metodología para mantener al usuario en el centro desde el día 1.</td></tr>
+                    <tr><td><strong>ISO 11064 (Partes 1–7)</strong></td><td>Ergonomía de <strong>centros de control críticos</strong> (salas, consolas, iluminación, pantallas de vigilancia).</td><td><em>Matiz frente a las diapositivas:</em> no regula apps web normales, sino salas de control (mientras ISO 9241 regula software general).</td></tr>
+                    <tr><td><strong>Ingeniería de Kansei</strong></td><td>Creada por <strong>Mitsuo Nagamachi</strong> (Univ. Hiroshima, años 70): traduce emociones/sentimientos (<em>Kansei</em>) en parámetros medibles de diseño.</td><td>Conecta ergonomía y diseño emocional (color, forma, textura, respuesta) para elevar la satisfacción.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m3:2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 3.2 · ONBOARDING Y CRITERIOS HCI</span><h2 class="chunk-title">Los 6 Criterios HCI y las 9 Reglas de Clase</h2></div>
+                <button class="done-btn" data-done="m3:2" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="g3">
+                <div class="card-sm"><h4>1. Técnicos</h4><p>Rendimiento fluido, carga rápida, compatibilidad con navegadores/SO y sin caídas en redes lentas.</p></div>
+                <div class="card-sm"><h4>2. Ergonómicos</h4><p>Zonas táctiles alcanzables con el pulgar, objetivos amplios (<code>44×44 pt</code> iOS / <code>48×48 dp</code> M3) y confort visual.</p></div>
+                <div class="card-sm"><h4>3. Psicológicos</h4><p>Respetar memoria de trabajo (Miller/Cowan), reducir ansiedad con progreso paso a paso y evitar sobrecarga cognitiva.</p></div>
+                <div class="card-sm"><h4>4. Lingüísticos</h4><p>Microcopy claro, lenguaje natural en positivo, sin tecnicismos ni mezclas de idioma.</p></div>
+                <div class="card-sm"><h4>5. Diseño (Visual)</h4><p>Jerarquía clara, contraste suficiente, consistencia de componentes y foco visual en la acción principal.</p></div>
+                <div class="card-sm"><h4>6. Sociológicos</h4><p>Adaptar cultura, idioma, accesibilidad inclusiva y evitar sesgos generacionales o de género.</p></div>
+              </div>
+              <div class="alert"><strong>Las 9 reglas HCI de las diapositivas (resumen ejecutable):</strong> (1) Mantener consistencia, (2) Dar atajos a usuarios frecuentes, (3) Ofrecer <em>feedback</em> informativo, (4) Diseñar diálogos con cierre claro, (5) Prevenir y gestionar errores de forma sencilla, (6) Permitir revertir acciones fácilmente (Deshacer), (7) Dar sensación de control al usuario, (8) Reducir la carga de memoria a corto plazo, y (9) Adaptar la interfaz al perfil real del usuario.</div>
+            </article>
+
+            <article class="chunk" data-block="m3:3">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 3.3 · W3C, WAI-ARIA Y WCAG 2.2 (POUR)</span><h2 class="chunk-title">Criterios Oficiales WCAG 2.2: Contraste, Foco y Tamaño Táctil</h2></div>
+                <button class="done-btn" data-done="m3:3" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <p>El <strong>W3C</strong> mantiene los estándares abiertos de la Web (HTML, CSS, SVG, WCAG y <strong>WAI-ARIA</strong>). <strong>WCAG 2.2</strong> se organiza en 4 principios —<strong>POUR</strong> (<em>Perceptible, Operable, Comprensible, Robusto</em>)— y 3 niveles: <strong>A</strong>, <strong>AA</strong> (estándar legal) y <strong>AAA</strong>. Regla #1 de ARIA: <em>«Ningún ARIA es mejor que un mal ARIA»</em> — usa siempre etiquetas HTML nativas (<code>&lt;button&gt;</code>, <code>&lt;label&gt;</code>, <code>&lt;dialog&gt;</code>) antes que emularlas con <code>&lt;div&gt;</code>.</p>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Criterio WCAG 2.2</th><th>Nivel</th><th>Requisito exacto verificado</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>1.4.1 Use of Color</strong></td><td><strong>A</strong></td><td>Nunca uses el color como único canal: un error necesita borde rojo + <strong>icono</strong> + <strong>texto</strong>.</td></tr>
+                    <tr><td><strong>1.4.3 Contrast (Minimum)</strong></td><td><strong>AA</strong></td><td>Texto normal: <strong>≥ 4.5:1</strong>. Texto grande (≥ 24 px o ≥ 18,66 px negrita): <strong>≥ 3:1</strong>.</td></tr>
+                    <tr><td><strong>1.4.6 Contrast (Enhanced)</strong></td><td><strong>AAA</strong></td><td>Texto normal: <strong>≥ 7:1</strong>. Texto grande: <strong>≥ 4.5:1</strong>.</td></tr>
+                    <tr><td><strong>1.4.11 Non-text Contrast</strong></td><td><strong>AA</strong></td><td>Botones, bordes de <em>inputs</em>, iconos funcionales y gráficos: <strong>≥ 3:1</strong> frente al fondo adyacente.</td></tr>
+                    <tr><td><strong>2.4.3 Focus Order / 2.4.7 Visible</strong></td><td><strong>A / AA</strong></td><td>Orden lógico de teclado (<code>TabOrder</code> arriba→abajo, izq→der) y foco siempre visible (<code>:focus-visible</code>).</td></tr>
+                    <tr><td><strong>2.4.11 Focus Not Obscured</strong></td><td><strong>AA (2.2)</strong></td><td><strong>Nuevo en 2.2:</strong> el elemento con foco de teclado nunca puede quedar tapado por barras fijas o banners.</td></tr>
+                    <tr><td><strong>2.5.8 Target Size (Minimum)</strong></td><td><strong>AA (2.2)</strong></td><td><strong>Nuevo en 2.2:</strong> mínimo <strong>24 × 24 CSS px</strong> en AA (vs <strong>44 × 44 px</strong> en 2.5.5 AAA, <strong>44 pt</strong> Apple HIG y <strong>48 dp</strong> Material 3).</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m3:4">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 3.4 · VISUALIZADOR ANIMADO #3 + MINI-QUIZ</span><h2 class="chunk-title">Comprobador Real de Contraste WCAG 2.2 + Solo-Color + TabOrder</h2></div>
+                <button class="done-btn" data-done="m3:4" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="viz-lab">
+                <div class="viz-head">
+                  <span class="viz-tag">⚡ VISUAL #3 · LABORATORIO WCAG 2.2 EN VIVO</span>
+                  <span class="viz-sub">Cálculo matemático real de ratio de contraste + prueba 1.4.1 y orden de foco 2.4.3</span>
+                </div>
+                <div class="viz-btns" id="v3-btns">
+                  <button class="btn primary" data-v3="aa" type="button">Negro #111 / Crema #F4F4F0 (AAA)</button>
+                  <button class="btn" data-v3="fail" type="button">Gris #9CA3AF / Blanco #FFF (FALLA)</button>
+                  <button class="btn" data-v3="large" type="button">Naranja #FF4D1C / Blanco #FFF (3.4:1)</button>
+                  <button class="btn" data-v3="lime" type="button">Lima #C6FF00 / Blanco #FFF (FALLA)</button>
+                  <button class="btn" data-v3="dark" type="button">Lima #C6FF00 / Negro #111 (AAA)</button>
+                </div>
+                <div class="viz-stage">
+                  <div class="viz-grid-2">
+                    <div>
+                      <div class="wcag-sample" id="v3-sample">
+                        <strong style="font-size:1.15rem;">Texto grande (24 px / 18 pt)</strong>
+                        <span style="font-size:0.86rem;">Texto normal de formulario (16 px) · Error en correo</span>
+                      </div>
+                      <div style="margin-top:.6rem;display:flex;gap:.35rem;flex-wrap:wrap;" id="v3-badges"></div>
+                    </div>
+                    <div class="viz-box">
+                      <div style="display:flex;justify-content:space-between;align-items:center;gap:.4rem;margin-bottom:.5rem;">
+                        <strong>SIMULADOR TABORDER (2.4.3)</strong>
+                        <button class="copy-btn" id="v3-tab-step" type="button">PULSAR TAB →</button>
+                      </div>
+                      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.45rem;">
+                        <div class="tab-node active" id="v3-tn0">1 · Nombre</div>
+                        <div class="tab-node" id="v3-tn1">2 · Apellidos</div>
+                        <div class="tab-node" id="v3-tn2">3 · Correo</div>
+                        <div class="tab-node" id="v3-tn3">4 · Enviar ↵</div>
+                      </div>
+                      <div style="margin-top:.6rem;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;">
+                        <button class="copy-btn" id="v3-color-toggle" type="button">PROBAR 1.4.1 SOLO COLOR</button>
+                        <span id="v3-color-msg" style="font-size:.73rem;color:#c6ff00;">✓ Accesible: borde + ⚠ icono + texto</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="viz-caption" id="v3-cap">Prueba distintas combinaciones para ver cómo cambia el ratio matemático WCAG 2.2 (AA ≥ 4.5:1 normal, ≥ 3:1 grande/UI, AAA ≥ 7:1).</div>
+              </div>
+              <div class="quiz-box" id="quiz-m3"></div>
+              <div class="sr-ref"><strong>Fuentes primarias verificadas:</strong> <a href="https://www.w3.org/TR/WCAG22/" target="_blank" rel="noopener noreferrer">W3C WCAG 2.2</a> · <a href="https://www.w3.org/TR/using-aria/" target="_blank" rel="noopener noreferrer">W3C Using ARIA</a> · <a href="https://www.iso.org/standard/63500.html" target="_blank" rel="noopener noreferrer">ISO 9241-11:2018</a> · <a href="https://www.iso.org/standard/77520.html" target="_blank" rel="noopener noreferrer">ISO 9241-210:2019</a> · <a href="https://www.iso.org/standard/19042.html" target="_blank" rel="noopener noreferrer">ISO 11064-1</a> · <a href="https://doi.org/10.1016/0169-8141(94)00052-5" target="_blank" rel="noopener noreferrer">Nagamachi (1995) Kansei</a></div>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-goto="m2" type="button">← M2 USABILIDAD</button>
+              <button class="btn primary" data-goto="m4" type="button">SIGUIENTE: M4 GESTALT Y VISUAL →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 4 ==================== -->
+          <section class="view" id="view-m4">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 04</span><span class="chip">GESTALT · COLOR · TIPOGRAFÍA · SEMIÓTICA · LTR/RTL</span></div>
+              <h1>Diseño Visual: Gestalt, Colorimetría, Tipografía y Jerarquía</h1>
+              <p>El cerebro humano agrupa, escanea y descarta información en milisegundos. Dominar las <strong>6 leyes de Gestalt</strong>, la <strong>psicología del color</strong> y una <strong>tipografía legible</strong> hace que cualquier pantalla se entienda sin esfuerzo.</p>
+            </div>
+
+            <article class="chunk" data-block="m4:1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 4.1 · PSICOLOGÍA PERCEPTUAL EN UI</span><h2 class="chunk-title">Las 6 Leyes de la Gestalt Aplicadas a Interfaces</h2></div>
+                <button class="done-btn" data-done="m4:1" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="g3">
+                <div class="card-sm"><h4>1. Proximidad</h4><p>Elementos cercanos parecen grupo. Coloca cada <code>&lt;label&gt;</code> pegada a su <code>&lt;input&gt;</code> y separa bloques con margen generoso.</p></div>
+                <div class="card-sm"><h4>2. Semejanza</h4><p>Igual color, forma o tamaño = misma función (todos los botones primarios comparten estilo).</p></div>
+                <div class="card-sm"><h4>3. Continuidad</h4><p>El ojo sigue líneas fluidas: ideal para barras de pasos (<em>steppers</em>) y carruseles con tarjeta asomando al borde.</p></div>
+                <div class="card-sm"><h4>4. Figura-Fondo</h4><p>Separar foco principal del fondo: un diálogo modal oscurece el fondo con <em>backdrop</em> para centrar la mirada.</p></div>
+                <div class="card-sm"><h4>5. Cierre</h4><p>La mente completa formas abiertas: permite iconos vectoriales limpios y logotipos minimalistas sin cajas extra.</p></div>
+                <div class="card-sm"><h4>6. Simetría</h4><p>Orden y equilibrio visual: tablas comparativas y paneles en columnas iguales. *(NN/g añade también Región Común)*.</p></div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m4:2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 4.2 · COLORIMETRÍA Y PALETA SEGURA</span><h2 class="chunk-title">RGB, HSL, HEX, Psicología del Color y Regla de Máx. 4–5 Colores</h2></div>
+                <button class="done-btn" data-done="m4:2" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4>Modelos de color en pantalla</h4>
+                  <ul>
+                    <li><strong>RGB (aditivo):</strong> mezcla luz Roja, Verde y Azul (0–255). Base física de monitores y móviles.</li>
+                    <li><strong>HEX:</strong> representación hexadecimal de RGB (ej. <code>#C6FF00</code>).</li>
+                    <li><strong>HSL (Tono, Saturación, Luminosidad):</strong> el más cómodo para crear escalas coherentes y temas claro/oscuro en CSS.</li>
+                  </ul>
+                </div>
+                <div class="card-sm">
+                  <h4>Reglas de examen y confort visual</h4>
+                  <ul>
+                    <li><strong>Máximo 4–5 colores por ventana</strong> (ideal: neutro fondo + texto + primario + acento + estados).</li>
+                    <li><strong>Psicología:</strong> Rojo (alerta/urgencia), Azul (confianza/corporativo), Verde (éxito/confirmar), Amarillo (aviso/atención).</li>
+                    <li><strong>Evitar:</strong> rojo + azul muy saturados juntos (vibración cromática), abuso de saturados y blancos/negros puros absolutos en lectura larga.</li>
+                  </ul>
+                </div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m4:3">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 4.3 · TIPOGRAFÍA Y LEGIBILIDAD VERIFICADA</span><h2 class="chunk-title">5 Familias Tipográficas y Reglas 16 px · 1.4–1.6 · 50–75 ch</h2></div>
+                <button class="done-btn" data-done="m4:3" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Familia</th><th>Rasgo distintivo</th><th>Uso recomendado en UI</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>Serif</strong> (con remate)</td><td>Pequeños trazos finales (Georgia, Times).</td><td>Editorial largo, prensa o marcas clásicas/formales.</td></tr>
+                    <tr><td><strong>Sans-serif</strong> (palo seco)</td><td>Trazos limpios sin remates (Inter, Roboto, SF Pro, Segoe UI).</td><td><strong>Estándar en interfaces digitales</strong> por su alta legibilidad en pantalla.</td></tr>
+                    <tr><td><strong>Monoespaciada</strong></td><td>Cada carácter ocupa el mismo ancho (JetBrains Mono, Cascadia).</td><td>Bloques de código, terminales, precios/tablas alineadas y datos técnicos.</td></tr>
+                    <tr><td><strong>Caligráfica / Script</strong></td><td>Imita escritura a mano cursiva.</td><td>Solo detalles decorativos muy puntuales; <strong>nunca</strong> en cuerpos ni botones.</td></tr>
+                    <tr><td><strong>Decorativa / Display</strong></td><td>Formas muy expresivas y gruesas.</td><td>Únicamente titulares cortos de marca o pósters; nunca en párrafos.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="alert">
+                <strong>Receta numérica de legibilidad (Cuestionario Q16/Q25 + WCAG 1.4.8 + Baymard):</strong> usar <strong>1–2 fuentes máximo</strong> (siempre <code>&lt; 3</code>), <strong>3–4 tamaños</strong> jerárquicos, cuerpo base de <strong>16 px (<code>1rem</code>)</strong>, interlineado <strong><code>1,4 – 1,6</code></strong> (≥ <code>1,5</code> en WCAG AAA), anchura de línea de <strong>50–75 caracteres</strong> (máx. 80 ch), alineado a la izquierda (sin justificado completo), <strong>sin TODO MAYÚSCULAS</strong> en bloques y siempre en <strong>lenguaje positivo</strong>.
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m4:4">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 4.4 · JERARQUÍA, SEMIÓTICA, LTR/RTL Y VISUAL #4</span><h2 class="chunk-title">Playground Interactivo de Gestalt + Corrección LTR vs RTL</h2></div>
+                <button class="done-btn" data-done="m4:4" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <p>La <strong>jerarquía visual</strong> guía la mirada combinando <strong>tamaño, color, ubicación, espaciado y tipografía</strong>. La <strong>simetría</strong> aporta orden y confianza (dashboards, tablas), mientras que una <strong>asimetría controlada</strong> genera dinamismo y dirige la vista hacia un CTA clave. La <strong>semiótica / iconografía</strong> usa metáforas universales (sobre = correo, lupa = buscar), siempre reforzadas con <strong>etiqueta de texto en móvil</strong> para evitar ambigüedad.</p>
+              <div class="alert warn">
+                <strong>⚠️ Corrección crítica Diapositiva 16 de clase:</strong> la diapositiva afirma por errata que en países occidentales la lectura es «de derecha a izquierda». Estándar W3C i18n verificado: en <strong>países occidentales la lectura es de izquierda a derecha (<code>LTR</code>, <code>dir="ltr"</code>)</strong>; la lectura de <strong>derecha a izquierda (<code>RTL</code>, <code>dir="rtl"</code>)</strong> corresponde a idiomas como el árabe o el hebreo.
+              </div>
+
+              <div class="viz-lab">
+                <div class="viz-head">
+                  <span class="viz-tag">⚡ VISUAL #4 · PLAYGROUND ANIMADO DE GESTALT</span>
+                  <span class="viz-sub">Observa cómo los mismos 6 elementos cambian de significado sin añadir una sola palabra</span>
+                </div>
+                <div class="viz-btns" id="v4-btns">
+                  <button class="btn primary" data-v4="prox" type="button">Proximidad</button>
+                  <button class="btn" data-v4="sim" type="button">Semejanza</button>
+                  <button class="btn" data-v4="fig" type="button">Figura-Fondo</button>
+                  <button class="btn" data-v4="cont" type="button">Continuidad</button>
+                  <button class="btn" data-v4="asym" type="button">Simetría vs Asimetría</button>
+                </div>
+                <div class="viz-stage">
+                  <div class="gestalt-canvas" id="v4-canvas"></div>
+                </div>
+                <div class="viz-caption" id="v4-cap">Pulsa cada ley de Gestalt para ver cómo la disposición visual agrupa información automáticamente.</div>
+              </div>
+              <div class="quiz-box" id="quiz-m4"></div>
+              <div class="sr-ref"><strong>Fuentes primarias verificadas:</strong> <a href="https://www.nngroup.com/articles/gestalt-proximity/" target="_blank" rel="noopener noreferrer">NN/g · Gestalt Proximity</a> · <a href="https://www.nngroup.com/articles/gestalt-similarity/" target="_blank" rel="noopener noreferrer">NN/g · Similarity</a> · <a href="https://www.nngroup.com/articles/gestalt-common-region/" target="_blank" rel="noopener noreferrer">NN/g · Common Region</a> · <a href="https://baymard.com/blog/line-length-readability" target="_blank" rel="noopener noreferrer">Baymard · Optimal Line Length</a> · <a href="https://www.w3.org/WAI/WCAG22/Understanding/visual-presentation" target="_blank" rel="noopener noreferrer">WCAG 2.2 · 1.4.8</a> · <a href="https://www.w3.org/International/questions/qa-html-dir" target="_blank" rel="noopener noreferrer">W3C i18n · LTR vs RTL</a></div>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-goto="m3" type="button">← M3 HCI Y WCAG 2.2</button>
+              <button class="btn primary" data-goto="m5" type="button">SIGUIENTE: M5 DESIGN SYSTEMS →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 5 ==================== -->
+          <section class="view" id="view-m5">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 05</span><span class="chip">GUÍAS DE ESTILO · TOKENS · MODALES · SDI/MDI · FORMULARIOS</span></div>
+              <h1>Guías de Estilo, Design Systems, Componentes y Pautas de Formularios</h1>
+              <p>Una <strong>Guía de Estilo / Design System</strong> evita que cada desarrollador invente un botón distinto. Aprende cómo estructuran <strong>Material 3, Fluent 2 y Apple HIG</strong> sus tokens y cuándo usar <strong>Modales, SDI/MDI, Radios o Desplegables</strong>.</p>
+            </div>
+
+            <article class="chunk" data-block="m5:1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 5.1 · GUÍAS DE ESTILO Y DESIGN TOKENS</span><h2 class="chunk-title">Qué contiene una Guía de Estilo, 5 Ventajas y Tokens Reutilizables</h2></div>
+                <button class="done-btn" data-done="m5:1" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <p>Una <strong>guía de estilo</strong> (evolucionada hoy a <strong>Design System</strong> con componentes vivos y <strong>Design Tokens</strong>) documenta paleta de color, escala tipográfica, botones y sus estados (<em>default, hover, focus, disabled</em>), iconografía, rejilla/espaciado, <strong>microcopy</strong> (tono de voz) y reglas de accesibilidad. Sus <strong>5 ventajas</strong> clave: <strong>coherencia, escalabilidad, reutilización, colaboración Diseño↔Dev y calidad</strong>.</p>
+              <div class="code-win">
+                <div class="code-bar"><span>tokens.css — Arquitectura de Design Tokens (Rejilla 8 px + Semántica)</span><button class="copy-btn" type="button">COPIAR</button></div>
+                <pre>:root {
+  /* 1. Reference / Global tokens (valores crudos) */
+  --ref-space-1: 4px;   /* sub-grid 4 px */
+  --ref-space-2: 8px;   /* unidad base grid 8 px */
+  --ref-space-4: 16px;
+  --ref-blue-600: #1d4ed8;
+  --ref-gray-900: #111827;
+
+  /* 2. System / Alias tokens (semántica reutilizable en Claro/Oscuro) */
+  --sys-color-primary: var(--ref-blue-600);
+  --sys-color-text: var(--ref-gray-900);
+  --sys-font-body: 1rem;        /* 16 px base */
+  --sys-leading-body: 1.5;      /* WCAG 1.4.8 */
+  --sys-target-min: 44px;       /* ergonomía táctil */
+}</pre>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m5:2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 5.2 · LOS 3 GRANDES SISTEMAS OFICIALES</span><h2 class="chunk-title">Material Design 3 vs Microsoft Fluent 2 vs Apple HIG</h2></div>
+                <button class="done-btn" data-done="m5:2" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Característica</th><th>Google Material Design 3</th><th>Microsoft Fluent 2</th><th>Apple HIG</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>Tokens</strong></td><td>3 niveles: Reference → System → Component (<code>md.sys.*</code>).</td><td>2 niveles: Global → Alias (claro, oscuro, alto contraste).</td><td>Colores semánticos del sistema, Text Styles y Materials.</td></tr>
+                    <tr><td><strong>Rejilla / Target</strong></td><td>Grid <strong>8 dp</strong> (sub-grid 4 dp) · Target <strong>48 × 48 dp</strong>.</td><td>Múltiplos de <strong>4 px</strong> · Alineado a WCAG/plataforma.</td><td>Safe Areas / Auto Layout · Target <strong>44 × 44 pt</strong> (<strong>60 pt</strong> visionOS).</td></tr>
+                    <tr><td><strong>Tipografía / Iconos</strong></td><td>Escala de 15 roles (Roboto) + Material Symbols.</td><td>Segoe UI Variable / Cascadia Code + Fluent Icons.</td><td>San Francisco + <strong>Dynamic Type</strong> + <strong>SF Symbols</strong>.</td></tr>
+                    <tr><td><strong>Elevación / Estilo</strong></td><td>Superficies tonales (<code>surfaceContainer</code>) + Dynamic Color.</td><td>Sombras clave/ambientales (web/móvil) + bordes (Windows).</td><td>Translúcidos, desenfoque (<em>Materials</em>) y profundidad espacial.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m5:3">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 5.3 · VENTANAS Y ESTRUCTURAS DE APLICACIÓN</span><h2 class="chunk-title">Modales vs No Modales y SDI vs MDI</h2></div>
+                <button class="done-btn" data-done="m5:3" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4>Ventana Modal vs No Modal</h4>
+                  <ul>
+                    <li><strong>Modal:</strong> bloquea la interacción con la ventana principal hasta que el usuario responde o la cierra (ej. confirmación crítica <em>«¿Eliminar factura?»</em> o inicio de sesión). Usar con moderación.</li>
+                    <li><strong>No modal (Modeless):</strong> permite seguir interactuando con la ventana de fondo mientras permanece abierta (ej. panel <em>Buscar y Reemplazar</em> en VS Code o paleta de capas).</li>
+                  </ul>
+                </div>
+                <div class="card-sm">
+                  <h4>SDI vs MDI (Escritorio)</h4>
+                  <ul>
+                    <li><strong>SDI (Single Document Interface):</strong> cada documento se abre en su propia ventana independiente del SO (ej. Bloc de notas, ventanas separadas del navegador). Fácil de mover entre monitores.</li>
+                    <li><strong>MDI (Multiple Document Interface):</strong> una sola ventana padre aloja múltiples documentos hijos internos (ej. versiones clásicas de Excel, IDEs o GIMP clásico). Hoy suele evolucionar a <strong>TDI</strong> (pestañas).</li>
+                  </ul>
+                </div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m5:4">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 5.4 · PAUTAS DE FORMULARIOS Y DECISOR INTERACTIVO</span><h2 class="chunk-title">Grid 8 px, Radio ≤ 5 vs Select, Diálogo Simple y TabOrder</h2></div>
+                <button class="done-btn" data-done="m5:4" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4>5 Reglas de Estructura y Alineación (Slides 16–20)</h4>
+                  <ul>
+                    <li><strong>Alineación:</strong> alinear cuadros de texto verticalmente a la izquierda; etiquetas arriba (móvil/web) o alineadas a la izquierda.</li>
+                    <li><strong>Grid de 8 px:</strong> usar múltiplos de 8 px (8, 16, 24, 32) entre etiquetas, campos y secciones para ritmo limpio.</li>
+                    <li><strong>Proporción:</strong> evitar ventanas saturadas que ocupen desproporcionadamente la pantalla (regla de clase: contenido equilibrado, espacio en blanco generoso y bloques limpios).</li>
+                    <li><strong>TabOrder / TabIndex:</strong> el tabulador siempre recorre de <strong>arriba → abajo</strong> y de <strong>izquierda → derecha</strong> (en LTR).</li>
+                  </ul>
+                </div>
+                <div class="card-sm">
+                  <h4>Controles Correctos sin Fricción</h4>
+                  <ul>
+                    <li><strong>Radio buttons:</strong> elección única con <strong>≤ 5 opciones</strong> (todas visibles de un vistazo, cero clics extra).</li>
+                    <li><strong>Desplegable (<code>&lt;select&gt;</code>):</strong> cuando hay <strong>&gt; 8–10 opciones</strong> (ej. listado de provincias o países; añadir búsqueda si supera 15).</li>
+                    <li><strong>Diálogo de borrado simple:</strong> solo 2 botones claros y verbos concretos (<em>«Cancelar»</em> y <em>«Eliminar cliente»</em>), evitando 3 botones confusos (<em>«Sí / No / Cancelar»</em>).</li>
+                    <li><strong>Iconos en móvil:</strong> siempre acompañados de <strong>etiqueta breve</strong> en barras de navegación.</li>
+                  </ul>
+                </div>
+              </div>
+
+              <div class="lab">
+                <div class="lab-head"><span class="lab-title">DECISOR RÁPIDO · ¿QUÉ COMPONENTE O VENTANA ELIJO?</span></div>
+                <div class="lab-btns" id="s5-btns">
+                  <button class="btn primary" data-s5="opt3" type="button">3 métodos de envío</button>
+                  <button class="btn" data-s5="opt50" type="button">52 provincias de España</button>
+                  <button class="btn" data-s5="del" type="button">Borrar cuenta definitiva</button>
+                  <button class="btn" data-s5="find" type="button">Panel Buscar en editor</button>
+                  <button class="btn" data-s5="desk" type="button">Comparar 2 informes en 2 monitores</button>
+                </div>
+                <div class="lab-out" id="s5-out"></div>
+              </div>
+              <div class="quiz-box" id="quiz-m5"></div>
+              <div class="sr-ref"><strong>Fuentes primarias verificadas:</strong> <a href="https://m3.material.io/foundations/design-tokens" target="_blank" rel="noopener noreferrer">Material Design 3 · Tokens</a> · <a href="https://fluent2.microsoft.design/design-tokens" target="_blank" rel="noopener noreferrer">Microsoft Fluent 2 · Tokens</a> · <a href="https://developer.apple.com/design/human-interface-guidelines/accessibility" target="_blank" rel="noopener noreferrer">Apple HIG · Accessibility</a> · <a href="https://developer.apple.com/design/human-interface-guidelines/sf-symbols" target="_blank" rel="noopener noreferrer">Apple HIG · SF Symbols</a></div>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-goto="m4" type="button">← M4 GESTALT Y VISUAL</button>
+              <button class="btn primary" data-goto="m6" type="button">SIGUIENTE: M6 PROTOTIPADO + 30 Q →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 6 ==================== -->
+          <section class="view" id="view-m6">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 06</span><span class="chip">PLANIFICACIÓN · HERRAMIENTAS 2026 · 30 PREGUNTAS DAM2</span></div>
+              <h1>Planificación del Diseño, Prototipado y Banco de 30 Preguntas</h1>
+              <p>Antes de programar una pantalla se diseña barato y rápido: <strong>Personas → Flujos → Mapa → Wireframe → Mockup → Prototipo</strong>. Aquí tienes también el entrenador con las <strong>30 preguntas oficiales del Cuestionario DAM2</strong>.</p>
+            </div>
+
+            <article class="chunk" data-block="m6:1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 6.1 · FLUJO EN 7 FASES + SIMULADOR DE FIDELIDAD</span><h2 class="chunk-title">De la Investigación de Usuarios al Prototipo Interactivo</h2></div>
+                <button class="done-btn" data-done="m6:1" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="g3">
+                <div class="card-sm"><h4>1–2. Personas y Modelo</h4><p>Definir perfiles reales (<strong>User Personas</strong>: objetivos, frustraciones, contexto) y listar tareas clave antes de dibujar nada.</p></div>
+                <div class="card-sm"><h4>3–4. Flujos y Mapa</h4><p><strong>Flujos de navegación</strong> (caminos paso a paso con decisiones) y <strong>Mapa de pantallas/módulos</strong> (arquitectura global).</p></div>
+                <div class="card-sm"><h4>5–7. Wireframe → Mockup → Doc</h4><p><strong>Wireframe</strong> (baja fidelidad, estructura) → <strong>Mockup</strong> (alta fidelidad visual estática) → <strong>Prototipo</strong> (clicable) + Documentación.</p></div>
+              </div>
+
+              <div class="lab">
+                <div class="lab-head"><span class="lab-title">SIMULADOR DE FIDELIDAD · MISMA PANTALLA EN 3 ETAPAS</span></div>
+                <div class="lab-btns" id="s6-btns">
+                  <button class="btn primary" data-s6="wf" type="button">1 · WIREFRAME (Baja)</button>
+                  <button class="btn" data-s6="mk" type="button">2 · MOCKUP (Alta estática)</button>
+                  <button class="btn" data-s6="pr" type="button">3 · PROTOTIPO (Interactivo)</button>
+                </div>
+                <div class="fid-card wf" id="s6-card"></div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m6:2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 6.2 · HERRAMIENTAS SIN CÓDIGO (ACTUALIZADO 2026)</span><h2 class="chunk-title">Figma, Penpot, Balsamiq, Sketch, Pencil y el Caso Adobe XD</h2></div>
+                <button class="done-btn" data-done="m6:2" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Herramienta</th><th>Plataforma / Licencia</th><th>Punto fuerte y estado real 2025–2026</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>Figma</strong></td><td>Web (multiplataforma) + app; freemium/comercial.</td><td><strong>Estándar dominante:</strong> colaboración en tiempo real, <strong>Variables/Tokens</strong>, Auto Layout y <strong>Dev Mode</strong> para traspaso a código.</td></tr>
+                    <tr><td><strong>Penpot</strong></td><td>Web / autoalojable; <strong>Open Source (MPL 2.0)</strong>.</td><td><strong>Alternativa libre moderna a Figma</strong> (creada en España), nativa en estándares web (SVG, CSS Grid/Flexbox, Design Tokens).</td></tr>
+                    <tr><td><strong>Balsamiq</strong></td><td>Web / escritorio; comercial.</td><td>Rey del <strong>wireframing de baja fidelidad</strong>: aspecto deliberado de boceto a lápiz para debatir estructura sin distraerse con colores.</td></tr>
+                    <tr><td><strong>Sketch</strong></td><td>App nativa <strong>macOS</strong> + visor web; comercial.</td><td>Pionera del diseño UI vectorial en Apple; símbolos, bibliotecas y revisión web para equipos mixtos.</td></tr>
+                    <tr><td><strong>Pencil Project</strong></td><td>Win / Linux / macOS; <strong>Open Source (GPL)</strong>.</td><td>Herramienta clásica gratuita de diagramas y <em>wireframes</em> con plantillas de escritorio/móvil (muy presente en centros educativos).</td></tr>
+                    <tr><td><strong>Canva</strong></td><td>Web / móvil; freemium.</td><td>Diseño gráfico rápido y presentaciones; útil para piezas visuales, pero limitada para prototipos interactivos y handoff técnico.</td></tr>
+                    <tr><td><strong>Adobe XD ⚠️</strong></td><td>Win / macOS; <strong>Modo mantenimiento</strong>.</td><td><strong>NO elegir para proyectos nuevos:</strong> retirada de venta standalone y congelada sin nuevas funciones (aun tras cancelarse la fusión Adobe–Figma en dic. 2023).</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m6:3">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 6.3 · ENTRENADOR OFICIAL DEL PROFESOR</span><h2 class="chunk-title">Las 30 Preguntas del Cuestionario UX/UI DAM2 (Con Respuesta Modelo)</h2></div>
+                <button class="done-btn" data-done="m6:3" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <p>Pulsa cualquier número (<strong>Q1–Q30</strong>) o <strong>Pregunta aleatoria</strong> para repasar todas las preguntas de desarrollo del cuestionario oficial de clase con respuesta sintética lista para examen.</p>
+              <div class="lab">
+                <div class="lab-head">
+                  <span class="lab-title">BANCO INTERACTIVO · 30 PREGUNTAS DAM2</span>
+                  <button class="btn primary" id="q30-rnd" type="button">🎲 PREGUNTA ALEATORIA</button>
+                </div>
+                <div class="oral-nav" id="q30-nav"></div>
+                <div class="lab-out" id="q30-out"></div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m6:4">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 6.4 · 6 FLASHCARDS 3D + MINI-QUIZ</span><h2 class="chunk-title">Recuerdo Activo Express (Pulsa para Girar)</h2></div>
+                <button class="done-btn" data-done="m6:4" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="fc-grid">
+                <button class="fc" type="button"><div class="fc-inner"><div class="fc-face fc-front"><span class="fc-tag">FLASHCARD 01 · UX/UI</span><span class="fc-q">¿Quién actúa primero y a quién pertenece el Branding?</span><span class="fc-tag">TOCAR PARA GIRAR ↻</span></div><div class="fc-face fc-back"><span class="fc-tag">RESPUESTA</span><span class="fc-a">UX actúa PRIMERO (investigación y flujos). El Branding pertenece al UI Designer, NO al UX.</span></div></div></button>
+                <button class="fc" type="button"><div class="fc-inner"><div class="fc-face fc-front"><span class="fc-tag">FLASHCARD 02 · WCAG 2.2</span><span class="fc-q">Ratios mínimos AA de texto normal, texto grande y UI no-texto</span><span class="fc-tag">TOCAR PARA GIRAR ↻</span></div><div class="fc-face fc-back"><span class="fc-tag">RESPUESTA</span><span class="fc-a">Texto normal: 4.5:1 (1.4.3). Texto grande y controles/iconos UI (1.4.11): 3:1. Nivel AAA texto normal: 7:1.</span></div></div></button>
+                <button class="fc" type="button"><div class="fc-inner"><div class="fc-face fc-front"><span class="fc-tag">FLASHCARD 03 · TARGETS</span><span class="fc-q">Tamaño táctil mínimo: WCAG 2.2 AA vs Apple HIG vs Material 3</span><span class="fc-tag">TOCAR PARA GIRAR ↻</span></div><div class="fc-face fc-back"><span class="fc-tag">RESPUESTA</span><span class="fc-a">WCAG 2.2 AA (2.5.8): 24×24 CSS px (AAA: 44×44 px). Apple HIG: 44×44 pt (60 pt visionOS). Material 3: 48×48 dp.</span></div></div></button>
+                <button class="fc" type="button"><div class="fc-inner"><div class="fc-face fc-front"><span class="fc-tag">FLASHCARD 04 · SUS</span><span class="fc-q">¿Cómo se calcula el SUS (John Brooke) y cuál es la media?</span><span class="fc-tag">TOCAR PARA GIRAR ↻</span></div><div class="fc-face fc-back"><span class="fc-tag">RESPUESTA</span><span class="fc-a">10 ítems Likert (1–5): impares (x−1), pares (5−x), suma × 2,5 = 0–100 (NO es %). Media histórica: ~68.</span></div></div></button>
+                <button class="fc" type="button"><div class="fc-inner"><div class="fc-face fc-front"><span class="fc-tag">FLASHCARD 05 · FORMULARIOS</span><span class="fc-q">¿Cuándo usar Radio Buttons y cuándo un Desplegable (&lt;select&gt;)?</span><span class="fc-tag">TOCAR PARA GIRAR ↻</span></div><div class="fc-face fc-back"><span class="fc-tag">RESPUESTA</span><span class="fc-a">Radio buttons para ≤ 5 opciones visibles de un vistazo. Desplegable (&lt;select&gt;) cuando superan 8–10 opciones.</span></div></div></button>
+                <button class="fc" type="button"><div class="fc-inner"><div class="fc-face fc-front"><span class="fc-tag">FLASHCARD 06 · FIDELIDAD</span><span class="fc-q">Diferencia exacta entre Wireframe, Mockup y Prototipo</span><span class="fc-tag">TOCAR PARA GIRAR ↻</span></div><div class="fc-face fc-back"><span class="fc-tag">RESPUESTA</span><span class="fc-a">Wireframe: boceto estructural (baja). Mockup: diseño visual final estático (alta). Prototipo: interactivo y clicable.</span></div></div></button>
+              </div>
+              <div class="quiz-box" id="quiz-m6"></div>
+              <div class="sr-ref"><strong>Fuentes primarias verificadas:</strong> <a href="https://www.figma.com/dev-mode/" target="_blank" rel="noopener noreferrer">Figma Dev Mode</a> · <a href="https://penpot.app/" target="_blank" rel="noopener noreferrer">Penpot Open Source</a> · <a href="https://helpx.adobe.com/xd/kb/xd-maintenance-mode.html" target="_blank" rel="noopener noreferrer">Adobe XD Maintenance Mode</a> · <a href="https://www.sketch.com/" target="_blank" rel="noopener noreferrer">Sketch</a> · <a href="https://balsamiq.com/" target="_blank" rel="noopener noreferrer">Balsamiq</a> · <a href="https://pencil.evolus.vn/" target="_blank" rel="noopener noreferrer">Pencil Project</a></div>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-goto="m5" type="button">← M5 DESIGN SYSTEMS</button>
+              <button class="btn primary" data-goto="m7" type="button">SIGUIENTE: M7 CHULETA + EXAMEN 20 Q →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 7: CHULETA + EXAMEN GLOBAL ==================== -->
+          <section class="view" id="view-m7">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 07</span><span class="chip">TOP 12 TRAMPAS · EXAMEN GLOBAL 20 Q</span></div>
+              <h1>Top 12 Trampas de Examen + Simulacro Global DI RA-1</h1>
+              <p>Repaso quirúrgico de los 12 puntos donde más fallan los test de DI RA-1 (incluyendo las erratas verificadas de las diapositivas) seguido de un examen barajable de 20 preguntas.</p>
+            </div>
+
+            <article class="chunk">
+              <div class="chunk-head"><div><span class="chunk-kicker">CHULETA DE ÚLTIMO MINUTO</span><h2 class="chunk-title">Las 12 Trampas y Correcciones Clave de DI RA-1</h2></div></div>
+              <div class="g2">
+                <div class="card-sm"><h4>1. Occidente = LTR (Slide 16 corregida)</h4><p>Occidente lee <strong>izquierda → derecha (LTR)</strong>. Derecha → izquierda (RTL) es árabe/hebreo.</p></div>
+                <div class="card-sm"><h4>2. Miller = 7 ± 2 (no 5 ± 2)</h4><p>George Miller (1956) formuló <strong>7 ± 2</strong> (la P19 tiene errata). Cowan (2001) matiza <strong>4 ± 1</strong> bloques puros.</p></div>
+                <div class="card-sm"><h4>3. Branding es UI, UX va primero</h4><p>UX aplica a cualquier producto/servicio y actúa primero; UI es solo digital e incluye el Branding.</p></div>
+                <div class="card-sm"><h4>4. Regla de 3 clics ≠ dogma</h4><p>Porter (2003) y NN/g demostraron que manda el <em>information scent</em>, no el conteo rígido de clics.</p></div>
+                <div class="card-sm"><h4>5. SUS no es un porcentaje</h4><p>10 ítems Likert (1–5), suma × 2,5 = puntuación 0–100 cuya media histórica es <strong>~68</strong>.</p></div>
+                <div class="card-sm"><h4>6. Ratios WCAG 2.2 AA / AAA</h4><p>Normal AA <strong>4.5:1</strong>, grande y controles no-texto (1.4.11) <strong>3:1</strong>, normal AAA <strong>7:1</strong>.</p></div>
+                <div class="card-sm"><h4>7. Novedades WCAG 2.2</h4><p><code>2.4.11 Focus Not Obscured</code> y <code>2.5.8 Target Size Minimum (24×24 CSS px AA)</code>.</p></div>
+                <div class="card-sm"><h4>8. ISO 9241 vs ISO 11064</h4><p><strong>ISO 9241-11/-210</strong> = usabilidad y HCD software. <strong>ISO 11064</strong> = ergonomía de centros de control.</p></div>
+                <div class="card-sm"><h4>9. Máx. 4–5 colores y &lt; 3 fuentes</h4><p>Evitar TODO MAYÚSCULAS en bloques, texto justificado y rojo+azul saturados juntos.</p></div>
+                <div class="card-sm"><h4>10. Radio (≤ 5) vs Select (&gt; 8–10)</h4><p>Radio deja todo visible sin clic extra; desplegable ahorra espacio cuando hay muchas opciones.</p></div>
+                <div class="card-sm"><h4>11. Modal vs No Modal / SDI vs MDI</h4><p>Modal bloquea la app padre; SDI abre 1 doc/ventana y MDI agrupa hijos dentro de 1 ventana padre.</p></div>
+                <div class="card-sm"><h4>12. Adobe XD y Kinect (2026)</h4><p>Adobe XD está en modo mantenimiento (usa Figma/Penpot); Kinect discontinuado (visionOS/WebXR/MediaPipe).</p></div>
+              </div>
+            </article>
+
+            <article class="chunk">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">SIMULACRO BARAJABLE · 20 PREGUNTAS</span><h2 class="chunk-title">Examen Global DI · RA-1</h2></div>
+                <div style="display:flex;gap:.45rem;align-items:center;flex-wrap:wrap;">
+                  <span class="chip" id="exam-score">0 / 20</span>
+                  <button class="btn" id="exam-shuffle" type="button">🔀 MEZCLAR</button>
+                  <button class="btn" id="exam-reset" type="button">↺ REINICIAR</button>
+                </div>
+              </div>
+              <div class="quiz-box" id="exam-container"></div>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-goto="m6" type="button">← M6 PROTOTIPADO</button>
+              <a class="btn primary" href="./ra1-ejercicios.html" style="text-decoration:none;">PASAR A LOS 20 EJERCICIOS →</a>
+            </div>
+          </section>
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const STORE = 'dam2_di_ra1_v1';
+      const loadState = () => { try { return JSON.parse(localStorage.getItem(STORE)) || { done: {}, last: 'home' }; } catch { return { done: {}, last: 'home' }; } };
+      const saveState = (s) => { try { localStorage.setItem(STORE, JSON.stringify(s)); } catch {} };
+      const state = loadState();
+
+      const views = Array.from(document.querySelectorAll('.view'));
+      const navItems = Array.from(document.querySelectorAll('.nav-item[data-view]'));
+      const rail = document.getElementById('rail');
+
+      function showView(id, pushUrl = true) {
+        const target = document.getElementById('view-' + id) ? id : 'home';
+        views.forEach(v => v.classList.toggle('active', v.id === 'view-' + target));
+        navItems.forEach(n => n.classList.toggle('active', n.dataset.view === target));
+        rail.classList.remove('open');
+        state.last = target;
+        saveState(state);
+        if (pushUrl && history.replaceState) {
+          const u = new URL(location.href);
+          if (target === 'home') u.searchParams.delete('view'); else u.searchParams.set('view', target);
+          history.replaceState(null, '', u);
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      document.querySelectorAll('[data-view]').forEach(el => el.addEventListener('click', () => showView(el.dataset.view)));
+      document.querySelectorAll('[data-goto]').forEach(el => el.addEventListener('click', () => showView(el.dataset.goto)));
+      document.getElementById('btn-menu').addEventListener('click', () => rail.classList.toggle('open'));
+      document.getElementById('btn-focus').addEventListener('click', () => document.body.classList.toggle('focus-mode'));
+      document.getElementById('btn-resume').addEventListener('click', () => showView(state.last || 'm1'));
+
+      const initView = new URLSearchParams(location.search).get('view');
+      if (initView && document.getElementById('view-' + initView)) showView(initView, false);
+
+      // ===== XP Y PROGRESO (24 BLOQUES) =====
+      const blocks = Array.from(document.querySelectorAll('.chunk[data-block]'));
+      function syncProgress() {
+        let total = 0;
+        const perMod = { m1: 0, m2: 0, m3: 0, m4: 0, m5: 0, m6: 0 };
+        blocks.forEach(b => {
+          const key = b.dataset.block;
+          const ok = Boolean(state.done[key]);
+          const btn = b.querySelector('.done-btn');
+          if (btn) { btn.classList.toggle('is-done', ok); btn.textContent = ok ? '[✓] DOMINADO' : '[ ] MARCAR DOMINADO'; }
+          if (ok) { total++; const m = key.split(':')[0]; if (perMod[m] !== undefined) perMod[m]++; }
+        });
+        const pct = Math.round((total / blocks.length) * 100);
+        document.getElementById('xp-val').textContent = (total * 50) + ' XP';
+        document.getElementById('xp-fill').style.width = pct + '%';
+        document.getElementById('xp-sub').textContent = `${total} de ${blocks.length} bloques dominados (${pct}%)`;
+        Object.keys(perMod).forEach(m => {
+          document.querySelectorAll(`[data-stat="${m}"]`).forEach(el => { el.textContent = `${perMod[m]}/4`; });
+        });
+      }
+      document.querySelectorAll('.done-btn[data-done]').forEach(btn => btn.addEventListener('click', () => {
+        state.done[btn.dataset.done] = !state.done[btn.dataset.done];
+        saveState(state); syncProgress();
+      }));
+      syncProgress();
+
+      // ===== POMODORO 10 MIN =====
+      let pomoSec = 600, pomoTimer = null;
+      const pomoBtn = document.getElementById('btn-pomo'), pomoTxt = document.getElementById('pomo-txt');
+      const paintPomo = () => {
+        pomoTxt.textContent = `${String(Math.floor(pomoSec / 60)).padStart(2, '0')}:${String(pomoSec % 60).padStart(2, '0')}`;
+      };
+      pomoBtn.addEventListener('click', () => {
+        if (pomoTimer) { clearInterval(pomoTimer); pomoTimer = null; pomoBtn.classList.remove('running'); return; }
+        pomoBtn.classList.add('running');
+        pomoTimer = setInterval(() => {
+          if (pomoSec > 0) { pomoSec--; paintPomo(); }
+          else { clearInterval(pomoTimer); pomoTimer = null; pomoBtn.classList.remove('running'); pomoTxt.textContent = '¡SPRINT!'; }
+        }, 1000);
+      });
+      pomoBtn.addEventListener('dblclick', () => { clearInterval(pomoTimer); pomoTimer = null; pomoBtn.classList.remove('running'); pomoSec = 600; paintPomo(); });
+
+      // ===== BUSCADOR INSTANTÁNEO (/) =====
+      const searchIn = document.getElementById('search-input'), searchRes = document.getElementById('search-results');
+      const index = [
+        { t: 'UX vs UI, analogía casa, roles UXD/UID y 6 tipos de interfaz', v: 'm1', k: 'ux ui branding casa roles uxd uid escritorio movil ar vr gestual voz vui kinect visionos' },
+        { t: 'Usabilidad, métricas SUS/NPS, 10 Heurísticas de Nielsen y reglas', v: 'm2', k: 'usabilidad eficacia eficiencia satisfaccion sus nps nielsen heuristicas 0.1 1 10 2s 3 clics miller 7 2 cowan 404 breadcrumbs' },
+        { t: 'HCI, Kansei, ISO 9241/11064, W3C WAI-ARIA y WCAG 2.2', v: 'm3', k: 'hci kansei nagamachi iso 9241 11064 w3c aria wcag 2.2 contraste 4.5 3.1 7.1 taborder 24px 44pt 48dp onboarding' },
+        { t: 'Leyes de Gestalt, colorimetría RGB/HSL/HEX, tipografía y LTR/RTL', v: 'm4', k: 'gestalt proximidad semejanza continuidad figura fondo cierre simetria rgb hsl hex color tipografia serif sans 16px interlineado ltr rtl semiotica' },
+        { t: 'Guías de estilo, Material 3, Fluent 2, Apple HIG, Modales, SDI/MDI y Formularios', v: 'm5', k: 'guia estilo design system tokens material 3 fluent 2 apple hig modal no modal sdi mdi grid 8px radio select dialogo borrado' },
+        { t: 'Planificación, Wireframe/Mockup/Prototipo, Figma/Penpot/Adobe XD y 30 Preguntas', v: 'm6', k: 'personas flujo mapa wireframe mockup prototipo figma penpot balsamiq sketch pencil adobe xd 30 preguntas cuestionario flashcards' },
+        { t: 'Top 12 Trampas de Examen + Simulacro Global DI RA-1 (20 Q)', v: 'm7', k: 'trampas erratas chuleta examen 20 preguntas repaso' }
+      ];
+      searchIn.addEventListener('input', () => {
+        const q = searchIn.value.trim().toLowerCase();
+        if (!q) { searchRes.classList.remove('open'); return; }
+        const hits = index.filter(it => (it.t + ' ' + it.k).toLowerCase().includes(q));
+        searchRes.innerHTML = hits.length
+          ? hits.map(h => `<button class="search-hit" type="button" data-go="${h.v}"><span>${h.t}</span><strong>${h.v.toUpperCase()}</strong></button>`).join('')
+          : '<div class="search-hit"><span>Sin resultados en DI RA-1</span></div>';
+        searchRes.classList.add('open');
+        searchRes.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => {
+          showView(b.dataset.go); searchRes.classList.remove('open'); searchIn.value = '';
+        }));
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === '/' && document.activeElement !== searchIn && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) {
+          e.preventDefault(); searchIn.focus();
+        } else if (e.key === 'Escape') { searchRes.classList.remove('open'); searchIn.blur(); }
+      });
+
+      document.querySelectorAll('.copy-btn').forEach(btn => {
+        const win = btn.closest('.code-win');
+        if (!win) return;
+        btn.addEventListener('click', () => {
+          const pre = win.querySelector('pre');
+          if (pre && navigator.clipboard) navigator.clipboard.writeText(pre.textContent).catch(() => {});
+          const old = btn.textContent; btn.textContent = '¡COPIADO!';
+          setTimeout(() => { btn.textContent = old; }, 1200);
+        });
+      });
+      document.querySelectorAll('.fc').forEach(fc => fc.addEventListener('click', () => fc.classList.toggle('flipped')));
+
+      // ===== VISUALIZADOR #1: UX vs UI + 6 INTERFACES =====
+      (() => {
+        const ux = document.getElementById('v1-ux'), ui = document.getElementById('v1-ui'), fe = document.getElementById('v1-fe');
+        const uxt = document.getElementById('v1-ux-t'), uit = document.getElementById('v1-ui-t'), fet = document.getElementById('v1-fe-t');
+        const cap = document.getElementById('v1-cap'), btns = Array.from(document.querySelectorAll('#v1-btns .btn'));
+        const data = {
+          ux1: { a: 'lit', b: '', c: '', ut: 'LÍDER: User Personas + mapa de empatía', it: 'Espera insights para definir estética', ft: 'Valida viabilidad de requisitos', m: '<strong>100 % tarea UX (actúa primero):</strong> investigar usuarios, competencia y necesidades reales ocurre antes de diseñar pantallas.' },
+          ui1: { a: '', b: 'lit', c: '', ut: 'Aporta tono y objetivos de negocio', it: 'LÍDER: Branding, paleta y tipografía', ft: 'Convierte paleta en Design Tokens CSS', m: '<strong>Trampa clásica de examen:</strong> el <strong>Branding</strong> y el diseño gráfico son tareas del <strong>UI Designer</strong>, NO del UX Designer.' },
+          ux2: { a: 'lit', b: 'warn', c: '', ut: 'LÍDER: Wireframe + reducir pasos', it: 'Refuerza jerarquía y botón CTA final', ft: 'Implementa validación y pasarela', m: '<strong>UX diseña el flujo</strong> (eliminar fricción en el pago); UI hace visible qué paso está activo y qué acción destaca.' },
+          ui2: { a: '', b: 'lit', c: 'warn', ut: 'Define necesidad de feedback claro', it: 'LÍDER: Hover, focus, disabled y microcopy', ft: 'Programa :focus-visible y animaciones', m: '<strong>Diseño de interacción visual (UI):</strong> el UID especifica cada estado del botón y entrega la guía de estilo a Front-end.' },
+          dev1: { a: 'lit', b: 'lit', c: 'lit', ut: 'Diseño centrado en tareas (1 mano)', it: 'Targets 44 pt / 48 dp + texto en iconos', ft: 'Responsive + gestos swipe fluidos', m: '<strong>Interfaz Móvil:</strong> pantalla pequeña y pulgar abajo; exige jerarquía estricta y botones amplios sin hovers dependientes de ratón.' },
+          dev2: { a: 'warn', b: 'lit', c: 'lit', ut: 'Ergonomía 3D y evitar mareos', it: 'Targets 60×60 pt (visionOS) + profundidad', ft: 'WebXR / MediaPipe (sin Kinect)', m: '<strong>Interfaz Espacial / Gestual (2026):</strong> Kinect está discontinuado; hoy manda seguimiento ocular/manos en visionOS, WebXR y MediaPipe.' }
+        };
+        function show(k) {
+          btns.forEach(b => b.classList.toggle('primary', b.dataset.v1 === k));
+          const d = data[k];
+          ux.className = 'viz-box ' + d.a; ui.className = 'viz-box ' + d.b; fe.className = 'viz-box ' + d.c;
+          uxt.textContent = d.ut; uit.textContent = d.it; fet.textContent = d.ft; cap.innerHTML = d.m;
+        }
+        btns.forEach(b => b.addEventListener('click', () => show(b.dataset.v1)));
+        show('ux1');
+      })();
+
+      // ===== VISUALIZADOR #2: TIEMPOS DE RESPUESTA (NIELSEN + CWV) =====
+      (() => {
+        const demo = document.getElementById('v2-demo'), bar = document.getElementById('v2-bar');
+        const stats = document.getElementById('v2-stats'), cap = document.getElementById('v2-cap');
+        const ubox = document.getElementById('v2-ui-box'), mbox = document.getElementById('v2-met-box');
+        const btns = Array.from(document.querySelectorAll('#v2-btns .btn'));
+        const data = {
+          t01: { cls: 'lit', pct: 12, col: '#c6ff00', html: '<div style="padding:.45rem .65rem;background:#c6ff00;color:#111;font-weight:800;">✓ AÑADIDO AL CARRITO (0,08 s)</div>', st: 'Nielsen ≤ 0,1 s · INP ≤ 200 ms · Sin spinner', m: '<strong>≤ 0,1 segundos (Instantáneo):</strong> el usuario siente manipulación directa. Añadir un spinner aquí solo crea parpadeo visual molesto.' },
+          t15: { cls: 'lit', pct: 32, col: '#38bdf8', html: '<div style="display:flex;align-items:center;gap:.65rem;"><span class="spin-ring"></span><span>Verificando pago seguro... (1,5 s)</span></div>', st: 'Nielsen ~1 s · Regla clase &lt; 2 s → Spinner', m: '<strong>1,0 – 2,0 segundos:</strong> el flujo mental sigue vivo pero se nota la pausa; muestra un <strong>spinner indeterminado</strong> y bloquea doble clic.' },
+          t40: { cls: 'warn', pct: 64, col: '#ffd60a', html: '<div style="font-size:.74rem;">Paso 2/3 · Generando factura PDF (68 % · ~2 s)</div><div class="viz-bar-track"><div class="viz-bar-fill" style="width:68%;background:#ffd60a;"></div></div>', st: 'Regla clase &gt; 3 s → Barra determinada + etapas', m: '<strong>3 – 10 segundos:</strong> un spinner infinito genera ansiedad. Usa <strong>barra de progreso porcentual, etapas o tiempo estimado</strong>.' },
+          t65: { cls: 'warn', pct: 76, col: '#a78bfa', html: '<div class="skel-bar" style="width:65%;"></div><div class="skel-bar" style="width:95%;"></div><div class="skel-bar" style="width:48%;"></div>', st: '5–8 s en listados/dashboards → Skeleton Screen', m: '<strong>Skeleton Screens (Cuestionario Q22):</strong> anticipan la silueta real de las tarjetas para que la espera de 5–8 s parezca más corta y eviten saltos de layout (CLS ≤ 0,1).' },
+          t12: { cls: 'err', pct: 100, col: '#ff4d1c', html: '<div style="padding:.5rem;border:2px dashed #ff4d1c;color:#ff6b4a;">[ Pantalla congelada 12 s sin aviso ] → El usuario cierra la pestaña</div>', st: 'Nielsen &gt; 10 s sin progreso → ABANDONO', m: '<strong>&gt; 10 segundos sin feedback:</strong> se rompe el foco de atención, el usuario cree que la app se colgó y abandona o pulsa 5 veces (duplicando pagos).' }
+        };
+        function show(k) {
+          btns.forEach(b => b.classList.toggle('primary', b.dataset.v2 === k));
+          const d = data[k];
+          ubox.className = 'viz-box ' + d.cls; mbox.className = 'viz-box ' + d.cls;
+          demo.innerHTML = d.html; bar.style.width = d.pct + '%'; bar.style.background = d.col;
+          stats.textContent = d.st; cap.innerHTML = d.m;
+        }
+        btns.forEach(b => b.addEventListener('click', () => show(b.dataset.v2)));
+        show('t01');
+      })();
+
+      // ===== VISUALIZADOR #3: CONTRASTE WCAG 2.2 REAL + 1.4.1 + TABORDER =====
+      (() => {
+        const sample = document.getElementById('v3-sample'), badges = document.getElementById('v3-badges'), cap = document.getElementById('v3-cap');
+        const btns = Array.from(document.querySelectorAll('#v3-btns .btn'));
+        function hexToLum(hex) {
+          const n = hex.replace('#', '');
+          const rgb = [0, 2, 4].map(i => parseInt(n.slice(i, i + 2), 16) / 255).map(c => c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+          return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+        }
+        function ratio(fg, bg) {
+          const l1 = hexToLum(fg), l2 = hexToLum(bg);
+          return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+        }
+        const presets = {
+          aa: { fg: '#111111', bg: '#f4f4f0', note: 'Contraste altísimo sin usar blanco/negro absolutos: pasa AA, AAA y no-texto con holgura.' },
+          fail: { fg: '#9ca3af', bg: '#ffffff', note: 'Error típico en placeholders y bordes grises suaves: no llega ni a 3:1 (suspende AA texto y 1.4.11 no-texto).' },
+          large: { fg: '#ff4d1c', bg: '#ffffff', note: 'Trampa real: supera 3:1 (válido para texto grande ≥ 24 px o iconos 1.4.11), pero SUSPENDE texto normal AA (4.5:1).' },
+          lime: { fg: '#c6ff00', bg: '#ffffff', note: 'Neón claro sobre fondo blanco: prácticamente ilegible (~1.3:1). Nunca usar lima como texto sobre fondo claro.' },
+          dark: { fg: '#c6ff00', bg: '#111111', note: 'Mismo color lima, pero sobre negro #111111: dispara el contraste por encima de 14:1 (pasa AAA).' }
+        };
+        function show(k) {
+          btns.forEach(b => b.classList.toggle('primary', b.dataset.v3 === k));
+          const p = presets[k], r = ratio(p.fg, p.bg), rs = r.toFixed(2) + ':1';
+          sample.style.color = p.fg; sample.style.background = p.bg;
+          const aaN = r >= 4.5, aaL = r >= 3.0, aaa = r >= 7.0;
+          badges.innerHTML = `<span class="viz-pill hi">RATIO: ${rs}</span>`
+            + `<span class="viz-pill ${aaN ? 'ok' : 'err'}">AA NORMAL (4.5:1): ${aaN ? 'OK' : 'FALLA'}</span>`
+            + `<span class="viz-pill ${aaL ? 'ok' : 'err'}">AA GRANDE / UI (3:1): ${aaL ? 'OK' : 'FALLA'}</span>`
+            + `<span class="viz-pill ${aaa ? 'ok' : 'err'}">AAA (7:1): ${aaa ? 'OK' : 'NO'}</span>`;
+          cap.innerHTML = `<strong>Contraste calculado ${rs}:</strong> ${p.note}`;
+        }
+        btns.forEach(b => b.addEventListener('click', () => show(b.dataset.v3)));
+        show('aa');
+
+        let tabIdx = 0;
+        const tNodes = [0, 1, 2, 3].map(i => document.getElementById('v3-tn' + i));
+        document.getElementById('v3-tab-step').addEventListener('click', () => {
+          tabIdx = (tabIdx + 1) % tNodes.length;
+          tNodes.forEach((n, i) => n.classList.toggle('active', i === tabIdx));
+        });
+        let colorOnly = false;
+        const cBtn = document.getElementById('v3-color-toggle'), cMsg = document.getElementById('v3-color-msg');
+        cBtn.addEventListener('click', () => {
+          colorOnly = !colorOnly;
+          if (colorOnly) {
+            cMsg.style.color = '#ff6b4a';
+            cMsg.textContent = '✗ FALLA 1.4.1: solo borde rojo sin icono ni texto (invisible para daltonismo)';
+            cBtn.textContent = 'RESTAURAR ACCESIBLE';
+          } else {
+            cMsg.style.color = '#c6ff00';
+            cMsg.textContent = '✓ Accesible: borde + ⚠ icono + texto descriptivo';
+            cBtn.textContent = 'PROBAR 1.4.1 SOLO COLOR';
+          }
+        });
+      })();
+
+      // ===== VISUALIZADOR #4: PLAYGROUND DE GESTALT =====
+      (() => {
+        const cv = document.getElementById('v4-canvas'), cap = document.getElementById('v4-cap');
+        const btns = Array.from(document.querySelectorAll('#v4-btns .btn'));
+        const scenes = {
+          prox: {
+            html: '<div class="g-group box"><div class="g-dot lime">A1</div><div class="g-dot lime">A2</div><div class="g-dot lime">A3</div></div><div style="width:42px;"></div><div class="g-group box"><div class="g-dot">B1</div><div class="g-dot">B2</div><div class="g-dot">B3</div></div>',
+            m: '<strong>Proximidad (+ Región Común):</strong> sin ningún título, tu cerebro ya separa dos secciones independientes solo gracias al espacio en blanco entre ellas.'
+          },
+          sim: {
+            html: '<div class="g-dot lime round">CTA</div><div class="g-dot">TXT</div><div class="g-dot lime round">CTA</div><div class="g-dot">TXT</div><div class="g-dot lime round">CTA</div><div class="g-dot">TXT</div>',
+            m: '<strong>Semejanza:</strong> aunque estén intercalados, tu mente agrupa al instante los círculos lima como «acciones clicables» y los cuadrados oscuros como «datos pasivos».'
+          },
+          fig: {
+            html: '<div style="position:absolute;inset:10px;display:flex;gap:.5rem;opacity:.22;filter:blur(1px);align-items:center;justify-content:center;"><div class="g-dot">1</div><div class="g-dot">2</div><div class="g-dot">3</div><div class="g-dot">4</div></div><div style="position:relative;z-index:2;padding:.8rem 1.2rem;background:#111;border:3px solid #c6ff00;box-shadow:6px 6px 0 #ff4d1c;font-family:Space Mono,monospace;font-size:.78rem;"><strong>FIGURA ACTIVA (MODAL)</strong><br/>El fondo atenuado concentra el 100 % de la atención.</div>',
+            m: '<strong>Figura-Fondo:</strong> atenuar el plano posterior con un <em>backdrop</em> hace saltar la ventana modal a primer plano instantáneamente.'
+          },
+          cont: {
+            html: '<div style="display:flex;align-items:center;gap:.35rem;flex-wrap:wrap;"><div class="g-dot lime round">1</div><div style="width:28px;height:4px;background:#c6ff00;"></div><div class="g-dot lime round">2</div><div style="width:28px;height:4px;background:#c6ff00;"></div><div class="g-dot ora round">3</div><div style="width:28px;height:4px;background:#52525b;"></div><div class="g-dot round">4</div></div>',
+            m: '<strong>Continuidad:</strong> la línea conectora guía la lectura en un flujo secuencial (ideal para <em>steppers</em> de registro o checkout).'
+          },
+          asym: {
+            html: '<div style="display:grid;grid-template-columns:2fr 1fr;gap:.75rem;width:100%;max-width:520px;"><div style="padding:.8rem;background:#c6ff00;color:#111;border:2.5px solid #fff;font-family:Archivo Black,sans-serif;">HERO PRINCIPAL (66 %)<div style="font-family:Space Mono,monospace;font-size:.7rem;margin-top:.25rem;">Punto focal dominante</div></div><div style="display:flex;flex-direction:column;gap:.4rem;"><div style="padding:.4rem;background:#27272a;border:2px solid #52525b;font-size:.72rem;">Resumen A</div><div style="padding:.4rem;background:#ff4d1c;color:#fff;border:2px solid #fff;font-size:.72rem;font-weight:800;">CTA Rápido →</div></div></div>',
+            m: '<strong>Asimetría controlada vs Simetría:</strong> la simetría da calma en tablas/paneles; la asimetría crea tensión visual y guía la mirada directamente al bloque protagonista.'
+          }
+        };
+        function show(k) {
+          btns.forEach(b => b.classList.toggle('primary', b.dataset.v4 === k));
+          cv.innerHTML = scenes[k].html; cap.innerHTML = scenes[k].m;
+        }
+        btns.forEach(b => b.addEventListener('click', () => show(b.dataset.v4)));
+        show('prox');
+      })();
+
+      // ===== SIMULADOR M5: DECISOR CONTROLES Y VENTANAS =====
+      (() => {
+        const out = document.getElementById('s5-out'), btns = Array.from(document.querySelectorAll('#s5-btns .btn'));
+        const data = {
+          opt3: '<span class="ok">CONTROL ÓPTIMO: RADIO BUTTONS (≤ 5 opciones)</span>\n  • Muestra las 3 tarifas visibles a la vez sin obligar al usuario a abrir un menú desplegable.\n  • Menos clics, reconocimiento inmediato (Heurística #6) y comparación instantánea de precios.',
+          opt50: '<span class="ok">CONTROL ÓPTIMO: DESPLEGABLE (&lt;select&gt; / Combobox con búsqueda)</span>\n  • Con más de 8–10 opciones (52 provincias), poner radio buttons saturaría la pantalla.\n  • Al superar ~15 opciones, añade campo de autocompletado/búsqueda accesible por teclado.',
+          del: '<span class="ok">VENTANA ÓPTIMA: DIÁLOGO MODAL SIMPLE (2 acciones claras)</span>\n  • Bloquea la ventana principal para prevenir un error irreversible (Heurística #5).\n  • Usa solo 2 botones explícitos: «Cancelar» (neutro) y «Eliminar cuenta» (rojo). Evita 3 botones confusos.',
+          find: '<span class="ok">VENTANA ÓPTIMA: VENTANA NO MODAL (Modeless)</span>\n  • El usuario necesita ver y editar el texto de fondo mientras salta entre coincidencias.\n  • Un modal aquí cortaría el flujo de trabajo continuamente.',
+          desk: '<span class="ok">ESTRUCTURA ÓPTIMA: SDI (Single Document Interface)</span>\n  • Permite arrastrar cada informe a un monitor distinto con independencia total.\n  • MDI encerraría ambos documentos dentro de una única ventana padre.'
+        };
+        function show(k) { btns.forEach(b => b.classList.toggle('primary', b.dataset.s5 === k)); out.innerHTML = data[k]; }
+        btns.forEach(b => b.addEventListener('click', () => show(b.dataset.s5)));
+        show('opt3');
+      })();
+
+      // ===== SIMULADOR M6: WIREFRAME → MOCKUP → PROTOTIPO =====
+      (() => {
+        const card = document.getElementById('s6-card'), btns = Array.from(document.querySelectorAll('#s6-btns .btn'));
+        const data = {
+          wf: { cls: 'wf', html: '<strong>[ WIREFRAME · BAJA FIDELIDAD — BALSAMIQ / PENCIL ]</strong><div style="margin:.55rem 0;padding:.55rem;border:2px dashed #71717a;">[ LOGO ]  &nbsp; [ Buscar... _________ ]  &nbsp; [ Perfil ]</div><div style="padding:.55rem;border:2px dashed #71717a;">[ X IMAGEN PRODUCTO ] · Título genérico · [ BOTÓN CTA ]</div><small>Objetivo: validar estructura, jerarquía y flujos rápido y barato sin discutir colores ni fuentes.</small>' },
+          mk: { cls: 'mk', html: '<strong>MOCKUP · ALTA FIDELIDAD ESTÁTICA (FIGMA / PENPOT / SKETCH)</strong><div style="margin:.55rem 0;padding:.65rem;background:#111;color:#c6ff00;font-weight:800;">DAM STORE &nbsp;·&nbsp; Teclado Mecánico 75 % — 89,00 €</div><div style="display:flex;gap:.5rem;align-items:center;"><span style="padding:.35rem .7rem;background:#c6ff00;border:2px solid #111;font-weight:800;font-size:.78rem;">AÑADIR AL CARRITO</span><span style="font-size:.76rem;">Paleta, tokens 8 px, tipografía real y contraste ≥ 4.5:1 (aún sin clics).</span></div>' },
+          pr: { cls: 'pr', html: '<strong>PROTOTIPO · INTERACTIVO CLICABLE (FIGMA / PENPOT)</strong><div style="margin:.55rem 0;padding:.65rem;background:#f4f4f0;border:2px solid #111;display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap;"><span>Simula navegación real, microinteracciones y pruebas con usuarios antes de programar.</span><button class="btn primary" id="s6-try" type="button">PROBAR CLIC →</button></div><div id="s6-msg" style="font-family:Space Mono,monospace;font-size:.74rem;font-weight:800;color:#16a34a;"></div>' }
+        };
+        function show(k) {
+          btns.forEach(b => b.classList.toggle('primary', b.dataset.s6 === k));
+          card.className = 'fid-card ' + data[k].cls;
+          card.innerHTML = data[k].html;
+          const tryBtn = document.getElementById('s6-try');
+          if (tryBtn) tryBtn.addEventListener('click', () => {
+            document.getElementById('s6-msg').textContent = '✓ Transición ejecutada → Pantalla Carrito (feedback < 0,1 s) · Listo para testing SUS.';
+          });
+        }
+        btns.forEach(b => b.addEventListener('click', () => show(b.dataset.s6)));
+        show('wf');
+      })();
+
+      // ===== ENTRENADOR DE LAS 30 PREGUNTAS DEL CUESTIONARIO DAM2 =====
+      (() => {
+        const q30 = [
+          { q: 'Q1. Diferencia entre UI y UX (ejemplo real)', a: 'UX abarca toda la experiencia del usuario al resolver una necesidad (investigación, flujos, arquitectura, pruebas; actúa primero y sirve para productos físicos o digitales). UI es la capa visual e interactiva digital (colores, botones, tipografía, branding). Ej.: en una app bancaria, UX simplifica la transferencia a 3 pasos; UI define el botón verde, la fuente legible y el icono de verificación.' },
+          { q: 'Q2. ¿Por qué la navegación clara es pilar de la usabilidad?', a: 'Porque permite al usuario saber dónde está, de dónde viene y a dónde puede ir sin pensar (reconocimiento antes que recuerdo), reduciendo errores, tiempo de tarea y abandono.' },
+          { q: 'Q3. Cómo aplicar sencilla, clara, predecible y flexible en un registro', a: 'Sencilla: pedir solo correo y contraseña (sin 15 campos). Clara: etiquetas visibles y requisitos de contraseña antes de fallar. Predecible: botón «Crear cuenta» abajo a la derecha con feedback inmediato. Flexible: permitir mostrar contraseña, entrar con teclado (Tab/Enter) o proveedor OAuth.' },
+          { q: 'Q4. Consistencia y affordances en una interfaz', a: 'Consistencia significa que acciones iguales usan el mismo estilo, icono y posición en toda la app. Affordance (indicio visual) es la pista que indica cómo se usa un control (ej. un botón con borde/sombra parece pulsable; un texto subrayado parece enlace).' },
+          { q: 'Q5. Coherencia en textos, colores y efectos', a: 'Usar siempre la misma terminología («Eliminar» en toda la app, no alternar «Borrar/Quitar»), reservar colores semánticos (verde = éxito, rojo = error) y aplicar animaciones con igual duración/curva.' },
+          { q: 'Q6. Qué es HCI y cuándo conviene rediseñar una interfaz', a: 'HCI (Interacción Persona-Ordenador) estudia cómo diseñar y evaluar sistemas interactivos centrados en el humano. Conviene rediseñar cuando suben los errores/tickets de soporte, baja la conversión, cambian los dispositivos (móvil) o el diseño queda desfasado.' },
+          { q: 'Q7. Los 6 criterios HCI aplicados a un onboarding móvil', a: 'Técnicos (carga rápida sin bloqueos), Ergonómicos (botones ≥ 44×44 pt / 48×48 dp en zona del pulgar), Psicológicos (máx. 3–4 pantallas con indicador de progreso), Lingüísticos (textos breves en positivo), Diseño (jerarquía y contraste ≥ 4.5:1) y Sociológicos (lenguaje inclusivo y sin sesgos generacionales).' },
+          { q: 'Q8. Cómo montar un plan de pruebas con SUS y NPS', a: 'Definir 4–5 tareas reales, reclutar 5–8 usuarios representativos, observar en silencio midiendo eficacia (% éxito) y eficiencia (tiempo/errores), y al final pasar el cuestionario SUS (10 ítems Likert, objetivo > 68) y NPS (probabilidad de recomendación 0–10).' },
+          { q: 'Q9. Reglas de feedback en procesos largos', a: 'Si dura < 0,1 s: respuesta instantánea sin indicador. Entre 1 y 2 s: spinner indeterminado. Si supera 3 s: barra de progreso determinada con etapas o tiempo estimado (y skeleton screen en cargas de 5–8 s). Nunca dejar la pantalla congelada > 10 s.' },
+          { q: 'Q10. Prevención y recuperación de errores (Heurísticas #5 y #9)', a: 'Prevención: validación en vivo, máscaras de formato, deshabilitar envío incompleto y confirmación antes de borrar. Recuperación: mensaje claro en lenguaje humano junto al campo culpable explicando cómo corregirlo + botón Deshacer.' },
+          { q: 'Q11. Jerarquía visual en pantalla listado + detalle', a: 'Usar panel maestro compacto a la izquierda (elemento activo resaltado) y panel detalle amplio a la derecha con título grande, metadatos secundarios en menor peso y 1 CTA principal destacado arriba/abajo.' },
+          { q: 'Q12. Uso de rejilla (Grid) de 8 px en formularios', a: 'Todos los márgenes, paddings y alturas usan múltiplos de 8 px (8 px entre label e input, 16 px entre campos, 24–32 px entre secciones), creando alineación limpia, escalable y fácil de pasar de Figma a CSS/Compose.' },
+          { q: 'Q13. Diseño correcto de un diálogo de borrado simple', a: 'Modal claro indicando qué objeto exacto se borra («¿Eliminar factura #2026-14?»), advirtiendo si es irreversible y con solo 2 botones explícitos: «Cancelar» (neutro) y «Eliminar factura» (rojo). Evitar 3 botones confusos («Sí/No/Cancelar»).' },
+          { q: 'Q14. Cuándo usar Radio Buttons vs Desplegable (<select>)', a: 'Radio buttons cuando haya ≤ 5 opciones mutuamente excluyentes (se ven todas de golpe sin clic extra). Desplegable (<select>) cuando superen 8–10 opciones (ej. provincias o países), añadiendo filtro de texto si son muchas.' },
+          { q: 'Q15. Qué es TabOrder / TabIndex y cómo configurarlo', a: 'Es el orden en que el foco de teclado salta al pulsar Tab. Debe seguir el orden natural de lectura (arriba → abajo, izquierda → derecha en LTR), respetando WCAG 2.4.3 (orden lógico) y 2.4.7 (foco visible).' },
+          { q: 'Q16. Reglas de tipografía en interfaces', a: 'Usar 1–2 familias tipográficas (< 3), preferiblemente Sans-serif, 3–4 tamaños jerárquicos claros, evitar bloques en TODO MAYÚSCULAS (cuestan más de leer y parecen gritar) y redactar en tono positivo.' },
+          { q: 'Q17. Paleta y contraste accesible mínimo', a: 'Limitarse a 4–5 colores coherentes por ventana, evitar rojo+azul vibrantes juntos, garantizar contraste WCAG 2.2 AA ≥ 4.5:1 en texto normal y ≥ 3:1 en texto grande y controles UI (1.4.11), y nunca depender solo del color (1.4.1).' },
+          { q: 'Q18. Por qué combinar iconos + etiquetas en móvil', a: 'Porque pocos iconos son 100 % universales (salvo lupa/casa/papelera). Añadir una etiqueta de 1–2 palabras bajo cada icono elimina la duda y acelera el reconocimiento en pantallas táctiles sin hover.' },
+          { q: 'Q19. Qué papel cumple el W3C en interfaces web', a: 'El World Wide Web Consortium define los estándares abiertos de la Web (HTML, CSS, SVG) y las guías oficiales de accesibilidad (WCAG 2.2 y WAI-ARIA) para garantizar interoperabilidad y acceso universal.' },
+          { q: 'Q20. Qué significa poner al usuario en el centro (HCD / ISO 9241-210)', a: 'Investigar sus tareas y contexto real antes de programar, prototipar temprano y validar con usuarios reales de forma iterativa en lugar de diseñar según suposiciones del equipo técnico.' },
+          { q: 'Q21. Regla de ~2 segundos en un checkout', a: 'Cada transición del pago debe sentirse rápida (LCP ≤ 2,5 s; feedback visual inmediato si supera 1 s) para no romper la confianza ni provocar abandonos o clics duplicados en «Pagar».' },
+          { q: 'Q22. Cómo gestionar una espera de 5–8 segundos en un dashboard', a: 'Mostrar Skeleton Screens (siluetas animadas de tarjetas y gráficos) o barra de carga por bloques y renderizar progresivamente los widgets listos en vez de bloquear toda la pantalla en blanco.' },
+          { q: 'Q23. Qué es el Feature Creep y cómo evitarlo', a: 'Es la acumulación descontrolada de funciones secundarias que inflan menús, suben la curva de aprendizaje y rompen el minimalismo (Heurística #8). Se evita priorizando tareas clave y diciendo «no» a lo que no aporta valor real.' },
+          { q: 'Q24. Valor del espacio en blanco en un dashboard', a: 'No es espacio desperdiciado: agrupa tarjetas por Proximidad (Gestalt), reduce la fatiga visual, mejora la velocidad de escaneo y permite que las métricas KPI importantes respiren y destaquen.' },
+          { q: 'Q25. Valores recomendados de legibilidad en pantalla', a: 'Tamaño base 16 px (1rem), interlineado 1,4–1,6 (≥ 1,5 en WCAG 1.4.8 AAA), longitud de línea entre 50–75 caracteres (máx. 80 ch) y alineación al inicio (izquierda en LTR, nunca justificado completo).' },
+          { q: 'Q26. Qué aporta un Design System con Tokens', a: 'Centraliza componentes reutilizables, reglas de uso y Design Tokens (color, espaciado, tipografía) compartidos entre Figma/Penpot y el código, garantizando coherencia, velocidad y cambios globales en minutos (ej. modo oscuro).' },
+          { q: 'Q27. Cómo interpretar hoy la Regla de los 3 clics', a: 'Como una guía para evitar menús laberínticos, pero NO como un dogma estricto: estudios de Porter (UIE) y NN/g muestran que 4–5 clics claros con buen rastro de información (information scent) rinden mejor que 2 clics confusos.' },
+          { q: 'Q28. Cómo proteger el trabajo del usuario en formularios largos', a: 'Activar autoguardado periódico (localStorage o borrador en servidor), ofrecer Deshacer/Rehacer, avisar antes de salir con cambios sin guardar y conservar los datos rellenados si hay un error de validación.' },
+          { q: 'Q29. Simetría vs Asimetría en composición', a: 'La simetría transmite orden, calma y facilidad de comparación (tablas, formularios, dashboards). La asimetría controlada aporta dinamismo y dirige la mirada hacia un mensaje o CTA principal (landing pages).' },
+          { q: 'Q30. Por qué claridad y rapidez superan a la decoración excesiva', a: 'Porque el usuario entra para completar un objetivo: una interfaz sobrecargada de efectos lentos o decoración sin función aumenta la carga cognitiva, empeora los Core Web Vitals y hunde la usabilidad.' }
+        ];
+        const nav = document.getElementById('q30-nav'), out = document.getElementById('q30-out');
+        nav.innerHTML = q30.map((_, i) => `<button class="oral-pill${i === 0 ? ' active' : ''}" data-qi="${i}" type="button">Q${i + 1}</button>`).join('');
+        function show(idx) {
+          const it = q30[idx];
+          out.innerHTML = `<span class="hi">CUESTIONARIO DAM2 · ${it.q}</span>\n────────────────────────────────────────────────────────\n<span class="ok">RESPUESTA MODELO DE 10:</span>\n${it.a}`;
+          nav.querySelectorAll('.oral-pill').forEach((b, i) => b.classList.toggle('active', i === idx));
+        }
+        nav.querySelectorAll('.oral-pill').forEach(b => b.addEventListener('click', () => show(Number(b.dataset.qi))));
+        document.getElementById('q30-rnd').addEventListener('click', () => show(Math.floor(Math.random() * q30.length)));
+        show(0);
+      })();
+
+      // ===== MOTOR DE QUIZZES + EXAMEN GLOBAL 20 Q (OPCIONES EQUILIBRADAS) =====
+      function renderQuiz(containerId, list, onAnswer) {
+        const el = document.getElementById(containerId);
+        el.innerHTML = list.map((q, qi) => `
+          <div class="q-card" data-qi="${qi}">
+            <p class="q-stem">${qi + 1}. ${q.q}</p>
+            <div class="q-opts">${q.opts.map((o, oi) => `<button class="q-opt" type="button" data-oi="${oi}">${o}</button>`).join('')}</div>
+            <div class="q-fb"></div>
+          </div>`).join('');
+        el.querySelectorAll('.q-card').forEach(card => {
+          const qi = Number(card.dataset.qi), q = list[qi];
+          const btns = Array.from(card.querySelectorAll('.q-opt'));
+          const fb = card.querySelector('.q-fb');
+          btns.forEach(btn => btn.addEventListener('click', () => {
+            if (card.dataset.done) return;
+            card.dataset.done = '1';
+            const oi = Number(btn.dataset.oi), ok = oi === q.ans;
+            btns.forEach((b, idx) => { b.disabled = true; if (idx === q.ans) b.classList.add('ok'); else if (idx === oi) b.classList.add('bad'); });
+            fb.textContent = (ok ? '✓ CORRECTO: ' : '✗ FALLO: ') + q.exp;
+            fb.classList.add('show');
+            if (onAnswer) onAnswer(ok);
+          }));
+        });
+      }
+
+      renderQuiz('quiz-m1', [
+        { q: 'Según los apuntes de DI RA-1, ¿qué disciplina actúa primero y cuál asume el Branding?', opts: ['UI actúa primero y gestiona el Branding', 'UX actúa primero y UI lleva el Branding', 'UI actúa primero y UX lleva el Branding', 'UX actúa después y gestiona el Branding'], ans: 1, exp: 'UX actúa primero (investigación, arquitectura y flujos) y el Branding es una tarea propia del UI Designer.' },
+        { q: '¿Qué diferencia el ámbito de aplicación de UX frente al de UI?', opts: ['UX aplica solo a móviles y UI a escritorio', 'UX aplica solo a software y UI a lo físico', 'UX aplica a cualquier servicio y UI a lo digital', 'UX y UI aplican solo a páginas web HTML'], ans: 2, exp: 'UX se aplica a cualquier producto o servicio (físico o digital), mientras que UI es exclusiva de interfaces digitales.' }
+      ]);
+
+      renderQuiz('quiz-m2', [
+        { q: 'En la escala SUS (John Brooke), ¿cómo se interpreta una puntuación final de 72?', opts: ['Indica que un 72 % de usuarios terminó bien', 'Supera la media histórica de 68 en escala 0–100', 'Significa suspender por quedar bajo el umbral 80', 'Mide solo los segundos tardados en completar tareas'], ans: 1, exp: 'SUS devuelve una puntuación normalizada de 0 a 100 (NO es un porcentaje) cuya media histórica de industria es ~68.' },
+        { q: 'Según las 10 Heurísticas de Nielsen, ¿qué principio promueve mostrar opciones visibles en vez de exigir memorizar códigos?', opts: ['Flexibilidad y eficiencia de uso experto', 'Visibilidad del estado actual del sistema', 'Reconocimiento antes que recuerdo del usuario', 'Prevención activa de errores irreversibles'], ans: 2, exp: 'Heurística #6: Recognition rather than recall — hacer visibles objetos, acciones y opciones minimiza la carga de memoria.' }
+      ]);
+
+      renderQuiz('quiz-m3', [
+        { q: 'En W3C WCAG 2.2 nivel AA, ¿cuál es el ratio mínimo para texto normal y para componentes UI no-texto (1.4.11)?', opts: ['3:1 para texto normal y 4.5:1 en controles UI', '4.5:1 para texto normal y 3:1 en controles UI', '7:1 para texto normal y 4.5:1 en controles UI', '2.5:1 para texto normal y 3:1 en controles UI'], ans: 1, exp: 'WCAG 2.2 exige 4.5:1 para texto normal (1.4.3 AA) y 3:1 para texto grande y componentes/iconos UI (1.4.11 AA).' },
+        { q: '¿Qué regula la norma ISO 9241-11 frente a la norma ISO 11064 citada en las diapositivas?', opts: ['ISO 9241 regula usabilidad y 11064 centros control', 'ISO 9241 regula colores HEX y 11064 tipografías', 'ISO 9241 regula hardware VR y 11064 apps móviles', 'ISO 9241 regula centros control y 11064 webs'], ans: 0, exp: 'ISO 9241-11:2018 define la usabilidad (eficacia, eficiencia, satisfacción); ISO 11064 regula la ergonomía de centros de control.' }
+      ]);
+
+      renderQuiz('quiz-m4', [
+        { q: '¿Qué ley de Gestalt explica que una etiqueta pegada a su campo se asocie automáticamente con él?', opts: ['Principio visual de cierre de formas', 'Principio visual de proximidad espacial', 'Principio visual de simetría bilateral', 'Principio visual de figura sobre fondo'], ans: 1, exp: 'La Ley de Proximidad agrupa automáticamente los elementos cercanos sin necesidad de añadir líneas o recuadros.' },
+        { q: 'Respecto a la dirección de lectura (corrigiendo la diapositiva 16), ¿cuál es el estándar W3C correcto?', opts: ['Occidente lee RTL y el árabe lee en LTR', 'Occidente lee LTR y el árabe lee en RTL', 'Ambos sistemas leen siempre en formato RTL', 'HTML define la lectura solo con CSS float'], ans: 1, exp: 'Occidente lee de izquierda a derecha (LTR, dir="ltr"), mientras árabe y hebreo leen de derecha a izquierda (RTL, dir="rtl").' }
+      ]);
+
+      renderQuiz('quiz-m5', [
+        { q: '¿Qué control resulta más usable para elegir 1 de 4 métodos de envío frente a 1 de 52 provincias?', opts: ['Desplegable en 4 y radio buttons en 52', 'Radio buttons en 4 y desplegable en 52', 'Checkbox múltiple en ambos casos de uso', 'Ventana modal nueva para cada opción'], ans: 1, exp: 'Usa radio buttons para ≤ 5 opciones (visibles de un vistazo) y desplegable (<select>) cuando superan 8–10 opciones.' },
+        { q: '¿Qué diferencia operativa existe entre una ventana Modal y una ventana No Modal?', opts: ['La modal bloquea la ventana padre hasta cerrarse', 'La modal permite editar la ventana padre libremente', 'La no modal bloquea toda la app hasta aceptar', 'La no modal solo existe en sistemas MDI antiguos'], ans: 0, exp: 'Una ventana modal interrumpe y bloquea la interacción con el resto de la app hasta responder; la no modal permite multitarea.' }
+      ]);
+
+      renderQuiz('quiz-m6', [
+        { q: '¿Qué herramienta destaca específicamente por ofrecer wireframes de baja fidelidad con estética de boceto a mano?', opts: ['Figma con Dev Mode y variables', 'Balsamiq para bocetos de estructura', 'Canva para cartelería de redes', 'Sketch nativo para entorno macOS'], ans: 1, exp: 'Balsamiq emplea un estilo deliberadamente «sketchy» para centrar reuniones tempranas en estructura sin discutir estética.' },
+        { q: '¿Cuál es el estado real oficial de Adobe XD en 2025–2026 frente a Figma y Penpot?', opts: ['Lidera el mercado con nuevas versiones mensuales', 'Permanece en modo mantenimiento sin venta nueva', 'Fue adquirido por Apple para sustituir Sketch', 'Es la única herramienta libre con licencia GPL'], ans: 1, exp: 'Adobe colocó XD en modo mantenimiento y retiró su venta standalone; hoy el estándar es Figma y la alternativa open source moderna es Penpot.' }
+      ]);
+
+      const globalExam = [
+        { q: 'En la analogía clásica de la casa entre UX y UI, ¿qué representa el diseño UX?', opts: ['La pintura y decoración estética final', 'El plano arquitectónico y los recorridos', 'Solo el logotipo y colores de marca', 'El servidor y base de datos SQL'], ans: 1, exp: 'UX es el plano arquitectónico (estructura, comodidad y recorridos) y UI es la decoración y acabados visuales.' },
+        { q: '¿Cuál de estas tareas pertenece directamente al UI Designer y NO al UX Designer?', opts: ['Entrevistas cualitativas con usuarios', 'Definición de Branding e identidad visual', 'Arquitectura de flujos y wireframes', 'Pruebas de usabilidad y métricas SUS'], ans: 1, exp: 'El Branding y diseño gráfico corresponden al UI Designer; investigación, wireframes y testing son tareas UXD.' },
+        { q: '¿Cuáles son las 3 métricas oficiales de usabilidad definidas por la norma ISO 9241-11:2018?', opts: ['Color, tipografía y tamaño de fuente', 'Eficacia, eficiencia y satisfacción', 'Velocidad CPU, memoria RAM y ancho de banda', 'Wireframe, mockup y prototipo clicable'], ans: 1, exp: 'ISO 9241-11 define la usabilidad mediante eficacia (% éxito), eficiencia (recursos/tiempo) y satisfacción en un contexto de uso.' },
+        { q: 'En la evaluación heurística de Jakob Nielsen, ofrecer un botón «Deshacer» tras archivar un correo aplica:', opts: ['Correspondencia con el mundo real', 'Control y libertad del usuario', 'Diseño estético y minimalista', 'Ayuda y documentación buscable'], ans: 1, exp: 'Heurística #3 (User control and freedom): dar salidas de emergencia claras como Deshacer, Rehacer o Cancelar.' },
+        { q: 'Según los 3 límites de respuesta de Jakob Nielsen, ¿a partir de qué umbral suele perderse la atención sin barra de progreso?', opts: ['Al superar 0,1 segundos de latencia', 'Al superar 1,0 segundos de latencia', 'Al superar 10 segundos de espera', 'Al superar 60 segundos de espera'], ans: 2, exp: '0,1 s = instantáneo; 1,0 s = flujo mental continuo; 10 s = límite máximo de atención sin indicador de progreso.' },
+        { q: 'Para una pantalla de dashboard cuya carga tarda 6 segundos, ¿qué patrón UX reduce mejor la ansiedad?', opts: ['Dejar la pantalla totalmente en blanco', 'Mostrar Skeleton Screens o carga progresiva', 'Ocultar el puntero del ratón al usuario', 'Recargar la pestaña cada dos segundos'], ans: 1, exp: 'Las Skeleton Screens anticipan la estructura visual real y reducen la sensación subjetiva de lentitud y el CLS.' },
+        { q: '¿Cuál es el valor original publicado por George A. Miller (1956) sobre memoria inmediata y el matiz de Cowan (2001)?', opts: ['Miller 5 ± 2 y Cowan 9 ± 2 elementos', 'Miller 7 ± 2 y Cowan 4 ± 1 bloques', 'Miller 3 ± 1 y Cowan 7 ± 2 elementos', 'Miller 10 ± 2 y Cowan 8 ± 1 bloques'], ans: 1, exp: 'Miller (1956) formuló 7 ± 2 unidades (corrigiendo la errata P19) y Cowan (2001) precisó 4 ± 1 chunks puros sin repaso.' },
+        { q: '¿Qué demostraron empíricamente Joshua Porter (UIE) y NN/g sobre la «Regla de los 3 clics»?', opts: ['El 100 % abandona exactamente al cuarto clic', 'Es guía orientativa pero manda el rastro claro', 'Obliga a meter todo en un único menú gigante', 'Solo funciona en aplicaciones de escritorio MDI'], ans: 1, exp: 'No es un dogma: los usuarios toleran más clics si cada paso ofrece claro «information scent» y sensación de avance.' },
+        { q: '¿Qué busca la Ingeniería de Kansei (Mitsuo Nagamachi) en el ámbito del diseño interactivo?', opts: ['Eliminar cualquier color de la pantalla', 'Traducir emociones humanas a parámetros diseño', 'Sustituir los test de usuario por SQL', 'Reducir el tamaño de los botones a 12 px'], ans: 1, exp: 'La Ingeniería de Kansei traduce sentimientos y percepciones emocionales del usuario en variables concretas de diseño.' },
+        { q: 'En WCAG 2.2, ¿qué exige el nuevo criterio AA 2.5.8 Target Size (Minimum) frente a Apple HIG y Material 3?', opts: ['24×24 CSS px vs 44 pt Apple y 48 dp M3', '48×48 CSS px vs 24 pt Apple y 24 dp M3', '12×12 CSS px vs 16 pt Apple y 16 dp M3', '60×60 CSS px vs 44 pt Apple y 44 dp M3'], ans: 0, exp: 'WCAG 2.2 AA fija un suelo mínimo de 24×24 CSS px (44×44 px AAA), mientras Apple HIG pide 44×44 pt y Material 3 pide 48×48 dp.' },
+        { q: 'Un formulario señala el campo erróneo únicamente cambiando su borde a rojo sin icono ni texto. ¿Qué criterio WCAG incumple?', opts: ['1.4.1 Uso del color como único medio', '2.4.11 Foco oculto por cabecera fija', '1.4.6 Contraste mejorado nivel AAA', '2.5.8 Tamaño mínimo de área táctil'], ans: 0, exp: 'WCAG 1.4.1 (Nivel A) prohíbe transmitir información o errores usando exclusivamente el color (afecta a usuarios con daltonismo).' },
+        { q: '¿Qué orden debe seguir la propiedad TabOrder / TabIndex en un formulario occidental (LTR)?', opts: ['Aleatorio según orden de creación en IDE', 'De derecha a izquierda y de abajo arriba', 'De arriba abajo y de izquierda a derecha', 'Saltando directamente al botón de envío'], ans: 2, exp: 'Cumplir WCAG 2.4.3 exige un orden de foco lógico y predecible: arriba → abajo e izquierda → derecha en idiomas LTR.' },
+        { q: 'En tipografía de pantalla, ¿qué combinación respeta las recomendaciones de legibilidad (WCAG 1.4.8 / Baymard)?', opts: ['11 px, interlineado 1.0 y texto justificado', '16 px, interlineado 1.5 y 50–75 caracteres', '16 px en TODO MAYÚSCULAS y 130 caracteres', '24 px en fuente caligráfica para párrafos'], ans: 1, exp: '16 px de cuerpo base, interlineado 1,4–1,6 (≥ 1,5 AAA), 50–75 ch/línea (máx. 80) y alineación al inicio (no justificado).' },
+        { q: '¿Qué principio de Gestalt aprovecha un modal al oscurecer el fondo de la aplicación con un backdrop?', opts: ['Principio de cierre de contornos', 'Principio de figura y fondo', 'Principio de continuidad lineal', 'Principio de semejanza de tamaño'], ans: 1, exp: 'Figura-Fondo separa visualmente el objeto activo (diálogo) del plano trasero atenuado para focalizar la atención.' },
+        { q: 'Según las pautas de colorimetría vistas en clase, ¿cuál es el límite orientativo de colores en una misma ventana?', opts: ['Entre 12 y 15 colores saturados', 'Un máximo aproximado de 4 a 5 colores', 'Solo blanco absoluto y negro absoluto', 'Rojo y azul vibrantes pegados siempre'], ans: 1, exp: 'Limitar la ventana a 4–5 colores evita sobrecarga visual y mantiene una jerarquía clara y descansada.' },
+        { q: '¿Cómo organiza Google Material Design 3 su arquitectura oficial de Design Tokens?', opts: ['Solo variables globales sin semántica', 'Reference → System → Component', 'Colores RGB codificados en cada botón', 'Únicamente hojas de estilo impresas PDF'], ans: 1, exp: 'Material 3 estructura los tokens en 3 capas: Reference (valores base), System (roles semánticos) y Component.' },
+        { q: '¿Qué caracteriza a una interfaz SDI frente a una interfaz MDI en aplicaciones de escritorio?', opts: ['SDI abre cada documento en su propia ventana', 'SDI mete todos los documentos en una ventana padre', 'MDI prohíbe abrir más de un archivo a la vez', 'SDI solo funciona en dispositivos de realidad VR'], ans: 0, exp: 'SDI (Single Document Interface) usa ventanas independientes por documento; MDI (Multiple Document Interface) agrupa hijos en una ventana padre.' },
+        { q: 'En la confirmación de borrado de un registro, ¿por qué se recomienda un diálogo simple de 2 botones?', opts: ['Porque ahorra memoria RAM al navegador', 'Evita la ambigüedad de «Sí / No / Cancelar»', 'Porque WCAG prohíbe botones con texto largo', 'Obliga al usuario a usar atajos de teclado'], ans: 1, exp: 'Dos acciones explícitas («Cancelar» y «Eliminar cliente») previenen errores por confusión mucho mejor que 3 botones genéricos.' },
+        { q: '¿Cuál es el orden lógico correcto de menor a mayor fidelidad en la planificación de una interfaz?', opts: ['Prototipo → Mockup → Wireframe → Personas', 'Personas → Wireframe → Mockup → Prototipo', 'Mockup → Personas → Prototipo → Wireframe', 'Código final → Wireframe → Personas → Mockup'], ans: 1, exp: 'Primero se investiga (Personas/flujos), luego estructura barata (Wireframe), diseño visual estático (Mockup) y versión clicable (Prototipo).' },
+        { q: '¿Cuál es el principal problema conocido como «Feature Creep» en el diseño de aplicaciones?', opts: ['Falta de contraste en botones deshabilitados', 'Añadir funciones sin valor que complican la UI', 'Cambiar el idioma de LTR a RTL automáticamente', 'Usar una rejilla espacial de múltiplos de 8 px'], ans: 1, exp: 'Feature creep es acumular opciones innecesarias que inflan la interfaz, violan el minimalismo y empeoran la curva de aprendizaje.' }
+      ];
+
+      let examOrder = globalExam.map((_, i) => i), examOk = 0;
+      function mountExam() {
+        examOk = 0;
+        document.getElementById('exam-score').textContent = `0 / ${globalExam.length}`;
+        renderQuiz('exam-container', examOrder.map(i => globalExam[i]), (ok) => {
+          if (ok) examOk++;
+          document.getElementById('exam-score').textContent = `${examOk} / ${globalExam.length}`;
+        });
+      }
+      mountExam();
+      document.getElementById('exam-reset').addEventListener('click', mountExam);
+      document.getElementById('exam-shuffle').addEventListener('click', () => {
+        for (let i = examOrder.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [examOrder[i], examOrder[j]] = [examOrder[j], examOrder[i]];
+        }
+        mountExam();
+      });
+    })();
+  </script>
+</body>
+</html>

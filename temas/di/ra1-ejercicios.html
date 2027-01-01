@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DI · RA-1 — 20 Ejercicios Progresivos: UX/UI, Usabilidad, WCAG 2.2 y Prototipado</title>
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg?v=2" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../dam2-neobrutal.css" />
+  <script src="../dam2-neobrutal.js" data-back="../../asignatura.html?id=di" data-back-label="← VOLVER A DI (RA-1)" data-tag="DI · RA-1 · 20 EJERCICIOS"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; line-height: 1.58; min-height: 100vh; }
+    button, input, select { font-family: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 3px solid var(--nb-accent-2); outline-offset: 2px; }
+
+    .topbar {
+      position: sticky; top: 46px; z-index: 30;
+      padding: 0.65rem 1.25rem; display: flex; justify-content: space-between; align-items: center; gap: 0.7rem; flex-wrap: wrap;
+    }
+    .tb-brand { font-family: 'Archivo Black', sans-serif; font-size: 0.96rem; }
+    .tb-stats { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; font-family: 'Space Mono', monospace; font-size: 0.74rem; font-weight: 800; }
+    .stat-pill { padding: 0.3rem 0.65rem; background: var(--nb-surface-alt); border: 2.5px solid var(--nb-border); }
+    .prog-track { height: 5px; background: #27272a; }
+    .prog-fill { height: 100%; width: 0%; transition: width 260ms ease; }
+
+    .wrap { max-width: 1060px; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; min-width: 0; }
+    .hero { padding: 1.65rem 1.8rem; margin-bottom: 1.35rem; }
+    .hero h1 { margin: 0.45rem 0 0.5rem; font-size: clamp(1.5rem, 3vw, 2.2rem); line-height: 1.06; }
+    .hero p { margin: 0; max-width: 68ch; font-size: 0.95rem; }
+    .chips { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+    .chip { padding: 0.18rem 0.55rem; font-family: 'Space Mono', monospace; font-size: 0.67rem; font-weight: 800; }
+
+    .filters { display: flex; gap: 0.45rem; flex-wrap: wrap; margin-bottom: 1.3rem; }
+    .filter-btn { padding: 0.38rem 0.72rem; background: var(--nb-surface); color: var(--nb-ink); font-size: 0.72rem; }
+
+    .level-banner {
+      padding: 0.85rem 1.15rem; margin: 1.6rem 0 0.9rem;
+      background: #111111; color: #ffffff;
+      display: flex; justify-content: space-between; align-items: center; gap: 0.7rem; flex-wrap: wrap;
+    }
+    .level-banner h2 { margin: 0; font-size: 1.12rem; color: var(--nb-accent); text-transform: uppercase; }
+    .level-banner span { font-family: 'Space Mono', monospace; font-size: 0.7rem; color: #d4d4d8; }
+
+    .ex-card { padding: 1.25rem 1.35rem; margin-bottom: 1rem; transition: transform 110ms ease; min-width: 0; }
+    .ex-card.hidden { display: none; }
+    .ex-top { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 0.55rem; }
+    .ex-badge {
+      padding: 0.16rem 0.55rem; background: var(--nb-accent); color: #111111;
+      border: 2px solid var(--nb-border); font-family: 'Space Mono', monospace; font-size: 0.67rem; font-weight: 800;
+    }
+    .ex-status { font-family: 'Space Mono', monospace; font-size: 0.7rem; font-weight: 800; padding: 0.16rem 0.5rem; border: 2px solid var(--nb-border); background: var(--nb-surface-alt); }
+    .ex-status.ok { background: var(--nb-accent); color: #111111; }
+    .ex-card h3 { margin: 0.2rem 0 0.45rem; font-family: 'Archivo Black', sans-serif; font-size: 1.08rem; }
+    .ex-prompt { margin: 0 0 0.75rem; font-size: 0.89rem; color: var(--text-soft); }
+
+    .bug-code { border: 2.5px solid var(--nb-border); background: #111111; padding: 0.5rem 0; margin: 0.6rem 0; overflow-x: auto; }
+    .bug-line {
+      width: 100%; text-align: left; display: flex; gap: 0.75rem; align-items: baseline;
+      padding: 0.34rem 0.85rem; background: transparent; border: 0; color: #f4f4f0;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.8rem;
+    }
+    .bug-line:hover { background: rgba(198,255,0,0.14); }
+    .bug-line.ok { background: #c6ff00 !important; color: #111111 !important; font-weight: 800; }
+    .bug-line.bad { background: #ff4500 !important; color: #ffffff !important; }
+    .ln { opacity: 0.45; min-width: 18px; user-select: none; }
+
+    .fill-box {
+      padding: 0.9rem 1rem; background: #111111; color: #f4f4f0; border: 2.5px solid var(--nb-border);
+      font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; line-height: 1.85; overflow-x: auto; white-space: pre-wrap;
+    }
+    .fill-in {
+      width: 118px; padding: 0.16rem 0.42rem; border: 2px solid var(--nb-accent); background: #1c1c20; color: #c6ff00;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; font-weight: 700;
+    }
+
+    .opts { display: grid; gap: 0.45rem; margin: 0.6rem 0; }
+    .opt-btn {
+      width: 100%; text-align: left; padding: 0.55rem 0.75rem; font-size: 0.84rem; font-weight: 600;
+      background: var(--nb-surface-alt); color: var(--nb-ink); border: 2px solid var(--nb-border);
+    }
+    .opt-btn:hover:not(:disabled) { background: var(--nb-accent); color: #111111; }
+    .opt-btn.ok { background: #c6ff00 !important; color: #111111 !important; font-weight: 800; }
+    .opt-btn.bad { background: #ff4500 !important; color: #ffffff !important; }
+
+    .ex-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.75rem; }
+    .btn { padding: 0.42rem 0.78rem; font-size: 0.75rem; background: var(--nb-surface); color: var(--nb-ink); }
+    .fb { margin-top: 0.65rem; padding: 0.6rem 0.8rem; font-size: 0.84rem; font-weight: 700; display: none; border-left: 4px solid var(--nb-border); background: var(--nb-surface-alt); }
+    .fb.show { display: block; }
+
+    .sol-box { display: none; margin-top: 0.75rem; border: 2.5px solid var(--nb-border); background: #111111; color: #f4f4f0; }
+    .sol-box.open { display: block; }
+    .sol-bar { padding: 0.42rem 0.8rem; background: #1c1c20; display: flex; justify-content: space-between; align-items: center; font-family: 'Space Mono', monospace; font-size: 0.7rem; color: var(--nb-accent); font-weight: 800; }
+    .sol-box pre { margin: 0; padding: 0.85rem 1rem; overflow-x: auto; font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; line-height: 1.5; white-space: pre-wrap; }
+    .copy-sol { padding: 0.18rem 0.5rem; background: var(--nb-accent); color: #111; border: 2px solid #000; font-family: 'Space Mono', monospace; font-size: 0.66rem; font-weight: 800; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="tb-brand">DI · RA-1 · DOJO 20 EJERCICIOS</div>
+    <div class="tb-stats">
+      <span class="stat-pill" id="stat-done">0 / 20 RESUELTOS</span>
+      <span class="stat-pill" id="stat-xp">0 XP</span>
+      <a class="btn" href="./ra1-guia.html" style="text-decoration:none;">← VOLVER A GUÍA RA-1</a>
+    </div>
+  </header>
+  <div class="prog-track"><div class="prog-fill" id="prog-fill"></div></div>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="chips">
+        <span class="chip">5 NIVELES PROGRESIVOS</span>
+        <span class="chip">WCAG 2.2 · NIELSEN · GESTALT · FORMULARIOS</span>
+        <span class="chip">CUESTIONARIO 30 Q + LABS FIGMA/PENPOT</span>
+      </div>
+      <h1>20 Ejercicios Progresivos DI RA-1 (UX/UI, Accesibilidad y Prototipado)</h1>
+      <p>Caza fallos reales de <strong>WCAG 2.2 y usabilidad</strong> en pantalla, domina las cifras clave de <strong>Nielsen, SUS, Miller y Material/Apple</strong>, resuelve auditorías del <strong>Cuestionario DAM2</strong> y completa 3 mini-labs prácticos.</p>
+    </section>
+
+    <div class="filters" role="group" aria-label="Filtrar ejercicios por nivel">
+      <button class="filter-btn active" data-lvl="all" type="button">TODOS (20)</button>
+      <button class="filter-btn" data-lvl="1" type="button">N1 · CAZA EL FALLO UX/WCAG (4)</button>
+      <button class="filter-btn" data-lvl="2" type="button">N2 · COMPLETA ESTÁNDARES (4)</button>
+      <button class="filter-btn" data-lvl="3" type="button">N3 · DIAGNÓSTICO REAL (4)</button>
+      <button class="filter-btn" data-lvl="4" type="button">N4 · AUDITORÍAS DAM2 (5)</button>
+      <button class="filter-btn" data-lvl="5" type="button">N5 · LABS TOKENS Y PROTOTIPO (3)</button>
+    </div>
+
+    <!-- ==================== NIVEL 1 ==================== -->
+    <div class="level-banner" data-lvl="1"><h2>Nivel 1 · Caza el Fallo de Usabilidad / WCAG 2.2</h2><span>PULSA LA LÍNEA CULPABLE</span></div>
+
+    <article class="ex-card" data-ex="e01" data-lvl="1">
+      <div class="ex-top"><span class="ex-badge">EJERCICIO 01 · WCAG 2.4.7</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Foco invisible al navegar con teclado</h3>
+      <p class="ex-prompt">Un usuario que navega con la tecla <code>Tab</code> se pierde por completo en el formulario. Pulsa la línea CSS que rompe <strong>WCAG 2.4.7 Focus Visible</strong>.</p>
+      <div class="bug-code" data-bug="e01" data-ok="3" data-exp="Eliminar outline: none sin definir un sustituto visible (:focus-visible con alto contraste) impide a usuarios de teclado saber dónde está el foco (viola WCAG 2.4.7).">
+        <button class="bug-line" data-ln="1" type="button"><span class="ln">1</span><span>.form-input { font-size: 16px; line-height: 1.5; }</span></button>
+        <button class="bug-line" data-ln="2" type="button"><span class="ln">2</span><span>.form-input { padding: 12px 16px; border: 2px solid #111; }</span></button>
+        <button class="bug-line" data-ln="3" type="button"><span class="ln">3</span><span>button:focus, input:focus { outline: none; } /* «para que quede limpio» */</span></button>
+        <button class="bug-line" data-ln="4" type="button"><span class="ln">4</span><span>.form-label { display: block; margin-bottom: 8px; }</span></button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e02" data-lvl="1">
+      <div class="ex-top"><span class="ex-badge">EJERCICIO 02 · WCAG 1.4.1</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Validación que depende solo del color</h3>
+      <p class="ex-prompt">Un usuario con daltonismo rojo-verde no detecta qué campo falló al enviar el registro. Pulsa la línea culpable que incumple <strong>WCAG 1.4.1 Use of Color</strong>.</p>
+      <div class="bug-code" data-bug="e02" data-ok="3" data-exp="Marcar un error únicamente con border-color rojo sin icono ni mensaje de error descriptivo (aria-describedby) viola WCAG 1.4.1 y la Heurística #9 de Nielsen.">
+        <button class="bug-line" data-ln="1" type="button"><span class="ln">1</span><span>&lt;label for="mail"&gt;Correo electrónico&lt;/label&gt;</span></button>
+        <button class="bug-line" data-ln="2" type="button"><span class="ln">2</span><span>&lt;input id="mail" type="email" required /&gt;</span></button>
+        <button class="bug-line" data-ln="3" type="button"><span class="ln">3</span><span>/* Error: solo cambia border-color a #dc2626, sin texto ni icono */</span></button>
+        <button class="bug-line" data-ln="4" type="button"><span class="ln">4</span><span>&lt;button type="submit"&gt;Crear cuenta&lt;/button&gt;</span></button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e03" data-lvl="1">
+      <div class="ex-top"><span class="ex-badge">EJERCICIO 03 · LEGIBILIDAD</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Bloque de ayuda que cansa la vista en segundos</h3>
+      <p class="ex-prompt">Revisa los estilos de un artículo de documentación. Pulsa la línea que incumple las pautas de tipografía legible (Q16/Q25 y WCAG 1.4.8).</p>
+      <div class="bug-code" data-bug="e03" data-ok="2" data-exp="11 px, interlineado 1.0, justificado completo (ríos blancos) y TODO MAYÚSCULAS destruyen la legibilidad. Lo correcto: 16 px, line-height 1.4–1.6, alineado al inicio y 50–75 ch.">
+        <button class="bug-line" data-ln="1" type="button"><span class="ln">1</span><span>.article { font-family: 'Inter', sans-serif; color: #18181b; }</span></button>
+        <button class="bug-line" data-ln="2" type="button"><span class="ln">2</span><span>.article p { font-size: 11px; line-height: 1.0; text-align: justify; text-transform: uppercase; }</span></button>
+        <button class="bug-line" data-ln="3" type="button"><span class="ln">3</span><span>.article { max-width: 68ch; padding: 24px; }</span></button>
+        <button class="bug-line" data-ln="4" type="button"><span class="ln">4</span><span>.article h1 { font-size: 2rem; margin-bottom: 16px; }</span></button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e04" data-lvl="1">
+      <div class="ex-top"><span class="ex-badge">EJERCICIO 04 · DIÁLOGO SIMPLE</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Diálogo de borrado propenso a error</h3>
+      <p class="ex-prompt">En una pantalla crítica de gestión de facturas aparece este modal de confirmación. Pulsa la línea que rompe la pauta de <strong>diálogo simple de borrado</strong> (Q13).</p>
+      <div class="bug-code" data-bug="e04" data-ok="3" data-exp="Tres botones genéricos («Sí / No / Cancelar») confunden al usuario y disparan errores. Usa 2 botones con verbos claros: «Cancelar» y «Eliminar factura».">
+        <button class="bug-line" data-ln="1" type="button"><span class="ln">1</span><span>&lt;dialog aria-labelledby="dlg-title"&gt;</span></button>
+        <button class="bug-line" data-ln="2" type="button"><span class="ln">2</span><span>  &lt;h2 id="dlg-title"&gt;¿Eliminar factura #2026-08?&lt;/h2&gt;</span></button>
+        <button class="bug-line" data-ln="3" type="button"><span class="ln">3</span><span>  &lt;button&gt;Sí&lt;/button&gt; &lt;button&gt;No&lt;/button&gt; &lt;button&gt;Cancelar&lt;/button&gt;</span></button>
+        <button class="bug-line" data-ln="4" type="button"><span class="ln">4</span><span>&lt;/dialog&gt;</span></button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <!-- ==================== NIVEL 2 ==================== -->
+    <div class="level-banner" data-lvl="2"><h2>Nivel 2 · Completa Estándares y Cifras Clave</h2><span>ESCRIBE EL VALOR EXACTO Y COMPRUEBA</span></div>
+
+    <article class="ex-card" data-ex="e05" data-lvl="2">
+      <div class="ex-top"><span class="ex-badge">EJERCICIO 05 · WCAG 2.2 AA</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Ratios de contraste y tamaño mínimo de objetivo (WCAG 2.2)</h3>
+      <p class="ex-prompt">Completa las tres cifras oficiales del nivel <strong>AA</strong> en W3C WCAG 2.2 (usa formato <code>4.5:1</code>, <code>3:1</code> y número en px).</p>
+      <div class="fill-box">1.4.3 Contrast (Minimum) texto normal AA  ≥ <input class="fill-in" data-ans="4.5:1|4,5:1" placeholder="ej. 4.5:1" />
+1.4.11 Non-text Contrast (botones/iconos) ≥ <input class="fill-in" data-ans="3:1|3.0:1" placeholder="ej. 3:1" />
+2.5.8 Target Size (Minimum) AA (nuevo 2.2) = <input class="fill-in" data-ans="24|24x24|24×24" placeholder="ej. 24" /> × 24 CSS px</div>
+      <div class="ex-actions"><button class="btn primary check-fill" type="button">COMPROBAR</button></div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e06" data-lvl="2">
+      <div class="ex-top"><span class="ex-badge">EJERCICIO 06 · NIELSEN Y SUS</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Límites de tiempo de respuesta y fórmula SUS</h3>
+      <p class="ex-prompt">Completa el límite de atención de Nielsen (en segundos), el factor multiplicador del SUS (John Brooke) y su media histórica de industria.</p>
+      <div class="fill-box">Límite de atención sin barra de progreso (Nielsen): <input class="fill-in" data-ans="10|10s" placeholder="segundos" /> segundos
+SUS: suma de 10 ítems (0–40) multiplicada por:      <input class="fill-in" data-ans="2.5|2,5" placeholder="factor" />
+Media histórica de referencia en la escala SUS:     <input class="fill-in" data-ans="68" placeholder="media" /> (sobre 100)</div>
+      <div class="ex-actions"><button class="btn primary check-fill" type="button">COMPROBAR</button></div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e07" data-lvl="2">
+      <div class="ex-top"><span class="ex-badge">EJERCICIO 07 · MEMORIA E i18n</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Ley de Miller, matiz de Cowan y dirección de lectura occidental</h3>
+      <p class="ex-prompt">Completa el valor original de Miller (1956), el matiz moderno de Cowan (2001) y el atributo HTML de lectura occidental (corrigiendo la slide 16).</p>
+      <div class="fill-box">Ley de Miller (1956):  <input class="fill-in" data-ans="7|7±2|7 ± 2" placeholder="ej. 7" /> ± 2 unidades en memoria inmediata
+Matiz de Cowan (2001): <input class="fill-in" data-ans="4|4±1|4 ± 1" placeholder="ej. 4" /> ± 1 chunks puros sin repaso
+Dirección occidental:  &lt;html lang="es" dir="<input class="fill-in" data-ans="ltr" placeholder="ltr / rtl" />"&gt;</div>
+      <div class="ex-actions"><button class="btn primary check-fill" type="button">COMPROBAR</button></div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e08" data-lvl="2">
+      <div class="ex-top"><span class="ex-badge">EJERCICIO 08 · DESIGN SYSTEMS</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Rejilla base y áreas táctiles en Material 3 y Apple HIG</h3>
+      <p class="ex-prompt">Rellena la unidad base de rejilla en formularios/Material y los tamaños táctiles mínimos oficiales de Apple HIG (iOS) y Material Design 3.</p>
+      <div class="fill-box">Rejilla base recomendada en formularios / M3: <input class="fill-in" data-ans="8|8px|8dp" placeholder="px / dp" /> px (sub-grid 4 px)
+Target táctil mínimo Apple HIG (iOS/iPadOS):  <input class="fill-in" data-ans="44|44x44|44pt" placeholder="pt" /> × 44 pt
+Target táctil mínimo Google Material 3:       <input class="fill-in" data-ans="48|48x48|48dp" placeholder="dp" /> × 48 dp</div>
+      <div class="ex-actions"><button class="btn primary check-fill" type="button">COMPROBAR</button></div>
+      <div class="fb"></div>
+    </article>
+
+    <!-- ==================== NIVEL 3 ==================== -->
+    <div class="level-banner" data-lvl="3"><h2>Nivel 3 · Diagnóstico de Casos Reales (Test 60 Q)</h2><span>ELIGE LA DECISIÓN TÉCNICA CORRECTA</span></div>
+
+    <article class="ex-card" data-ex="e09" data-lvl="3">
+      <div class="ex-top"><span class="ex-badge">EJERCICIO 09 · ROLES UX vs UI</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>¿A quién asignas el Branding y quién arranca el proyecto?</h3>
+      <p class="ex-prompt">Arrancáis una nueva app de reservas desde cero. ¿Qué reparto coincide exactamente con el temario de clase?</p>
+      <div class="opts" data-quiz="e09" data-ok="2" data-exp="UX siempre actúa primero (investigación, arquitectura, flujos y wireframes) y puede aplicarse a cualquier servicio; el Branding pertenece al UI Designer.">
+        <button class="opt-btn" data-i="0" type="button">UI arranca primero diseñando el logo y UX define los colores</button>
+        <button class="opt-btn" data-i="1" type="button">UX arranca primero y además diseña el Branding y los iconos</button>
+        <button class="opt-btn" data-i="2" type="button">UX arranca primero con flujos y UI asume después el Branding</button>
+        <button class="opt-btn" data-i="3" type="button">UI solo diseña servicios físicos y UX solo código HTML/CSS</button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e10" data-lvl="3">
+      <div class="ex-top"><span class="ex-badge">EJERCICIO 10 · CONTROLES Y MODALES</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Selector de talla (S/M/L/XL) + Panel Buscar en editor</h3>
+      <p class="ex-prompt">Necesitas elegir 1 de 4 tallas en ficha de producto y abrir un panel «Buscar y reemplazar» en un editor de texto. ¿Qué eliges?</p>
+      <div class="opts" data-quiz="e10" data-ok="1" data-exp="Para ≤ 5 opciones mutuamente excluyentes usa Radio buttons (visibles de un vistazo); para Buscar/Reemplazar usa una ventana No Modal para editar el texto de fondo.">
+        <button class="opt-btn" data-i="0" type="button">Desplegable para las 4 tallas y diálogo Modal para buscar</button>
+        <button class="opt-btn" data-i="1" type="button">Radio buttons para las 4 tallas y ventana No Modal para buscar</button>
+        <button class="opt-btn" data-i="2" type="button">Checkbox múltiple para tallas y diálogo Modal para buscar</button>
+        <button class="opt-btn" data-i="3" type="button">Desplegable para las 4 tallas y nueva app SDI para buscar</button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e11" data-lvl="3">
+      <div class="ex-top"><span class="ex-badge">EJERCICIO 11 · SDI vs MDI</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Comparar dos informes abiertos en dos monitores</h3>
+      <p class="ex-prompt">Los contables de tu cliente trabajan con doble monitor y quieren arrastrar la factura A a la pantalla izquierda y el albarán B a la derecha. ¿Qué arquitectura de escritorio encaja mejor?</p>
+      <div class="opts" data-quiz="e11" data-ok="0" data-exp="SDI (Single Document Interface) abre cada documento en su propia ventana independiente del SO, facilitando moverlos libremente entre monitores.">
+        <button class="opt-btn" data-i="0" type="button">SDI, porque cada documento abre su ventana independiente</button>
+        <button class="opt-btn" data-i="1" type="button">MDI, porque encierra ambos documentos en una sola ventana</button>
+        <button class="opt-btn" data-i="2" type="button">Modal bloqueante, para impedir tocar la otra ventana</button>
+        <button class="opt-btn" data-i="3" type="button">Interfaz VUI por voz sin ninguna ventana en escritorio</button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e12" data-lvl="3">
+      <div class="ex-top"><span class="ex-badge">EJERCICIO 12 · HERRAMIENTAS 2026</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Elección de herramienta de prototipado para equipo mixto (Windows + Linux)</h3>
+      <p class="ex-prompt">Tu equipo DAM trabaja en Windows y Linux y quiere diseñar tokens, colaborar en vivo y pasar medidas a código en 2026. ¿Qué opción descartas y cuáles eliges?</p>
+      <div class="opts" data-quiz="e12" data-ok="3" data-exp="Adobe XD está en modo mantenimiento (sin venta standalone) y Sketch es nativo de macOS; Figma (estándar industria) y Penpot (open source web/CSS) corren en cualquier SO.">
+        <button class="opt-btn" data-i="0" type="button">Elegir Adobe XD nuevo y descartar Figma por ser web</button>
+        <button class="opt-btn" data-i="1" type="button">Instalar Sketch nativo en Windows y Linux para el equipo</button>
+        <button class="opt-btn" data-i="2" type="button">Usar Canva para generar CSS tokens y Dev Mode en vivo</button>
+        <button class="opt-btn" data-i="3" type="button">Elegir Figma o Penpot y descartar Adobe XD y Sketch macOS</button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <!-- ==================== NIVEL 4 ==================== -->
+    <div class="level-banner" data-lvl="4"><h2>Nivel 4 · Auditorías y Rediseños Guiados (Cuestionario DAM2)</h2><span>PIENSA TU PROPUESTA Y CONTRASTA CON LA SOLUCIÓN MODELO</span></div>
+
+    <article class="ex-card" data-ex="e13" data-lvl="4">
+      <div class="ex-top"><span class="ex-badge">EJERCICIO 13 · Q7 ONBOARDING</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Rediseñar un onboarding móvil con los 6 criterios HCI</h3>
+      <p class="ex-prompt">Una app de gimnasio pierde el 60 % de usuarios en sus 8 pantallas iniciales lentas con botones minúsculos y tecnicismos. Diseña el plan de mejora cubriendo los <strong>6 criterios HCI</strong> (Técnicos, Ergonómicos, Psicológicos, Lingüísticos, Diseño y Sociológicos).</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER SOLUCIÓN MODELO</button>
+        <button class="btn primary mark-done" type="button">MARCAR COMPLETADO ✓</button>
+      </div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>AUDITORÍA 6 CRITERIOS HCI — ONBOARDING MÓVIL</span><button class="copy-sol" type="button">COPIAR</button></div>
+        <pre>1. TÉCNICOS: reducir imágenes pesadas (WebP), LCP ≤ 2,5 s, permitir registro offline/lento sin cuelgues.
+2. ERGONÓMICOS: CTA «Continuar» abajo en zona del pulgar con área ≥ 44×44 pt (iOS) / 48×48 dp (M3).
+3. PSICOLÓGICOS: recortar de 8 a 3 pasos con indicador «Paso 1 de 3» y opción «Omitir por ahora» (Heurística #3).
+4. LINGÜÍSTICOS: textos claros y positivos («Elige tu objetivo») sin jerga ni siglas internas.
+5. DISEÑO: 1 sola acción principal por pantalla, contraste ≥ 4.5:1, tipografía 16 px y rejilla 8 px.
+6. SOCIOLÓGICOS: lenguaje inclusivo, sin asumir conocimientos previos ni edad (evitar sesgos generacionales).</pre>
+      </div>
+    </article>
+
+    <article class="ex-card" data-ex="e14" data-lvl="4">
+      <div class="ex-top"><span class="ex-badge">EJERCICIO 14 · Q8 TESTING SUS/NPS</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Diseñar un Plan de Pruebas de Usabilidad (ISO 9241-11 + SUS + NPS)</h3>
+      <p class="ex-prompt">Tu equipo termina un prototipo en Figma de una app de pedidos. Redacta el protocolo de evaluación con usuarios reales indicando cuántas personas, qué métricas objetivas medir y cómo puntuar <strong>SUS</strong> y <strong>NPS</strong>.</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER SOLUCIÓN MODELO</button>
+        <button class="btn primary mark-done" type="button">MARCAR COMPLETADO ✓</button>
+      </div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>PLAN DE PRUEBAS DE USABILIDAD (ISO 9241-11)</span><button class="copy-sol" type="button">COPIAR</button></div>
+        <pre>1. MUESTRA: 5 a 8 usuarios del perfil real (User Persona), sesiones individuales de 20–30 min con «pensamiento en voz alta».
+2. TAREAS REALES (4–5): buscar producto, aplicar cupón, cambiar dirección y confirmar pedido (sin guiar al usuario).
+3. MÉTRICAS ISO 9241-11:
+   - Eficacia: % de tareas completadas con éxito sin ayuda (objetivo ≥ 90 %).
+   - Eficiencia: tiempo medio en segundos, clics extra y número de errores por tarea.
+   - Satisfacción: cuestionario SUS (10 ítems Likert 1–5; impares x-1, pares 5-x; suma × 2,5 → objetivo > 68, ideal > 80)
+     + NPS (0–10: % Promotores [9–10] − % Detractores [0–6]).
+4. ITERACIÓN: priorizar fallos críticos que bloquean tareas, corregir en Figma y re-testear.</pre>
+      </div>
+    </article>
+
+    <article class="ex-card" data-ex="e15" data-lvl="4">
+      <div class="ex-top"><span class="ex-badge">EJERCICIO 15 · ERROR 404 + NAVEGACIÓN</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Rescatar al usuario: Error 404, Breadcrumbs y Regla de 3 Clics</h3>
+      <p class="ex-prompt">Un cliente llega a un enlace roto de tu tienda online y ve un pantallazo blanco genérico del servidor «404 Not Found». Describe cómo rediseñar esa pantalla y la arquitectura de categorías aplicando lo visto en clase y NN/g.</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER SOLUCIÓN MODELO</button>
+        <button class="btn primary mark-done" type="button">MARCAR COMPLETADO ✓</button>
+      </div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>RESCATE DE NAVEGACIÓN Y ERROR 404</span><button class="copy-sol" type="button">COPIAR</button></div>
+        <pre>1. ERROR 404 CON GUÍA DE ESTILO:
+   - Mantener cabecera, logo arriba-izquierda, paleta y tipografía de la tienda (no parecer que la web se rompió).
+   - Lenguaje humano y cercano («No encontramos esa página, pero aquí tienes atajos») sin códigos técnicos fríos.
+   - Salida clara (Heurística #9): botón destacado «Volver al inicio», caja de búsqueda y enlaces a categorías top.
+2. ARQUITECTURA Y MIGAS DE PAN (BREADCRUMBS):
+   - Mostrar ruta visible: Inicio > Periféricos > Teclados Mecánicos (ubica al usuario y permite subir de nivel en 1 clic).
+   - Regla de 3 clics como guía, no dogma: priorizar etiquetas claras (information scent) frente a megamenús saturados.</pre>
+      </div>
+    </article>
+
+    <article class="ex-card" data-ex="e16" data-lvl="4">
+      <div class="ex-top"><span class="ex-badge">EJERCICIO 16 · Q9 / Q21 / Q22</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Estrategia de Feedback: Checkout rápido (~2 s) vs Dashboard lento (6 s)</h3>
+      <p class="ex-prompt">Diseña el patrón exacto de <em>feedback</em> visual para dos escenarios distintos de tu aplicación: (A) pulsar «Confirmar pago» que tarda 1,8 s; y (B) abrir un panel de informes analíticos que tarda 6,5 s en consultar la base de datos.</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER SOLUCIÓN MODELO</button>
+        <button class="btn primary mark-done" type="button">MARCAR COMPLETADO ✓</button>
+      </div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>PATRÓN DE FEEDBACK POR UMBRAL DE LATENCIA</span><button class="copy-sol" type="button">COPIAR</button></div>
+        <pre>ESCENARIO A · CHECKOUT (~1,8 s — entre 1 s y 2 s):
+  • Al pulsar «Confirmar pago» (< 0,1 s de respuesta visual): deshabilitar botón para prevenir cobros duplicados (Heurística #5).
+  • Mostrar spinner integrado + texto «Procesando pago seguro...» (regla < 2 s = spinner indeterminado).
+  • Al finalizar: confirmación clara con nº de pedido y correo enviado (Heurística #1).
+
+ESCENARIO B · DASHBOARD ANALÍTICO (~6,5 s — tramo 5–8 s):
+  • Renderizar de inmediato la cabecera, filtros y estructura con SKELETON SCREENS (evita pantalla blanca y CLS ≤ 0,1).
+  • Si es una exportación o cálculo secuencial > 3 s, añadir barra de progreso por etapas («Cargando ventas 2/3...»).
+  • Mostrar los widgets conforme llegan (carga progresiva) para mantener atención por debajo del límite de 10 s de Nielsen.</pre>
+      </div>
+    </article>
+
+    <article class="ex-card" data-ex="e17" data-lvl="4">
+      <div class="ex-top"><span class="ex-badge">EJERCICIO 17 · Q10 / Q12 / Q15 / Q28</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Auditoría completa de un Formulario de Alta de 20 Campos</h3>
+      <p class="ex-prompt">Un formulario corporativo de alta tiene 20 campos apelotonados en 2 columnas sin orden de tabulación y borra todo si falla el DNI. Aplica <strong>Gestalt, Grid 8 px, TabOrder, Prevención/Recuperación y Protección del trabajo</strong>.</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER SOLUCIÓN MODELO</button>
+        <button class="btn primary mark-done" type="button">MARCAR COMPLETADO ✓</button>
+      </div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>REDISEÑO DE FORMULARIO LARGO (CHECKLIST COMPLETO)</span><button class="copy-sol" type="button">COPIAR</button></div>
+        <pre>1. CHUNKING (MILLER/COWAN) + GESTALT PROXIMIDAD: dividir los 20 campos en 3 pasos o 4 bloques lógicos (Datos, Dirección, Pago).
+2. GRID DE 8 PX + ALINEACIÓN: 1 sola columna principal (más rápida de escanear), 8 px label↔input, 16 px entre campos, 32 px entre bloques.
+3. TABORDER (WCAG 2.4.3): secuencia natural arriba→abajo, izq→der sin tabindex positivos artificiales; foco visible (2.4.7).
+4. PREVENCIÓN Y RECUPERACIÓN: máscara/ayuda de formato DNI antes de enviar; si falla, marcar con borde + icono + texto junto al campo.
+5. PROTECCIÓN DEL TRABAJO: nunca vaciar campos válidos al fallar uno; autoguardar borrador en localStorage y avisar antes de salir.</pre>
+      </div>
+    </article>
+
+    <!-- ==================== NIVEL 5 ==================== -->
+    <div class="level-banner" data-lvl="5"><h2>Nivel 5 · 3 Mini-Labs Prácticos (Tokens CSS, WCAG 2.2 y Figma/Penpot)</h2><span>APLÍCALO EN TU PROYECTO Y VALIDA CONTRA LA SOLUCIÓN</span></div>
+
+    <article class="ex-card" data-ex="e18" data-lvl="5">
+      <div class="ex-top"><span class="ex-badge">LAB 01 · DESIGN TOKENS</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Construir una hoja de Design Tokens accesible (8 px + WCAG AA/AAA)</h3>
+      <p class="ex-prompt">Crea un bloque <code>:root</code> CSS con arquitectura de 2 niveles (Reference → System) que incluya: rejilla de 8 px, tipografía 16 px / 1.5, máximo 5 colores coherentes con contraste ≥ 4.5:1 y un anillo de foco accesible <code>:focus-visible</code>.</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER SOLUCIÓN COMENTADA</button>
+        <button class="btn primary mark-done" type="button">MARCAR HECHO EN IDE ✓</button>
+      </div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>design-tokens.css — SOLUCIÓN DE REFERENCIA</span><button class="copy-sol" type="button">COPIAR</button></div>
+        <pre>:root {
+  /* Capa 1: Reference tokens */
+  --ref-bg: #f8fafc;
+  --ref-ink: #0f172a;        /* Contraste vs #f8fafc = 17.4:1 (AAA) */
+  --ref-primary: #1d4ed8;    /* Contraste vs #ffffff = 6.7:1 (AA+)  */
+  --ref-danger: #b91c1c;     /* Contraste vs #ffffff = 6.5:1 (AA+)  */
+  --ref-focus: #ea580c;
+
+  /* Capa 2: System tokens (rejilla 8 px + legibilidad WCAG 1.4.8) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --font-body: 1rem;         /* 16 px */
+  --line-body: 1.5;
+  --measure: 65ch;           /* Óptimo Baymard 50–75 ch */
+  --target-min: 44px;        /* Apple HIG 44 pt / WCAG 2.5.5 AAA */
+}
+
+:focus-visible {
+  outline: 3px solid var(--ref-focus);
+  outline-offset: 2px;
+}
+
+.btn-primary {
+  min-height: var(--target-min);
+  padding: var(--space-2) var(--space-4);
+  background: var(--ref-primary);
+  color: #ffffff;
+}</pre>
+      </div>
+    </article>
+
+    <article class="ex-card" data-ex="e19" data-lvl="5">
+      <div class="ex-top"><span class="ex-badge">LAB 02 · HTML SEMÁNTICO + WCAG 2.2</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Componente accesible sin «mal ARIA»: Campo validado + Diálogo de borrado</h3>
+      <p class="ex-prompt">Escribe el marcado HTML nativo de un campo de email con error accesible (cumpliendo 1.4.1, 2.4.3 y primera regla de WAI-ARIA) y un diálogo modal nativo <code>&lt;dialog&gt;</code> de borrado con solo 2 botones claros.</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER SOLUCIÓN COMENTADA</button>
+        <button class="btn primary mark-done" type="button">MARCAR HECHO EN IDE ✓</button>
+      </div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>accesible-wcag22.html — SOLUCIÓN DE REFERENCIA</span><button class="copy-sol" type="button">COPIAR</button></div>
+        <pre>&lt;!-- 1. Campo con error accesible (1.4.1: borde + icono + texto asociado) --&gt;
+&lt;div class="field"&gt;
+  &lt;label for="email"&gt;Correo electrónico&lt;/label&gt;
+  &lt;input id="email" name="email" type="email"
+         aria-invalid="true" aria-describedby="email-err" /&gt;
+  &lt;p id="email-err" role="alert"&gt;
+    ⚠ Introduce un correo válido (ejemplo: ana@dominio.es).
+  &lt;/p&gt;
+&lt;/div&gt;
+
+&lt;!-- 2. Diálogo modal nativo simple (2 verbos explícitos, sin div+ARIA artificial) --&gt;
+&lt;dialog id="dlg-del" aria-labelledby="dlg-h" aria-describedby="dlg-p"&gt;
+  &lt;h2 id="dlg-h"&gt;¿Eliminar cliente «Talleres Sur»?&lt;/h2&gt;
+  &lt;p id="dlg-p"&gt;Esta acción borrará sus presupuestos en borrador y no se puede deshacer.&lt;/p&gt;
+  &lt;form method="dialog"&gt;
+    &lt;button value="cancel" type="submit"&gt;Cancelar&lt;/button&gt;
+    &lt;button value="delete" type="submit" class="btn-danger"&gt;Eliminar cliente&lt;/button&gt;
+  &lt;/form&gt;
+&lt;/dialog&gt;</pre>
+      </div>
+    </article>
+
+    <article class="ex-card" data-ex="e20" data-lvl="5">
+      <div class="ex-top"><span class="ex-badge">LAB 03 · FIGMA / PENPOT</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Checklist de entrega profesional: Wireframe → Mockup → Prototipo</h3>
+      <p class="ex-prompt">Vas a entregar una práctica de planificación de interfaz en <strong>Figma</strong> o <strong>Penpot</strong>. Enumera los 6 artefactos obligatorios y las comprobaciones previas a entregar al equipo de desarrollo (<em>handoff</em>).</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER SOLUCIÓN COMENTADA</button>
+        <button class="btn primary mark-done" type="button">MARCAR HECHO ✓</button>
+      </div>
+      <div class="sol-box">
+        <div class="sol-bar"><span>CHECKLIST DE ENTREGA PROTOTIPADO RA-1 (FIGMA / PENPOT)</span><button class="copy-sol" type="button">COPIAR</button></div>
+        <pre>1. USER PERSONA + TAREA #1: ficha breve (perfil, objetivo, frustración, dispositivo principal).
+2. MAPA DE PANTALLAS + FLUJO DE NAVEGACIÓN: flechas con caminos felices y estados de error / vacío / carga.
+3. WIREFRAME (BAJA FIDELIDAD): escala de grises, rejilla de 8 px, jerarquía y textos reales (sin Lorem Ipsum).
+4. DESIGN TOKENS / VARIABLES: paleta ≤ 5 colores verificada en contraste AA (4.5:1 / 3:1), escala tipográfica (16 px base) y estados de botón.
+5. MOCKUP + PROTOTIPO CLICABLE: alta fidelidad conectada en Auto Layout / CSS Flex, targets ≥ 44 pt / 48 dp, iconos + etiqueta en móvil.
+6. HANDOFF + PRUEBA RÁPIDA: activar Dev Mode (Figma) o Inspect CSS (Penpot), revisar TabOrder y probar el flujo con 3–5 compañeros (SUS).</pre>
+      </div>
+    </article>
+  </main>
+
+  <script>
+    (() => {
+      const STORE = 'dam2_di_ra1_ex_v1';
+      const state = (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch { return {}; } })();
+      const save = () => { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch {} };
+
+      const cards = Array.from(document.querySelectorAll('.ex-card[data-ex]'));
+      function syncStats() {
+        let ok = 0;
+        cards.forEach(c => {
+          const done = Boolean(state[c.dataset.ex]);
+          const st = c.querySelector('.ex-status');
+          if (st) { st.classList.toggle('ok', done); st.textContent = done ? 'RESUELTO ✓' : 'PENDIENTE'; }
+          if (done) ok++;
+        });
+        document.getElementById('stat-done').textContent = `${ok} / ${cards.length} RESUELTOS`;
+        document.getElementById('stat-xp').textContent = `${ok * 50} XP`;
+        document.getElementById('prog-fill').style.width = Math.round((ok / cards.length) * 100) + '%';
+      }
+      function markSolved(exId) { state[exId] = true; save(); syncStats(); }
+      syncStats();
+
+      // Filtros de nivel
+      const fBtns = Array.from(document.querySelectorAll('.filter-btn'));
+      const banners = Array.from(document.querySelectorAll('.level-banner'));
+      fBtns.forEach(b => b.addEventListener('click', () => {
+        const lvl = b.dataset.lvl;
+        fBtns.forEach(x => x.classList.toggle('active', x === b));
+        cards.forEach(c => c.classList.toggle('hidden', lvl !== 'all' && c.dataset.lvl !== lvl));
+        banners.forEach(bn => { bn.style.display = (lvl === 'all' || bn.dataset.lvl === lvl) ? '' : 'none'; });
+      }));
+
+      // Nivel 1: Caza el fallo
+      document.querySelectorAll('.bug-code').forEach(box => {
+        const exId = box.dataset.bug, okLn = box.dataset.ok, exp = box.dataset.exp;
+        const fb = box.closest('.ex-card').querySelector('.fb');
+        box.querySelectorAll('.bug-line').forEach(btn => btn.addEventListener('click', () => {
+          const right = btn.dataset.ln === okLn;
+          box.querySelectorAll('.bug-line').forEach(l => l.classList.remove('ok', 'bad'));
+          btn.classList.add(right ? 'ok' : 'bad');
+          fb.textContent = (right ? '✓ ¡CAZADO! ' : '✗ Esa línea es correcta. Pista: busca el fallo de accesibilidad o pauta de diseño. ') + (right ? exp : '');
+          fb.classList.add('show');
+          if (right) markSolved(exId);
+        }));
+      });
+
+      // Nivel 2: Completa huecos
+      document.querySelectorAll('.check-fill').forEach(btn => btn.addEventListener('click', () => {
+        const card = btn.closest('.ex-card'), fb = card.querySelector('.fb');
+        const inputs = Array.from(card.querySelectorAll('.fill-in'));
+        let allOk = true;
+        inputs.forEach(inp => {
+          const val = inp.value.trim().toLowerCase().replace(/\s+/g, '');
+          const valid = inp.dataset.ans.toLowerCase().split('|').map(x => x.replace(/\s+/g, ''));
+          const ok = valid.includes(val);
+          inp.style.borderColor = ok ? '#c6ff00' : '#ff4500';
+          if (!ok) allOk = false;
+        });
+        fb.textContent = allOk ? '✓ ¡EXACTO! Todos los valores estándar coinciden al 100 %.' : '✗ Revisa los campos marcados en rojo (puedes consultar la guía RA-1 y volver a probar).';
+        fb.classList.add('show');
+        if (allOk) markSolved(card.dataset.ex);
+      }));
+
+      // Nivel 3: Diagnóstico múltiple
+      document.querySelectorAll('.opts[data-quiz]').forEach(box => {
+        const exId = box.dataset.quiz, okIdx = Number(box.dataset.ok), exp = box.dataset.exp;
+        const fb = box.closest('.ex-card').querySelector('.fb');
+        const btns = Array.from(box.querySelectorAll('.opt-btn'));
+        btns.forEach(b => b.addEventListener('click', () => {
+          if (box.dataset.done) return;
+          box.dataset.done = '1';
+          const pick = Number(b.dataset.i), ok = pick === okIdx;
+          btns.forEach((x, idx) => { x.disabled = true; if (idx === okIdx) x.classList.add('ok'); else if (idx === pick) x.classList.add('bad'); });
+          fb.textContent = (ok ? '✓ CORRECTO: ' : '✗ FALLO: ') + exp;
+          fb.classList.add('show');
+          if (ok) markSolved(exId);
+        }));
+      });
+
+      // Niveles 4 y 5: Soluciones desplegables, copiar y marcar hecho
+      document.querySelectorAll('.toggle-sol').forEach(btn => btn.addEventListener('click', () => {
+        const box = btn.closest('.ex-card').querySelector('.sol-box');
+        const open = box.classList.toggle('open');
+        btn.textContent = open ? 'OCULTAR SOLUCIÓN' : 'VER SOLUCIÓN MODELO';
+      }));
+      document.querySelectorAll('.mark-done').forEach(btn => btn.addEventListener('click', () => {
+        markSolved(btn.closest('.ex-card').dataset.ex);
+      }));
+      document.querySelectorAll('.copy-sol').forEach(btn => btn.addEventListener('click', () => {
+        const pre = btn.closest('.sol-box').querySelector('pre');
+        if (pre && navigator.clipboard) navigator.clipboard.writeText(pre.textContent).catch(() => {});
+        const old = btn.textContent; btn.textContent = '¡COPIADO!';
+        setTimeout(() => { btn.textContent = old; }, 1200);
+      }));
+    })();
+  </script>
+</body>
+</html>
