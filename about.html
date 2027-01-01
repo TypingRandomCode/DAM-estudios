@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sobre el Proyecto — Cuaderno DAM2</title>
+  <meta name="description" content="Misión, autoría, creación asistida por IA y aviso de uso estrictamente educativo y no comercial de Cuaderno DAM2." />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=2" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f3efe4;
+      --dot: rgba(17, 17, 17, 0.11);
+      --surface: #ffffff;
+      --surface-alt: #fbf9f3;
+      --ink: #111111;
+      --ink-muted: #3a3a40;
+      --border: #111111;
+      --accent: #c6ff00;
+      --accent-ink: #111111;
+      --accent-2: #ff4d1c;
+      --accent-2-ink: #ffffff;
+      --accent-3: #ffd60a;
+      --accent-4: #a78bfa;
+      --accent-5: #2dd4bf;
+      --dark-band: #111111;
+      --dark-card: #1b1b1f;
+      --shadow-sm: 4px 4px 0 #111111;
+      --shadow-md: 7px 7px 0 #111111;
+      --shadow-lg: 10px 10px 0 #111111;
+    }
+
+    body[data-theme="editorial"] {
+      --bg: #f8f5ee;
+      --dot: rgba(17, 17, 17, 0.09);
+      --surface: #ffffff;
+      --surface-alt: #fffdf8;
+      --ink: #111111;
+      --ink-muted: #3f3f46;
+      --border: #111111;
+      --accent: #f5c518;
+      --accent-ink: #111111;
+      --accent-2: #e63b2e;
+      --accent-2-ink: #ffffff;
+      --accent-3: #10b981;
+      --accent-4: #fb923c;
+      --accent-5: #f472b6;
+      --dark-band: #161412;
+      --dark-card: #221f1c;
+    }
+
+    body[data-theme="dark"] {
+      --bg: #111113;
+      --dot: rgba(255, 255, 255, 0.09);
+      --surface: #1b1b1f;
+      --surface-alt: #222228;
+      --ink: #f7f7f7;
+      --ink-muted: #c4c4cc;
+      --border: #ffffff;
+      --accent: #d4ff00;
+      --accent-ink: #111111;
+      --accent-2: #ff5e5b;
+      --accent-2-ink: #111111;
+      --accent-3: #ffd60a;
+      --accent-4: #c084fc;
+      --accent-5: #2dd4bf;
+      --dark-band: #08080a;
+      --dark-card: #16161a;
+      --shadow-sm: 4px 4px 0 #d4ff00;
+      --shadow-md: 7px 7px 0 #d4ff00;
+      --shadow-lg: 10px 10px 0 #ff5e5b;
+    }
+
+    body[data-theme="minimal"] {
+      --bg: #14171c;
+      --dot: transparent;
+      --surface: #1c2128;
+      --surface-alt: #22272f;
+      --ink: #e6edf3;
+      --ink-muted: #9198a1;
+      --border: #2d333b;
+      --accent: #58a6ff;
+      --accent-ink: #0d1117;
+      --accent-2: #58a6ff;
+      --accent-2-ink: #0d1117;
+      --accent-3: #22272f;
+      --accent-4: #2d333b;
+      --accent-5: #3fb950;
+      --dark-band: #101318;
+      --dark-card: #1c2128;
+      --shadow-sm: none;
+      --shadow-md: none;
+      --shadow-lg: none;
+      background-image: none;
+      font-family: 'IBM Plex Sans', system-ui, sans-serif;
+      line-height: 1.65;
+    }
+    body[data-theme="minimal"] h1,
+    body[data-theme="minimal"] h2,
+    body[data-theme="minimal"] h3,
+    body[data-theme="minimal"] .stat-box strong {
+      font-family: 'IBM Plex Sans', system-ui, sans-serif;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    body[data-theme="minimal"] .back-btn,
+    body[data-theme="minimal"] .sw-pill,
+    body[data-theme="minimal"] .th-btn,
+    body[data-theme="minimal"] .kicker,
+    body[data-theme="minimal"] .card-tag,
+    body[data-theme="minimal"] .cta-link,
+    body[data-theme="minimal"] .pill-meta,
+    body[data-theme="minimal"] .mini-foot {
+      font-family: 'IBM Plex Mono', monospace;
+    }
+    body[data-theme="minimal"] .nav-wrap { border-bottom-width: 1px; background: rgba(20, 23, 28, 0.94); backdrop-filter: blur(8px); }
+    body[data-theme="minimal"] .about-hero { border-bottom-width: 1px; background: #101318; }
+    body[data-theme="minimal"] .back-btn,
+    body[data-theme="minimal"] .sw-pill,
+    body[data-theme="minimal"] .theme-switch,
+    body[data-theme="minimal"] .th-btn,
+    body[data-theme="minimal"] .kicker,
+    body[data-theme="minimal"] .hero-card,
+    body[data-theme="minimal"] .stat-box,
+    body[data-theme="minimal"] .ab-card,
+    body[data-theme="minimal"] .notice-band,
+    body[data-theme="minimal"] .card-tag,
+    body[data-theme="minimal"] .cta-link,
+    body[data-theme="minimal"] .pill-meta {
+      border-width: 1px !important;
+      border-color: #2d333b !important;
+      box-shadow: none !important;
+      border-radius: 8px;
+    }
+    body[data-theme="minimal"] .back-btn,
+    body[data-theme="minimal"] .sw-pill,
+    body[data-theme="minimal"] .th-btn,
+    body[data-theme="minimal"] .card-tag,
+    body[data-theme="minimal"] .cta-link,
+    body[data-theme="minimal"] .pill-meta { border-radius: 6px; }
+    body[data-theme="minimal"] .back-btn { background: #1c2128; color: #e6edf3; }
+    body[data-theme="minimal"] .back-btn:hover { background: #58a6ff; color: #0d1117; border-color: #58a6ff !important; transform: none; }
+    body[data-theme="minimal"] .kicker { background: #1d2d44 !important; color: #58a6ff !important; border-color: #30496b !important; }
+    body[data-theme="minimal"] .th-btn.active { background: #58a6ff; color: #0d1117; border-color: #58a6ff !important; }
+    body[data-theme="minimal"] .stat-box { background: #14171c; }
+    body[data-theme="minimal"] .card-tag { background: #1d2d44; color: #58a6ff; border-color: #30496b !important; }
+    body[data-theme="minimal"] .cta-link { background: #22272f; color: #e6edf3; }
+    body[data-theme="minimal"] .cta-link:hover { background: #58a6ff; color: #0d1117; border-color: #58a6ff !important; transform: none; }
+    body[data-theme="minimal"] .notice-band { background: #1c2128; color: #e6edf3; border-left: 3px solid #58a6ff !important; }
+    body[data-theme="minimal"] .mini-foot { background: #101318; border-top: 1px solid #2d333b; color: #9198a1; }
+
+    *, *::before, *::after { box-sizing: border-box; scrollbar-width: none; -ms-overflow-style: none; }
+    *::-webkit-scrollbar { display: none; width: 0; height: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg);
+      background-image: radial-gradient(var(--dot) 1.35px, transparent 1.35px);
+      background-size: 20px 20px;
+      color: var(--ink);
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+      line-height: 1.58;
+      overflow-x: clip;
+      display: flex;
+      flex-direction: column;
+    }
+    button { font-family: inherit; cursor: pointer; }
+    button:focus-visible, a:focus-visible { outline: 3px solid var(--accent-2); outline-offset: 2px; }
+
+    .container { max-width: 1180px; margin: 0 auto; padding: 0 1.4rem; width: 100%; }
+
+    /* TOP NAVBAR */
+    .nav-wrap {
+      position: sticky; top: 0; z-index: 100;
+      border-bottom: 3px solid var(--border);
+      background: var(--surface);
+    }
+    .nav-in {
+      max-width: 1180px; margin: 0 auto; padding: 0.78rem 1.4rem;
+      display: flex; align-items: center; justify-content: space-between; gap: 1.15rem; flex-wrap: wrap;
+    }
+    .nav-left { display: flex; align-items: center; gap: 0.9rem; flex-wrap: wrap; }
+    .back-btn {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      background: var(--accent); color: var(--accent-ink);
+      border: 2.5px solid var(--border); box-shadow: 3px 3px 0 var(--border);
+      padding: 0.36rem 0.72rem; font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 800;
+      text-decoration: none; transition: transform 90ms ease;
+    }
+    .back-btn:hover { background: var(--accent-2); color: var(--accent-2-ink); transform: translate(-1px, -1px); }
+
+    .sub-switcher { display: flex; align-items: center; gap: 0.52rem; flex-wrap: wrap; }
+    .sw-pill {
+      background: var(--surface-alt); color: var(--ink);
+      border: 2.5px solid var(--border); box-shadow: 3px 3px 0 var(--border);
+      padding: 0.32rem 0.62rem; font-family: 'Space Mono', monospace; font-size: 0.69rem; font-weight: 700;
+      text-decoration: none; transition: transform 90ms ease, background 110ms ease;
+    }
+    .sw-pill:hover { background: var(--accent); color: var(--accent-ink); transform: translate(-1px, -1px); }
+
+    .theme-switch { display: flex; align-items: center; gap: 0.25rem; background: var(--bg); border: 2.5px solid var(--border); padding: 0.16rem; }
+    .th-btn {
+      border: 2px solid transparent; background: transparent; color: var(--ink);
+      padding: 0.22rem 0.46rem; font-family: 'Space Mono', monospace; font-size: 0.64rem; font-weight: 700;
+    }
+    .th-btn.active { background: var(--ink); color: var(--bg); border-color: var(--border); }
+
+    /* HERO */
+    .about-hero {
+      padding: 2.5rem 0 2.2rem;
+      border-bottom: 3px solid var(--border);
+      background: var(--dark-band);
+      color: #ffffff;
+    }
+    .hero-grid {
+      display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 1.75rem; align-items: center;
+    }
+    @media (max-width: 860px) { .hero-grid { grid-template-columns: 1fr; } }
+
+    .kicker {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      padding: 0.25rem 0.72rem; border: 2.5px solid #ffffff;
+      background: var(--accent); color: var(--accent-ink);
+      box-shadow: 4px 4px 0 var(--accent-2);
+      font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 800;
+      margin-bottom: 0.9rem;
+    }
+    .about-hero h1 {
+      font-family: 'Archivo Black', 'Syne', sans-serif;
+      font-size: clamp(2rem, 4.8vw, 3.35rem);
+      line-height: 1.03; letter-spacing: -0.03em; text-transform: uppercase;
+      margin: 0 0 0.85rem;
+    }
+    .hero-desc {
+      margin: 0 0 1.15rem; font-size: 1rem; color: #d4d4d8; max-width: 60ch;
+    }
+    .hero-pills { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .pill-meta {
+      display: inline-block; padding: 0.22rem 0.58rem;
+      border: 2px solid #52525b; background: #1d1d24; color: var(--accent);
+      font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 700;
+    }
+
+    .hero-card {
+      background: var(--dark-card); border: 3px solid #ffffff; box-shadow: 7px 7px 0 var(--accent);
+      padding: 1.25rem 1.35rem;
+    }
+    .stats-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.65rem; }
+    .stat-box {
+      background: #111114; border: 2px solid #3f3f46; padding: 0.75rem 0.8rem;
+    }
+    .stat-box strong {
+      display: block; font-family: 'Archivo Black', sans-serif; font-size: 1.55rem; line-height: 1.05; color: var(--accent);
+    }
+    .stat-box span {
+      display: block; margin-top: 0.2rem; font-family: 'Space Mono', monospace; font-size: 0.66rem; font-weight: 700; color: #d4d4d8;
+    }
+
+    /* MAIN CONTENT */
+    main { flex: 1; padding: 2.2rem 0 3.5rem; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.35rem; margin-bottom: 1.35rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.15rem; margin-bottom: 1.35rem; }
+    @media (max-width: 860px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+    .ab-card {
+      background: var(--surface); border: 3px solid var(--border); box-shadow: var(--shadow-md);
+      padding: 1.4rem 1.5rem; display: flex; flex-direction: column; gap: 0.65rem;
+    }
+    .card-tag {
+      width: fit-content; padding: 0.18rem 0.56rem;
+      background: var(--accent); color: var(--accent-ink); border: 2px solid var(--border);
+      font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 800; text-transform: uppercase;
+    }
+    .card-tag.hot { background: var(--accent-2); color: var(--accent-2-ink); }
+    .card-tag.pur { background: var(--accent-4); color: #111111; }
+    .card-tag.teal { background: var(--accent-5); color: #111111; }
+
+    .ab-card h2 {
+      font-family: 'Archivo Black', 'Syne', sans-serif; font-size: 1.3rem; line-height: 1.12;
+      margin: 0.15rem 0 0; text-transform: uppercase;
+    }
+    .ab-card h3 {
+      font-family: 'Archivo Black', 'Syne', sans-serif; font-size: 1.05rem; line-height: 1.15;
+      margin: 0.1rem 0 0;
+    }
+    .ab-card p { margin: 0; font-size: 0.93rem; color: var(--ink-muted); }
+    .ab-card ul { margin: 0.2rem 0 0; padding-left: 1.15rem; font-size: 0.9rem; color: var(--ink-muted); display: grid; gap: 0.35rem; }
+    .ab-card strong { color: var(--ink); }
+    .ab-card code {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.82em;
+      background: var(--surface-alt); color: var(--ink); border: 1.5px solid var(--border); padding: 0.04rem 0.32rem;
+    }
+
+    .cta-row { display: flex; gap: 0.65rem; flex-wrap: wrap; margin-top: auto; padding-top: 0.55rem; }
+    .cta-link {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      background: #111111; color: var(--accent);
+      border: 2.5px solid var(--border); box-shadow: 4px 4px 0 var(--accent-2);
+      padding: 0.48rem 0.92rem; font-family: 'Space Mono', monospace; font-size: 0.74rem; font-weight: 800;
+      text-decoration: none; transition: transform 90ms ease, background 110ms ease;
+    }
+    .cta-link:hover { background: var(--accent); color: var(--accent-ink); box-shadow: 4px 4px 0 var(--border); transform: translate(-1px, -1px); }
+    .cta-link.alt { background: var(--surface-alt); color: var(--ink); box-shadow: 4px 4px 0 var(--border); }
+    .cta-link.alt:hover { background: var(--accent); color: var(--accent-ink); }
+    body[data-theme="dark"] .cta-link { background: var(--accent); color: var(--accent-ink); }
+    body[data-theme="dark"] .cta-link.alt { background: var(--surface-alt); color: var(--ink); }
+
+    .notice-band {
+      background: var(--accent-3); color: #111111;
+      border: 3px solid var(--border); box-shadow: var(--shadow-md);
+      padding: 1.35rem 1.5rem; margin-bottom: 1.35rem;
+    }
+    body[data-theme="dark"] .notice-band { background: #1e1e24; color: #f7f7f7; border-left: 6px solid var(--accent-3); }
+    .notice-band h2 {
+      font-family: 'Archivo Black', 'Syne', sans-serif; font-size: 1.18rem; margin: 0 0 0.45rem; text-transform: uppercase;
+    }
+    .notice-band p { margin: 0; font-size: 0.93rem; }
+
+    /* FOOTER */
+    .mini-foot {
+      background: #0c0c0f; color: #d4d4d8; border-top: 3px solid var(--border);
+      padding: 0.72rem 1.4rem; font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; font-weight: 700;
+      display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap;
+    }
+    .mini-foot a { color: var(--accent); text-decoration: none; }
+    .mini-foot a:hover { text-decoration: underline; }
+
+    @media (max-width: 640px) {
+      .container { padding: 0 0.95rem; }
+      .nav-in { padding: 0.62rem 0.95rem; gap: 0.75rem; }
+      .about-hero { padding: 1.7rem 0 1.5rem; }
+      .ab-card { padding: 1.1rem; }
+      .notice-band { padding: 1.1rem; }
+    }
+  </style>
+</head>
+<body data-theme="acid">
+  <header class="nav-wrap">
+    <div class="nav-in">
+      <div class="nav-left">
+        <a class="back-btn" href="./index.html">← INICIO DAM2</a>
+        <nav class="sub-switcher" aria-label="Acceso rápido a asignaturas">
+          <a class="sw-pill" href="./asignatura.html?id=ad">AD</a>
+          <a class="sw-pill" href="./asignatura.html?id=di">DI</a>
+          <a class="sw-pill" href="./asignatura.html?id=psp">PSP</a>
+          <a class="sw-pill" href="./asignatura.html?id=kotlin">KOTLIN</a>
+          <a class="sw-pill" href="./asignatura.html?id=sge">SGE</a>
+        </nav>
+      </div>
+      <div class="theme-switch" role="group" aria-label="Cambiar paleta">
+        <button class="th-btn active" data-th="acid" type="button">ÁCIDO</button>
+        <button class="th-btn" data-th="editorial" type="button">EDITORIAL</button>
+        <button class="th-btn" data-th="dark" type="button">DARK</button>
+        <button class="th-btn" data-th="minimal" type="button">MINIMAL</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="about-hero">
+    <div class="container">
+      <div class="hero-grid">
+        <div>
+          <span class="kicker">SOBRE EL PROYECTO · CUADERNO DAM2</span>
+          <h1>Hecho por un estudiante de DAM para estudiar mejor</h1>
+          <p class="hero-desc">
+            <strong>Cuaderno DAM2</strong> nace para convertir PDFs interminables, diapositivas dispersas y apuntes heredados en una plataforma clara, visual y práctica para todo <strong>2.º de Desarrollo de Aplicaciones Multiplataforma</strong>.
+          </p>
+          <div class="hero-pills">
+            <span class="pill-meta">USO 100 % EDUCATIVO</span>
+            <span class="pill-meta">SIN ÁNIMO DE LUCRO</span>
+            <span class="pill-meta">ASISTIDO POR IA + FUENTES PRIMARIAS</span>
+          </div>
+        </div>
+
+        <div class="hero-card">
+          <div class="stats-grid">
+            <div class="stat-box"><strong>05</strong><span>ASIGNATURAS DAM2</span></div>
+            <div class="stat-box"><strong>17</strong><span>RAs PUBLICADOS</span></div>
+            <div class="stat-box"><strong>39</strong><span>GUÍAS Y DOJOS</span></div>
+            <div class="stat-box"><strong>0 €</strong><span>GRATIS · SIN ANUNCIOS</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main>
+    <div class="container">
+
+      <div class="notice-band">
+        <h2>Aviso importante · Uso estrictamente educacional y no comercial</h2>
+        <p>
+          Esta web ha sido diseñada exclusivamente con <strong>fines educativos, personales y divulgativos</strong> como cuaderno de apoyo al estudio para el ciclo formativo de <strong>2.º DAM</strong>. Es totalmente gratuita, no contiene publicidad ni ánimo de lucro, y no sustituye a las clases, aulas virtuales oficiales ni a los criterios de evaluación de cada docente. Todas las marcas, lenguajes y especificaciones mencionadas pertenecen a sus respectivos propietarios.
+        </p>
+      </div>
+
+      <div class="grid-2">
+        <article class="ab-card">
+          <span class="card-tag">01 · LA MISIÓN</span>
+          <h2>Menos ruido, más comprensión real</h2>
+          <p>En 2.º DAM es habitual encontrarse con decenas de documentos por asignatura que mezclan versiones antiguas de Java, librerías deprecadas o explicaciones difíciles de visualizar.</p>
+          <ul>
+            <li><strong>Aprendizaje activo:</strong> cada RA combina teoría destilada, <strong>visualizadores interactivos</strong>, flashcards 3D, defensa oral y un <strong>Dojo de 20 ejercicios progresivos</strong>.</li>
+            <li><strong>Accesibilidad y foco:</strong> 4 paletas visuales —incluyendo el modo <strong>MINIMAL</strong> de baja estimulación con tipografía <em>IBM Plex</em>— más temporizador Pomodoro y Modo Enfoque.</li>
+            <li><strong>Sin barreras:</strong> funciona en ordenador y móvil sin cuentas obligatorias, guardando tu progreso y XP directamente en el navegador.</li>
+          </ul>
+        </article>
+
+        <article class="ab-card">
+          <span class="card-tag hot">02 · AUTORÍA</span>
+          <h2>Quién está detrás: David (@TypingRandomCode)</h2>
+          <p>Proyecto ideado, dirigido y mantenido por <strong>David</strong>, estudiante de <strong>2.º de Desarrollo de Aplicaciones Multiplataforma (DAM)</strong>, compartiendo su cuaderno de estudio de forma abierta para compañeros y futuros alumnos del ciclo.</p>
+          <p>El código fuente completo, los apuntes interactivos y los informes de verificación técnica están publicados abiertamente en GitHub para aprender también de la propia arquitectura de la web.</p>
+          <div class="cta-row">
+            <a class="cta-link" href="https://github.com/TypingRandomCode/DAM-estudios" target="_blank" rel="noopener noreferrer">VER REPOSITORIO EN GITHUB ↗</a>
+            <a class="cta-link alt" href="./index.html#asignaturas">EXPLORAR TEMARIO →</a>
+          </div>
+        </article>
+      </div>
+
+      <div class="grid-2">
+        <article class="ab-card">
+          <span class="card-tag pur">03 · TRANSPARENCIA IA</span>
+          <h2>Creación asistida por IA + auditoría primaria</h2>
+          <p>Este sitio web ha sido diseñado, maquetado y programado con <strong>asistencia de herramientas de Inteligencia Artificial</strong>, bajo curación y revisión continua sobre el temario real del curso.</p>
+          <ul>
+            <li><strong>Cero improvisación técnica:</strong> cada RA cuenta con un informe en <code>research/</code> donde se contrastan los PDFs de clase contra <strong>fuentes primarias oficiales</strong> (Oracle/OpenJDK, Microsoft Learn, Android/Kotlin Docs, W3C, Hibernate/Jakarta EE, MongoDB, BaseX, Odoo y Figma).</li>
+            <li><strong>Caza de erratas y obsoletos:</strong> se señalan explícitamente las APIs eliminadas o inseguras de apuntes antiguos para que aprendas tanto a aprobar el examen como a programar con estándares actuales.</li>
+          </ul>
+        </article>
+
+        <article class="ab-card">
+          <span class="card-tag teal">04 · ARQUITECTURA ABIERTA</span>
+          <h2>Cómo está construida esta web</h2>
+          <p>Sin frameworks pesados ni pasos de compilación complejos: una demostración práctica de lo que se puede construir combinando fundamentos web y servicios gratuitos en la nube.</p>
+          <ul>
+            <li><strong>Frontend estático:</strong> HTML5, CSS3 y JavaScript Vanilla con hoja de diseño compartida (<code>temas/dam2-neobrutal.css</code>) y 4 temas sincronizados.</li>
+            <li><strong>Edge Computing:</strong> alojada en <strong>Cloudflare Workers</strong>, con el endpoint <code>/api/radar</code> para agregar y traducir noticias tech/gaming con caché de 30 min.</li>
+            <li><strong>Persistencia ligera:</strong> progreso y XP en <code>localStorage</code> del usuario + <strong>Firebase Firestore</strong> únicamente para el marcador Top 10 de Aim Lab.</li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="grid-3">
+        <article class="ab-card">
+          <span class="card-tag">PRIVACIDAD</span>
+          <h3>Sin rastreo ni cuentas</h3>
+          <p>No pedimos registro ni correo electrónico. Tu progreso de estudio (bloques dominados, flashcards y Dojo) se guarda únicamente en tu propio dispositivo mediante <code>localStorage</code>.</p>
+        </article>
+
+        <article class="ab-card">
+          <span class="card-tag hot">MEJORA CONTINUA</span>
+          <h3>¿Encontraste una errata?</h3>
+          <p>Si detectas algún fallo en una guía, un ejercicio o un enlace roto, puedes abrir un <em>Issue</em> o proponer una mejora directamente en el repositorio de GitHub.</p>
+        </article>
+
+        <article class="ab-card">
+          <span class="card-tag pur">SIGUIENTE PASO</span>
+          <h3>Empieza a estudiar ahora</h3>
+          <p>Entra en cualquiera de las 5 asignaturas de 2.º DAM, elige tu paleta preferida arriba a la derecha y marca tu primer bloque como dominado.</p>
+          <div class="cta-row">
+            <a class="cta-link" href="./asignatura.html?id=ad">IR A ACCESO A DATOS →</a>
+          </div>
+        </article>
+      </div>
+
+    </div>
+  </main>
+
+  <footer class="mini-foot">
+    <span>CUADERNO DAM2 · DAVID (@TypingRandomCode) · USO EDUCATIVO Y NO COMERCIAL</span>
+    <span>
+      <a href="./index.html">INICIO</a> ·
+      <a href="./asignatura.html?id=ad">ASIGNATURAS</a> ·
+      <a href="https://github.com/TypingRandomCode/DAM-estudios" target="_blank" rel="noopener noreferrer">GITHUB</a>
+    </span>
+  </footer>
+
+  <script>
+    (function () {
+      const LS_THEME = 'dam2_theme_v1';
+      const thBtns = Array.from(document.querySelectorAll('.th-btn[data-th]'));
+      function applyTheme(t) {
+        const valid = ['acid', 'editorial', 'dark', 'minimal'].includes(t) ? t : 'acid';
+        document.body.setAttribute('data-theme', valid);
+        thBtns.forEach(b => b.classList.toggle('active', b.dataset.th === valid));
+        try { localStorage.setItem(LS_THEME, valid); } catch (e) {}
+      }
+      thBtns.forEach(b => b.addEventListener('click', () => applyTheme(b.dataset.th)));
+      let saved = 'acid';
+      try { saved = localStorage.getItem(LS_THEME) || 'acid'; } catch (e) {}
+      applyTheme(saved);
+    })();
+  </script>
+</body>
+</html>
