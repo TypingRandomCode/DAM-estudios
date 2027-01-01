@@ -163,11 +163,42 @@ html, body {
 .app-frame, .main-col, .stage, .stage-inner, .wrap, .view, .chunk, .ex-card,
 .hero, .hero-panel, .lab, .viz-lab, .viz-stage, .sim-box, .filter-panel,
 .card-sm, .mini-card, .bento-tile, .bento-card, .alert, .callout,
+.q-box, .q-card, .q-opt, .opt-btn, .q-fb, .fb, .flash-face, .flash-card, .fc-card,
 .bento > *, .g2 > *, .g3 > *, .grid-2 > *, .grid-3 > *,
 .viz-grid-2 > *, .viz-grid-3 > *, .phone-pair > *, .bridge-grid > *,
-.bs-layout > *, .rc-grid > *, .pipe > * {
+.bs-layout > *, .rc-grid > *, .pipe > *,
+.dt-track > *, .fg-cols > *, .pdu-layers > *, .venn-grid > * {
   min-width: 0 !important;
   max-width: 100% !important;
+}
+
+/* Cajas negras de simuladores, logs y salidas interactivas: nunca desbordar */
+.sim-out, .lab-out, .sim-log, .bs-log, .phone-log, .fill-box, .starter-pre, .bug-code, .oral-out,
+.viz-box, .viz-box pre, .viz-stage pre {
+  max-width: 100% !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch;
+  overflow-wrap: anywhere !important;
+  word-break: break-word !important;
+}
+.viz-box pre, .viz-stage pre {
+  border: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  padding: 0 !important;
+}
+
+/* Envoltorio seguro de texto largo e identificadores en prosa, quizzes y flashcards */
+.chunk p, .chunk li, .ex-card p, .ex-card li, .ex-prompt,
+.q-stem, .q-opt, .opt-btn, .q-fb, .fb, .fc-q, .fc-a, .flash-face,
+.alert, .callout, .tip-box, .viz-caption {
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+button code:not(pre code) {
+  pointer-events: none;
 }
 
 body {
@@ -204,6 +235,7 @@ body {
   padding: 0.28rem 0.58rem; font-size: 0.68rem; font-weight: 700; text-decoration: none;
 }
 .dam2-nb-home:hover { background: var(--nb-accent); color: #111111; }
+.nb-lbl-short { display: none; }
 .dam2-nb-tag {
   font-size: 0.68rem; font-weight: 700; color: var(--nb-accent);
   border: 1.5px dashed #52525b; padding: 0.2rem 0.52rem;
@@ -498,6 +530,17 @@ code:not(pre code) {
   color: var(--nb-accent) !important;
   border-color: var(--nb-accent) !important;
 }
+.q-opt.correct code:not(pre code), .opt-btn.ok code:not(pre code), .opt-btn.correct code:not(pre code),
+.btn.primary code:not(pre code), .btn.active code:not(pre code) {
+  background: rgba(17, 17, 17, 0.14) !important;
+  color: #111111 !important;
+  border-color: #111111 !important;
+}
+.q-opt.wrong code:not(pre code), .opt-btn.bad code:not(pre code), .opt-btn.wrong code:not(pre code) {
+  background: rgba(0, 0, 0, 0.28) !important;
+  color: #ffffff !important;
+  border-color: #ffffff !important;
+}
 
 /* Barra de progreso superior */
 .prog-line, .prog-track { height: 5px !important; background: #27272a !important; }
@@ -598,26 +641,29 @@ html[data-dam2-theme="dark"] .viz-caption strong { color: var(--nb-accent); }
 }
 
 @media (max-width: 680px) {
-  /* Barra superior DAM2 compacta en 1 sola fila (~42px) */
+  /* Barra superior DAM2 compacta en 1 sola fila (~42px) sin recortes */
   .dam2-nb-bar {
-    padding: 0.34rem 0.55rem !important;
-    gap: 0.32rem !important;
+    padding: 0.34rem 0.5rem !important;
+    gap: 0.28rem !important;
     flex-wrap: nowrap !important;
   }
   .dam2-nb-left {
-    gap: 0.3rem !important;
+    gap: 0.28rem !important;
     min-width: 0;
     flex: 1 1 auto;
     flex-wrap: nowrap !important;
   }
+  .nb-lbl-full { display: none !important; }
+  .nb-lbl-short { display: inline !important; }
   .dam2-nb-back {
-    padding: 0.22rem 0.45rem !important;
+    padding: 0.22rem 0.44rem !important;
     font-size: 0.61rem !important;
     box-shadow: 2px 2px 0 var(--nb-accent-2) !important;
     white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    max-width: 48vw;
+    max-width: none !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    flex-shrink: 0;
   }
   .dam2-nb-home {
     padding: 0.22rem 0.38rem !important;
@@ -627,13 +673,13 @@ html[data-dam2-theme="dark"] .viz-caption strong { color: var(--nb-accent); }
   }
   .dam2-nb-tag { display: none !important; }
   .dam2-nb-themes {
-    gap: 0.12rem !important;
-    padding: 0.1rem !important;
+    gap: 0.1rem !important;
+    padding: 0.08rem !important;
     flex-shrink: 0;
   }
   .dam2-nb-th {
-    padding: 0.16rem 0.3rem !important;
-    font-size: 0.56rem !important;
+    padding: 0.16rem 0.28rem !important;
+    font-size: 0.55rem !important;
   }
 
   /* Sub-barra compacta en guías y no-sticky en ejercicios (libera ~150px de pantalla) */
@@ -710,10 +756,23 @@ html[data-dam2-theme="dark"] .viz-caption strong { color: var(--nb-accent); }
     gap: 0.7rem !important;
   }
 
-  /* Cajas de código limpias, contenidas y proporcionadas en móvil */
+  /* Cajas de código y simuladores limpios, contenidos y proporcionados en móvil */
   .code-block, .code-win, .code-wrap, .ide-box, .sol-box {
     box-shadow: 4px 4px 0 var(--nb-accent-2) !important;
     margin: 0.7rem 0 !important;
+  }
+  .sim-out, .lab-out, .sim-log, .bs-log, .phone-log, .fill-box, .starter-pre, .bug-code, .oral-out {
+    font-size: 0.72rem !important;
+    line-height: 1.48 !important;
+    padding: 0.68rem 0.72rem !important;
+  }
+  .b-step code {
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+    word-break: break-word !important;
+  }
+  .fg-cols {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   }
   .code-bar, .code-head, .ide-bar, .sol-bar {
     flex-wrap: wrap !important;
