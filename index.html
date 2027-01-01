@@ -340,8 +340,11 @@
     body[data-theme="minimal"] .radio-now { background: #0f1217; color: #e6edf3; }
     body[data-theme="minimal"] .radio-eq.on i { animation: none; height: 14px; }
     body[data-theme="minimal"] .radio-row.active { background: #1d2d44; border-color: #58a6ff !important; }
-    body[data-theme="minimal"] .radio-global-btn { background: #1d2d44; color: #58a6ff; border: 1px solid #30496b; border-radius: 6px; box-shadow: none; }
-    body[data-theme="minimal"] .radio-global-btn:hover { background: #58a6ff; color: #0d1117; }
+    body[data-theme="minimal"] .dam2-rbar { background: #101318; color: #e6edf3; border-top: 1px solid #2d333b; font-family: 'IBM Plex Mono', monospace; }
+    body[data-theme="minimal"] .rbar-btn { background: #1c2128; color: #e6edf3; border: 1px solid #2d333b; border-radius: 5px; }
+    body[data-theme="minimal"] .rbar-btn.primary { background: #58a6ff; color: #0d1117; border-color: #58a6ff; }
+    body[data-theme="minimal"] .rbar-btn:hover { border-color: #58a6ff; }
+    body[data-theme="minimal"] .rbar-eq.on i { animation: none; height: 12px; }
     body[data-theme="minimal"] .snip-pre,
     body[data-theme="minimal"] .dev-ta { background: #0f1217; color: #d2dbe5; border: 1px solid #2d333b; border-radius: 6px; }
     body[data-theme="minimal"] .lb-pod.r1 { background: #1d2d44; color: #e6edf3; border: 1px solid #58a6ff; box-shadow: none; }
@@ -1170,12 +1173,6 @@
     .radio-now-ctrls { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
     .radio-vol { display: inline-flex; align-items: center; gap: 0.35rem; flex: 1; min-width: 95px; font-family: 'Space Mono', monospace; font-size: 0.62rem; font-weight: 700; color: #d4d4d8; }
     .radio-vol input { flex: 1; accent-color: var(--accent); cursor: pointer; }
-    .radio-global-btn {
-      background: var(--accent-5); color: #111111; border: 2px solid #ffffff;
-      padding: 0.32rem 0.56rem; font-family: 'Space Mono', monospace; font-size: 0.64rem; font-weight: 800;
-      cursor: pointer; white-space: nowrap;
-    }
-    .radio-global-btn:hover { background: var(--accent); color: #111111; }
     .radio-search-row { display: flex; gap: 0.4rem; align-items: center; flex-wrap: wrap; }
     .radio-list { display: flex; flex-direction: column; gap: 0.4rem; max-height: 236px; overflow-y: auto; padding: 1px 3px 4px 1px; }
     .radio-row {
@@ -1189,6 +1186,54 @@
     .radio-row-sub { font-family: 'Space Mono', monospace; font-size: 0.61rem; opacity: 0.78; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 0.1rem; }
     .radio-row-acts { display: inline-flex; align-items: center; gap: 0.3rem; flex-shrink: 0; }
     .radio-hint { font-family: 'Space Mono', monospace; font-size: 0.63rem; color: var(--ink-muted); line-height: 1.4; }
+
+    /* 7E. REPRODUCTOR CONTINUO EN LA MISMA PESTAÑA (STAGE + BARRA FIJA INFERIOR) */
+    .dam2-stage-wrap {
+      position: fixed; top: 0; left: 0; right: 0; bottom: 50px; z-index: 4000;
+      background: var(--bg); display: none;
+    }
+    .dam2-stage-wrap.open { display: block; }
+    .dam2-stage-frame { width: 100%; height: 100%; border: 0; display: block; background: var(--bg); }
+
+    .dam2-rbar {
+      position: fixed; left: 0; right: 0; bottom: 0; height: 50px; z-index: 4020;
+      background: #111115; color: #f7f7f7; border-top: 3px solid var(--accent);
+      display: none; align-items: center; justify-content: space-between; gap: 0.65rem;
+      padding: 0 0.9rem; font-family: 'Space Mono', monospace; font-size: 0.7rem; font-weight: 700;
+    }
+    .dam2-rbar.show { display: flex; }
+    body.radio-bar-on { padding-bottom: 50px; }
+    body.radio-bar-on .float-top { bottom: 64px; }
+    .rbar-left { display: flex; align-items: center; gap: 0.55rem; min-width: 0; flex: 1; }
+    .rbar-eq { display: inline-flex; align-items: flex-end; gap: 2.5px; height: 16px; width: 18px; flex-shrink: 0; }
+    .rbar-eq i { display: block; width: 3px; height: 4px; background: var(--accent); }
+    .rbar-eq.on i:nth-child(1) { animation: rEq 0.52s ease-in-out infinite alternate; }
+    .rbar-eq.on i:nth-child(2) { animation: rEq 0.4s ease-in-out 0.1s infinite alternate; }
+    .rbar-eq.on i:nth-child(3) { animation: rEq 0.62s ease-in-out 0.18s infinite alternate; }
+    .rbar-eq.on i:nth-child(4) { animation: rEq 0.46s ease-in-out 0.06s infinite alternate; }
+    .rbar-info { min-width: 0; display: flex; align-items: center; gap: 0.45rem; }
+    .rbar-name { color: #ffffff; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 240px; }
+    .rbar-live {
+      background: var(--accent); color: #111111; padding: 0.08rem 0.36rem;
+      font-size: 0.58rem; font-weight: 800; flex-shrink: 0;
+    }
+    .rbar-live.paused { background: #3f3f46; color: #e4e4e7; }
+    .rbar-ctrls { display: inline-flex; align-items: center; gap: 0.35rem; flex-shrink: 0; }
+    .rbar-btn {
+      background: #23232c; color: #ffffff; border: 2px solid #52525b;
+      padding: 0.24rem 0.52rem; font-family: inherit; font-size: 0.65rem; font-weight: 800;
+      cursor: pointer; white-space: nowrap;
+    }
+    .rbar-btn.primary { background: var(--accent); color: #111111; border-color: var(--accent); }
+    .rbar-btn:hover { border-color: var(--accent); }
+    .rbar-vol { display: inline-flex; align-items: center; gap: 0.3rem; width: 92px; color: #a1a1aa; font-size: 0.6rem; }
+    .rbar-vol input { width: 100%; accent-color: var(--accent); cursor: pointer; }
+    @media (max-width: 680px) {
+      .dam2-rbar { padding: 0 0.55rem; gap: 0.4rem; }
+      .rbar-vol, .rbar-live { display: none; }
+      .rbar-name { max-width: 120px; font-size: 0.66rem; }
+      .rbar-btn { padding: 0.22rem 0.42rem; font-size: 0.62rem; }
+    }
     @media (max-width: 680px) {
       .study-box { padding: 1.05rem; }
       .grade-head-row, .grade-row { grid-template-columns: 1fr 62px 62px 30px; gap: 0.3rem; }
@@ -2178,7 +2223,6 @@ public class Maraton {
                     <span>VOL</span>
                     <input id="radio-vol" type="range" min="0" max="100" value="75" aria-label="Volumen de la radio" />
                   </label>
-                  <button class="radio-global-btn" id="radio-popout" type="button" title="Abre una miniventana sincronizada para que la radio siga sonando sin cortes en toda la web">MODO GLOBAL ↗</button>
                 </div>
               </div>
 
@@ -2198,7 +2242,7 @@ public class Maraton {
 
               <div class="radio-list" id="radio-list" aria-live="polite"></div>
 
-              <div class="radio-hint" id="radio-hint">Consejo: pulsa <strong>MODO GLOBAL ↗</strong> para abrir el minirreproductor y seguir escuchando sin cortes mientras navegas por los apuntes y asignaturas.</div>
+              <div class="radio-hint" id="radio-hint">Reproducción continua automática: mientras la radio suene, puedes entrar en cualquier asignatura, tema o ejercicio en esta misma pestaña sin que se corte la música.</div>
             </div>
           </div>
           </div>
@@ -2353,6 +2397,31 @@ public class Maraton {
   <div class="chapter-hud" id="chapter-hud" aria-hidden="true"><span class="ch-dot"></span><span id="ch-hud-txt">01 // HERO</span></div>
   <div class="nav-wipe" id="nav-wipe" aria-hidden="true"></div>
   <a class="float-top" id="float-top" href="#top" aria-label="Volver arriba">↑ SUBIR</a>
+
+  <!-- CONTENEDOR CONTINUO DE NAVEGACIÓN + BARRA FIJA INFERIOR DE RADIO (MISMA PESTAÑA, SIN CORTES) -->
+  <div class="dam2-stage-wrap" id="dam2-stage-wrap" aria-hidden="true">
+    <iframe class="dam2-stage-frame" id="dam2-stage-frame" title="Navegación continua Cuaderno DAM2"></iframe>
+  </div>
+  <div class="dam2-rbar" id="dam2-rbar" role="region" aria-label="Reproductor continuo de radio">
+    <div class="rbar-left">
+      <span class="rbar-eq" id="rbar-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <div class="rbar-info">
+        <span class="rbar-live" id="rbar-live">EN VIVO</span>
+        <span class="rbar-name" id="rbar-name">Hardcore Radio</span>
+      </div>
+    </div>
+    <div class="rbar-ctrls">
+      <button class="rbar-btn" id="rbar-home" type="button" style="display:none;" title="Volver a la portada sin cortar la radio">INICIO</button>
+      <button class="rbar-btn" id="rbar-prev" type="button" aria-label="Emisora anterior">←</button>
+      <button class="rbar-btn primary" id="rbar-play" type="button">PAUSAR</button>
+      <button class="rbar-btn" id="rbar-next" type="button" aria-label="Siguiente emisora">→</button>
+      <label class="rbar-vol">
+        <span>VOL</span>
+        <input id="rbar-vol" type="range" min="0" max="100" value="75" aria-label="Volumen radio" />
+      </label>
+      <button class="rbar-btn" id="rbar-close" type="button" title="Apagar radio y cerrar barra">X</button>
+    </div>
+  </div>
 
   <script>
     (() => {
@@ -2620,7 +2689,9 @@ public class Maraton {
       });
       function openSubjectTab(key) {
         if (!subResources[key]) return;
-        window.location.href = `./asignatura.html?id=${encodeURIComponent(key)}`;
+        const target = `./asignatura.html?id=${encodeURIComponent(key)}`;
+        if (typeof window.__dam2Nav === 'function') window.__dam2Nav(target);
+        else window.location.href = target;
       }
       // Al hacer clic en cualquier tarjeta de asignatura (fuera de chips/mini-labs/enlaces), abre su pestaña de RAs
       document.querySelectorAll('#sub-bento .b-card[data-sub]').forEach(card => {
@@ -4009,20 +4080,19 @@ public class Maraton {
 
       renderTodos();
 
-      // --- PESTAÑA 3: RADIO MUNDIAL EN VIVO (ELECTRÓNICA · POP · ROCK · RAP · REGUETÓN + MODO GLOBAL) ---
+      // --- PESTAÑA 3: RADIO MUNDIAL EN VIVO + NAVEGACIÓN CONTINUA EN LA MISMA PESTAÑA ---
       const LS_RADIO_STATE = 'dam2_radio_state_v1';
       const LS_RADIO_FAVS  = 'dam2_radio_favs_v1';
-      const LS_RADIO_HOST  = 'dam2_radio_host_ts';
 
       const RADIO_FALLBACK = {
         electronic: [
-          { id: 'hcr-nl', name: 'Hardcore Radio', country: 'Netherlands', cc: 'NL', tags: 'hardcore · electronic', bitrate: 192, codec: 'MP3', url: 'https://shoutcast.hardcoreradio.nl/hcr.mp3' },
+          { id: 'hcr-nl', name: 'Hardcore Radio', country: 'Países Bajos', cc: 'NL', tags: 'hardcore · electronic', bitrate: 192, codec: 'MP3', url: 'https://shoutcast.hardcoreradio.nl/hcr.mp3' },
           { id: 'soma-groove', name: 'SomaFM Groove Salad', country: 'USA', cc: 'US', tags: 'electronic · ambient · chill', bitrate: 128, codec: 'MP3', url: 'https://ice2.somafm.com/groovesalad-128-mp3' },
           { id: 'soma-defcon', name: 'SomaFM DEF CON Radio', country: 'USA', cc: 'US', tags: 'electronic · techno · hacker', bitrate: 128, codec: 'MP3', url: 'https://ice2.somafm.com/defcon-128-mp3' }
         ],
         pop: [
           { id: 'soma-poptron', name: 'SomaFM PopTron', country: 'USA', cc: 'US', tags: 'electropop · indie pop', bitrate: 128, codec: 'MP3', url: 'https://ice2.somafm.com/poptron-128-mp3' },
-          { id: 'r-swiss-pop', name: 'Radio Swiss Pop', country: 'Switzerland', cc: 'CH', tags: 'pop · hits', bitrate: 128, codec: 'MP3', url: 'https://stream.srg-ssr.ch/m/rsp/mp3_128' }
+          { id: 'r-swiss-pop', name: 'Radio Swiss Pop', country: 'Suiza', cc: 'CH', tags: 'pop · hits', bitrate: 128, codec: 'MP3', url: 'https://stream.srg-ssr.ch/m/rsp/mp3_128' }
         ],
         rock: [
           { id: 'soma-metal', name: 'SomaFM Metal Detector', country: 'USA', cc: 'US', tags: 'rock · metal', bitrate: 128, codec: 'MP3', url: 'https://ice2.somafm.com/metal-128-mp3' },
@@ -4034,7 +4104,7 @@ public class Maraton {
         ],
         reggaeton: [
           { id: 'reg-181-salsa', name: '181.FM Salsa & Urbano', country: 'USA', cc: 'US', tags: 'latin · reggaeton · urbano', bitrate: 128, codec: 'MP3', url: 'https://listen.181fm.com/181-salsa_128k.mp3' },
-          { id: 'reg-latino', name: 'Latino FM', country: 'Spain', cc: 'ES', tags: 'reggaeton · latino', bitrate: 128, codec: 'MP3', url: 'https://stream.latinofm.es/latinofm.mp3' }
+          { id: 'reg-latino', name: 'Latino FM', country: 'España', cc: 'ES', tags: 'reggaeton · latino', bitrate: 128, codec: 'MP3', url: 'https://stream.latinofm.es/latinofm.mp3' }
         ]
       };
 
@@ -4048,15 +4118,30 @@ public class Maraton {
       const radioListEl = document.getElementById('radio-list');
       const radioTabBtn = document.getElementById('study-radio-tab');
       const radioFavsBtn = document.getElementById('radio-favs-btn');
-      const radioHintEl = document.getElementById('radio-hint');
 
-      const radioBc = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('dam2_radio_sync') : null;
-      let radioHostAlive = false;
+      // Elementos del Stage Continuo + Barra Fija Inferior
+      const stageWrap = document.getElementById('dam2-stage-wrap');
+      const stageFrame = document.getElementById('dam2-stage-frame');
+      const rbarEl = document.getElementById('dam2-rbar');
+      const rbarEq = document.getElementById('rbar-eq');
+      const rbarLive = document.getElementById('rbar-live');
+      const rbarName = document.getElementById('rbar-name');
+      const rbarPlay = document.getElementById('rbar-play');
+      const rbarVol = document.getElementById('rbar-vol');
+      const rbarHome = document.getElementById('rbar-home');
+
+      const HOME_TITLE = document.title;
+      const HOME_URL = window.location.pathname + window.location.search;
+      let stageOpen = false;
+      let curStageUrl = '';
+      let suppressStagePush = false;
+
       let radioLoadedOnce = false;
       let radioGenre = 'electronic';
       let radioStations = [...RADIO_FALLBACK.electronic];
       let radioCurrent = RADIO_FALLBACK.electronic[0];
       let radioPlaying = false;
+      let radioBarActive = false;
       let radioVolume = 0.75;
       let radioFavs = [];
 
@@ -4077,19 +4162,20 @@ public class Maraton {
 
       radioAudio.volume = radioVolume;
       radioVolIn.value = String(Math.round(radioVolume * 100));
+      rbarVol.value = radioVolIn.value;
 
-      function isRadioHostAlive() {
-        try {
-          const ts = Number(localStorage.getItem(LS_RADIO_HOST) || 0);
-          return ts > 0 && (Date.now() - ts) < 6000;
-        } catch { return false; }
+      function isHomePath(pathname) {
+        const p = (pathname || '').replace(/\/+$/, '');
+        const homeP = window.location.pathname.replace(/\/+$/, '').replace(/\/index\.html$/i, '');
+        const clean = p.replace(/\/index\.html$/i, '');
+        return clean === '' || clean === homeP || /\/index\.html$/i.test(pathname || '');
       }
 
       function saveRadioState(playingFlag) {
         try {
           localStorage.setItem(LS_RADIO_STATE, JSON.stringify({
             station: radioCurrent,
-            queue: radioStations.slice(0, 18),
+            queue: radioStations.slice(0, 16),
             genre: radioGenre === 'favs' ? 'electronic' : radioGenre,
             playing: playingFlag,
             volume: radioVolume,
@@ -4103,6 +4189,146 @@ public class Maraton {
         if (radioFavsBtn) radioFavsBtn.textContent = `FAVORITAS (${radioFavs.length})`;
       }
 
+      function syncRadioBar() {
+        const show = radioBarActive || stageOpen;
+        rbarEl.classList.toggle('show', show);
+        document.body.classList.toggle('radio-bar-on', show);
+        rbarName.textContent = (radioCurrent && radioCurrent.name) || 'Radio DAM2';
+        rbarPlay.textContent = radioPlaying ? 'PAUSAR' : 'PLAY';
+        rbarLive.textContent = radioPlaying ? 'EN VIVO' : 'PAUSA';
+        rbarLive.classList.toggle('paused', !radioPlaying);
+        rbarEq.classList.toggle('on', radioPlaying);
+        rbarHome.style.display = stageOpen ? 'inline-block' : 'none';
+      }
+
+      function openStage(targetUrl, pushHist) {
+        const resolved = new URL(targetUrl, window.location.href);
+        if (isHomePath(resolved.pathname)) {
+          closeStageToHome(resolved.hash, pushHist);
+          return;
+        }
+        stageOpen = true;
+        radioBarActive = true;
+        curStageUrl = resolved.href;
+        stageWrap.classList.add('open');
+        stageWrap.setAttribute('aria-hidden', 'false');
+        document.documentElement.style.overflow = 'hidden';
+        if (lenisInst && typeof lenisInst.stop === 'function') lenisInst.stop();
+
+        suppressStagePush = true;
+        if (stageFrame.contentWindow) {
+          try { stageFrame.contentWindow.location.replace(resolved.href); }
+          catch { stageFrame.src = resolved.href; }
+        } else {
+          stageFrame.src = resolved.href;
+        }
+        if (pushHist) {
+          try { history.pushState({ dam2Stage: true, url: resolved.href }, '', resolved.pathname + resolved.search + resolved.hash); } catch {}
+        }
+        syncRadioBar();
+      }
+
+      function closeStageToHome(hash, pushHist) {
+        if (!stageOpen) return;
+        stageOpen = false;
+        curStageUrl = '';
+        stageWrap.classList.remove('open');
+        stageWrap.setAttribute('aria-hidden', 'true');
+        document.documentElement.style.overflow = '';
+        document.title = HOME_TITLE;
+        if (lenisInst && typeof lenisInst.start === 'function') lenisInst.start();
+        if (pushHist) {
+          try { history.pushState({ dam2Stage: false }, '', HOME_URL + (hash || '')); } catch {}
+        }
+        if (hash) {
+          const el = document.querySelector(hash);
+          if (el) el.scrollIntoView({ behavior: 'smooth' });
+        }
+        syncRadioBar();
+      }
+
+      // Navegación continua automática solo mientras la radio esté activa
+      window.__dam2Nav = function (rawUrl) {
+        if (!rawUrl) return;
+        if (!radioPlaying && !stageOpen) {
+          window.location.href = rawUrl;
+          return;
+        }
+        try {
+          const u = new URL(rawUrl, window.location.href);
+          if (u.origin !== window.location.origin) {
+            window.location.href = rawUrl;
+            return;
+          }
+          openStage(u.href, true);
+        } catch {
+          window.location.href = rawUrl;
+        }
+      };
+
+      // Intercepta clics en enlaces internos de portada cuando la radio está sonando
+      document.addEventListener('click', (e) => {
+        if (!radioPlaying && !stageOpen) return;
+        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        const a = e.target.closest('a[href]');
+        if (!a || a.target === '_blank' || a.hasAttribute('download')) return;
+        const href = a.getAttribute('href') || '';
+        if (!href || href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('tel:') || href.startsWith('javascript:')) return;
+        let u;
+        try { u = new URL(a.href, window.location.href); } catch { return; }
+        if (u.origin !== window.location.origin) return;
+        if (isHomePath(u.pathname)) return;
+        e.preventDefault();
+        openStage(u.href, true);
+      }, true);
+
+      stageFrame.addEventListener('load', () => {
+        if (!stageOpen) return;
+        try {
+          const cw = stageFrame.contentWindow;
+          const cd = stageFrame.contentDocument;
+          if (!cw || !cd) return;
+          const frameLoc = cw.location;
+          if (isHomePath(frameLoc.pathname)) {
+            closeStageToHome(frameLoc.hash, true);
+            return;
+          }
+          curStageUrl = frameLoc.href;
+          if (cd.title) document.title = cd.title;
+          if (!suppressStagePush) {
+            const rel = frameLoc.pathname + frameLoc.search + frameLoc.hash;
+            if (window.location.pathname + window.location.search + window.location.hash !== rel) {
+              try { history.pushState({ dam2Stage: true, url: frameLoc.href }, '', rel); } catch {}
+            }
+          }
+          suppressStagePush = false;
+          // Sincroniza paleta por si el usuario la cambió dentro de la guía
+          const th = localStorage.getItem('dam2_theme_v1');
+          if (th) setTheme(th);
+        } catch {
+          suppressStagePush = false;
+        }
+      });
+
+      window.addEventListener('message', (ev) => {
+        if (ev.origin !== window.location.origin || !ev.data) return;
+        if (ev.data.type === 'DAM2_STAGE_HOME') {
+          closeStageToHome(ev.data.hash || '', true);
+        } else if (ev.data.type === 'DAM2_THEME' && ev.data.theme) {
+          setTheme(ev.data.theme);
+        }
+      });
+
+      window.addEventListener('popstate', () => {
+        if (!stageOpen && !radioPlaying) return;
+        const here = window.location.pathname + window.location.search + window.location.hash;
+        if (isHomePath(window.location.pathname)) {
+          closeStageToHome(window.location.hash, false);
+        } else {
+          openStage(here, false);
+        }
+      });
+
       function renderRadioNow() {
         const s = radioCurrent || {};
         radioCurName.textContent = s.name || 'Sin emisora';
@@ -4111,11 +4337,7 @@ public class Maraton {
         radioPlayBtn.textContent = radioPlaying ? 'PAUSAR' : 'PLAY';
         radioEq.classList.toggle('on', radioPlaying);
         if (radioTabBtn) radioTabBtn.textContent = radioPlaying ? 'RADIO LIVE · ON' : 'RADIO LIVE';
-        if (radioHintEl) {
-          radioHintEl.innerHTML = radioHostAlive
-            ? '<strong>MODO GLOBAL ACTIVO:</strong> sonando desde la miniventana sincronizada. Puedes cambiar de página sin que se corte la música.'
-            : 'Consejo: pulsa <strong>MODO GLOBAL ↗</strong> para abrir el minirreproductor y seguir escuchando sin cortes mientras navegas por los apuntes y asignaturas.';
-        }
+        syncRadioBar();
       }
 
       function renderRadioList() {
@@ -4163,21 +4385,9 @@ public class Maraton {
         });
       }
 
-      async function tuneStation(st, queueList) {
+      async function tuneStation(st) {
         if (!st || !st.url) return;
         radioCurrent = st;
-        const activeQueue = Array.isArray(queueList) && queueList.length ? queueList : radioStations;
-        radioHostAlive = isRadioHostAlive();
-
-        if (radioHostAlive && radioBc) {
-          radioAudio.pause();
-          radioStatus.textContent = 'ENVIANDO A GLOBAL...';
-          renderRadioNow();
-          renderRadioList();
-          radioBc.postMessage({ type: 'CMD_PLAY', station: st, queue: activeQueue.slice(0, 18), genre: radioGenre === 'favs' ? 'electronic' : radioGenre });
-          return;
-        }
-
         radioStatus.textContent = 'CONECTANDO...';
         renderRadioNow();
         renderRadioList();
@@ -4187,9 +4397,9 @@ public class Maraton {
           radioAudio.load();
           await radioAudio.play();
           radioPlaying = true;
+          radioBarActive = true;
           radioStatus.textContent = 'EN VIVO';
           saveRadioState(true);
-          if (radioBc) radioBc.postMessage({ type: 'LOCAL_PLAYING' });
         } catch {
           radioPlaying = false;
           radioStatus.textContent = 'STREAM CAÍDO · PRUEBA OTRO';
@@ -4200,11 +4410,6 @@ public class Maraton {
       }
 
       function toggleRadioPlay() {
-        radioHostAlive = isRadioHostAlive();
-        if (radioHostAlive && radioBc) {
-          radioBc.postMessage({ type: 'CMD_TOGGLE' });
-          return;
-        }
         if (radioPlaying) {
           radioAudio.pause();
           radioPlaying = false;
@@ -4218,16 +4423,35 @@ public class Maraton {
       }
 
       function stepRadio(delta) {
-        radioHostAlive = isRadioHostAlive();
-        if (radioHostAlive && radioBc) {
-          radioBc.postMessage({ type: delta > 0 ? 'CMD_NEXT' : 'CMD_PREV' });
-          return;
-        }
         const list = radioGenre === 'favs' ? radioFavs : radioStations;
         if (!list.length) return;
         const idx = list.findIndex(x => x.url === (radioCurrent && radioCurrent.url));
         const nextSt = list[(idx === -1 ? 0 : idx + delta + list.length) % list.length];
-        tuneStation(nextSt, list);
+        tuneStation(nextSt);
+      }
+
+      function setRadioVol(pct) {
+        radioVolume = Math.min(1, Math.max(0, Number(pct) / 100));
+        radioAudio.volume = radioVolume;
+        const s = String(Math.round(radioVolume * 100));
+        radioVolIn.value = s;
+        rbarVol.value = s;
+        saveRadioState(radioPlaying);
+      }
+
+      function stopAndExitRadio() {
+        radioAudio.pause();
+        radioPlaying = false;
+        radioBarActive = false;
+        radioStatus.textContent = 'LISTO';
+        saveRadioState(false);
+        if (stageOpen && curStageUrl) {
+          // Sale del contenedor continuo dejando al usuario en la página exacta que estaba leyendo
+          window.location.replace(curStageUrl);
+          return;
+        }
+        renderRadioNow();
+        renderRadioList();
       }
 
       async function fetchRadioStations(opts) {
@@ -4305,24 +4529,14 @@ public class Maraton {
       radioPlayBtn.addEventListener('click', toggleRadioPlay);
       document.getElementById('radio-prev').addEventListener('click', () => stepRadio(-1));
       document.getElementById('radio-next').addEventListener('click', () => stepRadio(1));
+      radioVolIn.addEventListener('input', () => setRadioVol(radioVolIn.value));
 
-      radioVolIn.addEventListener('input', () => {
-        radioVolume = Number(radioVolIn.value) / 100;
-        radioAudio.volume = radioVolume;
-        if (isRadioHostAlive() && radioBc) radioBc.postMessage({ type: 'CMD_VOLUME', volume: radioVolume });
-        saveRadioState(radioPlaying);
-      });
-
-      document.getElementById('radio-popout').addEventListener('click', () => {
-        saveRadioState(true);
-        if (radioPlaying) {
-          radioAudio.pause();
-          radioPlaying = false;
-        }
-        window.open('./radio-player.html?autoplay=1', 'dam2_radio_player', 'width=410,height=320,resizable=yes,scrollbars=no');
-        radioStatus.textContent = 'ABRIENDO GLOBAL...';
-        renderRadioNow();
-      });
+      rbarPlay.addEventListener('click', toggleRadioPlay);
+      document.getElementById('rbar-prev').addEventListener('click', () => stepRadio(-1));
+      document.getElementById('rbar-next').addEventListener('click', () => stepRadio(1));
+      rbarVol.addEventListener('input', () => setRadioVol(rbarVol.value));
+      rbarHome.addEventListener('click', () => closeStageToHome('', true));
+      document.getElementById('rbar-close').addEventListener('click', stopAndExitRadio);
 
       document.querySelectorAll('#radio-genres .ev-fbtn').forEach(b => {
         b.addEventListener('click', () => {
@@ -4356,33 +4570,6 @@ public class Maraton {
         renderRadioList();
       });
 
-      if (radioBc) {
-        radioBc.onmessage = (ev) => {
-          const msg = ev.data || {};
-          if ((msg.type === 'HOST_STATE' || msg.type === 'PONG') && msg.state) {
-            radioHostAlive = true;
-            if (!radioAudio.paused) radioAudio.pause();
-            if (msg.state.station) radioCurrent = msg.state.station;
-            radioPlaying = Boolean(msg.state.playing);
-            if (typeof msg.state.volume === 'number') {
-              radioVolume = msg.state.volume;
-              radioVolIn.value = String(Math.round(radioVolume * 100));
-            }
-            radioStatus.textContent = radioPlaying ? 'EN VIVO · GLOBAL' : 'PAUSA · GLOBAL';
-            renderRadioNow();
-            renderRadioList();
-          } else if (msg.type === 'HOST_CLOSED') {
-            radioHostAlive = false;
-            radioPlaying = false;
-            radioStatus.textContent = 'LISTO';
-            renderRadioNow();
-            renderRadioList();
-          }
-        };
-        radioBc.postMessage({ type: 'PING' });
-      }
-
-      radioHostAlive = isRadioHostAlive();
       renderRadioNow();
       renderRadioList();
       if (document.getElementById('sp-radio').classList.contains('active')) {
