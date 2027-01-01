@@ -346,7 +346,11 @@
     body[data-theme="minimal"] .rbar-btn:hover { border-color: #58a6ff; }
     body[data-theme="minimal"] .rbar-eq.on i { animation: none; height: 12px; }
     body[data-theme="minimal"] .snip-pre,
-    body[data-theme="minimal"] .dev-ta { background: #0f1217; color: #d2dbe5; border: 1px solid #2d333b; border-radius: 6px; }
+    body[data-theme="minimal"] .dev-ta,
+    body[data-theme="minimal"] .rx-preview,
+    body[data-theme="minimal"] .jwt-out { background: #0f1217; color: #d2dbe5; border: 1px solid #2d333b; border-radius: 6px; }
+    body[data-theme="minimal"] .rx-mark { background: #1d2d44; color: #58a6ff; border-bottom: 1px solid #58a6ff; }
+    body[data-theme="minimal"] .wcag-badge { background: #162b1f; color: #3fb950; border: 1px solid #238636; border-radius: 4px; }
     body[data-theme="minimal"] .lb-pod.r1 { background: #1d2d44; color: #e6edf3; border: 1px solid #58a6ff; box-shadow: none; }
     body[data-theme="minimal"] .vs-bar { background: #101318; border-top: 1px solid #2d333b; }
     body[data-theme="minimal"] .vs-item.branch { background: #1d2d44; color: #58a6ff; border-right: 1px solid #2d333b; }
@@ -1288,6 +1292,32 @@
     @media (max-width: 560px) { .util-grid { grid-template-columns: 1fr; } }
     .util-card { background: var(--bg); border: 2.5px solid var(--border); padding: 0.8rem; display: flex; flex-direction: column; gap: 0.5rem; }
 
+    /* Extra Dev Toolbox panes: Regex Live, JWT & Hash, Comandos, WCAG */
+    .rx-row { display: flex; gap: 0.4rem; align-items: center; flex-wrap: wrap; }
+    .rx-preview {
+      background: #141417; color: #e4e4e7; border: 2.5px solid var(--border); padding: 0.72rem 0.85rem;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.76rem; line-height: 1.55;
+      min-height: 74px; max-height: 145px; overflow-y: auto; overscroll-behavior: contain; white-space: pre-wrap; word-break: break-word;
+    }
+    .rx-mark { background: var(--accent); color: #111111; font-weight: 800; padding: 0 2px; }
+    .jwt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.55rem; }
+    @media (max-width: 560px) { .jwt-grid { grid-template-columns: 1fr; } }
+    .jwt-out {
+      background: #141417; color: #c6ff00; border: 2px solid var(--border); padding: 0.6rem 0.7rem;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; line-height: 1.45;
+      margin: 0; max-height: 120px; overflow: auto; overscroll-behavior: contain;
+    }
+    .cmd-list { display: flex; flex-direction: column; gap: 0.42rem; max-height: 225px; overflow-y: auto; overscroll-behavior: contain; padding-right: 4px; }
+    .sc-copy-btn {
+      background: var(--surface); color: var(--ink); border: 1.8px solid var(--border);
+      padding: 0.14rem 0.4rem; font-family: 'Space Mono', monospace; font-size: 0.6rem; font-weight: 800; cursor: pointer; flex-shrink: 0;
+    }
+    .sc-copy-btn:hover { background: var(--accent); color: #111111; }
+    .wcag-badge {
+      display: inline-block; padding: 0.12rem 0.42rem; border: 2px solid var(--border);
+      background: var(--accent); color: #111111; font-family: 'Space Mono', monospace; font-size: 0.64rem; font-weight: 800;
+    }
+
     /* Radar: On This Day + IA / Dev / Ciencia / Gaming News */
     .otd-card {
       background: var(--accent-3); color: #111111; border: 3px solid var(--border); box-shadow: 5px 5px 0 var(--border);
@@ -1869,17 +1899,18 @@ public class Maraton {
         <div class="bento-12" id="sub-bento">
           <article class="b-card inverted span-7" data-cat="data" data-sub="ad" data-reveal style="--d:0ms;">
             <div>
-              <div class="b-top"><span class="b-badge">01 · ACCESO A DATOS</span><span style="font-family:'Space Mono',monospace;font-size:0.72rem;color:#c6ff00;">SQL + JDBC + ORM</span></div>
+              <div class="b-top"><span class="b-badge">01 · ACCESO A DATOS</span><span style="font-family:'Space Mono',monospace;font-size:0.72rem;color:#c6ff00;">NIO.2 · JDBC · HIBERNATE · NOSQL</span></div>
               <h3>ACCESO A DATOS</h3>
-              <p>Persistencia relacional en Java con JDBC, Hibernate ORM / Jakarta Persistence y manejo seguro de bases de datos.</p>
+              <p>Ficheros Java NIO.2/XML/JSON, conectores JDBC con MariaDB y Docker, Hibernate 7.4 / JPA 3.2, MongoDB 8.0, BaseX 12.4 y complemento Maven/CSR.</p>
               <div class="topic-chips">
-                <button class="t-chip" data-tid="ad-1" type="button">[ ] Ficheros &amp; JDBC</button>
-                <button class="t-chip" data-tid="ad-2" type="button">[ ] Hibernate ORM</button>
-                <button class="t-chip" data-tid="ad-3" type="button">[ ] Consultas &amp; Tests</button>
+                <button class="t-chip" data-tid="ad-1" type="button">[ ] RA-1 · Ficheros, XML &amp; JSON</button>
+                <button class="t-chip" data-tid="ad-2" type="button">[ ] RA-2 · JDBC, DAO &amp; Docker</button>
+                <button class="t-chip" data-tid="ad-3" type="button">[ ] RA-3 · Hibernate 7.4 &amp; JPA</button>
+                <button class="t-chip" data-tid="ad-4" type="button">[ ] RA-4 · MongoDB &amp; BaseX</button>
               </div>
               <div class="mini-toy">
-                <div class="toy-row"><strong style="font-family:'Space Mono',monospace;font-size:0.7rem;">CAMBIAR ENFOQUE</strong><button class="toy-btn" id="ad-flip" type="button">JDBC ↔ HIBERNATE</button></div>
-                <div class="toy-code" id="ad-code">PreparedStatement ps = cn.prepareStatement("SELECT * FROM rutas WHERE id=?");</div>
+                <div class="toy-row"><strong style="font-family:'Space Mono',monospace;font-size:0.7rem;" id="ad-lbl">ENFOQUE · JDBC (RA-2)</strong><button class="toy-btn" id="ad-flip" type="button">SIGUIENTE MOTOR →</button></div>
+                <div class="toy-code" id="ad-code">PreparedStatement ps = cn.prepareStatement("SELECT * FROM perfiles WHERE id=?");</div>
               </div>
             </div>
             <div class="b-foot"><span data-sub-count="ad">DIVIDIDO POR RAs</span><a class="open-sub-btn" href="./asignatura.html?id=ad">ABRIR ACCESO A DATOS →</a></div>
@@ -1887,16 +1918,17 @@ public class Maraton {
 
           <article class="b-card warm span-5" data-cat="desktop" data-sub="di" data-reveal style="--d:80ms;">
             <div>
-              <div class="b-top"><span class="b-badge">02 · INTERFACES</span><span style="font-family:'Space Mono',monospace;font-size:0.72rem;font-weight:700;">C# &amp; WPF</span></div>
+              <div class="b-top"><span class="b-badge">02 · INTERFACES</span><span style="font-family:'Space Mono',monospace;font-size:0.72rem;font-weight:700;">UX/UI · C# · FIGMA · WPF</span></div>
               <h3>DESARROLLO DE INTERFACES</h3>
-              <p>Aplicaciones de escritorio modernas en C# y WPF, XAML declarativo y Data Binding reactivo.</p>
+              <p>Planificación UX/UI y accesibilidad WCAG 2.2, C#/.NET moderno, Design Thinking con Figma y Data Binding declarativo en XAML/WPF.</p>
               <div class="topic-chips">
-                <button class="t-chip" data-tid="di-1" type="button">[ ] Fundamentos C#</button>
-                <button class="t-chip" data-tid="di-2" type="button">[ ] XAML &amp; WPF</button>
-                <button class="t-chip" data-tid="di-3" type="button">[ ] Data Binding</button>
+                <button class="t-chip" data-tid="di-1" type="button">[ ] RA-1 · UX/UI &amp; WCAG 2.2</button>
+                <button class="t-chip" data-tid="di-2" type="button">[ ] RA-2 · C# / .NET &amp; XAML</button>
+                <button class="t-chip" data-tid="di-3" type="button">[ ] RA-3 · Figma &amp; Librerías</button>
+                <button class="t-chip" data-tid="di-4" type="button">[ ] RA-4 · WPF Data Binding</button>
               </div>
               <div class="mini-toy">
-                <div class="toy-row"><strong style="font-family:'Space Mono',monospace;font-size:0.7rem;">TRADUCTOR RÁPIDO</strong><button class="toy-btn" id="di-flip" type="button">JAVA → C#</button></div>
+                <div class="toy-row"><strong style="font-family:'Space Mono',monospace;font-size:0.7rem;" id="di-lbl">EQUIVALENCIA · JAVA → C#</strong><button class="toy-btn" id="di-flip" type="button">CAMBIAR VISTA →</button></div>
                 <div class="toy-code" id="di-code">Java: private String nombre; public String getNombre() { return nombre; }</div>
               </div>
             </div>
@@ -1905,16 +1937,22 @@ public class Maraton {
 
           <article class="b-card span-5" data-cat="net" data-sub="psp" data-reveal style="--d:60ms;">
             <div>
-              <div class="b-top"><span class="b-badge" style="background:var(--accent-4);color:#111111;">03 · PSP</span><span style="font-family:'Space Mono',monospace;font-size:0.72rem;font-weight:700;">HILOS &amp; SOCKETS</span></div>
+              <div class="b-top"><span class="b-badge" style="background:var(--accent-4);color:#111111;">03 · PSP</span><span style="font-family:'Space Mono',monospace;font-size:0.72rem;font-weight:700;">PROCESOS · HILOS · TCP/UDP</span></div>
               <h3>PSP</h3>
-              <p>Programación de servicios y procesos: concurrencia, hilos seguros con pools y sockets cliente-servidor TCP.</p>
+              <p>Multiproceso en Linux/C (fork/exec) y Java ProcessBuilder, programación multihilo (JMM, Executors, sincronización) y sockets TCP/UDP en WSL 2.</p>
               <div class="topic-chips">
-                <button class="t-chip" data-tid="psp-1" type="button">[ ] Procesos e Hilos</button>
-                <button class="t-chip" data-tid="psp-2" type="button">[ ] Sockets TCP</button>
-                <button class="t-chip" data-tid="psp-3" type="button">[ ] Servicios en Red</button>
+                <button class="t-chip" data-tid="psp-1" type="button">[ ] RA-1 · Multiproceso (C/Java)</button>
+                <button class="t-chip" data-tid="psp-2" type="button">[ ] RA-2 · Hilos, JMM &amp; Pools</button>
+                <button class="t-chip" data-tid="psp-3" type="button">[ ] RA-3 · Sockets TCP &amp; UDP</button>
               </div>
               <div class="mini-toy">
-                <div class="toy-row"><strong style="font-family:'Space Mono',monospace;font-size:0.71rem;">SIMULADOR PING TCP :5000</strong><button class="toy-btn" id="tcp-send" type="button">ENVIAR PAQUETE →</button></div>
+                <div class="toy-row">
+                  <strong style="font-family:'Space Mono',monospace;font-size:0.7rem;" id="tcp-lbl">SIMULADOR TCP :5000 (CON ACK)</strong>
+                  <div style="display:flex;gap:0.3rem;flex-wrap:wrap;">
+                    <button class="toy-btn" id="tcp-proto" type="button">TCP ↔ UDP</button>
+                    <button class="toy-btn" id="tcp-send" type="button">ENVIAR →</button>
+                  </div>
+                </div>
                 <div class="tcp-lane"><span>CLIENTE</span><div class="tcp-pkt" id="tcp-pkt"></div><span id="tcp-ack">SERVIDOR (IDLE)</span></div>
               </div>
             </div>
@@ -1923,16 +1961,16 @@ public class Maraton {
 
           <article class="b-card featured span-7" data-cat="mobile" data-sub="kotlin" data-reveal style="--d:120ms;">
             <div>
-              <div class="b-top"><span class="b-badge">04 · KOTLIN · MÓVIL</span><span style="font-family:'Space Mono',monospace;font-size:0.73rem;font-weight:700;">ANDROID + COMPOSE</span></div>
+              <div class="b-top"><span class="b-badge">04 · KOTLIN · MÓVIL</span><span style="font-family:'Space Mono',monospace;font-size:0.73rem;font-weight:700;">KOTLIN · COMPOSE · STATEFLOW · ROOM</span></div>
               <h3>KOTLIN</h3>
-              <p>Desarrollo Android con Kotlin, interoperabilidad con Java, Jetpack Compose, StateFlow y persistencia con Room.</p>
+              <p>Fundamentos móviles, POO y null-safety en Kotlin moderno, arquitectura Android con Jetpack Compose, Corrutinas, StateFlow y Room.</p>
               <div class="topic-chips">
-                <button class="t-chip" data-tid="kotlin-1" type="button">[ ] Jetpack Compose &amp; MVVM</button>
-                <button class="t-chip" data-tid="kotlin-2" type="button">[ ] Hilos &amp; Corrutinas</button>
-                <button class="t-chip" data-tid="kotlin-3" type="button">[ ] StateFlow &amp; Room</button>
+                <button class="t-chip" data-tid="kotlin-1" type="button">[ ] RA-1 · Kotlin, POO &amp; Compose</button>
+                <button class="t-chip" data-tid="kotlin-2" type="button">[ ] RA-2 · Hilos &amp; Corrutinas</button>
+                <button class="t-chip" data-tid="kotlin-3" type="button">[ ] RA-2 · StateFlow &amp; Room</button>
               </div>
               <div class="mini-toy">
-                <div class="toy-row"><strong style="font-family:'Space Mono',monospace;font-size:0.72rem;">MINI-LAB COMPOSE: ORDEN DE MODIFIERS</strong><button class="toy-btn" id="mod-flip" type="button">INVERTIR ORDEN</button></div>
+                <div class="toy-row"><strong style="font-family:'Space Mono',monospace;font-size:0.7rem;" id="mod-lbl">MINI-LAB COMPOSE · MODIFIERS (1/3)</strong><button class="toy-btn" id="mod-flip" type="button">SIGUIENTE TRUCO →</button></div>
                 <div class="toy-code" id="mod-code">Modifier.padding(16.dp).background(Verde) → Fondo SOLO dentro del margen</div>
               </div>
             </div>
@@ -1941,13 +1979,18 @@ public class Maraton {
 
           <article class="b-card span-12" data-cat="net" data-sub="sge" data-reveal style="--d:80ms;">
             <div>
-              <div class="b-top"><span class="b-badge" style="background:var(--accent-5);color:#111111;">05 · SISTEMAS DE GESTIÓN</span><span style="font-family:'Space Mono',monospace;font-size:0.72rem;font-weight:700;">ERP · ODOO</span></div>
+              <div class="b-top"><span class="b-badge" style="background:var(--accent-5);color:#111111;">05 · SISTEMAS DE GESTIÓN</span><span style="font-family:'Space Mono',monospace;font-size:0.72rem;font-weight:700;">ODOO 18/19 · RRHH · TPV · BI/ETL</span></div>
               <h3>SISTEMAS DE GESTIÓN</h3>
-              <p>Implantación y personalización de sistemas ERP empresariales (Odoo): inventario, CRM, ventas, módulos y defensa práctica.</p>
+              <p>Instalación de Odoo 18/19 en Linux (systemd + PostgreSQL), suite RRHH y nóminas PGC, inventario/TPV/BI, desarrollo de módulos ORM/XML y defensa oral.</p>
               <div class="topic-chips">
-                <button class="t-chip" data-tid="sge-1" type="button">[ ] Almacén &amp; CRM</button>
-                <button class="t-chip" data-tid="sge-2" type="button">[ ] Módulos &amp; Flujos ERP</button>
-                <button class="t-chip" data-tid="sge-3" type="button">[ ] Informes &amp; Defensa</button>
+                <button class="t-chip" data-tid="sge-1" type="button">[ ] RA-1 · ERP/CRM &amp; Odoo 18/19</button>
+                <button class="t-chip" data-tid="sge-2" type="button">[ ] RA-2 · systemd, RRHH &amp; Nóminas</button>
+                <button class="t-chip" data-tid="sge-3" type="button">[ ] RA-3 · TPV, Stock &amp; BI/ETL</button>
+                <button class="t-chip" data-tid="sge-4" type="button">[ ] RA-4 · Implantación &amp; ORM/XML</button>
+              </div>
+              <div class="mini-toy">
+                <div class="toy-row"><strong style="font-family:'Space Mono',monospace;font-size:0.7rem;" id="sge-lbl">CICLO ERP ODOO · PASO 1/4 (VENTAS)</strong><button class="toy-btn" id="sge-step" type="button">AVANZAR FLUJO →</button></div>
+                <div class="toy-code" id="sge-code">sale.order (Presupuesto confirmado) → Reserva automática de stock y genera albarán</div>
               </div>
             </div>
             <div class="b-foot"><span data-sub-count="sge">DIVIDIDO POR RAs</span><a class="open-sub-btn" href="./asignatura.html?id=sge">ABRIR SISTEMAS DE GESTIÓN →</a></div>
@@ -2048,84 +2091,162 @@ public class Maraton {
           </div>
         </div>
 
-        <!-- 7B. DEV TOOLBOX + RADAR GEEK (ACTUALIDAD TECH / IA / VIDEOJUEGOS + EFEMÉRIDES) -->
+        <!-- 7B. DEV TOOLBOX + RADAR GEEK (ACTUALIDAD IA / DEV / CIENCIA / GAMING + EFEMÉRIDES) -->
         <div class="sec-head" id="geek" style="margin-top:2.8rem;">
           <div>
             <span class="sec-tag" style="border-color:var(--border);background:var(--accent-4);">HERRAMIENTAS DEV + CULTURA GEEK</span>
-            <h2 class="sec-title">CAJA DE UTILIDADES &amp; RADAR TECH · IA · VIDEOJUEGOS</h2>
+            <h2 class="sec-title">CAJA DE UTILIDADES &amp; RADAR IA · DEV · CIENCIA · GAMING</h2>
           </div>
         </div>
 
         <div class="geek-grid">
-          <!-- LEFT COLUMN: DEV TOOLBOX + CALCULADORA DE NOTAS / BLOC DE NOTAS -->
+          <!-- LEFT COLUMN: DEV TOOLBOX + CALCULADORA DE NOTAS / BLOC / RADIO -->
           <div class="geek-left-col">
           <div class="tool-box" data-reveal="left">
             <div class="tab-strip" id="tool-tabs">
-              <button class="tab-btn active" data-tp="json" type="button">JSON FORMAT</button>
+              <button class="tab-btn active" data-tp="json" type="button">JSON &amp; DTO</button>
+              <button class="tab-btn" data-tp="regex" type="button">REGEX LIVE</button>
+              <button class="tab-btn" data-tp="jwt" type="button">JWT &amp; HASH</button>
               <button class="tab-btn" data-tp="snippets" type="button">SNIPPETS DAM</button>
-              <button class="tab-btn" data-tp="shortcuts" type="button">ATAJOS IDE</button>
-              <button class="tab-btn" data-tp="utils" type="button">UUID / BASE64 / HEX</button>
+              <button class="tab-btn" data-tp="shortcuts" type="button">COMANDOS &amp; IDE</button>
+              <button class="tab-btn" data-tp="utils" type="button">UTILIDADES</button>
             </div>
 
-            <!-- Pane 1: JSON Formatter -->
+            <!-- Pane 1: JSON Formatter + Generador Kotlin/Java DTO -->
             <div class="tool-pane active" id="tp-json">
-              <textarea class="dev-ta" id="json-in" data-lenis-prevent spellcheck="false">{"ciclo":"2º DAM","lenguajes":["Kotlin","Java","C#","SQL"],"estado":"compilando","cafe":true}</textarea>
-              <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+              <textarea class="dev-ta" id="json-in" data-lenis-prevent spellcheck="false">{"ciclo":"2º DAM","asignaturas":5,"lenguajes":["Kotlin","Java","C#","SQL"],"nosql":["MongoDB","BaseX"],"compilando":true}</textarea>
+              <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
                 <button class="toy-btn" id="j-fmt" type="button">FORMATEAR</button>
                 <button class="toy-btn" id="j-min" type="button">MINIFICAR</button>
+                <button class="toy-btn" id="j-sort" type="button">ORDENAR A–Z</button>
+                <button class="ev-fbtn" id="j-kt" type="button">→ KOTLIN DATA CLASS</button>
+                <button class="ev-fbtn" id="j-java" type="button">→ JAVA RECORD</button>
                 <button class="toy-btn" id="j-copy" type="button">COPIAR</button>
               </div>
-              <div class="dev-status" id="j-st">JSON válido listo para formatear o minificar.</div>
+              <div class="dev-status" id="j-st">JSON válido · 5 claves · listo para formatear o generar DTO.</div>
             </div>
 
-            <!-- Pane 2: Snippets Multi-lenguaje DAM -->
-            <div class="tool-pane" id="tp-snippets">
-              <div style="display:flex;gap:0.38rem;flex-wrap:wrap;" id="snip-langs">
-                <button class="ev-fbtn active" data-sl="kotlin" type="button">KOTLIN (StateFlow)</button>
-                <button class="ev-fbtn" data-sl="java" type="button">JAVA (JDBC)</button>
-                <button class="ev-fbtn" data-sl="csharp" type="button">C# (WPF Binding)</button>
-                <button class="ev-fbtn" data-sl="sql" type="button">SQL / ROOM</button>
+            <!-- Pane 2: Regex Tester en Vivo (estilo Regex101) -->
+            <div class="tool-pane" id="tp-regex">
+              <div class="ev-filter-row" id="rx-presets">
+                <button class="ev-fbtn active" data-rx="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}" data-rf="g" type="button">EMAIL</button>
+                <button class="ev-fbtn" data-rx="\b[0-9XYZ][0-9]{7}[A-Z]\b" data-rf="gi" type="button">DNI / NIE</button>
+                <button class="ev-fbtn" data-rx="\b\d{4}-\d{2}-\d{2}\b" data-rf="g" type="button">FECHA ISO</button>
+                <button class="ev-fbtn" data-rx="\b(?:\d{1,3}\.){3}\d{1,3}\b" data-rf="g" type="button">IPv4</button>
+                <button class="ev-fbtn" data-rx="https?://[^\s]+" data-rf="gi" type="button">URL</button>
               </div>
-              <pre class="snip-pre" id="snip-code"></pre>
+              <div class="rx-row">
+                <input class="f-input" id="rx-pat" value="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}" placeholder="Patrón Regex..." style="flex:1 1 180px;font-family:'JetBrains Mono',monospace;" aria-label="Expresión regular" />
+                <input class="f-input" id="rx-flags" value="g" maxlength="5" style="width:58px;text-align:center;font-family:'JetBrains Mono',monospace;" aria-label="Flags regex" title="Flags (g, i, m)" />
+              </div>
+              <textarea class="dev-ta" id="rx-text" data-lenis-prevent style="min-height:84px;" spellcheck="false">Contacto DAM2: david@ies-dam2.es | soporte@cuaderno.dev
+DNI prueba: 12345678Z · Fecha: 2027-01-02 · Servidor WSL: 192.168.1.42
+Repo: https://github.com/TypingRandomCode/DAM-estudios</textarea>
+              <div class="rx-preview" id="rx-out" data-lenis-prevent></div>
+              <div class="dev-status" id="rx-st">Coincidencias detectadas en vivo.</div>
+            </div>
+
+            <!-- Pane 3: JWT Decoder + SHA-256 / SHA-1 Hash -->
+            <div class="tool-pane" id="tp-jwt">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;flex-wrap:wrap;">
+                <strong style="font-family:'Space Mono',monospace;font-size:0.7rem;">DECODIFICADOR JWT (LOCAL · SIN ENVIAR DATOS)</strong>
+                <button class="ev-fbtn" id="jwt-sample" type="button">EJEMPLO DAM2</button>
+              </div>
+              <textarea class="dev-ta" id="jwt-in" data-lenis-prevent style="min-height:64px;" spellcheck="false">eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJkYW0yX2RldiIsIm5hbWUiOiJEYXZpZCIsInJvbGUiOiJzdHVkZW50Iiwic3RhY2siOlsiS290bGluIiwiSmF2YSIsIkMjIiwiT2RvbyJdLCJleHAiOjE4OTM0NTYwMDB9.demo_signature</textarea>
+              <div class="jwt-grid">
+                <div>
+                  <span class="f-label">HEADER</span>
+                  <pre class="jwt-out" id="jwt-head" data-lenis-prevent></pre>
+                </div>
+                <div>
+                  <span class="f-label">PAYLOAD</span>
+                  <pre class="jwt-out" id="jwt-pay" data-lenis-prevent></pre>
+                </div>
+              </div>
+              <div class="dev-status" id="jwt-st">JWT válido decodificado en local.</div>
+
+              <div class="util-card">
+                <strong style="font-family:'Space Mono',monospace;font-size:0.7rem;">HASH CRIPTOGRÁFICO (WEB CRYPTO · SHA-256 / SHA-1)</strong>
+                <input class="f-input" id="hash-in" value="CuadernoDAM2" placeholder="Texto a hashear..." />
+                <div style="display:flex;gap:0.4rem;align-items:center;flex-wrap:wrap;">
+                  <input class="f-input" id="hash-out" readonly style="flex:1;font-family:'JetBrains Mono',monospace;font-size:0.72rem;" />
+                  <button class="ev-fbtn active" data-halg="SHA-256" type="button">SHA-256</button>
+                  <button class="ev-fbtn" data-halg="SHA-1" type="button">SHA-1</button>
+                  <button class="toy-btn" id="hash-copy" type="button">COPIAR</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Pane 4: Snippets Multi-lenguaje del temario real DAM2 -->
+            <div class="tool-pane" id="tp-snippets">
+              <div style="display:flex;gap:0.35rem;flex-wrap:wrap;" id="snip-langs">
+                <button class="ev-fbtn active" data-sl="kotlin" type="button">KOTLIN</button>
+                <button class="ev-fbtn" data-sl="java" type="button">JDBC</button>
+                <button class="ev-fbtn" data-sl="hibernate" type="button">HIBERNATE</button>
+                <button class="ev-fbtn" data-sl="mongo" type="button">MONGODB</button>
+                <button class="ev-fbtn" data-sl="xquery" type="button">BASEX</button>
+                <button class="ev-fbtn" data-sl="csharp" type="button">C# WPF</button>
+                <button class="ev-fbtn" data-sl="psp" type="button">TCP/UDP</button>
+                <button class="ev-fbtn" data-sl="docker" type="button">DOCKER</button>
+              </div>
+              <pre class="snip-pre" id="snip-code" data-lenis-prevent></pre>
               <button class="toy-btn" id="snip-copy" style="width:fit-content;" type="button">COPIAR SNIPPET</button>
             </div>
 
-            <!-- Pane 3: Atajos IDE -->
+            <!-- Pane 5: Comandos CLI + Atajos IDE por herramienta -->
             <div class="tool-pane" id="tp-shortcuts">
-              <div class="shortcut-list">
-                <div class="sc-row"><span>Arreglo rápido / importar clase (Android Studio)</span><span class="sc-key">Alt + Enter</span></div>
-                <div class="sc-row"><span>Formatear código automáticamente</span><span class="sc-key">Ctrl + Alt + L</span></div>
-                <div class="sc-row"><span>Renombrar variable/clase en todo el proyecto</span><span class="sc-key">Shift + F6</span></div>
-                <div class="sc-row"><span>Paso a paso (Step Over) en modo Debug</span><span class="sc-key">F8</span></div>
-                <div class="sc-row"><span>Buscar texto en todo el proyecto</span><span class="sc-key">Ctrl + Shift + F</span></div>
-                <div class="sc-row"><span>Duplicar línea actual al instante</span><span class="sc-key">Ctrl + D</span></div>
-                <div class="sc-row"><span>Generar constructores / getters / equals</span><span class="sc-key">Alt + Insert</span></div>
+              <div class="ev-filter-row" id="cmd-tabs">
+                <button class="ev-fbtn active" data-ct="docker" type="button">DOCKER</button>
+                <button class="ev-fbtn" data-ct="git" type="button">GIT</button>
+                <button class="ev-fbtn" data-ct="maven" type="button">MAVEN</button>
+                <button class="ev-fbtn" data-ct="mongo" type="button">MONGOSH</button>
+                <button class="ev-fbtn" data-ct="android" type="button">ANDROID STUDIO</button>
+                <button class="ev-fbtn" data-ct="vscode" type="button">VS CODE</button>
+                <button class="ev-fbtn" data-ct="eclipse" type="button">ECLIPSE</button>
               </div>
+              <div class="cmd-list" id="cmd-list" data-lenis-prevent></div>
             </div>
 
-            <!-- Pane 4: Quick Utils -->
+            <!-- Pane 6: Utilidades Rápidas (UUID, Color + WCAG, Timestamp, Base64/URL) -->
             <div class="tool-pane" id="tp-utils">
               <div class="util-grid">
                 <div class="util-card">
-                  <strong style="font-family:'Space Mono',monospace;font-size:0.72rem;">GENERADOR UUID v4</strong>
-                  <input class="f-input" id="u-uuid" readonly />
-                  <button class="toy-btn" id="u-uuid-btn" type="button">NUEVO UUID</button>
+                  <strong style="font-family:'Space Mono',monospace;font-size:0.7rem;">GENERADOR UUID v4</strong>
+                  <input class="f-input" id="u-uuid" readonly style="font-family:'JetBrains Mono',monospace;font-size:0.74rem;" />
+                  <div style="display:flex;gap:0.35rem;">
+                    <button class="toy-btn" id="u-uuid-btn" type="button">NUEVO</button>
+                    <button class="ev-fbtn" id="u-uuid-copy" type="button">COPIAR</button>
+                  </div>
                 </div>
                 <div class="util-card">
-                  <strong style="font-family:'Space Mono',monospace;font-size:0.72rem;">COLOR HEX → RGB</strong>
+                  <strong style="font-family:'Space Mono',monospace;font-size:0.7rem;">COLOR HEX + CONTRASTE WCAG</strong>
                   <div style="display:flex;gap:0.4rem;align-items:center;">
-                    <input type="color" id="u-color" value="#c6ff00" style="width:46px;height:36px;border:2px solid var(--border);background:none;cursor:pointer;" />
-                    <input class="f-input" id="u-rgb" value="rgb(198, 255, 0)" readonly />
+                    <input type="color" id="u-color" value="#c6ff00" style="width:42px;height:34px;border:2px solid var(--border);background:none;cursor:pointer;" />
+                    <input class="f-input" id="u-rgb" value="rgb(198, 255, 0)" readonly style="font-size:0.72rem;" />
+                  </div>
+                  <div id="u-wcag" style="display:flex;gap:0.35rem;flex-wrap:wrap;align-items:center;font-family:'Space Mono',monospace;font-size:0.62rem;">
+                    <span class="wcag-badge">vs #111: 15.8:1 AAA</span>
+                    <span>vs #FFF: 1.2:1</span>
                   </div>
                 </div>
-                <div class="util-card" style="grid-column:1 / -1;">
-                  <strong style="font-family:'Space Mono',monospace;font-size:0.72rem;">BASE64 ENCODE / DECODE</strong>
-                  <input class="f-input" id="u-b64-in" placeholder="Escribe texto o Base64..." value="DAM2_Multiplataforma" />
-                  <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
-                    <button class="toy-btn" id="u-b64-enc" type="button">CODIFICAR</button>
-                    <button class="toy-btn" id="u-b64-dec" type="button">DECODIFICAR</button>
+                <div class="util-card">
+                  <strong style="font-family:'Space Mono',monospace;font-size:0.7rem;">UNIX TIMESTAMP ↔ FECHA</strong>
+                  <div style="display:flex;gap:0.35rem;">
+                    <input class="f-input" id="u-ts-in" type="number" placeholder="Segundos Unix..." style="font-family:'JetBrains Mono',monospace;font-size:0.74rem;" />
+                    <button class="toy-btn" id="u-ts-now" type="button">AHORA</button>
                   </div>
-                  <div class="dev-status" id="u-b64-out">REF: REFNMl9NdWx0aXBsYXRhZm9ybWE=</div>
+                  <div class="dev-status" id="u-ts-out" style="font-size:0.66rem;">—</div>
+                </div>
+                <div class="util-card">
+                  <strong style="font-family:'Space Mono',monospace;font-size:0.7rem;">BASE64 &amp; URL CODEC</strong>
+                  <input class="f-input" id="u-b64-in" placeholder="Texto, Base64 o URL..." value="DAM2_Multiplataforma" />
+                  <div style="display:flex;gap:0.32rem;flex-wrap:wrap;">
+                    <button class="toy-btn" id="u-b64-enc" type="button">B64 ENC</button>
+                    <button class="toy-btn" id="u-b64-dec" type="button">B64 DEC</button>
+                    <button class="ev-fbtn" id="u-url-enc" type="button">URL ENC</button>
+                    <button class="ev-fbtn" id="u-url-dec" type="button">URL DEC</button>
+                  </div>
+                  <div class="dev-status" id="u-b64-out" style="font-size:0.66rem;word-break:break-all;">REF: REFNMl9NdWx0aXBsYXRhZm9ybWE=</div>
                 </div>
               </div>
             </div>
@@ -2689,28 +2810,73 @@ public class Maraton {
       }));
       refreshTopics();
 
-      let modFlipped = false;
+      const modSteps = [
+        { lbl: 'MINI-LAB COMPOSE · MODIFIERS (1/3)', code: 'Modifier.padding(16.dp).background(Verde) → Fondo SOLO dentro del margen' },
+        { lbl: 'MINI-LAB COMPOSE · MODIFIERS (2/3)', code: 'Modifier.background(Verde).padding(16.dp) → Fondo CUBRE también el padding' },
+        { lbl: 'MINI-LAB COMPOSE · STATEFLOW (3/3)', code: 'val ui by vm.uiState.collectAsStateWithLifecycle() // Seguro ante rotación' }
+      ];
+      let modIdx = 0;
       document.getElementById('mod-flip').addEventListener('click', () => {
-        modFlipped = !modFlipped;
-        document.getElementById('mod-code').textContent = modFlipped ? 'Modifier.background(Verde).padding(16.dp) → Fondo CUBRE también el padding' : 'Modifier.padding(16.dp).background(Verde) → Fondo SOLO dentro del margen';
+        modIdx = (modIdx + 1) % modSteps.length;
+        document.getElementById('mod-lbl').textContent = modSteps[modIdx].lbl;
+        document.getElementById('mod-code').textContent = modSteps[modIdx].code;
       });
-      let adOrm = false;
+
+      const adSteps = [
+        { lbl: 'ENFOQUE · JDBC (RA-2)',       code: 'PreparedStatement ps = cn.prepareStatement("SELECT * FROM perfiles WHERE id=?");' },
+        { lbl: 'ENFOQUE · HIBERNATE 7 (RA-3)',code: 'Perfil p = session.find(Perfil.class, 1L); // ORM Jakarta Persistence 3.2' },
+        { lbl: 'ENFOQUE · MONGODB 8 (RA-4)',  code: 'col.find(Filters.eq("club", "CineVerso")).sort(Sorts.descending("puntos"))' },
+        { lbl: 'ENFOQUE · BASEX XQUERY (RA-4)',code: 'for $p in //pelicula[anio >= 2020] order by $p/titulo return $p/titulo/text()' }
+      ];
+      let adIdx = 0;
       document.getElementById('ad-flip').addEventListener('click', () => {
-        adOrm = !adOrm;
-        document.getElementById('ad-code').textContent = adOrm ? 'Ruta r = em.find(Ruta.class, 1L); // Hibernate ORM sin SQL manual' : 'PreparedStatement ps = cn.prepareStatement("SELECT * FROM rutas WHERE id=?");';
+        adIdx = (adIdx + 1) % adSteps.length;
+        document.getElementById('ad-lbl').textContent = adSteps[adIdx].lbl;
+        document.getElementById('ad-code').textContent = adSteps[adIdx].code;
       });
-      let diCs = false;
+
+      const diSteps = [
+        { lbl: 'EQUIVALENCIA · JAVA → C#',       code: 'Java: private String nombre; public String getNombre() { return nombre; }' },
+        { lbl: 'EQUIVALENCIA · C# MODERNO',      code: 'C#: public string Nombre { get; set; } // Propiedad auto-implementada' },
+        { lbl: 'WPF · DATA BINDING (RA-4)',      code: '<TextBlock Text="{Binding Nombre, UpdateSourceTrigger=PropertyChanged}" />' }
+      ];
+      let diIdx = 0;
       document.getElementById('di-flip').addEventListener('click', () => {
-        diCs = !diCs;
-        document.getElementById('di-code').textContent = diCs ? 'C#: public string Nombre { get; set; } // Propiedad automática' : 'Java: private String nombre; public String getNombre() { return nombre; }';
+        diIdx = (diIdx + 1) % diSteps.length;
+        document.getElementById('di-lbl').textContent = diSteps[diIdx].lbl;
+        document.getElementById('di-code').textContent = diSteps[diIdx].code;
       });
+
       let tcpCount = 0;
+      let pspProto = 'TCP';
+      document.getElementById('tcp-proto').addEventListener('click', () => {
+        pspProto = pspProto === 'TCP' ? 'UDP' : 'TCP';
+        document.getElementById('tcp-lbl').textContent = pspProto === 'TCP'
+          ? 'SIMULADOR TCP :5000 (CON ACK)'
+          : 'SIMULADOR UDP :5001 (SIN ACK · DATAGRAMA)';
+        document.getElementById('tcp-ack').textContent = 'SERVIDOR (IDLE)';
+      });
       document.getElementById('tcp-send').addEventListener('click', () => {
         tcpCount++;
         const pkt = document.getElementById('tcp-pkt'), ack = document.getElementById('tcp-ack');
         pkt.classList.remove('go'); void pkt.offsetWidth; pkt.classList.add('go');
-        ack.textContent = 'ENVIANDO...';
-        setTimeout(() => { ack.textContent = '200 ACK #' + tcpCount; }, 560);
+        ack.textContent = pspProto === 'TCP' ? 'SYN/PSH...' : 'DATAGRAMA...';
+        setTimeout(() => {
+          ack.textContent = pspProto === 'TCP' ? ('200 ACK #' + tcpCount) : ('ENVIADO (SIN ACK #' + tcpCount + ')');
+        }, 560);
+      });
+
+      const sgeSteps = [
+        { lbl: 'CICLO ERP ODOO · PASO 1/4 (VENTAS)',       code: 'sale.order (Presupuesto confirmado) → Reserva automática de stock y genera albarán' },
+        { lbl: 'CICLO ERP ODOO · PASO 2/4 (ALMACÉN)',      code: 'stock.picking (Validado) → Descuenta inventario y dispara regla de abastecimiento' },
+        { lbl: 'CICLO ERP ODOO · PASO 3/4 (FACTURACIÓN)',  code: 'account.move (Asiento PGC) → Genera factura electrónica y asiento contable' },
+        { lbl: 'CICLO ERP ODOO · PASO 4/4 (RRHH / TPV)',   code: 'hr.payslip / pos.order → Cierra caja TPV o automatiza nómina mensual en Odoo' }
+      ];
+      let sgeIdx = 0;
+      document.getElementById('sge-step').addEventListener('click', () => {
+        sgeIdx = (sgeIdx + 1) % sgeSteps.length;
+        document.getElementById('sge-lbl').textContent = sgeSteps[sgeIdx].lbl;
+        document.getElementById('sge-code').textContent = sgeSteps[sgeIdx].code;
       });
 
       const subCatalog = window.DAM2_ASIGNATURAS || {};
@@ -3278,32 +3444,214 @@ public class Maraton {
       document.getElementById('aim-restart').addEventListener('click', startAim);
       document.getElementById('aim-go-ov').addEventListener('click', startAim);
 
-      // ===== 7. CAJA DE HERRAMIENTAS DEV =====
+      // ===== 7. CAJA DE HERRAMIENTAS DEV (6 PESTAÑAS) =====
       const toolTabs = Array.from(document.querySelectorAll('#tool-tabs .tab-btn'));
       toolTabs.forEach(b => b.addEventListener('click', () => {
         toolTabs.forEach(x => x.classList.toggle('active', x === b));
         document.querySelectorAll('.tool-pane').forEach(p => p.classList.toggle('active', p.id === 'tp-' + b.dataset.tp));
       }));
 
+      // 7.1 JSON Formatter + Sort + Generador Kotlin data class / Java record
       const jIn = document.getElementById('json-in'), jSt = document.getElementById('j-st');
+      function sortObjDeep(v) {
+        if (Array.isArray(v)) return v.map(sortObjDeep);
+        if (v && typeof v === 'object') {
+          return Object.keys(v).sort().reduce((acc, k) => { acc[k] = sortObjDeep(v[k]); return acc; }, {});
+        }
+        return v;
+      }
+      function inferDtoType(val, lang) {
+        if (val === null) return lang === 'kt' ? 'Any?' : 'Object';
+        if (Array.isArray(val)) {
+          const inner = val.length ? inferDtoType(val[0], lang) : (lang === 'kt' ? 'Any' : 'Object');
+          return `List<${inner}>`;
+        }
+        if (typeof val === 'boolean') return lang === 'kt' ? 'Boolean' : 'boolean';
+        if (typeof val === 'number') return Number.isInteger(val) ? (lang === 'kt' ? 'Int' : 'int') : (lang === 'kt' ? 'Double' : 'double');
+        if (typeof val === 'string') return 'String';
+        return lang === 'kt' ? 'Map<String, Any>' : 'Map<String, Object>';
+      }
+      function jsonStats(obj) {
+        const keys = obj && typeof obj === 'object' && !Array.isArray(obj) ? Object.keys(obj).length : (Array.isArray(obj) ? obj.length : 1);
+        return `${keys} ${Array.isArray(obj) ? 'elementos' : 'claves'} · ${jIn.value.length} bytes`;
+      }
       document.getElementById('j-fmt').addEventListener('click', () => {
-        try { jIn.value = JSON.stringify(JSON.parse(jIn.value), null, 2); jSt.textContent = 'OK · JSON formateado correctamente.'; }
-        catch (err) { jSt.textContent = 'ERROR JSON: ' + err.message; }
+        try {
+          const parsed = JSON.parse(jIn.value);
+          jIn.value = JSON.stringify(parsed, null, 2);
+          jSt.textContent = `OK · Formateado (${jsonStats(parsed)}).`;
+        } catch (err) { jSt.textContent = 'ERROR JSON: ' + err.message; }
       });
       document.getElementById('j-min').addEventListener('click', () => {
-        try { jIn.value = JSON.stringify(JSON.parse(jIn.value)); jSt.textContent = 'OK · JSON minificado.'; }
-        catch (err) { jSt.textContent = 'ERROR JSON: ' + err.message; }
+        try {
+          const parsed = JSON.parse(jIn.value);
+          jIn.value = JSON.stringify(parsed);
+          jSt.textContent = `OK · Minificado (${jsonStats(parsed)}).`;
+        } catch (err) { jSt.textContent = 'ERROR JSON: ' + err.message; }
+      });
+      document.getElementById('j-sort').addEventListener('click', () => {
+        try {
+          const parsed = sortObjDeep(JSON.parse(jIn.value));
+          jIn.value = JSON.stringify(parsed, null, 2);
+          jSt.textContent = `OK · Claves ordenadas A–Z (${jsonStats(parsed)}).`;
+        } catch (err) { jSt.textContent = 'ERROR JSON: ' + err.message; }
+      });
+      document.getElementById('j-kt').addEventListener('click', () => {
+        try {
+          const parsed = JSON.parse(jIn.value);
+          const obj = Array.isArray(parsed) ? parsed[0] : parsed;
+          if (!obj || typeof obj !== 'object') { jSt.textContent = 'Introduce un objeto JSON para generar data class.'; return; }
+          const fields = Object.entries(obj).map(([k, v]) => `    val ${k}: ${inferDtoType(v, 'kt')}`).join(',\n');
+          jIn.value = `data class DamDto(\n${fields}\n)`;
+          jSt.textContent = 'Generada data class de Kotlin lista para copiar.';
+        } catch (err) { jSt.textContent = 'Primero pega un JSON válido (' + err.message + ').'; }
+      });
+      document.getElementById('j-java').addEventListener('click', () => {
+        try {
+          const parsed = JSON.parse(jIn.value);
+          const obj = Array.isArray(parsed) ? parsed[0] : parsed;
+          if (!obj || typeof obj !== 'object') { jSt.textContent = 'Introduce un objeto JSON para generar record.'; return; }
+          const fields = Object.entries(obj).map(([k, v]) => `    ${inferDtoType(v, 'java')} ${k}`).join(',\n');
+          jIn.value = `public record DamDto(\n${fields}\n) {}`;
+          jSt.textContent = 'Generado record de Java 21+ listo para copiar.';
+        } catch (err) { jSt.textContent = 'Primero pega un JSON válido (' + err.message + ').'; }
       });
       document.getElementById('j-copy').addEventListener('click', () => {
         if (navigator.clipboard) navigator.clipboard.writeText(jIn.value).catch(() => {});
         jSt.textContent = 'Copiado al portapapeles.';
       });
 
+      // 7.2 Regex Live Tester
+      const rxPat = document.getElementById('rx-pat');
+      const rxFlags = document.getElementById('rx-flags');
+      const rxText = document.getElementById('rx-text');
+      const rxOut = document.getElementById('rx-out');
+      const rxSt = document.getElementById('rx-st');
+
+      function runRegexLive() {
+        const pat = rxPat.value;
+        const rawFlags = (rxFlags.value || '').replace(/[^gimsuy]/g, '');
+        const txt = rxText.value;
+        if (!pat) {
+          rxOut.textContent = txt;
+          rxSt.textContent = 'Escribe un patrón para resaltar coincidencias.';
+          return;
+        }
+        try {
+          const flags = rawFlags.includes('g') ? rawFlags : rawFlags + 'g';
+          const re = new RegExp(pat, flags);
+          let html = '';
+          let lastIdx = 0;
+          let count = 0;
+          let m;
+          while ((m = re.exec(txt)) !== null) {
+            if (m[0].length === 0) { re.lastIndex++; continue; }
+            html += escHtml(txt.slice(lastIdx, m.index));
+            html += `<span class="rx-mark">${escHtml(m[0])}</span>`;
+            lastIdx = m.index + m[0].length;
+            count++;
+            if (count > 200) break;
+          }
+          html += escHtml(txt.slice(lastIdx));
+          rxOut.innerHTML = html;
+          rxSt.textContent = count
+            ? `OK · ${count} ${count === 1 ? 'coincidencia encontrada' : 'coincidencias encontradas'} (/${pat}/${rawFlags || 'g'}).`
+            : 'Sin coincidencias en el texto de prueba.';
+        } catch (err) {
+          rxOut.textContent = txt;
+          rxSt.textContent = 'REGEX INVÁLIDA: ' + err.message;
+        }
+      }
+      rxPat.addEventListener('input', runRegexLive);
+      rxFlags.addEventListener('input', runRegexLive);
+      rxText.addEventListener('input', runRegexLive);
+      document.querySelectorAll('#rx-presets .ev-fbtn').forEach(b => {
+        b.addEventListener('click', () => {
+          document.querySelectorAll('#rx-presets .ev-fbtn').forEach(x => x.classList.toggle('active', x === b));
+          rxPat.value = b.dataset.rx;
+          rxFlags.value = b.dataset.rf || 'g';
+          runRegexLive();
+        });
+      });
+      runRegexLive();
+
+      // 7.3 JWT Decoder + Web Crypto Hash (SHA-256 / SHA-1)
+      const jwtIn = document.getElementById('jwt-in');
+      const jwtHead = document.getElementById('jwt-head');
+      const jwtPay = document.getElementById('jwt-pay');
+      const jwtSt = document.getElementById('jwt-st');
+      const JWT_DEMO = jwtIn.value;
+
+      function b64UrlDecode(seg) {
+        const norm = seg.replace(/-/g, '+').replace(/_/g, '/');
+        const pad = norm.length % 4 ? '='.repeat(4 - (norm.length % 4)) : '';
+        return decodeURIComponent(escape(atob(norm + pad)));
+      }
+      function decodeJwtLive() {
+        const raw = jwtIn.value.trim();
+        const parts = raw.split('.');
+        if (parts.length < 2) {
+          jwtHead.textContent = '—'; jwtPay.textContent = '—';
+          jwtSt.textContent = 'Un JWT debe tener al menos header.payload(.signature).';
+          return;
+        }
+        try {
+          const h = JSON.parse(b64UrlDecode(parts[0]));
+          const p = JSON.parse(b64UrlDecode(parts[1]));
+          jwtHead.textContent = JSON.stringify(h, null, 2);
+          jwtPay.textContent = JSON.stringify(p, null, 2);
+          let expNote = '';
+          if (typeof p.exp === 'number') {
+            const d = new Date(p.exp * 1000);
+            const expired = Date.now() > p.exp * 1000;
+            expNote = ` · exp: ${d.toLocaleDateString('es-ES')} (${expired ? 'EXPIRADO' : 'VIGENTE'})`;
+          }
+          jwtSt.textContent = `OK · Algoritmo ${h.alg || 'N/A'}${expNote}`;
+        } catch {
+          jwtHead.textContent = 'Error'; jwtPay.textContent = 'Error';
+          jwtSt.textContent = 'Token JWT malformado o Base64URL inválido.';
+        }
+      }
+      jwtIn.addEventListener('input', decodeJwtLive);
+      document.getElementById('jwt-sample').addEventListener('click', () => { jwtIn.value = JWT_DEMO; decodeJwtLive(); });
+      decodeJwtLive();
+
+      let curHashAlg = 'SHA-256';
+      const hashIn = document.getElementById('hash-in');
+      const hashOut = document.getElementById('hash-out');
+      async function computeHashLive() {
+        try {
+          if (!crypto || !crypto.subtle) { hashOut.value = 'Requiere HTTPS / localhost'; return; }
+          const data = new TextEncoder().encode(hashIn.value);
+          const buf = await crypto.subtle.digest(curHashAlg, data);
+          hashOut.value = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+        } catch { hashOut.value = 'Error al calcular hash'; }
+      }
+      hashIn.addEventListener('input', computeHashLive);
+      document.querySelectorAll('[data-halg]').forEach(b => {
+        b.addEventListener('click', () => {
+          document.querySelectorAll('[data-halg]').forEach(x => x.classList.toggle('active', x === b));
+          curHashAlg = b.dataset.halg;
+          computeHashLive();
+        });
+      });
+      document.getElementById('hash-copy').addEventListener('click', () => {
+        if (navigator.clipboard) navigator.clipboard.writeText(hashOut.value).catch(() => {});
+        const b = document.getElementById('hash-copy'); b.textContent = 'COPIADO';
+        setTimeout(() => { b.textContent = 'COPIAR'; }, 1200);
+      });
+      computeHashLive();
+
+      // 7.4 Snippets reales de todas las asignaturas DAM2
       const snippets = {
-        kotlin: '// ViewModel + StateFlow en Kotlin\nprivate val _ui = MutableStateFlow(UiState())\nval ui: StateFlow<UiState> = _ui.asStateFlow()\nfun sumar() { _ui.update { it.copy(n = it.n + 1) } }',
-        java:   '// Consulta segura PreparedStatement en JDBC\nString sql = "SELECT * FROM alumnos WHERE curso = ?";\ntry (PreparedStatement ps = conn.prepareStatement(sql)) {\n    ps.setString(1, "DAM2");\n    ResultSet rs = ps.executeQuery();\n}',
-        csharp: '// Propiedad reactiva WPF (INotifyPropertyChanged)\nprivate string _nombre;\npublic string Nombre {\n    get => _nombre;\n    set { _nombre = value; OnPropertyChanged(); }\n}',
-        sql:    '-- DAO Room 2.8 con Flow reactivo\n@Query("SELECT * FROM rutas ORDER BY km DESC")\nfun observarRutas(): Flow<List<RutaEntity>>'
+        kotlin:    '// ViewModel + StateFlow + Compose (Kotlin RA-2)\nprivate val _ui = MutableStateFlow(UiState())\nval ui: StateFlow<UiState> = _ui.asStateFlow()\nfun sumar() { _ui.update { it.copy(n = it.n + 1) } }',
+        java:      '// Consulta segura PreparedStatement + try-with-resources (AD RA-2)\nString sql = "SELECT * FROM perfiles WHERE email = ?";\ntry (PreparedStatement ps = conn.prepareStatement(sql)) {\n    ps.setString(1, "david@dam2.es");\n    try (ResultSet rs = ps.executeQuery()) { /* mapear DTO */ }\n}',
+        hibernate: '// Hibernate 7.4 / Jakarta Persistence 3.2 con inTransaction (AD RA-3)\nsessionFactory.inTransaction(session -> {\n    var list = session.createSelectionQuery(\n        "from Pelicula p where p.anio >= :y", Pelicula.class)\n        .setParameter("y", 2020).getResultList();\n});',
+        mongo:     '// MongoDB Java Sync Driver 5.x + Filters/Updates (AD RA-4)\ncol.updateOne(\n    Filters.eq("codigo", "CLUB-01"),\n    Updates.combine(Updates.inc("miembros", 1), Updates.addToSet("tags", "scifi"))\n);',
+        xquery:    '(: BaseX 12.4 · XQuery 3.1 FLWOR (AD RA-4) :)\nfor $p in db:get("festival")//pelicula\nwhere xs:integer($p/anio) >= 2022\norder by $p/titulo\nreturn <item>{$p/titulo/text()}</item>',
+        csharp:    '// Propiedad reactiva WPF + INotifyPropertyChanged (DI RA-4)\nprivate string _nombre = "";\npublic string Nombre {\n    get => _nombre;\n    set { _nombre = value; OnPropertyChanged(); }\n}',
+        psp:       '// Servidor TCP multihilo con ExecutorService (PSP RA-3)\ntry (ServerSocket ss = new ServerSocket(5000);\n     ExecutorService pool = Executors.newFixedThreadPool(8)) {\n    while (true) { Socket cli = ss.accept(); pool.submit(new Worker(cli)); }\n}',
+        docker:    '# Levantar MariaDB 10.11 + MongoDB 8.0 para prácticas AD\ndocker run -d --name mariadb-ad -p 3306:3306 -e MARIADB_ROOT_PASSWORD=root mariadb:10.11\ndocker run -d --name mongo-ad -p 27017:27017 mongo:8.0'
       };
       const snipBtns = Array.from(document.querySelectorAll('#snip-langs .ev-fbtn'));
       function loadSnip(k) {
@@ -3314,26 +3662,143 @@ public class Maraton {
       loadSnip('kotlin');
       document.getElementById('snip-copy').addEventListener('click', () => {
         if (navigator.clipboard) navigator.clipboard.writeText(document.getElementById('snip-code').textContent).catch(() => {});
-        const b = document.getElementById('snip-copy'); b.textContent = '¡COPIADO!';
-        setTimeout(() => { b.textContent = 'COPIAR SNIPPET'; }, 1400);
+        const b = document.getElementById('snip-copy'); b.textContent = 'COPIADO';
+        setTimeout(() => { b.textContent = 'COPIAR SNIPPET'; }, 1300);
       });
 
+      // 7.5 Comandos CLI & Atajos IDE con botón copiar
+      const cmdBank = {
+        docker: [
+          ['Listar contenedores activos y parados', 'docker ps -a'],
+          ['Abrir consola SQL dentro de MariaDB',   'docker exec -it mariadb-ad mariadb -uroot -proot'],
+          ['Abrir shell mongosh en contenedor',     'docker exec -it mongo-ad mongosh'],
+          ['Ver logs en vivo de un contenedor',     'docker logs -f mariadb-ad'],
+          ['Parar y borrar contenedor de prueba',   'docker rm -f mariadb-ad']
+        ],
+        git: [
+          ['Ver estado limpio y corto',             'git status -s'],
+          ['Deshacer último commit manteniendo código','git reset --soft HEAD~1'],
+          ['Guardar cambios temporales sin commit', 'git stash push -m "wip"'],
+          ['Ver historial compacto en una línea',   'git log --oneline -n 10'],
+          ['Crear rama y cambiarse a ella',         'git switch -c feat/ra4']
+        ],
+        maven: [
+          ['Limpiar target e instalar artefacto',   'mvn clean install'],
+          ['Compilar saltando tests unitarios',     'mvn clean package -DskipTests'],
+          ['Ver árbol real de dependencias',        'mvn dependency:tree'],
+          ['Ejecutar clase main desde Maven',       'mvn exec:java']
+        ],
+        mongo: [
+          ['Cambiar o crear base de datos',         'use cineverso'],
+          ['Buscar ordenando por campo descendente','db.clubes.find().sort({puntos:-1}).limit(5)'],
+          ['Crear índice único en un campo',        'db.clubes.createIndex({codigo:1},{unique:true})'],
+          ['Ver plan de ejecución (IXSCAN/COLLSCAN)','db.clubes.find({ciudad:"Madrid"}).explain("executionStats")']
+        ],
+        android: [
+          ['Arreglo rápido / importar clase',       'Alt + Enter'],
+          ['Formatear código Kotlin/XML',           'Ctrl + Alt + L'],
+          ['Renombrar símbolo en todo el proyecto', 'Shift + F6'],
+          ['Buscar en todos los archivos',          'Ctrl + Shift + F'],
+          ['Step Over en modo Debug',               'F8']
+        ],
+        vscode: [
+          ['Paleta de comandos universal',          'Ctrl + Shift + P'],
+          ['Selección múltiple de ocurrencias',     'Ctrl + D'],
+          ['Mover línea arriba / abajo',            'Alt + ↑ / ↓'],
+          ['Abrir / cerrar terminal integrada',     'Ctrl + `'],
+          ['Formatear documento actual',            'Shift + Alt + F']
+        ],
+        eclipse: [
+          ['Actualizar proyecto Maven (forzar)',    'Alt + F5'],
+          ['Organizar todos los imports',           'Ctrl + Shift + O'],
+          ['Formatear clase Java',                  'Ctrl + Shift + F'],
+          ['Generar Getters / Constructores',       'Alt + Shift + S'],
+          ['Renombrar refactorizando referencias',  'Alt + Shift + R']
+        ]
+      };
+      const cmdListEl = document.getElementById('cmd-list');
+      function renderCmds(cat) {
+        document.querySelectorAll('#cmd-tabs .ev-fbtn').forEach(b => b.classList.toggle('active', b.dataset.ct === cat));
+        const rows = cmdBank[cat] || cmdBank.docker;
+        cmdListEl.innerHTML = rows.map(([desc, val], idx) => `
+          <div class="sc-row">
+            <span>${escHtml(desc)}</span>
+            <div style="display:inline-flex;align-items:center;gap:0.35rem;flex-shrink:0;">
+              <span class="sc-key">${escHtml(val)}</span>
+              <button class="sc-copy-btn" data-ccopy="${idx}" type="button">COPIAR</button>
+            </div>
+          </div>`).join('');
+        cmdListEl.querySelectorAll('[data-ccopy]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const val = rows[Number(btn.dataset.ccopy)][1];
+            if (navigator.clipboard) navigator.clipboard.writeText(val).catch(() => {});
+            btn.textContent = 'OK';
+            setTimeout(() => { btn.textContent = 'COPIAR'; }, 1000);
+          });
+        });
+      }
+      document.querySelectorAll('#cmd-tabs .ev-fbtn').forEach(b => b.addEventListener('click', () => renderCmds(b.dataset.ct)));
+      renderCmds('docker');
+
+      // 7.6 Utilidades rápidas: UUID, Color + Contraste WCAG 2.2, Timestamp, Base64/URL
       function genUuid() {
         if (crypto && crypto.randomUUID) return crypto.randomUUID();
         return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); });
       }
       document.getElementById('u-uuid').value = genUuid();
       document.getElementById('u-uuid-btn').addEventListener('click', () => { document.getElementById('u-uuid').value = genUuid(); });
-      document.getElementById('u-color').addEventListener('input', e => {
-        const h = e.target.value;
-        const r = parseInt(h.slice(1, 3), 16), g = parseInt(h.slice(3, 5), 16), b = parseInt(h.slice(5, 7), 16);
-        document.getElementById('u-rgb').value = `rgb(${r}, ${g}, ${b})`;
+      document.getElementById('u-uuid-copy').addEventListener('click', () => {
+        if (navigator.clipboard) navigator.clipboard.writeText(document.getElementById('u-uuid').value).catch(() => {});
+        const b = document.getElementById('u-uuid-copy'); b.textContent = 'OK';
+        setTimeout(() => { b.textContent = 'COPIAR'; }, 1000);
       });
+
+      function relLum(r, g, b) {
+        const a = [r, g, b].map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+        return 0.2126 * a[0] + 0.7152 * a[1] + 0.0722 * a[2];
+      }
+      function updateColorWcag(hex) {
+        const r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16);
+        document.getElementById('u-rgb').value = `rgb(${r}, ${g}, ${b})`;
+        const L = relLum(r, g, b);
+        const cDark = (Math.max(L, 0.0056) + 0.05) / (Math.min(L, 0.0056) + 0.05);
+        const cLight = (Math.max(L, 1) + 0.05) / (Math.min(L, 1) + 0.05);
+        const badge = (ratio) => ratio >= 7 ? 'AAA' : (ratio >= 4.5 ? 'AA' : 'BAJO');
+        document.getElementById('u-wcag').innerHTML =
+          `<span class="wcag-badge">vs #111: ${cDark.toFixed(1)}:1 ${badge(cDark)}</span>` +
+          `<span>vs #FFF: ${cLight.toFixed(1)}:1 ${badge(cLight)}</span>`;
+      }
+      document.getElementById('u-color').addEventListener('input', e => updateColorWcag(e.target.value));
+      updateColorWcag(document.getElementById('u-color').value);
+
+      const uTsIn = document.getElementById('u-ts-in');
+      const uTsOut = document.getElementById('u-ts-out');
+      function convertTs() {
+        const raw = Number(uTsIn.value);
+        if (!uTsIn.value || Number.isNaN(raw)) { uTsOut.textContent = 'Introduce un timestamp Unix.'; return; }
+        const ms = Math.abs(raw) > 1e11 ? raw : raw * 1000;
+        const d = new Date(ms);
+        uTsOut.textContent = Number.isNaN(d.getTime()) ? 'Timestamp inválido.' : `${d.toLocaleString('es-ES')} · ${d.toISOString().slice(0, 19)}Z`;
+      }
+      document.getElementById('u-ts-now').addEventListener('click', () => {
+        uTsIn.value = String(Math.floor(Date.now() / 1000));
+        convertTs();
+      });
+      uTsIn.addEventListener('input', convertTs);
+      uTsIn.value = String(Math.floor(Date.now() / 1000));
+      convertTs();
+
       document.getElementById('u-b64-enc').addEventListener('click', () => {
         try { document.getElementById('u-b64-out').textContent = 'B64: ' + btoa(unescape(encodeURIComponent(document.getElementById('u-b64-in').value))); } catch { document.getElementById('u-b64-out').textContent = 'Error al codificar.'; }
       });
       document.getElementById('u-b64-dec').addEventListener('click', () => {
         try { document.getElementById('u-b64-out').textContent = 'TXT: ' + decodeURIComponent(escape(atob(document.getElementById('u-b64-in').value.trim()))); } catch { document.getElementById('u-b64-out').textContent = 'Base64 inválido.'; }
+      });
+      document.getElementById('u-url-enc').addEventListener('click', () => {
+        document.getElementById('u-b64-out').textContent = 'URL: ' + encodeURIComponent(document.getElementById('u-b64-in').value);
+      });
+      document.getElementById('u-url-dec').addEventListener('click', () => {
+        try { document.getElementById('u-b64-out').textContent = 'TXT: ' + decodeURIComponent(document.getElementById('u-b64-in').value); } catch { document.getElementById('u-b64-out').textContent = 'URL mal codificada.'; }
       });
 
       // ===== 8. UN DÍA COMO HOY (TECH, CIENCIA & VIDEOJUEGOS) + RADAR ACTUALIDAD =====
