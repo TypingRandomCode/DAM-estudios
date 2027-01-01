@@ -1,0 +1,1469 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DI · RA-3 — Librerías UI (Java/Qt/GTK), APIs Gráficas GPU, Figma 2026 y Design Thinking</title>
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg?v=2" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../dam2-neobrutal.css" />
+  <script src="../dam2-neobrutal.js" data-back="../../asignatura.html?id=di" data-back-label="← VOLVER A DI (RA-3)" data-tag="DI · RA-3 · LIBRERÍAS UI · FIGMA 2026 · DESIGN THINKING"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html { font-size: 16px; scroll-behavior: smooth; }
+    body { margin: 0; line-height: 1.6; min-height: 100vh; }
+    button, input, select { font-family: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 3px solid var(--nb-accent-2); outline-offset: 2px; }
+
+    .app-frame { display: grid; grid-template-columns: 276px minmax(0, 1fr); min-height: calc(100vh - 46px); }
+    body.focus-mode .app-frame { grid-template-columns: minmax(0, 1fr); }
+    body.focus-mode .rail { display: none; }
+    body.focus-mode .stage-inner { max-width: 900px; }
+
+    .rail {
+      position: sticky; top: 46px; height: calc(100vh - 46px); overflow-y: auto;
+      padding: 1.1rem 0.95rem 1.5rem; display: flex; flex-direction: column; gap: 1rem; z-index: 30;
+    }
+    .rail-brand { display: flex; align-items: center; gap: 0.65rem; padding: 0.3rem; }
+    .rail-logo {
+      width: 38px; height: 38px; display: grid; place-items: center;
+      background: var(--nb-accent); color: #111111; border: 2.5px solid var(--nb-border);
+      box-shadow: 3px 3px 0 var(--nb-accent-2); font-family: 'Archivo Black', sans-serif; font-size: 0.88rem;
+    }
+    .rail-title { font-family: 'Archivo Black', sans-serif; font-size: 0.92rem; line-height: 1.1; }
+    .rail-sub { font-family: 'Space Mono', monospace; font-size: 0.67rem; color: var(--text-muted); }
+
+    .xp-card {
+      background: var(--nb-surface-alt); border: 2.5px solid var(--nb-border); box-shadow: 4px 4px 0 var(--nb-border);
+      padding: 0.75rem; display: flex; flex-direction: column; gap: 0.45rem;
+    }
+    .xp-top { display: flex; justify-content: space-between; align-items: baseline; font-family: 'Space Mono', monospace; font-weight: 800; font-size: 0.78rem; }
+    .xp-bar { height: 12px; border: 2px solid var(--nb-border); background: var(--nb-bg); overflow: hidden; }
+    .xp-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--nb-accent-2), var(--nb-accent)); transition: width 260ms ease; }
+    .xp-sub { font-family: 'Space Mono', monospace; font-size: 0.66rem; color: var(--text-muted); }
+
+    .rail-label { font-family: 'Space Mono', monospace; font-size: 0.66rem; font-weight: 800; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.35rem; }
+    .nav-list { display: flex; flex-direction: column; gap: 0.34rem; }
+    .nav-item {
+      width: 100%; display: flex; align-items: center; gap: 0.55rem; padding: 0.48rem 0.6rem;
+      background: transparent; color: var(--text); text-align: left; font-size: 0.82rem; font-weight: 700;
+      transition: transform 90ms ease;
+    }
+    .nav-badge {
+      width: 24px; height: 24px; flex-shrink: 0; display: grid; place-items: center;
+      background: var(--nb-ink); color: var(--nb-accent); font-family: 'Space Mono', monospace; font-size: 0.7rem; font-weight: 800;
+    }
+    .nav-text { flex: 1; min-width: 0; line-height: 1.2; }
+    .nav-stat { font-family: 'Space Mono', monospace; font-size: 0.66rem; opacity: 0.8; }
+
+    .main-col { min-width: 0; display: flex; flex-direction: column; }
+    .topbar {
+      position: sticky; top: 46px; z-index: 25;
+      padding: 0.62rem 1.2rem; display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap;
+    }
+    .search-box { position: relative; flex: 1; min-width: 200px; max-width: 440px; }
+    .search-box input { width: 100%; padding: 0.46rem 0.75rem; font-size: 0.84rem; font-weight: 600; }
+    .search-results {
+      position: absolute; top: calc(100% + 6px); left: 0; right: 0; max-height: 300px; overflow-y: auto;
+      background: var(--nb-surface); border: 2.5px solid var(--nb-border); box-shadow: 6px 6px 0 var(--nb-border);
+      display: none; z-index: 60;
+    }
+    .search-results.open { display: block; }
+    .search-hit {
+      width: 100%; text-align: left; padding: 0.55rem 0.75rem; background: transparent; color: var(--text);
+      border: 0; border-bottom: 1.5px solid var(--nb-border); display: flex; justify-content: space-between; gap: 0.5rem; font-size: 0.8rem;
+    }
+    .search-hit:hover { background: var(--nb-accent); color: #111111; }
+
+    .tb-actions { display: flex; align-items: center; gap: 0.45rem; margin-left: auto; flex-wrap: wrap; }
+    .pill-btn {
+      padding: 0.36rem 0.68rem; font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 800;
+      text-transform: uppercase; background: var(--nb-surface); color: var(--nb-ink);
+    }
+    .pill-btn.running { background: var(--nb-accent-2) !important; color: #ffffff !important; }
+
+    .stage { padding: 1.5rem 1.35rem 4rem; min-width: 0; }
+    .stage-inner { max-width: 1020px; margin: 0 auto; min-width: 0; }
+    .view { display: none; animation: fadeIn 180ms ease; }
+    .view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .hero-panel { padding: 1.7rem 1.85rem; margin-bottom: 1.4rem; }
+    .hero-panel h1 { margin: 0.45rem 0 0.55rem; font-size: clamp(1.55rem, 3.1vw, 2.3rem); line-height: 1.05; }
+    .hero-panel p { margin: 0; font-size: 0.96rem; max-width: 68ch; }
+    .chips { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+    .chip { padding: 0.18rem 0.55rem; font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 800; }
+
+    .bento { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin-top: 1.2rem; }
+    .bento-card { padding: 1.15rem; display: flex; flex-direction: column; gap: 0.5rem; text-align: left; color: var(--text); }
+    .bento-card h3 { margin: 0; font-family: 'Archivo Black', sans-serif; font-size: 1.02rem; }
+    .bento-card p { margin: 0; font-size: 0.85rem; color: var(--text-soft); flex: 1; }
+    .bento-foot { display: flex; justify-content: space-between; align-items: center; font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 800; margin-top: 0.4rem; }
+
+    .chunk { padding: 1.35rem 1.45rem; margin-bottom: 1.2rem; min-width: 0; }
+    .chunk-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.8rem; flex-wrap: wrap; margin-bottom: 0.8rem; }
+    .chunk-kicker { font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 800; text-transform: uppercase; color: var(--text-muted); display: block; }
+    .chunk-title { margin: 0.15rem 0 0; font-size: 1.22rem; line-height: 1.15; }
+    .done-btn {
+      padding: 0.34rem 0.68rem; font-family: 'Space Mono', monospace; font-size: 0.7rem; font-weight: 800;
+      background: var(--nb-surface-alt); color: var(--nb-ink); border: 2px solid var(--nb-border); box-shadow: 2px 2px 0 var(--nb-border);
+    }
+    .done-btn.is-done { background: var(--nb-accent); color: #111111; }
+
+    .g2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.9rem; margin: 0.75rem 0; }
+    .g3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.8rem; margin: 0.75rem 0; }
+    .card-sm { padding: 0.95rem 1rem; min-width: 0; }
+    .card-sm h4 { margin: 0 0 0.35rem; font-family: 'Archivo Black', sans-serif; font-size: 0.94rem; }
+    .card-sm p, .card-sm li { margin: 0; font-size: 0.86rem; color: var(--text-soft); }
+    .card-sm ul { margin: 0.35rem 0 0; padding-left: 1.1rem; }
+
+    .alert { padding: 0.85rem 1rem; margin: 0.85rem 0; font-size: 0.88rem; }
+    .alert strong { font-weight: 800; }
+
+    .code-win { margin: 0.85rem 0; overflow: hidden; }
+    .code-bar {
+      padding: 0.45rem 0.85rem; display: flex; justify-content: space-between; align-items: center;
+      font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 700; color: #f4f4f0;
+    }
+    .copy-btn {
+      padding: 0.2rem 0.55rem; background: var(--nb-accent); color: #111111;
+      border: 2px solid #000000; font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 800;
+    }
+    .code-win pre {
+      margin: 0; padding: 0.95rem 1rem; overflow-x: auto; font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem; line-height: 1.55; color: #f4f4f0;
+    }
+
+    .tbl-wrap { overflow-x: auto; margin: 0.85rem 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { padding: 0.58rem 0.72rem; text-align: left; border: 2px solid var(--nb-border); vertical-align: top; }
+
+    .lab { padding: 1.05rem; margin: 0.9rem 0; }
+    .lab-head { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.7rem; }
+    .lab-title { font-family: 'Space Mono', monospace; font-size: 0.74rem; font-weight: 800; text-transform: uppercase; background: #111111; color: var(--nb-accent); padding: 0.2rem 0.55rem; }
+    .lab-btns { display: flex; gap: 0.45rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+    .btn { padding: 0.42rem 0.78rem; font-size: 0.76rem; background: var(--nb-surface); color: var(--nb-ink); }
+    .lab-out {
+      padding: 0.9rem 1rem; background: #111111; color: #f4f4f0; border: 2.5px solid var(--nb-border);
+      font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; line-height: 1.55; white-space: pre-wrap;
+    }
+    .lab-out .hi { color: #c6ff00; font-weight: 700; }
+    .lab-out .err { color: #ff6b4a; font-weight: 700; }
+    .lab-out .ok { color: #4ade80; font-weight: 700; }
+
+    /* Visualizadores específicos DI RA-3 */
+    .fg-frame {
+      border: 2.5px solid #38bdf8; background: #18181f; padding: 0.75rem; position: relative;
+      min-height: 165px; overflow: hidden; transition: all 240ms ease;
+    }
+    .fg-frame-tag {
+      position: absolute; top: 4px; left: 8px; font-family: 'Space Mono', monospace;
+      font-size: 0.66rem; color: #38bdf8; font-weight: 800;
+    }
+    .fg-cols {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px;
+      padding: 1.4rem 10px 0.4rem; min-height: 135px;
+    }
+    .fg-col {
+      background: rgba(255, 77, 28, 0.22); border: 1.5px dashed #ff4d1c;
+      display: flex; align-items: center; justify-content: center; font-family: 'Space Mono', monospace;
+      font-size: 0.68rem; color: #f4f4f5; padding: 0.35rem; text-align: center;
+    }
+    .fg-comp {
+      border: 2.5px solid #a78bfa; background: rgba(167, 139, 250, 0.14); padding: 0.55rem 0.75rem;
+      font-family: 'Space Mono', monospace; font-size: 0.74rem; color: #f4f4f5;
+      display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap;
+    }
+    .fg-btn-demo {
+      padding: 0.35rem 0.85rem; background: #c6ff00; color: #111111; border: 2px solid #111111;
+      font-family: 'Archivo Black', sans-serif; font-size: 0.74rem; transition: all 220ms ease;
+    }
+
+    .dt-track { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.45rem; }
+    .dt-node {
+      padding: 0.55rem 0.45rem; border: 2px solid #52525b; background: #18181f; color: #d4d4d8;
+      text-align: center; font-family: 'Space Mono', monospace; font-size: 0.7rem; font-weight: 800;
+      transition: all 240ms ease;
+    }
+    .dt-node.on { background: #c6ff00; color: #111111; border-color: #ffffff; transform: translateY(-2px); box-shadow: 0 0 0 2px #ff4d1c; }
+    .dt-node.loop { background: #ff4d1c; color: #ffffff; border-color: #ffffff; }
+
+    .chk-list { display: flex; flex-direction: column; gap: 0.5rem; margin: 0.7rem 0; }
+    .chk-row {
+      display: flex; align-items: center; gap: 0.65rem; padding: 0.6rem 0.8rem;
+      border: 2px solid var(--nb-border); background: var(--nb-surface-alt); font-size: 0.86rem; font-weight: 600; cursor: pointer;
+    }
+    .chk-row input { width: 18px; height: 18px; accent-color: #111111; flex-shrink: 0; }
+
+    .oral-nav { display: flex; gap: 0.35rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+    .oral-pill { padding: 0.28rem 0.48rem; border: 2px solid var(--nb-border); background: var(--nb-surface); color: var(--nb-ink); font-family: 'Space Mono', monospace; font-size: 0.7rem; font-weight: 800; }
+    .oral-pill.active { background: var(--nb-accent); color: #111111; }
+
+    .fc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.85rem; margin: 0.85rem 0; }
+    .fc { perspective: 900px; height: 168px; cursor: pointer; background: transparent; border: 0; padding: 0; text-align: left; }
+    .fc-inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 380ms cubic-bezier(.2,.8,.2,1); }
+    .fc.flipped .fc-inner { transform: rotateY(180deg); }
+    .fc-face {
+      position: absolute; inset: 0; backface-visibility: hidden; padding: 0.9rem;
+      display: flex; flex-direction: column; justify-content: space-between;
+      border: 2.5px solid var(--nb-border); box-shadow: 4px 4px 0 var(--nb-border);
+    }
+    .fc-front { background: var(--nb-surface); color: var(--nb-ink); }
+    .fc-back { background: #111111; color: #f4f4f0; transform: rotateY(180deg); }
+    .fc-tag { font-family: 'Space Mono', monospace; font-size: 0.64rem; font-weight: 800; text-transform: uppercase; opacity: 0.75; }
+    .fc-q { font-weight: 800; font-size: 0.86rem; line-height: 1.3; }
+    .fc-a { font-size: 0.8rem; line-height: 1.38; color: var(--nb-accent); font-weight: 700; }
+
+    .quiz-box { display: flex; flex-direction: column; gap: 0.85rem; margin-top: 0.7rem; }
+    .q-card { padding: 1rem; border: 2.5px solid var(--nb-border); background: var(--nb-surface); box-shadow: 4px 4px 0 var(--nb-border); }
+    .q-stem { font-weight: 800; font-size: 0.92rem; margin: 0 0 0.65rem; }
+    .q-opts { display: grid; gap: 0.45rem; }
+    .q-opt {
+      width: 100%; text-align: left; padding: 0.55rem 0.75rem; font-size: 0.84rem; font-weight: 600;
+      background: var(--nb-surface-alt); color: var(--nb-ink); border: 2px solid var(--nb-border);
+    }
+    .q-opt:hover:not(:disabled) { background: var(--nb-accent); color: #111111; }
+    .q-opt.ok { background: #c6ff00 !important; color: #111111 !important; font-weight: 800; }
+    .q-opt.bad { background: #ff4500 !important; color: #ffffff !important; }
+    .q-fb { margin-top: 0.55rem; font-size: 0.82rem; font-weight: 700; display: none; padding: 0.48rem 0.65rem; border-left: 4px solid var(--nb-border); background: var(--nb-surface-alt); }
+    .q-fb.show { display: block; }
+
+    .mod-footer { display: flex; justify-content: space-between; align-items: center; gap: 0.7rem; flex-wrap: wrap; margin-top: 1.4rem; padding-top: 1rem; border-top: 2.5px solid var(--nb-border); }
+    .mob-menu-btn { display: none; }
+    .sr-ref { font-size: 0.76rem; color: var(--text-muted); margin-top: 0.75rem; border-top: 1.5px dashed var(--nb-border); padding-top: 0.55rem; }
+    .sr-ref a { color: inherit; font-weight: 700; }
+
+    @media (max-width: 900px) {
+      .app-frame { grid-template-columns: minmax(0, 1fr); }
+      .rail { position: fixed; left: 0; top: 46px; bottom: 0; width: 280px; transform: translateX(-105%); transition: transform 180ms ease; z-index: 60; }
+      .rail.open { transform: translateX(0); }
+      .mob-menu-btn { display: inline-flex; }
+      .stage { padding: 1rem 0.85rem 3.5rem; }
+      .hero-panel { padding: 1.2rem; }
+      .chunk { padding: 1.05rem; }
+      .dt-track { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-frame">
+    <aside class="rail" id="rail" aria-label="Navegación de módulos DI RA-3">
+      <div class="rail-brand">
+        <div class="rail-logo">R3</div>
+        <div>
+          <div class="rail-title">DI · RA-3</div>
+          <div class="rail-sub">LIBRERÍAS UI · FIGMA · DESIGN THINKING</div>
+        </div>
+      </div>
+
+      <div class="xp-card">
+        <div class="xp-top"><span>PROGRESO RA-3</span><span id="xp-val">0 XP</span></div>
+        <div class="xp-bar"><div class="xp-fill" id="xp-fill"></div></div>
+        <div class="xp-sub" id="xp-sub">0 de 24 bloques dominados</div>
+      </div>
+
+      <div>
+        <div class="rail-label">Mapa de Módulos (0–7)</div>
+        <div class="nav-list">
+          <button class="nav-item active" data-view="home" type="button"><span class="nav-badge">0</span><span class="nav-text">Panel Bento RA-3</span></button>
+          <button class="nav-item" data-view="m1" type="button"><span class="nav-badge">1</span><span class="nav-text">Librerías UI (Java/Qt/GTK)</span><span class="nav-stat" data-stat="m1">0/4</span></button>
+          <button class="nav-item" data-view="m2" type="button"><span class="nav-badge">2</span><span class="nav-text">APIs GPU, i18n y Java vs C#</span><span class="nav-stat" data-stat="m2">0/4</span></button>
+          <button class="nav-item" data-view="m3" type="button"><span class="nav-badge">3</span><span class="nav-text">Figma Parte 1: UI3 y Layouts</span><span class="nav-stat" data-stat="m3">0/4</span></button>
+          <button class="nav-item" data-view="m4" type="button"><span class="nav-badge">4</span><span class="nav-text">Figma Parte 2: Prototipos</span><span class="nav-stat" data-stat="m4">0/4</span></button>
+          <button class="nav-item" data-view="m5" type="button"><span class="nav-badge">5</span><span class="nav-text">Design Thinking y 5 Fases</span><span class="nav-stat" data-stat="m5">0/4</span></button>
+          <button class="nav-item" data-view="m6" type="button"><span class="nav-badge">6</span><span class="nav-text">FocusFlow + 30 Conceptos</span><span class="nav-stat" data-stat="m6">0/4</span></button>
+          <button class="nav-item" data-view="m7" type="button"><span class="nav-badge">7</span><span class="nav-text">Chuleta + Examen 20 Q</span></button>
+        </div>
+      </div>
+
+      <div style="margin-top:auto;">
+        <a class="btn primary" href="./ra3-ejercicios.html" style="display:block;text-align:center;text-decoration:none;width:100%;">⚡ IR A 20 EJERCICIOS →</a>
+      </div>
+    </aside>
+
+    <div class="main-col">
+      <header class="topbar">
+        <button class="pill-btn mob-menu-btn" id="btn-menu" type="button">☰ MÓDULOS</button>
+        <div class="search-box">
+          <input id="search-input" type="search" placeholder="Buscar en DI RA-3 (pulsa /): SWT, Pivot, GTK 4, Vulkan, Smart Animate, HMW..." autocomplete="off" />
+          <div class="search-results" id="search-results"></div>
+        </div>
+        <div class="tb-actions">
+          <button class="pill-btn" id="btn-pomo" type="button" title="Clic inicia/pausa · Doble clic reinicia">🍅 <span id="pomo-txt">10:00</span></button>
+          <button class="pill-btn" id="btn-focus" type="button">🎯 FOCO</button>
+          <button class="pill-btn" id="btn-resume" type="button">▶ SEGUIR</button>
+        </div>
+      </header>
+
+      <main class="stage">
+        <div class="stage-inner">
+
+          <!-- ==================== HOME: BENTO ==================== -->
+          <section class="view active" id="view-home">
+            <div class="hero-panel">
+              <div class="chips">
+                <span class="chip">DI · RA-3</span>
+                <span class="chip">8 DOCUMENTOS UNIFICADOS</span>
+                <span class="chip">JAVA/QT/GTK · GPU · FIGMA UI3 · DESIGN THINKING</span>
+                <span class="chip">4 VISUALIZADORES + 30 CONCEPTOS + EXAMEN 20 Q</span>
+              </div>
+              <h1>Librerías de Diseño de UI, APIs Gráficas, Figma 2026 y Design Thinking</h1>
+              <p>Todos los materiales del RA-3 destilados sin repeticiones y <strong>auditados frente a fuentes oficiales 2026</strong>: estado real de las librerías UI (con <strong>Apache Pivot retirado al Attic en 2025</strong>, <strong>FlatLaf</strong>, <strong>GTK 4</strong> y <strong>Qt 6/QtJambi</strong>), corrección de <strong>DirectCompute</strong> y <code>switch(bool)</code>, manual práctico de <strong>Figma UI3</strong> (+ Penpot) y proceso completo de <strong>Design Thinking</strong> con auditoría de estadísticas.</p>
+            </div>
+
+            <div class="bento">
+              <button class="bento-card" data-view="m1" type="button">
+                <span class="chip">MÓDULO 01 · LIBRERÍAS UI</span>
+                <h3>AWT, Swing, SWT, JavaFX, Qt 6 y GTK 4</h3>
+                <p>Estado real 2026: <code>JTable</code> sí filtra con <code>TableRowSorter</code>, SwingX → FlatLaf, Apache Pivot en Attic (2025), QtJambi 6 vivo, GTK 4 con GSK/Vulkan y Viz #1.</p>
+                <div class="bento-foot"><span>4 bloques + Viz #1</span><span data-stat="m1">0/4</span></div>
+              </button>
+              <button class="bento-card" data-view="m2" type="button">
+                <span class="chip">MÓDULO 02 · GPU &amp; PRODUCCIÓN</span>
+                <h3>OpenGL/Vulkan/DirectX, i18n, jpackage y Java vs C#</h3>
+                <p>Tríada GPU 2026 (Vulkan/D3D12/Metal), corrección grave de DirectCompute, <code>ResourceBundle</code> vs <code>.resx</code>, <code>jpackage</code> vs MSIX y erratas Java vs C# + Viz #2.</p>
+                <div class="bento-foot"><span>4 bloques + Viz #2</span><span data-stat="m2">0/4</span></div>
+              </button>
+              <button class="bento-card" data-view="m3" type="button">
+                <span class="chip">MÓDULO 03 · FIGMA PARTE 1</span>
+                <h3>Figma UI3 (2026), Penpot, Frames, Guides y Componentes</h3>
+                <p>Frames vs Groups, Layout Guides (Columns/Margin/Gutter + <code>Alt</code>), Auto Layout, Estilos, Variables Light/Dark, Main Component → Instances y Viz #3.</p>
+                <div class="bento-foot"><span>4 bloques + Viz #3</span><span data-stat="m3">0/4</span></div>
+              </button>
+              <button class="bento-card" data-view="m4" type="button">
+                <span class="chip">MÓDULO 04 · FIGMA PARTE 2</span>
+                <h3>Prototipado: 10 Triggers, 11 Actions, Scroll y Handoff</h3>
+                <p>Interacciones reales (Variables, Conditional, Overlays, Smart Animate), <code>Overflow</code> vs <code>Position: Fixed</code>, Plugins, Dev Mode, Export y recetas interactivas.</p>
+                <div class="bento-foot"><span>4 bloques + Recetas</span><span data-stat="m4">0/4</span></div>
+              </button>
+              <button class="bento-card" data-view="m5" type="button">
+                <span class="chip">MÓDULO 05 · DESIGN THINKING</span>
+                <h3>5 Fases (Stanford/IDEO), Técnicas y Auditoría de Cifras</h3>
+                <p>Empatizar, Definir (HMW/POV), Idear (Crazy 8s/SCAMPER), Prototipar (Wizard of Oz), Testear (Think-Aloud, 5 s, 5 usuarios NN/g), auditoría cifras y Viz #4.</p>
+                <div class="bento-foot"><span>4 bloques + Viz #4</span><span data-stat="m5">0/4</span></div>
+              </button>
+              <button class="bento-card" data-view="m6" type="button">
+                <span class="chip">MÓDULO 06 · CASOS + 30 CONCEPTOS</span>
+                <h3>FocusFlow, Checklist DT, 30 Conceptos y 6 Flashcards</h3>
+                <p>Caso real <code>FocusFlow</code> y Biblioteca, evaluador interactivo de Checklist DT (≥ 3/5), entrenador de los 30 conceptos clave de RA-3 y 6 flashcards 3D.</p>
+                <div class="bento-foot"><span>4 bloques + 30 Conceptos</span><span data-stat="m6">0/4</span></div>
+              </button>
+              <button class="bento-card" data-view="m7" type="button">
+                <span class="chip">MÓDULO 07 · EXAMEN</span>
+                <h3>Top 12 Trampas (2026) + Simulacro Global (20 Q)</h3>
+                <p>Tabla definitiva Examen vs Industria 2026 con todas las erratas de los 8 archivos y simulacro barajable de 20 preguntas con corrección inmediata.</p>
+                <div class="bento-foot"><span>Chuleta + 20 Q</span><span>★</span></div>
+              </button>
+              <a class="bento-card" href="./ra3-ejercicios.html" style="text-decoration:none;background:var(--nb-accent);color:#111111;">
+                <span class="chip" style="background:#111;color:#c6ff00;">DOJO PRÁCTICO</span>
+                <h3>20 Ejercicios Progresivos DI RA-3</h3>
+                <p style="color:#111111;">5 niveles: caza fallos de librerías/DirectCompute/Figma/Java, completa conceptos, diagnostica escenarios reales y resuelve 8 prácticas y mini-labs.</p>
+                <div class="bento-foot"><span>20 Retos · 1000 XP</span><span>ABRIR →</span></div>
+              </a>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 1: LIBRERÍAS UI ==================== -->
+          <section class="view" id="view-m1">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 01</span><span class="chip">T3 LIBRERÍAS DE DISEÑO</span><span class="chip">ESTADO OFICIAL 2026</span><span class="chip">VISUALIZADOR #1</span></div>
+              <h1>Librerías de Diseño de Interfaces: Ecosistema Java, Qt 6 y GTK 4</h1>
+              <p>Las diapositivas T3 recorren desde AWT hasta GTK+, pero varias librerías han evolucionado o muerto desde entonces. Aquí tienes el mapa exacto de <strong>qué es cada librería</strong> y <strong>cuál sigue viva en 2026</strong>.</p>
+            </div>
+
+            <article class="chunk" data-block="m1:1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 1.1 · STACK UI EN JAVA</span><h2 class="chunk-title">AWT, Swing (JFC), SWT, SwingX, JavaFX y Apache Pivot (2026)</h2></div>
+                <button class="done-btn" data-done="m1:1" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Librería</th><th>Arquitectura y propósito</th><th>Realidad oficial 2026 (Correcciones a T3)</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>AWT</strong></td><td>Base GUI original de Java. Componentes <strong>pesados</strong> (widgets nativos del SO). Sin tablas ni controles avanzados.</td><td>Mantenido dentro del módulo <code>java.desktop</code> (JDK 21/25) como cimiento; no se usa directamente para UIs nuevas.</td></tr>
+                    <tr><td><strong>Swing (JFC)</strong></td><td>Componentes <strong>ligeros</strong> dibujados en Java 2D (<code>JTable</code>, <code>JTree</code>, <code>JTabbedPane</code>). Apariencia consistente y personalizable (PLAF).</td><td><strong>✅ Errata T3 corregida:</strong> <code>JTable</code> <strong>SÍ</strong> incluye ordenación y filtrado nativos desde Java 6 vía <strong><code>TableRowSorter</code></strong> y <strong><code>RowFilter</code></strong> (sobrescribe <code>getColumnClass()</code>).</td></tr>
+                    <tr><td><strong>SWT</strong></td><td>Impulsado por <strong>Eclipse/IBM</strong>. Usa <strong>JNI</strong> (mapeo 1:1 a widgets nativos Win32/Cocoa/GTK). Alto rendimiento e integración local.</td><td>Activo en Eclipse IDE/RCP. Exige binarios nativos por SO (<code>.dll/.dylib/.so</code>) y liberar recursos gráficos manualmente con <strong><code>dispose()</code></strong>.</td></tr>
+                    <tr><td><strong>SwingX</strong></td><td>Extensión clásica para añadir componentes avanzados sobre Swing (<code>JXDatePicker</code>, filtros).</td><td><strong>⚠️ Archivado / sin mantenimiento.</strong> Alternativa moderna en Swing: <strong>FlatLaf</strong> (incluye <code>flatlaf-swingx</code> para legacy) o migrar a <strong>OpenJFX</strong>.</td></tr>
+                    <tr><td><strong>JavaFX</strong></td><td>Evolución moderna RIA en Java: <strong>FXML</strong> + <strong>CSS</strong> + binding + animaciones + <strong>Scene Builder</strong>.</td><td><strong>⚠️ Actualización histórica:</strong> <em>JavaFX Script</em> murió en 2011 (JavaFX 2.0) y <em>JavaFX Mobile</em> de Oracle ya no existe. Hoy: <strong>OpenJFX 21/25 LTS</strong> y móvil vía <strong>Gluon Mobile</strong>.</td></tr>
+                    <tr><td><strong>Apache Pivot</strong></td><td>Framework open-source RIA para JVM con separación vista/lógica.</td><td><strong>☠️ RETIRADO oficialmente al Apache Attic en enero de 2025</strong> (completado abr. 2025). Sin mantenimiento ni parches; solo valor histórico.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m1:2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 1.2 · MULTIPLATAFORMA NATIVO / GPU</span><h2 class="chunk-title">Qt 6 (C++), QtJambi (Java) y GTK 4 (antes GTK+)</h2></div>
+                <button class="done-btn" data-done="m1:2" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4>Qt 6 (C++) y QtJambi (Java/Kotlin)</h4>
+                  <ul>
+                    <li><strong>Qt 6:</strong> framework completo (GUI + red, XML, SQL, hilos, consola/servidor). Dos mundos UI: <strong>Qt Widgets</strong> (escritorio clásico + estilos <strong>QSS</strong>) y <strong>Qt Quick / QML</strong> (declarativo acelerado por GPU).</li>
+                    <li><strong>Licencia dual:</strong> LGPLv3 (enlace dinámico), GPL y Licencia Comercial.</li>
+                    <li><strong>QtJambi (2026):</strong> tras el abandono histórico de Nokia, sigue <strong>vivo por la comunidad</strong> (<code>OmixVisualization/qtjambi</code>) con soporte completo de <strong>Qt 6</strong> y Java 11+ en Maven Central.</li>
+                  </ul>
+                </div>
+                <div class="card-sm">
+                  <h4>GTK 4 (renombrado desde GTK+)</h4>
+                  <ul>
+                    <li><strong>Cambio oficial de nombre:</strong> eliminó el <code>+</code> desde <strong>GTK 4</strong> (2019). Licencia libre <strong>LGPL v2.1+</strong>.</li>
+                    <li>Base del escritorio <strong>GNOME</strong> en Linux; también soporta Windows y macOS.</li>
+                    <li><strong>Arquitectura GTK 4:</strong> motor <strong>GSK</strong> acelerado por GPU (<strong>Vulkan</strong> / OpenGL), estilizado y animaciones en <strong>CSS</strong>, y widget <strong><code>GtkGLArea</code></strong> para embeber 3D OpenGL.</li>
+                  </ul>
+                </div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m1:3">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 1.3 · ARQUITECTURA DE DECISIÓN</span><h2 class="chunk-title">Widgets Nativos vs Ligeros y Portabilidad vs Rendimiento</h2></div>
+                <button class="done-btn" data-done="m1:3" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4>Widgets Nativos (AWT, SWT, Qt/GTK nativo)</h4>
+                  <ul>
+                    <li><strong>Pro:</strong> apariencia 100 % fiel al SO, accesibilidad nativa y alto rendimiento.</li>
+                    <li><strong>Contra:</strong> menor portabilidad «pura», binarios específicos por plataforma y gestión de recursos nativos (ej. <code>dispose()</code> en SWT).</li>
+                  </ul>
+                </div>
+                <div class="card-sm">
+                  <h4>Widgets Ligeros (Swing, JavaFX)</h4>
+                  <ul>
+                    <li><strong>Pro:</strong> máxima portabilidad («escribe una vez, misma apariencia en Win/Mac/Linux») y personalización visual total (CSS / FlatLaf).</li>
+                    <li><strong>Contra:</strong> pueden requerir virtualización o aceleración GPU en vistas pesadas para igualar fluidez nativa.</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="alert tip">
+                <strong>💡 Regla de oro (Concepto #33):</strong> no confundas <strong>Frameworks de Widgets</strong> (Swing, JavaFX, Qt, GTK: ofrecen botones, tablas y menús) con <strong>APIs gráficas de renderizado</strong> (OpenGL, Vulkan, DirectX, Metal: dibujan primitivas y shaders en GPU).
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m1:4">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 1.4 · VISUALIZADOR #1 + MINI-QUIZ</span><h2 class="chunk-title">Selector Interactivo de Librerías UI (2026)</h2></div>
+                <button class="done-btn" data-done="m1:4" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="viz-lab">
+                <div class="viz-head"><span class="viz-tag">⚡ VISUALIZADOR #1 · DECISOR DE TOOLKIT 2026</span><span style="font-family:'Space Mono',monospace;font-size:.7rem;opacity:.8;">Elige un escenario y comprueba stack recomendado vs obsoleto</span></div>
+                <div class="viz-controls" id="v1-btns">
+                  <button class="btn primary" data-v1="jfx" type="button">App Java nueva (Escritorio)</button>
+                  <button class="btn" data-v1="swg" type="button">App Swing legacy</button>
+                  <button class="btn" data-v1="swt" type="button">IDE / Herramienta Eclipse</button>
+                  <button class="btn" data-v1="qt" type="button">C++ / Embebido / Alto rendimiento</button>
+                  <button class="btn" data-v1="gtk" type="button">Linux GNOME Open-Source</button>
+                </div>
+                <div class="viz-stage">
+                  <div class="viz-grid-2">
+                    <div class="viz-box lit" id="v1-rec">
+                      <span class="viz-box-title">STACK RECOMENDADO 2026</span>
+                      <div id="v1-rec-t" style="font-family:'JetBrains Mono',monospace;font-size:.76rem;line-height:1.5;"></div>
+                    </div>
+                    <div class="viz-box err" id="v1-av">
+                      <span class="viz-box-title">QUÉ EVITAR / ERRATA T3</span>
+                      <div id="v1-av-t" style="font-family:'JetBrains Mono',monospace;font-size:.76rem;line-height:1.5;"></div>
+                    </div>
+                  </div>
+                  <div class="viz-caption" id="v1-cap"></div>
+                </div>
+              </div>
+
+              <div class="quiz-box" id="quiz-m1"></div>
+              <div class="sr-ref">Fuentes primarias: <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.desktop/javax/swing/table/TableRowSorter.html" target="_blank" rel="noopener">Oracle JTable TableRowSorter</a> · <a href="https://eclipse.dev/eclipse/swt/" target="_blank" rel="noopener">Eclipse SWT</a> · <a href="https://www.formdev.com/flatlaf/" target="_blank" rel="noopener">FlatLaf</a> · <a href="https://openjfx.io/" target="_blank" rel="noopener">OpenJFX</a> · <a href="https://attic.apache.org/projects/pivot.html" target="_blank" rel="noopener">Apache Attic (Pivot)</a> · <a href="https://doc.qt.io/qt-6/qtquick-index.html" target="_blank" rel="noopener">Qt 6</a> · <a href="https://www.gtk.org/" target="_blank" rel="noopener">GTK 4</a>.</div>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-goto="home" type="button">← PANEL BENTO</button>
+              <button class="btn primary" data-goto="m2" type="button">SIGUIENTE: M2 GPU, PRODUCCIÓN Y JAVA VS C# →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 2: GPU, PRODUCCIÓN Y JAVA VS C# ==================== -->
+          <section class="view" id="view-m2">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 02</span><span class="chip">OPENGL / VULKAN / DIRECTX / METAL</span><span class="chip">I18N · JPACKAGE · MSIX</span><span class="chip">VISUALIZADOR #2</span></div>
+              <h1>APIs Gráficas de Bajo Nivel, Ingeniería de Producción y Java vs C#</h1>
+              <p>Aclaramos la arquitectura real de aceleración por GPU en 2026 (corrigiendo la diapositiva 11 de DirectCompute), los pilares de distribución profesional (i18n y empaquetado) y las diferencias cotidianas entre Java y C# sin las erratas del PDF.</p>
+            </div>
+
+            <article class="chunk" data-block="m2:1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 2.1 · APIS GRÁFICAS GPU (2026)</span><h2 class="chunk-title">OpenGL 4.6, Vulkan, DirectX (Direct2D / Direct3D 12 / DirectCompute) y Metal</h2></div>
+                <button class="done-btn" data-done="m2:1" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>API Gráfica</th><th>Plataforma</th><th>Rol exacto y estado real en 2026</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>OpenGL</strong> (Khronos)</td><td>Multiplataforma *(deprecado en macOS)*</td><td>Dibujo 2D/3D con primitivas (puntos, líneas, polígonos) y coordenadas (CAD/AutoCAD, juegos, ciencia). Congelado en <strong>OpenGL 4.6 (2017)</strong>; en macOS Apple lo <strong>deprecó en 2018</strong> (congelado en 4.1).</td></tr>
+                    <tr><td><strong>Vulkan</strong> (Khronos)</td><td>Multiplataforma (Win/Linux/Android)</td><td>Sucesor moderno de bajo nivel de OpenGL: mínima sobrecarga CPU, colas multihilo y control explícito de GPU. En Apple se traduce a Metal vía <strong>MoltenVK</strong>.</td></tr>
+                    <tr><td><strong>Apple Metal</strong></td><td>macOS / iOS / visionOS</td><td>API gráfica y de cómputo nativa oficial de Apple Silicon.</td></tr>
+                    <tr><td><strong>Direct2D</strong> (DirectX)</td><td>Windows</td><td>Renderizado <strong>2D acelerado por hardware</strong> (geometría, texto y UIs fluidas en Windows).</td></tr>
+                    <tr><td><strong>Direct3D 12</strong> (DirectX)</td><td>Windows / Xbox</td><td>Renderizado <strong>3D de bajo nivel</strong> equivalente en Windows a Vulkan y Metal.</td></tr>
+                    <tr><td><strong>DirectCompute</strong> (DirectX)</td><td>Windows</td><td><strong>🚨 Errata Slide 11 corregida:</strong> NO es para «diseño de interfaces». Es la API de <strong>Compute Shaders / GPGPU</strong> de Direct3D para cómputo paralelo masivo (física, IA, procesado de imagen).</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m2:2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 2.2 · INGENIERÍA UI EN PRODUCCIÓN (PUNTOS 22–27)</span><h2 class="chunk-title">i18n/l10n, Empaquetado (<code>jpackage</code> vs MSIX/ClickOnce) y Rendimiento</h2></div>
+                <button class="done-btn" data-done="m2:2" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4>Internacionalización (i18n) y Localización (l10n)</h4>
+                  <ul>
+                    <li>Separar textos, fechas y monedas por <em>locale</em> permite cambiar idioma sin recompilar.</li>
+                    <li><strong>Java:</strong> <code>java.util.ResourceBundle</code> (<code>messages_es.properties</code> en UTF-8 desde JDK 9+).</li>
+                    <li><strong>.NET (C#):</strong> ficheros XML <code>.resx</code> (ensamblados satélite) + <code>IStringLocalizer</code> por DI.</li>
+                  </ul>
+                </div>
+                <div class="card-sm">
+                  <h4>Empaquetado y Distribución</h4>
+                  <ul>
+                    <li><strong>Java (<code>jpackage</code>, estable JDK 16 / JEP 392):</strong> crea instaladores nativos autocontenidos (<code>.exe/.msi</code>, <code>.dmg/.pkg</code>, <code>.deb/.rpm</code>) con su propio runtime sin exigir JRE previo.</li>
+                    <li><strong>Windows/.NET:</strong> <strong>MSIX</strong> (contenedorizado, instalación/desinstalación limpia y actualizaciones diferenciales) y <strong>ClickOnce</strong> (despliegue rápido corporativo autoactualizable).</li>
+                  </ul>
+                </div>
+              </div>
+              <p><strong>Rendimiento y calidad:</strong> usa <strong>virtualización</strong> en tablas/listas grandes (solo renderiza filas visibles), define un <strong>baseline multiplataforma</strong> (probar fuentes/comportamiento en Windows, Linux y macOS) y combina <strong>UI testing</strong> manual + automatizado.</p>
+            </article>
+
+            <article class="chunk" data-block="m2:3">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 2.3 · REPASO AUDITADO JAVA VS C# (CONCEPTOS 41–60)</span><h2 class="chunk-title">Sintaxis cotidiana y corrección del Concepto #50 (<code>switch</code>)</h2></div>
+                <button class="done-btn" data-done="m2:3" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Concepto</th><th>Java (JDK 21)</th><th>C# (.NET 8/10)</th><th>Nota / Errata cazada</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>Arrays</strong></td><td><code>int[] a;</code> o <code>int a[];</code></td><td>Solo <code>int[] a;</code></td><td>Slide 2 escribe <code>Int[]</code> ❌ → siempre <code>int[]</code> en minúscula.</td></tr>
+                    <tr><td><strong>Longitud array</strong></td><td><code>a.length</code> (campo)</td><td><code>a.Length</code> (propiedad)</td><td>Ojo a la <code>L</code> mayúscula en C#.</td></tr>
+                    <tr><td><strong>Cadenas (inmutables)</strong></td><td><code>a.equals(b)</code> (<code>==</code> compara refs)</td><td><code>a == b</code> (compara contenido)</td><td>En C# <code>System.String</code> sobrecarga <code>==</code> por valor.</td></tr>
+                    <tr><td><strong>Consola / Bucles</strong></td><td><code>System.out.println(...)</code> / <code>for (int x : a)</code></td><td><code>Console.WriteLine(...)</code> / <code>foreach (var x in a)</code></td><td>Ambos tienen bucle iterativo moderno.</td></tr>
+                    <tr><td><strong><code>switch</code> y saltos</strong></td><td><code>int/char/enum/String</code> + Patrones (JEP 441)</td><td><code>int/char/enum/string</code> + Patrones + <code>goto case</code></td><td><strong>🚨 Errata #50:</strong> Java <strong>NUNCA</strong> admitió <code>boolean</code> en <code>switch</code> (JLS §14.11). En C# no hay fall-through implícito: usa <code>goto case</code>.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m2:4">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 2.4 · VISUALIZADOR #2 + MINI-QUIZ</span><h2 class="chunk-title">Mapa Interactivo GPU (2026) y Auditor de Erratas RA-3</h2></div>
+                <button class="done-btn" data-done="m2:4" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="viz-lab">
+                <div class="viz-head"><span class="viz-tag">⚡ VISUALIZADOR #2 · MAPA GPU &amp; ERRATAS</span><span style="font-family:'Space Mono',monospace;font-size:.7rem;opacity:.8;">Inspecciona cada API y su verdad en 2026</span></div>
+                <div class="viz-controls" id="v2-btns">
+                  <button class="btn primary" data-v2="d2d" type="button">Direct2D vs DirectCompute</button>
+                  <button class="btn" data-v2="ogl" type="button">OpenGL 4.6 → Vulkan</button>
+                  <button class="btn" data-v2="mtl" type="button">macOS / Apple Metal</button>
+                  <button class="btn" data-v2="sw" type="button">Errata #50: switch(bool)</button>
+                </div>
+                <div class="viz-stage">
+                  <div class="viz-grid-2">
+                    <div class="viz-box" id="v2-lbox">
+                      <span class="viz-box-title">QUÉ DECÍA LA SLIDE / APUNTE</span>
+                      <div id="v2-ltxt" style="font-family:'JetBrains Mono',monospace;font-size:.76rem;line-height:1.5;"></div>
+                    </div>
+                    <div class="viz-box lit" id="v2-rbox">
+                      <span class="viz-box-title">REALIDAD VERIFICADA 2026</span>
+                      <div id="v2-rtxt" style="font-family:'JetBrains Mono',monospace;font-size:.76rem;line-height:1.5;"></div>
+                    </div>
+                  </div>
+                  <div class="viz-caption" id="v2-cap"></div>
+                </div>
+              </div>
+
+              <div class="quiz-box" id="quiz-m2"></div>
+              <div class="sr-ref">Fuentes primarias: <a href="https://www.khronos.org/vulkan/" target="_blank" rel="noopener">Khronos Vulkan</a> · <a href="https://developer.apple.com/documentation/opengl" target="_blank" rel="noopener">Apple OpenGL Deprecated</a> · <a href="https://learn.microsoft.com/en-us/windows/win32/direct3d11/direct3d-11-advanced-stages-compute-shader" target="_blank" rel="noopener">DirectCompute (Microsoft Learn)</a> · <a href="https://openjdk.org/jeps/392" target="_blank" rel="noopener">JEP 392 jpackage</a> · <a href="https://learn.microsoft.com/en-us/windows/msix/overview" target="_blank" rel="noopener">MSIX Overview</a> · <a href="https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html" target="_blank" rel="noopener">JLS SE 21 §14.11</a>.</div>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-goto="m1" type="button">← M1 LIBRERÍAS UI</button>
+              <button class="btn primary" data-goto="m3" type="button">SIGUIENTE: M3 FIGMA PARTE 1 →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 3: FIGMA PARTE 1 ==================== -->
+          <section class="view" id="view-m3">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 03</span><span class="chip">GUÍA FIGMA UI3 (2026)</span><span class="chip">PENPOT OPEN-SOURCE</span><span class="chip">VISUALIZADOR #3</span></div>
+              <h1>Figma 2026 (Parte 1): Interfaz UI3, Frames, Layout Guides y Componentes</h1>
+              <p>Destilación operativa de las 35 páginas de la <em>Guía de uso de Figma (UB 2026)</em> contrastada con el <strong>Figma Help Center</strong> oficial: atajos clave, estructura limpia y por qué <strong>Penpot</strong> es su alternativa open-source de referencia.</p>
+            </div>
+
+            <article class="chunk" data-block="m3:1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 3.1 · ECOSISTEMA Y ANATOMÍA UI3</span><h2 class="chunk-title">Figma vs Penpot (MPL-2.0) y las 4 zonas de Figma UI3</h2></div>
+                <button class="done-btn" data-done="m3:1" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4>Figma UI3 (Colaborativo + Plan Educativo)</h4>
+                  <ul>
+                    <li><strong>Jerarquía:</strong> Equipos → Proyectos → Archivos → <strong>Páginas</strong> (wireframes, componentes, prototipo) → <strong>Capas</strong> (icono de ojo = mostrar/ocultar; candado = bloquear).</li>
+                    <li><strong>4 zonas:</strong> menú inferior flotante (herramientas), panel izquierdo (File/Assets/Pages/Layers), lienzo central e inspector derecho (<strong>Design</strong> / <strong>Prototype</strong>).</li>
+                  </ul>
+                </div>
+                <div class="card-sm">
+                  <h4>Penpot (Alternativa libre y autoalojable)</h4>
+                  <ul>
+                    <li>Código abierto bajo licencia <strong>MPL-2.0</strong>, autoalojable con Docker/Kubernetes.</li>
+                    <li>Basado en estándares web nativos (<strong>SVG</strong>, <strong>CSS Grid</strong> y <strong>CSS Flexbox</strong>) sin traducción propietaria al pasar a código.</li>
+                  </ul>
+                </div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m3:2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 3.2 · COMPOSICIÓN RESPONSIVE</span><h2 class="chunk-title">Frames (<code>F</code>) vs Groups (<code>Ctrl+G</code>), Layout Guides y Auto Layout</h2></div>
+                <button class="done-btn" data-done="m3:2" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4>Frames (<code>F</code>) vs Groups (<code>Ctrl+G</code>)</h4>
+                  <ul>
+                    <li><strong>Frame:</strong> contenedor real (como un <code>div</code> o pantalla: iPhone 16 <code>393×852</code>, Android Compact <code>412×917</code>). Soporta <strong>Clip content</strong>, <strong>Constraints</strong>, <strong>Auto Layout</strong> y <strong>Layout Guides</strong>. Se pueden anidar frames (tarjeta, menú).</li>
+                    <li><strong>Group (<code>Ctrl+G</code> / desagrupar <code>Ctrl+Shift+G</code>):</strong> simple bolsa para mover capas juntas; NO tiene Auto Layout ni recorte propio.</li>
+                  </ul>
+                </div>
+                <div class="card-sm">
+                  <h4>Layout Guides (antes Layout Grids) y Auto Layout</h4>
+                  <ul>
+                    <li><strong>Layout Guides:</strong> guías no exportables en 3 modos: <code>Grid</code>, <code>Columns</code> y <code>Rows</code> con <strong>Count</strong> (p. ej. 4 col móvil), <strong>Margin</strong> y <strong>Gutter</strong> (calle, ej. 18 px).</li>
+                    <li><strong>Medir distancias al píxel:</strong> selecciona una capa y mantén pulsada la tecla <strong><code>Alt</code></strong>.</li>
+                    <li><strong>Auto Layout (<code>Shift+A</code>):</strong> equivalente a CSS Flexbox/Grid (dirección, padding y gap dinámicos).</li>
+                  </ul>
+                </div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m3:3">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 3.3 · CREACIÓN Y SISTEMAS</span><h2 class="chunk-title">Texto, Estilos, Formas, Pluma, Comentarios, Componentes y Variables</h2></div>
+                <button class="done-btn" data-done="m3:3" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Herramienta / Atajo</th><th>Para qué sirve</th><th>Truco pro de flujo real</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>Texto (<code>T</code>) + Estilos</strong></td><td>Añade bloques tipográficos y guarda estilos reutilizables.</td><td>Nombra con barra inclinada (<code>Desktop/H1</code>, <code>Mobile/Title</code>) para agruparlos automáticamente.</td></tr>
+                    <tr><td><strong>Formas (<code>R</code>, <code>L</code>, <code>Shift+L</code>, <code>O</code>) e Imágenes (<code>Ctrl+Shift+K</code>)</strong></td><td>Rectángulos, líneas (<code>Stroke</code>), flechas, elipses e inserción de fotos/vídeo.</td><td>Arrastra el punto interior para redondear esquinas; mantén <strong><code>Alt</code></strong> para redondear <strong>una sola esquina</strong>.</td></tr>
+                    <tr><td><strong>Pluma / Lápiz + Comentarios</strong></td><td>Trazados basados en <em>Vector Networks</em> y revisión colaborativa.</td><td>En comentarios usa <code>@usuario</code>, responde en hilo y marca como resuelto.</td></tr>
+                    <tr><td><strong>Componentes (<code>Ctrl+Alt+K</code>) y Variantes</strong></td><td><strong>Main Component</strong> maestro en <code>Assets</code> → <strong>Instances</strong> reutilizables.</td><td>Al editar el maestro, <strong>todas las instancias se actualizan al instante</strong>. Agrupa estados (Default/Hover) como <strong>Variants</strong>.</td></tr>
+                    <tr><td><strong>Variables (Tokens)</strong></td><td>Valores tipados (<code>Color</code>, <code>Number</code>, <code>String</code>, <code>Boolean</code>).</td><td>Admiten <strong>Modos</strong> (<code>Light / Dark</code> o idiomas) aplicables a un frame entero con 1 clic.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m3:4">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 3.4 · VISUALIZADOR #3 + MINI-QUIZ</span><h2 class="chunk-title">Inspector Interactivo: Frame, Layout Guides y Main Component → Instances</h2></div>
+                <button class="done-btn" data-done="m3:4" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="viz-lab">
+                <div class="viz-head"><span class="viz-tag">⚡ VISUALIZADOR #3 · FIGMA CANVAS LIVE</span><span style="font-family:'Space Mono',monospace;font-size:.7rem;opacity:.8;">Alterna guías y edita el Main Component para ver la propagación</span></div>
+                <div class="viz-controls" id="v3-btns">
+                  <button class="btn primary" data-v3="grid" type="button">📐 Layout Guide (4 cols · Gutter 18 px)</button>
+                  <button class="btn" data-v3="alt" type="button">📏 Medir espacios (Tecla Alt)</button>
+                  <button class="btn" data-v3="comp" type="button">❖ Editar Main Component → Instances</button>
+                  <button class="btn" data-v3="vars" type="button">🌗 Variable Mode: Light → Dark</button>
+                </div>
+                <div class="viz-stage">
+                  <div class="fg-frame" id="v3-canvas"></div>
+                  <div class="viz-caption" id="v3-cap"></div>
+                </div>
+              </div>
+
+              <div class="quiz-box" id="quiz-m3"></div>
+              <div class="sr-ref">Fuentes primarias: <a href="https://help.figma.com/hc/en-us/articles/360039827874-Frames-in-Figma-Design" target="_blank" rel="noopener">Figma Frames</a> · <a href="https://help.figma.com/hc/en-us/articles/360040447573-Create-layout-guides" target="_blank" rel="noopener">Figma Layout Guides</a> · <a href="https://help.figma.com/hc/en-us/articles/360040451373-Guide-to-auto-layout-in-Figma" target="_blank" rel="noopener">Figma Auto Layout</a> · <a href="https://help.figma.com/hc/en-us/articles/360038662654-Guide-to-components-in-Figma" target="_blank" rel="noopener">Figma Components</a> · <a href="https://help.figma.com/hc/en-us/articles/14358661608855-Guide-to-variables-in-Figma" target="_blank" rel="noopener">Figma Variables</a> · <a href="https://penpot.app/" target="_blank" rel="noopener">Penpot</a>.</div>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-goto="m2" type="button">← M2 GPU Y JAVA VS C#</button>
+              <button class="btn primary" data-goto="m4" type="button">SIGUIENTE: M4 FIGMA PROTOTIPADO →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 4: FIGMA PARTE 2 ==================== -->
+          <section class="view" id="view-m4">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 04</span><span class="chip">INTERACCIONES · SCROLL · PLUGINS · HANDOFF</span><span class="chip">ERRATAS MANUAL UB CORREGIDAS</span></div>
+              <h1>Figma 2026 (Parte 2): Prototipado, Interacciones, Scroll y Exportación</h1>
+              <p>Cómo pasar de pantallas estáticas a prototipos clicables realistas con lógica condicional, variables, scroll vertical/horizontal, elementos fijos, plugins esenciales y <em>handoff</em> limpio en <strong>Dev Mode</strong>.</p>
+            </div>
+
+            <article class="chunk" data-block="m4:1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 4.1 · ANATOMÍA DE UNA INTERACCIÓN</span><h2 class="chunk-title">10 Triggers, 11 Actions y Animaciones (<code>Smart Animate</code>)</h2></div>
+                <button class="done-btn" data-done="m4:1" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <p>Cada interacción en la pestaña <strong>Prototype</strong> se compone de 3 piezas: <strong>Activador (Trigger) → Acción (Action) → Destino (Destination)</strong>.</p>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4>Los 10 Triggers oficiales</h4>
+                  <ul>
+                    <li><strong><code>On click / On tap</code></strong> (botones, menús) y <strong><code>On drag</code></strong> (swipe/sliders continuos).</li>
+                    <li><strong><code>While hovering</code></strong> y <strong><code>While pressing</code></strong> (vuelven al estado original al salir/soltar).</li>
+                    <li><strong><code>Key/Gamepad</code></strong> (teclas, atajos, Xbox/PS4/Switch).</li>
+                    <li><strong><code>Mouse enter</code> / <code>Mouse leave</code></strong> y <strong><code>Touch down</code> / <code>Touch up</code></strong> <em>(traducido como «Retocar» en UI español; significa «Soltar»)</em>.</li>
+                    <li><strong><code>After delay</code></strong> (ms, solo sobre frames: splash screens, loaders).</li>
+                  </ul>
+                </div>
+                <div class="card-sm">
+                  <h4>Las 11 Actions y Animaciones clave</h4>
+                  <ul>
+                    <li><strong>Flujo:</strong> <code>Navigate to</code>, <code>Change to</code> (variantes), <code>Back</code>, <code>Scroll to</code>, <code>Open URL</code>.</li>
+                    <li><strong>Lógica y estado:</strong> <code>Set variable</code>, <code>Set variable mode</code> (Light/Dark), <strong><code>Conditional</code> (if/else)</strong>.</li>
+                    <li><strong>Overlays:</strong> <code>Open overlay</code> (modales/tooltips), <code>Swap overlay</code> (no añade al historial Back), <code>Close overlay</code>.</li>
+                    <li><strong>Animaciones:</strong> <code>Instant</code>, <code>Dissolve</code>, <strong><code>Smart Animate</code></strong> (interpola capas con igual nombre), <code>Move in/out</code>, <code>Push</code>, <code>Slide</code>.</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="alert warn">
+                <strong>🔎 4 erratas menores detectadas en el Manual UB 2026:</strong> (1) anuncia «9 disparadores» pero enumera <strong>10</strong>; (2) anuncia «6 acciones» pero enumera <strong>11</strong>; (3) Fig. 35 escribe <em>«iPhone 6 (393×852)»</em> cuando <code>393×852</code> es el preset de <strong>iPhone 16</strong>; (4) Fig. 41 llama «Posición» al desplegable <strong><code>Overflow</code></strong>.
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m4:2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 4.2 · SCROLL VERTICAL, HORIZONTAL Y FIJOS</span><h2 class="chunk-title"><code>Overflow</code> (Contenedor) vs <code>Position: Fixed</code> (Capa Hija)</h2></div>
+                <button class="done-btn" data-done="m4:2" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="g3">
+                <div class="card-sm">
+                  <h4>1. Scroll Vertical</h4>
+                  <p>Alarga el alto del Frame principal por encima del dispositivo elegido (ej. <code>393×1160</code> en iPhone 16 de <code>393×852</code>) y activa <code>Overflow: Vertical</code>.</p>
+                </div>
+                <div class="card-sm">
+                  <h4>2. Barra fija (Nav / Status)</h4>
+                  <p>Selecciona la barra hija y en <em>Prototype → Scroll behavior → <strong>Position</strong></em> elige <strong><code>Fixed (stay in place)</code></strong> (o <code>Sticky</code> para anclar al llegar arriba).</p>
+                </div>
+                <div class="card-sm">
+                  <h4>3. Carrusel Horizontal</h4>
+                  <p>Crea un Frame hijo cuyo contenido desborde el ancho → ajusta el frame al ancho del móvil → marca <strong><code>Clip content</code></strong> → en <em>Prototype</em> pon <strong><code>Overflow: Horizontal</code></strong>.</p>
+                </div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m4:3">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 4.3 · PLUGINS, EXPORTACIÓN Y HANDOFF</span><h2 class="chunk-title">Plugins clave, Export (<code>PNG/JPG/SVG/PDF</code>), Dev Mode y Figma Mobile</h2></div>
+                <button class="done-btn" data-done="m4:3" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4>Plugins imprescindibles del temario</h4>
+                  <ul>
+                    <li><strong>Autoflow:</strong> dibuja flechas de flujo entre pantallas.</li>
+                    <li><strong>Content Reel / Lorem Ipsum:</strong> datos realistas de prueba.</li>
+                    <li><strong>Iconify / Material Design Icons:</strong> iconos vectoriales SVG.</li>
+                    <li><strong>Unsplash:</strong> fotografía de stock libre dentro del lienzo.</li>
+                  </ul>
+                </div>
+                <div class="card-sm">
+                  <h4>Compartir, Exportar y Probar en Móvil</h4>
+                  <ul>
+                    <li><strong>Share:</strong> enlace de prototipo, <strong>Dev Mode link</strong> (CSS/SwiftUI/Compose + tokens) o código <em>embed</em>.</li>
+                    <li><strong>Export (+):</strong> <strong>PNG, JPG, SVG y PDF</strong> (<code>1x/2x/3x</code>).</li>
+                    <li><strong>Figma Mobile App (antes Mirror):</strong> previsualiza e interactúa con el prototipo en tiempo real en tu teléfono físico.</li>
+                  </ul>
+                </div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m4:4">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 4.4 · RECETAS INTERACTIVAS + MINI-QUIZ</span><h2 class="chunk-title">Simulador de Configuración de Prototipo en Figma UI3</h2></div>
+                <button class="done-btn" data-done="m4:4" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="lab">
+                <div class="lab-head"><span class="lab-title">RECETARIO PROTOTYPE · FIGMA UI3</span></div>
+                <div class="lab-btns" id="s4-btns">
+                  <button class="btn primary" data-s4="nav" type="button">Menú inferior fijo</button>
+                  <button class="btn" data-s4="car" type="button">Carrusel horizontal</button>
+                  <button class="btn" data-s4="mod" type="button">Modal / Overlay</button>
+                  <button class="btn" data-s4="var" type="button">Toggle Dark Mode + Carrito</button>
+                  <button class="btn" data-s4="spl" type="button">Splash Screen 2 s</button>
+                </div>
+                <div class="lab-out" id="s4-out"></div>
+              </div>
+
+              <div class="quiz-box" id="quiz-m4"></div>
+              <div class="sr-ref">Fuentes primarias: <a href="https://help.figma.com/hc/en-us/articles/360040030334-Prototype-triggers" target="_blank" rel="noopener">Prototype Triggers</a> · <a href="https://help.figma.com/hc/en-us/articles/360040443473-Prototype-actions" target="_blank" rel="noopener">Prototype Actions</a> · <a href="https://help.figma.com/hc/en-us/articles/360039977893-Smart-animate-layers-between-frames" target="_blank" rel="noopener">Smart Animate</a> · <a href="https://help.figma.com/hc/en-us/articles/360040443833-Prototype-scroll-and-overflow-behavior" target="_blank" rel="noopener">Scroll &amp; Overflow</a> · <a href="https://help.figma.com/hc/en-us/articles/15023020004119-Guide-to-Dev-Mode-in-Figma" target="_blank" rel="noopener">Dev Mode</a> · <a href="https://help.figma.com/hc/en-us/articles/360040039814-Export-static-designs-from-Figma" target="_blank" rel="noopener">Export</a>.</div>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-goto="m3" type="button">← M3 FIGMA PARTE 1</button>
+              <button class="btn primary" data-goto="m5" type="button">SIGUIENTE: M5 DESIGN THINKING →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 5: DESIGN THINKING ==================== -->
+          <section class="view" id="view-m5">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 05</span><span class="chip">UNIDAD 03 + CHEAT SHEET</span><span class="chip">STANFORD · IDEO · NN/G</span><span class="chip">VISUALIZADOR #4</span></div>
+              <h1>Design Thinking: Las 5 Fases, Técnicas UX y Auditoría de Estadísticas</h1>
+              <p>Metodología humanista e iterativa para resolver problemas mal definidos antes de picar código: <em>«El Design Thinking diseña lo correcto; los métodos tradicionales lo diseñan correctamente»</em>.</p>
+            </div>
+
+            <article class="chunk" data-block="m5:1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 5.1 · FUNDAMENTOS, 3 LENTES Y CONTRASTE</span><h2 class="chunk-title">5 Características, las 3 Lentes de IDEO y Design Thinking vs Tradicional</h2></div>
+                <button class="done-btn" data-done="m5:1" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4>Las 5 características + Regla de oro</h4>
+                  <ul>
+                    <li><strong>Empático:</strong> parte del usuario real, no de suposiciones técnicas.</li>
+                    <li><strong>Iterativo y no lineal:</strong> avanza, retrocede y repite según evidencia.</li>
+                    <li><strong>Colaborativo:</strong> equipos multidisciplinares + usuarios reales.</li>
+                    <li><strong>Visual y tangible:</strong> post-its, mapas y prototipos rápidos.</li>
+                    <li><strong>Orientado a la acción:</strong> <em>«Ningún prototipo es sagrado: fallar rápido y barato»</em>.</li>
+                  </ul>
+                </div>
+                <div class="card-sm">
+                  <h4>3 Lentes de IDEO (Tim Brown) &amp; Cuándo usarlo</h4>
+                  <ul>
+                    <li>Innovación = intersección de <strong>Deseabilidad</strong> (personas) + <strong>Factibilidad</strong> (tecnología) + <strong>Viabilidad</strong> (negocio).</li>
+                    <li><strong>Usar DT:</strong> problemas ambiguos, innovación UX, equipos variados.</li>
+                    <li><strong>Usar Tradicional:</strong> requisitos fijos y estrictos (p. ej. migración de BD, regulación bancaria).</li>
+                  </ul>
+                </div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m5:2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 5.2 · PROCESO STANFORD D.SCHOOL</span><h2 class="chunk-title">Las 5 Fases y sus Técnicas Imprescindibles de Examen</h2></div>
+                <button class="done-btn" data-done="m5:2" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Fase</th><th>Objetivo central</th><th>Técnicas y formatos clave</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>1. Empatizar</strong></td><td>Entender emociones, hábitos y frustraciones reales.</td><td>Entrevistas abiertas (sin sesgo), Observación contextual, <strong>Mapa de Empatía</strong> (Piensa/Siente/Dice/Hace), <strong>User Personas</strong>, <strong>Customer Journey Map</strong>, <strong>Card Sorting</strong>.</td></tr>
+                    <tr><td><strong>2. Definir</strong></td><td>Sintetizar la causa raíz (no confundir síntomas con problemas).</td><td><strong>POV (Point of View):</strong> <code>[Usuario] necesita [necesidad] porque [insight]</code>. <strong>HMW (How Might We):</strong> <code>¿Cómo podríamos ayudar a [usuario] a [necesidad] para [beneficio]?</code></td></tr>
+                    <tr><td><strong>3. Idear</strong></td><td>Volumen de ideas sin juzgar («Sí, y...»).</td><td><strong>Brainstorming</strong>, <strong>Crazy 8s</strong> (8 ideas en 8 min), <strong>SCAMPER</strong> (Sustituir, Combinar, Adaptar...), Brainwriting, Mapas mentales, Lego Serious Play.</td></tr>
+                    <tr><td><strong>4. Prototipar</strong></td><td>Materializar rápido (Regla 80/20: suficiente para probar).</td><td>Baja fidelidad (papel/post-its), Media (wireframes Figma), Alta (interactivo), <strong>Mago de Oz (Wizard of Oz:</strong> humano oculto simulando sistema automático/IA).</td></tr>
+                    <tr><td><strong>5. Testear</strong></td><td>Observar lo que <strong>hacen</strong> (no solo lo que dicen) e iterar.</td><td><strong>Think-Aloud</strong> (pensar en voz alta, herramienta #1 NN/g), <strong>Test A/B</strong>, <strong>Test de 5 segundos</strong>, <strong>Heatmaps</strong>, Pruebas guerrilla (<strong>5 usuarios ≈ 85 % problemas</strong> según NN/g).</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m5:3">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 5.3 · AUDITORÍA RIGUROSA DE ESTADÍSTICAS</span><h2 class="chunk-title">Verificación de las 4 cifras citadas en el PDF Unidad 03</h2></div>
+                <button class="done-btn" data-done="m5:3" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="alert bad">
+                <strong>📊 Ojo crítico (Examen vs Industria):</strong> el PDF cita 4 porcentajes sin fuente primaria enlazada. Aquí tienes qué dicen realmente los estudios oficiales para que jamás repitas datos distorsionados en un proyecto real o entrevista:
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Cifra del PDF Unidad 03</th><th>Auditoría primaria verificada</th></tr></thead>
+                  <tbody>
+                    <tr><td><em>«85 % de los errores surgen de no entender al usuario (NN/g)»</em></td><td><strong>Confusión de métrica:</strong> la famosa cifra del <strong>~85 %</strong> de Jakob Nielsen (NN/g, 2000) indica que <strong>probar con 5 usuarios descubre ~85 % de los problemas de usabilidad</strong>.</td></tr>
+                    <tr><td><em>«70 % de los proyectos digitales fallan»</em></td><td><strong>Cifra debatida:</strong> proviene del histórico <em>Standish CHAOS Report</em> (1994), muy criticado por meter como «fallo» cualquier proyecto que ajustó alcance o fecha.</td></tr>
+                    <tr><td><em>«IBM Design Study: 90 % menos coste»</em></td><td><strong>Mezcla de dos estudios:</strong> el estudio oficial <strong>Forrester TEI para IBM</strong> reporta <strong>301 % ROI</strong>, <strong>−75 % tiempo de alineamiento</strong>, <strong>2× time-to-market</strong> y <strong>&gt;50 % menos defectos</strong>. El coste extremo (hasta <strong>100×</strong> más caro en producción) es la curva de <strong>Barry Boehm</strong> (1981/2001).</td></tr>
+                    <tr><td><em>«Adobe Report: 60 % más retención»</em></td><td><strong>Simplificación sin cita:</strong> los informes Adobe/Forrester reportan factores de <strong>~1,4×–1,6×</strong> en métricas de negocio para empresas centradas en experiencia.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m5:4">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 5.4 · VISUALIZADOR #4 + MINI-QUIZ</span><h2 class="chunk-title">Simulador Iterativo No Lineal del Ciclo Design Thinking</h2></div>
+                <button class="done-btn" data-done="m5:4" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="viz-lab">
+                <div class="viz-head"><span class="viz-tag">⚡ VISUALIZADOR #4 · FLUJO NO LINEAL DT</span><span style="font-family:'Space Mono',monospace;font-size:.7rem;opacity:.8;">Simula cada fase y observa cuándo se retrocede</span></div>
+                <div class="viz-controls" id="v4-btns">
+                  <button class="btn primary" data-v4="f1" type="button">1. Empatizar</button>
+                  <button class="btn" data-v4="f2" type="button">2. Definir (HMW/POV)</button>
+                  <button class="btn" data-v4="f3" type="button">3. Idear</button>
+                  <button class="btn" data-v4="f4" type="button">4. Prototipar</button>
+                  <button class="btn" data-v4="f5" type="button">5. Testear → Retroceso ↺</button>
+                </div>
+                <div class="viz-stage">
+                  <div class="dt-track" id="v4-track">
+                    <div class="dt-node" data-dt="1">1. EMPATIZAR</div>
+                    <div class="dt-node" data-dt="2">2. DEFINIR</div>
+                    <div class="dt-node" data-dt="3">3. IDEAR</div>
+                    <div class="dt-node" data-dt="4">4. PROTOTIPAR</div>
+                    <div class="dt-node" data-dt="5">5. TESTEAR</div>
+                  </div>
+                  <div class="viz-caption" id="v4-cap"></div>
+                </div>
+              </div>
+
+              <div class="quiz-box" id="quiz-m5"></div>
+              <div class="sr-ref">Fuentes primarias: <a href="https://dschool.stanford.edu/" target="_blank" rel="noopener">Stanford d.school</a> · <a href="https://designthinking.ideo.com/" target="_blank" rel="noopener">IDEO Design Thinking</a> · <a href="https://www.nngroup.com/articles/design-thinking" target="_blank" rel="noopener">NN/g Design Thinking 101</a> · <a href="https://www.nngroup.com/articles/why-you-only-need-to-test-with-5-users" target="_blank" rel="noopener">NN/g 5 Users (~85%)</a> · <a href="https://www.nngroup.com/articles/how-might-we-questions" target="_blank" rel="noopener">NN/g How Might We</a> · <a href="https://www.nngroup.com/articles/wizard-of-oz-method-in-ux/" target="_blank" rel="noopener">NN/g Wizard of Oz</a> · <a href="https://www.ibm.com/design/enterprise-design-thinking" target="_blank" rel="noopener">IBM Enterprise Design Thinking</a>.</div>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-goto="m4" type="button">← M4 FIGMA PROTOTIPADO</button>
+              <button class="btn primary" data-goto="m6" type="button">SIGUIENTE: M6 FOCUSFLOW + 30 CONCEPTOS →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 6: FOCUSFLOW, CHECKLIST Y 30 CONCEPTOS ==================== -->
+          <section class="view" id="view-m6">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 06</span><span class="chip">CASOS FOCUSFLOW &amp; BIBLIOTECA</span><span class="chip">CHECKLIST DT INTERACTIVO</span><span class="chip">30 CONCEPTOS + 6 FLASHCARDS</span></div>
+              <h1>Casos Aplicados, Checklist DT Interactivo y Guía de 30 Conceptos</h1>
+              <p>Aterrizamos Design Thinking en los dos casos del temario (<code>FocusFlow</code> y Biblioteca), te damos el evaluador interactivo del Checklist oficial y el entrenador completo de los <strong>30 conceptos clave de RA-3</strong>.</p>
+            </div>
+
+            <article class="chunk" data-block="m6:1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 6.1 · CASOS REALES DE UNIDAD 03</span><h2 class="chunk-title">Caso Integrador <code>FocusFlow</code> + App Biblioteca del Instituto</h2></div>
+                <button class="done-btn" data-done="m6:1" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4>Caso 1: <code>FocusFlow</code> (App contra la procrastinación)</h4>
+                  <ul>
+                    <li><strong>Empatizar:</strong> diarios reflexivos (20 personas, 2 semanas) + entrevistas → <em>Insights:</em> aislamiento social, sobrecarga cognitiva, móvil dual (distractor/conexión) y falta de recompensas.</li>
+                    <li><strong>Definir (POV + HMW):</strong> reenfocar de «inconsistencia» a crear estudio colaborativo y micro-objetivos gratificantes.</li>
+                    <li><strong>Idear:</strong> salas pasivas de estudio, gamificación RPG (XP/avatar), Pomodoro con tokens.</li>
+                    <li><strong>Testear (10 personas) → Iterar:</strong> salas públicas generaban ansiedad → modo audio pasivo/clanes privados + transparencia en marketplace de tokens + calendario externo.</li>
+                  </ul>
+                </div>
+                <div class="card-sm">
+                  <h4>Caso 2: App de Biblioteca del Instituto</h4>
+                  <ul>
+                    <li><strong>Síntoma/Dolor:</strong> «Odio hacer cola para saber si un libro está disponible».</li>
+                    <li><strong>HMW:</strong> «¿Cómo podríamos ayudar a estudiantes a reservar libros en 1 clic desde el móvil?»</li>
+                    <li><strong>Idear/Prototipar:</strong> QR en libros, estado en tiempo real («Disponible/Reservado»), botón flotante Reservar en Figma.</li>
+                    <li><strong>Testear → Iterar:</strong> feedback real añade tooltip de plazo de devolución y filtro por género en V2.</li>
+                  </ul>
+                </div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m6:2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 6.2 · EVALUADOR INTERACTIVO DEL CHECKLIST</span><h2 class="chunk-title">¿Hace falta usar Design Thinking en tu proyecto?</h2></div>
+                <button class="done-btn" data-done="m6:2" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <p>Marca las condiciones que cumple tu app. Según el Checklist oficial de clase, si respondes sí a <strong>3 o más</strong>, aplicar Design Thinking es altamente recomendable:</p>
+              <div class="chk-list" id="dt-chk">
+                <label class="chk-row"><input type="checkbox" /> 1. ¿El problema que intento resolver no está claramente definido?</label>
+                <label class="chk-row"><input type="checkbox" /> 2. ¿Mi público objetivo es variado o tiene necesidades poco conocidas?</label>
+                <label class="chk-row"><input type="checkbox" /> 3. ¿Busco innovar o mejorar algo más allá de lo puramente funcional?</label>
+                <label class="chk-row"><input type="checkbox" /> 4. ¿La solución debe ser fácil, agradable y adaptada al usuario final?</label>
+                <label class="chk-row"><input type="checkbox" /> 5. ¿Estoy dispuesto a modificar mi idea según lo que descubra con usuarios?</label>
+              </div>
+              <div class="lab-out" id="dt-chk-out"></div>
+            </article>
+
+            <article class="chunk" data-block="m6:3">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 6.3 · ENTRENADOR OFICIAL · 30 CONCEPTOS</span><h2 class="chunk-title">Entrenador Interactivo: Guía de los 30 Conceptos Clave de RA-3</h2></div>
+                <button class="done-btn" data-done="m6:3" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="lab">
+                <div class="lab-head">
+                  <span class="lab-title">30 CONCEPTOS CLAVE · LIBRERÍAS UI + JAVA VS C#</span>
+                  <button class="btn primary" id="c30-rnd" type="button">🎲 CONCEPTO ALEATORIO</button>
+                </div>
+                <div class="oral-nav" id="c30-nav"></div>
+                <div class="lab-out" id="c30-out"></div>
+              </div>
+            </article>
+
+            <article class="chunk" data-block="m6:4">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 6.4 · 6 FLASHCARDS 3D + MINI-QUIZ</span><h2 class="chunk-title">Repaso Activo RA-3 (Haz clic en cada tarjeta para girar)</h2></div>
+                <button class="done-btn" data-done="m6:4" type="button">[ ] MARCAR DOMINADO</button>
+              </div>
+              <div class="fc-grid">
+                <button class="fc" type="button"><div class="fc-inner"><div class="fc-face fc-front"><span class="fc-tag">JAVA UI 2026</span><span class="fc-q">¿Qué pasó con Apache Pivot, SwingX y JavaFX Script?</span><span class="fc-tag">GIRAR ↻</span></div><div class="fc-face fc-back"><span class="fc-tag">RESPUESTA</span><span class="fc-a">Pivot retirado al Attic (ene. 2025); SwingX archivado (usar FlatLaf/OpenJFX); JavaFX Script murió en 2011 (hoy Java + FXML + CSS).</span></div></div></button>
+                <button class="fc" type="button"><div class="fc-inner"><div class="fc-face fc-front"><span class="fc-tag">SWING &amp; SWT</span><span class="fc-q">¿Tiene JTable filtrado nativo y qué exige SWT al usar JNI?</span><span class="fc-tag">GIRAR ↻</span></div><div class="fc-face fc-back"><span class="fc-tag">RESPUESTA</span><span class="fc-a">JTable SÍ tiene TableRowSorter y RowFilter desde Java 6. SWT usa JNI con binarios por SO y exige dispose() manual.</span></div></div></button>
+                <button class="fc" type="button"><div class="fc-inner"><div class="fc-face fc-front"><span class="fc-tag">GPU / DIRECTX</span><span class="fc-q">¿Para qué sirve DirectCompute y qué API sustituye a OpenGL en macOS?</span><span class="fc-tag">GIRAR ↻</span></div><div class="fc-face fc-back"><span class="fc-tag">RESPUESTA</span><span class="fc-a">DirectCompute es GPGPU/Compute Shaders (NO UI; para UI 2D es Direct2D). En macOS Apple deprecó OpenGL en favor de Metal.</span></div></div></button>
+                <button class="fc" type="button"><div class="fc-inner"><div class="fc-face fc-front"><span class="fc-tag">FIGMA UI3</span><span class="fc-q">¿Qué 3 ajustes requiere un carrusel horizontal en Figma y cuál fija una barra?</span><span class="fc-tag">GIRAR ↻</span></div><div class="fc-face fc-back"><span class="fc-tag">RESPUESTA</span><span class="fc-a">Carrusel: Frame hijo con contenido que desborde + Clip content + Overflow: Horizontal. Barra fija: Position = Fixed (stay in place).</span></div></div></button>
+                <button class="fc" type="button"><div class="fc-inner"><div class="fc-face fc-front"><span class="fc-tag">DESIGN THINKING</span><span class="fc-q">¿Qué significan POV, HMW y el prototipo «Mago de Oz»?</span><span class="fc-tag">GIRAR ↻</span></div><div class="fc-face fc-back"><span class="fc-tag">RESPUESTA</span><span class="fc-a">POV = [Usuario] necesita [necesidad] porque [insight]. HMW = ¿Cómo podríamos...? Mago de Oz = humano oculto simulando IA/automatización.</span></div></div></button>
+                <button class="fc" type="button"><div class="fc-inner"><div class="fc-face fc-front"><span class="fc-tag">AUDITORÍA NN/G</span><span class="fc-q">¿Qué demuestra realmente la cifra del ~85 % de Jakob Nielsen?</span><span class="fc-tag">GIRAR ↻</span></div><div class="fc-face fc-back"><span class="fc-tag">RESPUESTA</span><span class="fc-a">Que testar con solo 5 usuarios descubre ~85 % de los problemas de usabilidad (mejor 3 rondas de 5 que 1 de 15).</span></div></div></button>
+              </div>
+
+              <div class="quiz-box" id="quiz-m6"></div>
+              <div class="sr-ref">Fuentes primarias: <a href="https://www.nngroup.com/articles/thinking-aloud-the-1-usability-tool" target="_blank" rel="noopener">NN/g Thinking Aloud</a> · <a href="https://www.nngroup.com/videos/5-second-usability-test/" target="_blank" rel="noopener">NN/g 5-Second Test</a> · <a href="https://www.qtjambi.io/" target="_blank" rel="noopener">QtJambi 6</a> · <a href="https://docs.gtk.org/gtk4/class.GLArea.html" target="_blank" rel="noopener">GTK 4 GtkGLArea</a>.</div>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-goto="m5" type="button">← M5 DESIGN THINKING</button>
+              <button class="btn primary" data-goto="m7" type="button">SIGUIENTE: M7 CHULETA + EXAMEN 20 Q →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 7: CHULETA + EXAMEN 20 Q ==================== -->
+          <section class="view" id="view-m7">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 07</span><span class="chip">TOP 12 TRAMPAS 2026</span><span class="chip">EXAMEN GLOBAL 20 Q</span></div>
+              <h1>Chuleta Examen vs Industria 2026 + Simulacro Global DI RA-3</h1>
+              <p>Las 12 correcciones y conceptos clave de los 8 documentos de RA-3 condensados en una sola tabla, seguidos de un simulacro interactivo barajable de 20 preguntas equilibradas.</p>
+            </div>
+
+            <article class="chunk">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">CHULETA RÁPIDA · MEMORIZAR ANTES DEL EXAMEN</span><h2 class="chunk-title">Top 12 Trampas y Correcciones de DI · RA-3</h2></div>
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>#</th><th>Trampa / Apunte desfasado</th><th>Respuesta verificada (2026)</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>1</strong></td><td>«Swing no tiene filtrado ni ordenación en <code>JTable</code>»</td><td><strong>FALSO:</strong> existen <code>TableRowSorter</code> y <code>RowFilter</code> de serie desde Java 6 (sobrescribir <code>getColumnClass()</code>).</td></tr>
+                    <tr><td><strong>2</strong></td><td>SwingX, Apache Pivot y JavaFX Script</td><td><strong>SwingX</strong> archivado → <strong>FlatLaf</strong>/OpenJFX. <strong>Apache Pivot</strong> retirado al Attic (ene. 2025). <strong>JavaFX Script</strong> eliminado en 2011 → Java + FXML + CSS + OpenJFX 21/25 LTS.</td></tr>
+                    <tr><td><strong>3</strong></td><td>SWT (JNI) vs Swing/JavaFX (Ligeros)</td><td>SWT mapea 1:1 a widgets nativos vía <strong>JNI</strong> (requiere binarios por SO y <code>dispose()</code>); Swing/JavaFX son ligeros y más portables.</td></tr>
+                    <tr><td><strong>4</strong></td><td>Qt 6, QtJambi y GTK+</td><td>Qt 6 (<code>Qt Widgets</code>/QSS vs <code>Qt Quick</code>/QML); <strong>QtJambi 6</strong> vivo en comunidad; <strong>GTK+</strong> renombrado a <strong>GTK</strong> en GTK 4 (LGPL, GSK Vulkan/OpenGL, <code>GtkGLArea</code>).</td></tr>
+                    <tr><td><strong>5</strong></td><td>«DirectCompute sirve para diseñar interfaces» (Slide 11)</td><td><strong>ERRATA GRAVE:</strong> DirectCompute es <strong>GPGPU / Compute Shaders</strong>. Para UI/2D en Windows usa <strong>Direct2D</strong>; para 3D, <strong>Direct3D 12</strong>.</td></tr>
+                    <tr><td><strong>6</strong></td><td>OpenGL en 2026 y macOS</td><td>Congelado en OpenGL 4.6 (2017); sucesor Khronos: <strong>Vulkan</strong>. En macOS, Apple <strong>deprecó OpenGL (2018)</strong> en favor de <strong>Metal</strong> (MoltenVK para Vulkan).</td></tr>
+                    <tr><td><strong>7</strong></td><td>«Java <code>switch</code> admite <code>boolean</code>» (Concepto #50)</td><td><strong>FALSO (JLS §14.11):</strong> Java nunca admite <code>boolean</code>; sí admite <code>int/char/enum/String</code> y Pattern Matching (JEP 441). C# usa <code>goto case</code>.</td></tr>
+                    <tr><td><strong>8</strong></td><td>i18n y empaquetado Java vs .NET</td><td>Java: <code>ResourceBundle</code> + <strong><code>jpackage</code></strong> (JDK 16+ / JEP 392). .NET: <code>.resx</code> / <code>IStringLocalizer</code> + <strong>MSIX</strong> / ClickOnce.</td></tr>
+                    <tr><td><strong>9</strong></td><td>Figma: Frames vs Groups y Layout Guides</td><td>Solo los <strong>Frames</strong> (<code>F</code>) soportan Auto Layout (<code>Shift+A</code>), Clip content y <strong>Layout Guides</strong> (antes Layout Grids; medir con <code>Alt</code>).</td></tr>
+                    <tr><td><strong>10</strong></td><td>Figma: <code>Overflow</code> vs <code>Position</code> y erratas manual UB</td><td><strong><code>Overflow</code></strong> = dirección scroll del contenedor; <strong><code>Position: Fixed</code></strong> = capa hija fija. Son <strong>10 triggers</strong> y <strong>11 actions</strong>; <code>393×852</code> es <strong>iPhone 16</strong>.</td></tr>
+                    <tr><td><strong>11</strong></td><td>Design Thinking: POV, HMW, Wizard of Oz y no lineal</td><td><strong>POV:</strong> <code>[Usuario] necesita [X] porque [insight]</code>. <strong>HMW:</strong> <code>¿Cómo podríamos...?</code>. <strong>Mago de Oz</strong> simula IA con humano oculto. Ciclo iterativo (se retrocede).</td></tr>
+                    <tr><td><strong>12</strong></td><td>Estadísticas del PDF Unidad 03</td><td><strong>NN/g:</strong> 5 usuarios detectan ~85 % de problemas. <strong>IBM/Forrester TEI:</strong> 301 % ROI y −75 % alineamiento. <strong>Barry Boehm:</strong> hasta 100× más caro en producción.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="chunk">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">SIMULACRO BARAJABLE · 20 PREGUNTAS</span><h2 class="chunk-title">Examen Global DI · RA-3</h2></div>
+                <div style="display:flex;gap:.45rem;align-items:center;flex-wrap:wrap;">
+                  <span class="chip" id="exam-score">0 / 20</span>
+                  <button class="btn" id="exam-shuffle" type="button">🔀 MEZCLAR</button>
+                  <button class="btn" id="exam-reset" type="button">↺ REINICIAR</button>
+                </div>
+              </div>
+              <div class="quiz-box" id="exam-container"></div>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-goto="m6" type="button">← M6 FOCUSFLOW + 30 CONCEPTOS</button>
+              <a class="btn primary" href="./ra3-ejercicios.html" style="text-decoration:none;">PASAR A LOS 20 EJERCICIOS →</a>
+            </div>
+          </section>
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const STORE = 'dam2_di_ra3_v1';
+      const loadState = () => { try { return JSON.parse(localStorage.getItem(STORE)) || { done: {}, last: 'home' }; } catch { return { done: {}, last: 'home' }; } };
+      const saveState = (s) => { try { localStorage.setItem(STORE, JSON.stringify(s)); } catch {} };
+      const state = loadState();
+
+      const views = Array.from(document.querySelectorAll('.view'));
+      const navItems = Array.from(document.querySelectorAll('.nav-item[data-view]'));
+      const rail = document.getElementById('rail');
+
+      function showView(id, pushUrl = true) {
+        const target = document.getElementById('view-' + id) ? id : 'home';
+        views.forEach(v => v.classList.toggle('active', v.id === 'view-' + target));
+        navItems.forEach(n => n.classList.toggle('active', n.dataset.view === target));
+        rail.classList.remove('open');
+        state.last = target;
+        saveState(state);
+        if (pushUrl && history.replaceState) {
+          const u = new URL(location.href);
+          if (target === 'home') u.searchParams.delete('view'); else u.searchParams.set('view', target);
+          history.replaceState(null, '', u);
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      document.querySelectorAll('[data-view]').forEach(el => el.addEventListener('click', () => showView(el.dataset.view)));
+      document.querySelectorAll('[data-goto]').forEach(el => el.addEventListener('click', () => showView(el.dataset.goto)));
+      document.getElementById('btn-menu').addEventListener('click', () => rail.classList.toggle('open'));
+      document.getElementById('btn-focus').addEventListener('click', () => document.body.classList.toggle('focus-mode'));
+      document.getElementById('btn-resume').addEventListener('click', () => showView(state.last || 'm1'));
+
+      const initView = new URLSearchParams(location.search).get('view');
+      if (initView && document.getElementById('view-' + initView)) showView(initView, false);
+
+      // ===== XP Y PROGRESO (24 BLOQUES) =====
+      const blocks = Array.from(document.querySelectorAll('.chunk[data-block]'));
+      function syncProgress() {
+        let total = 0;
+        const perMod = { m1: 0, m2: 0, m3: 0, m4: 0, m5: 0, m6: 0 };
+        blocks.forEach(b => {
+          const key = b.dataset.block;
+          const ok = Boolean(state.done[key]);
+          const btn = b.querySelector('.done-btn');
+          if (btn) { btn.classList.toggle('is-done', ok); btn.textContent = ok ? '[✓] DOMINADO' : '[ ] MARCAR DOMINADO'; }
+          if (ok) { total++; const m = key.split(':')[0]; if (perMod[m] !== undefined) perMod[m]++; }
+        });
+        const pct = Math.round((total / blocks.length) * 100);
+        document.getElementById('xp-val').textContent = (total * 50) + ' XP';
+        document.getElementById('xp-fill').style.width = pct + '%';
+        document.getElementById('xp-sub').textContent = `${total} de ${blocks.length} bloques dominados (${pct}%)`;
+        Object.keys(perMod).forEach(m => {
+          document.querySelectorAll(`[data-stat="${m}"]`).forEach(el => { el.textContent = `${perMod[m]}/4`; });
+        });
+      }
+      document.querySelectorAll('.done-btn[data-done]').forEach(btn => btn.addEventListener('click', () => {
+        state.done[btn.dataset.done] = !state.done[btn.dataset.done];
+        saveState(state); syncProgress();
+      }));
+      syncProgress();
+
+      // ===== POMODORO 10 MIN =====
+      let pomoSec = 600, pomoTimer = null;
+      const pomoBtn = document.getElementById('btn-pomo'), pomoTxt = document.getElementById('pomo-txt');
+      const paintPomo = () => {
+        pomoTxt.textContent = `${String(Math.floor(pomoSec / 60)).padStart(2, '0')}:${String(pomoSec % 60).padStart(2, '0')}`;
+      };
+      pomoBtn.addEventListener('click', () => {
+        if (pomoTimer) { clearInterval(pomoTimer); pomoTimer = null; pomoBtn.classList.remove('running'); return; }
+        pomoBtn.classList.add('running');
+        pomoTimer = setInterval(() => {
+          if (pomoSec > 0) { pomoSec--; paintPomo(); }
+          else { clearInterval(pomoTimer); pomoTimer = null; pomoBtn.classList.remove('running'); pomoTxt.textContent = '¡SPRINT!'; }
+        }, 1000);
+      });
+      pomoBtn.addEventListener('dblclick', () => { clearInterval(pomoTimer); pomoTimer = null; pomoBtn.classList.remove('running'); pomoSec = 600; paintPomo(); });
+
+      // ===== BUSCADOR INSTANTÁNEO (/) =====
+      const searchIn = document.getElementById('search-input'), searchRes = document.getElementById('search-results');
+      const index = [
+        { t: 'Librerías UI: AWT, Swing (TableRowSorter), SWT, FlatLaf, OpenJFX, Pivot Attic, Qt 6, GTK 4', v: 'm1', k: 'awt swing jtable tablerowsorter rowfilter swt jni dispose swingx flatlaf javafx openjfx gluon pivot attic qt qml qss qtjambi gtk4 gsk gtkglarea gnome' },
+        { t: 'APIs GPU (OpenGL, Vulkan, DirectX, Metal), i18n, jpackage/MSIX y Java vs C#', v: 'm2', k: 'opengl vulkan metal moltenvk directx direct2d direct3d 12 directcompute gpgpu i18n l10n resourcebundle resx jpackage msix clickonce java csharp switch boolean goto case length' },
+        { t: 'Figma Parte 1: UI3, Penpot (MPL-2.0), Frames vs Groups, Layout Guides, Auto Layout, Componentes', v: 'm3', k: 'figma ui3 penpot mpl frame group layout guide grid columns margin gutter alt auto layout estilos texto formas radio componentes main instance variants variables' },
+        { t: 'Figma Parte 2: 10 Triggers, 11 Actions, Smart Animate, Overflow/Fixed, Plugins y Dev Mode', v: 'm4', k: 'prototype triggers actions navigate change overlay conditional set variable smart animate scroll vertical horizontal clip content overflow fixed sticky plugins autoflow iconify dev mode export mirror' },
+        { t: 'Design Thinking: 5 Fases (Stanford/IDEO), HMW, POV, Crazy 8s, SCAMPER, Wizard of Oz y Cifras', v: 'm5', k: 'design thinking ideo stanford empatizar definir idear prototipar testear mapa empatia personas journey card sorting hmw pov brainstorming crazy 8s scamper wizard of oz think aloud 5 segundos heatmaps 85 nng ibm boehm' },
+        { t: 'Casos FocusFlow & Biblioteca, Checklist DT Interactivo, 30 Conceptos y 6 Flashcards', v: 'm6', k: 'focusflow biblioteca checklist 30 conceptos flashcards repaso' },
+        { t: 'Top 12 Trampas (Examen vs Industria 2026) + Simulacro Global DI RA-3 (20 Q)', v: 'm7', k: 'chuleta trampas erratas examen 20 preguntas simulacro' }
+      ];
+      searchIn.addEventListener('input', () => {
+        const q = searchIn.value.trim().toLowerCase();
+        if (!q) { searchRes.classList.remove('open'); return; }
+        const hits = index.filter(it => (it.t + ' ' + it.k).toLowerCase().includes(q));
+        searchRes.innerHTML = hits.length
+          ? hits.map(h => `<button class="search-hit" type="button" data-go="${h.v}"><span>${h.t}</span><strong>${h.v.toUpperCase()}</strong></button>`).join('')
+          : '<div class="search-hit"><span>Sin resultados en DI RA-3</span></div>';
+        searchRes.classList.add('open');
+        searchRes.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => {
+          showView(b.dataset.go); searchRes.classList.remove('open'); searchIn.value = '';
+        }));
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === '/' && document.activeElement !== searchIn && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) {
+          e.preventDefault(); searchIn.focus();
+        } else if (e.key === 'Escape') { searchRes.classList.remove('open'); searchIn.blur(); }
+      });
+      document.querySelectorAll('.fc').forEach(fc => fc.addEventListener('click', () => fc.classList.toggle('flipped')));
+
+      // ===== VISUALIZADOR #1: DECISOR TOOLKITS UI 2026 =====
+      (() => {
+        const rec = document.getElementById('v1-rec-t'), av = document.getElementById('v1-av-t'), cap = document.getElementById('v1-cap');
+        const btns = Array.from(document.querySelectorAll('#v1-btns .btn'));
+        const data = {
+          jfx: { r: '✓ OpenJFX 21/25 LTS + FXML + CSS + Scene Builder\n✓ Maven/Gradle + jpackage (instalador nativo)\n✓ Móvil opcional con Gluon Mobile', a: '✗ JavaFX Script (eliminado en 2011)\n✗ Apache Pivot (retirado al Apache Attic en ene. 2025)\n✗ AWT directo (sin tablas ni controles ricos)', m: '<strong>Máxima portabilidad Java moderna:</strong> widgets ligeros acelerados con Prism y separación limpia MVC/MVVM.' },
+          swg: { r: '✓ Swing (java.desktop) + Look & Feel FlatLaf\n✓ TableRowSorter + RowFilter integrados en JTable\n✓ Regla obligatoria: cambios UI en el hilo EDT', a: '✗ SwingX (archivado; si existe legacy usar flatlaf-swingx)\n✗ Creer que JTable no ordena/filtra nativamente (errata T3)', m: '<strong>Mantenimiento inteligente:</strong> si no es viable reescribir a JavaFX, <strong>FlatLaf</strong> moderniza Swing con soporte HiDPI y modo oscuro.' },
+          swt: { r: '✓ Eclipse SWT (JNI mapeo 1:1 a Win32/Cocoa/GTK)\n✓ Aspecto y accesibilidad 100 % nativos del SO\n✓ Gestión explícita de recursos con dispose()', a: '✗ Esperar un único JAR portable sin binarios .dll/.so/.dylib\n✗ Olvidar dispose() (el GC de Java no libera handles nativos)', m: '<strong>Integración nativa máxima en Java:</strong> ideal para plugins Eclipse RCP donde prima rendimiento local sobre pureza portable.' },
+          qt: { r: '✓ Qt 6: Qt Quick / QML (GPU táctil) o Qt Widgets (QSS)\n✓ Licencia LGPLv3 (enlace dinámico) o Comercial\n✓ En Java/Kotlin: QtJambi 6 comunitario (Maven Central)', a: '✗ Confundir Qt Widgets (C++ clásico) con QML (GPU moderno)\n✗ Pensar que QtJambi murió con Nokia (sigue vivo en qtjambi.io)', m: '<strong>Potencia total multiplataforma:</strong> cubre GUI, red, SQL, hilos y sistemas embebidos en un mismo framework maduro.' },
+          gtk: { r: '✓ GTK 4 (renombrado desde GTK+, licencia LGPL v2.1+)\n✓ Motor GPU GSK (Vulkan / OpenGL) + CSS\n✓ GtkGLArea para contenido 3D OpenGL embebido', a: '✗ Seguir escribiendo «GTK+» como nombre oficial actual\n✗ Usar APIs obsoletas de GTK 2/3 en apps GNOME nuevas', m: '<strong>Estándar libre del escritorio GNOME:</strong> acelerado por GPU y personalizable vía hojas CSS modernas.' }
+        };
+        function show(k) {
+          btns.forEach(b => b.classList.toggle('primary', b.dataset.v1 === k));
+          rec.innerHTML = data[k].r.replace(/\n/g, '<br/>');
+          av.innerHTML = data[k].a.replace(/\n/g, '<br/>');
+          cap.innerHTML = data[k].m;
+        }
+        btns.forEach(b => b.addEventListener('click', () => show(b.dataset.v1)));
+        show('jfx');
+      })();
+
+      // ===== VISUALIZADOR #2: MAPA GPU & ERRATAS =====
+      (() => {
+        const lt = document.getElementById('v2-ltxt'), rt = document.getElementById('v2-rtxt'), cap = document.getElementById('v2-cap');
+        const btns = Array.from(document.querySelectorAll('#v2-btns .btn'));
+        const data = {
+          d2d: { l: 'Slide 11 (T3): «DirectCompute: API de propósito general para el diseño y procesamiento de interfaces.»', r: '✓ Direct2D = render 2D/UI acelerado en Windows.\n✓ Direct3D 12 = gráficos 3D bajo nivel.\n✓ DirectCompute = Compute Shaders / GPGPU (física, IA, filtros), NO diseño de UI.', m: '<strong>Errata grave corregida:</strong> nunca respondas que DirectCompute diseña interfaces; su rol es cálculo paralelo masivo en GPU.' },
+          ogl: { l: 'Slides 9–10: OpenGL presentado como estándar único vigente sin mencionar sucesor.', r: '✓ OpenGL quedó en 4.6 (julio 2017) sin nuevas versiones mayores.\n✓ Sucesor multiplataforma de Khronos: Vulkan (bajo nivel, multihilo, mínima sobrecarga CPU).', m: '<strong>Evolución GPU:</strong> OpenGL sigue siendo excelente para aprender primitivas y CAD legado, pero en industria moderna manda <strong>Vulkan / D3D12 / Metal</strong>.' },
+          mtl: { l: 'Guía 30 conceptos: OpenGL como universal en todos los SO.', r: '✓ Apple deprecó OpenGL/OpenCL en macOS 10.14 Mojave (2018), congelándolo en 4.1.\n✓ Estándar nativo Apple Silicon: Apple Metal (Vulkan corre vía MoltenVK).', m: '<strong>Matiz multiplataforma real:</strong> si tu app 3D apunta a macOS/iOS, debes pasar por <strong>Metal</strong> (directo o con capa de traducción).' },
+          sw: { l: 'Concepto #50 y Slide 4: «Java switch admite enteros, caracteres o booleanos.»', r: '✗ FALSO (JLS §14.11): boolean jamás compila en switch de Java.\n✓ Sí admite int/char, enum (J5), String (J7) y Pattern Matching (JDK 21 / JEP 441).\n✓ En C# se salta explícitamente con goto case.', m: '<strong>Error #1 de examen en RA-2 y RA-3:</strong> en Java un <code>boolean</code> va siempre en <code>if-else</code>, nunca en <code>switch</code>.' }
+        };
+        function show(k) {
+          btns.forEach(b => b.classList.toggle('primary', b.dataset.v2 === k));
+          lt.innerHTML = data[k].l.replace(/\n/g, '<br/>');
+          rt.innerHTML = data[k].r.replace(/\n/g, '<br/>');
+          cap.innerHTML = data[k].m;
+        }
+        btns.forEach(b => b.addEventListener('click', () => show(b.dataset.v2)));
+        show('d2d');
+      })();
+
+      // ===== VISUALIZADOR #3: FIGMA CANVAS LIVE =====
+      (() => {
+        const cv = document.getElementById('v3-canvas'), cap = document.getElementById('v3-cap');
+        const btns = Array.from(document.querySelectorAll('#v3-btns .btn'));
+        let dark = false, compEdited = false;
+        function render(k) {
+          btns.forEach(b => b.classList.toggle('primary', b.dataset.v3 === k));
+          if (k === 'grid') {
+            cv.style.background = '#18181f';
+            cv.innerHTML = '<span class="fg-frame-tag">Frame: iPhone 16 (393 × 852) · Layout Guide: 4 Columns · Margin 18 px · Gutter 18 px</span>'
+              + '<div class="fg-cols"><div class="fg-col">Col 1</div><div class="fg-col">Col 2</div><div class="fg-col">Col 3</div><div class="fg-col">Col 4</div></div>';
+            cap.innerHTML = '<strong>Layout Guides (antes Layout Grids):</strong> sirven solo como guía visual de alineación y <strong>NO se exportan</strong>. Puedes ocultarlas con el icono del ojo.';
+          } else if (k === 'alt') {
+            cv.style.background = '#18181f';
+            cv.innerHTML = '<span class="fg-frame-tag">Frame · Tecla Alt pulsada (medición roja en px)</span>'
+              + '<div style="padding:1.8rem 1rem .6rem;display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;">'
+              + '<div style="padding:.6rem .9rem;border:2px solid #38bdf8;background:#27272a;font-family:Space Mono,monospace;font-size:.72rem;color:#fff;">Imagen<br/>179 × 150</div>'
+              + '<div style="color:#ff4d1c;font-family:Space Mono,monospace;font-size:.72rem;font-weight:800;">← 18 px →</div>'
+              + '<div style="padding:.6rem .9rem;border:2px solid #c6ff00;background:#27272a;font-family:Space Mono,monospace;font-size:.72rem;color:#c6ff00;">Texto<br/>179 × 150</div></div>';
+            cap.innerHTML = '<strong>Medición instantánea con <code>Alt</code>:</strong> selecciona una capa, mantén <code>Alt</code> y pasa el ratón sobre cualquier elemento o borde del Frame para ver distancias exactas.';
+          } else if (k === 'comp') {
+            compEdited = !compEdited;
+            const bg = compEdited ? '#ff4d1c' : '#c6ff00', fg = compEdited ? '#ffffff' : '#111111', lbl = compEdited ? 'RESERVAR YA →' : 'SUSCRÍBETE';
+            cv.style.background = '#18181f';
+            cv.innerHTML = '<span class="fg-frame-tag">Assets · Main Component (❖) → Instances (◇)</span>'
+              + '<div style="padding:1.6rem .3rem .3rem;display:flex;flex-direction:column;gap:.55rem;">'
+              + `<div class="fg-comp"><span>❖ MAIN COMPONENT (Ctrl+Alt+K)</span><span class="fg-btn-demo" style="background:${bg};color:${fg};">${lbl}</span></div>`
+              + `<div class="fg-comp" style="border-style:dashed;"><span>◇ Instance #1 (Home) · Actualizada auto</span><span class="fg-btn-demo" style="background:${bg};color:${fg};">${lbl}</span></div>`
+              + `<div class="fg-comp" style="border-style:dashed;"><span>◇ Instance #2 (Checkout) · Actualizada auto</span><span class="fg-btn-demo" style="background:${bg};color:${fg};">${lbl}</span></div></div>`;
+            cap.innerHTML = '<strong>Propagación en tiempo real:</strong> pulsa el botón de nuevo para ver cómo editar el <strong>Main Component</strong> actualiza instantáneamente todas sus <strong>Instances</strong>.';
+          } else if (k === 'vars') {
+            dark = !dark;
+            cv.style.background = dark ? '#111115' : '#f4f4f0';
+            cv.innerHTML = `<span class="fg-frame-tag">Variable Mode activo: ${dark ? 'DARK' : 'LIGHT'} (Set variable mode)</span>`
+              + `<div style="padding:1.8rem .6rem .5rem;color:${dark ? '#f4f4f0' : '#111111'};font-family:'Space Mono',monospace;font-size:.76rem;">`
+              + `<div><strong>bg.surface:</strong> ${dark ? '#111115' : '#F4F4F0'} &nbsp;|&nbsp; <strong>text.primary:</strong> ${dark ? '#F4F4F0' : '#111111'}</div>`
+              + `<div style="margin-top:.55rem;padding:.45rem .65rem;border:2px solid ${dark ? '#c6ff00' : '#111'};">Cambiar el modo de variables transforma toda la pantalla sin duplicar estilos.</div></div>`;
+            cap.innerHTML = '<strong>Variables vs Styles:</strong> los Styles guardan propiedades compuestas (fuente/efecto); las <strong>Variables</strong> guardan tokens con <strong>Modos (Light/Dark, idiomas)</strong> controlables desde prototipos.';
+          }
+        }
+        btns.forEach(b => b.addEventListener('click', () => render(b.dataset.v3)));
+        render('grid');
+      })();
+
+      // ===== SIMULADOR M4: RECETAS PROTOTIPO FIGMA =====
+      (() => {
+        const out = document.getElementById('s4-out'), btns = Array.from(document.querySelectorAll('#s4-btns .btn'));
+        const data = {
+          nav: '<span class="ok">RECETA FIGMA · BARRA DE NAVEGACIÓN INFERIOR FIJA</span>\n  1. Frame principal más alto que el dispositivo (ej. 393×1160 en iPhone 16) → Overflow: Vertical.\n  2. Selecciona la barra inferior (capa hija) → Constraints: Bottom.\n  3. Pestaña Prototype → Scroll behavior → Position: <span class="hi">Fixed (stay in place)</span>.',
+          car: '<span class="ok">RECETA FIGMA · CARRUSEL HORIZONTAL DE TARJETAS</span>\n  1. Crea un Frame hijo con tarjetas que desborden el ancho del teléfono.\n  2. Activa <span class="hi">Clip content</span> y ajusta el Frame hijo al ancho de la pantalla.\n  3. Pestaña Prototype → Scroll behavior → <span class="hi">Overflow: Horizontal</span> (¡Ojo: es Overflow, NO Position!).',
+          mod: '<span class="ok">RECETA FIGMA · VENTANA MODAL / OVERLAY</span>\n  1. Botón abrir → Trigger: <span class="hi">On click</span> → Action: <span class="hi">Open overlay</span> (centrado + fondo atenuado).\n  2. Botón Cancelar/X dentro del modal → Action: <span class="hi">Close overlay</span>.\n  3. Cambiar por otro modal sin ensuciar el historial Back → <span class="hi">Swap overlay</span>.',
+          var: '<span class="ok">RECETA FIGMA · PROTOTIPO CON LÓGICA Y MODOS</span>\n  1. Botón "+" del carrito → Action: <span class="hi">Set variable</span> (cantidad = cantidad + 1).\n  2. Botón Pagar → Action: <span class="hi">Conditional</span> (if cantidad &gt; 0 → Navigate to Pago; else → Open overlay Error).\n  3. Botón Tema → Action: <span class="hi">Set variable mode</span> (Light ↔ Dark).',
+          spl: '<span class="ok">RECETA FIGMA · SPLASH SCREEN AUTOMÁTICA (2 s)</span>\n  1. Selecciona el <span class="hi">Frame completo</span> de carga (After delay solo aparece en Frames).\n  2. Trigger: <span class="hi">After delay</span> (2000 ms) → Action: <span class="hi">Navigate to</span> Home.\n  3. Animation: <span class="hi">Dissolve</span> o <span class="hi">Smart Animate</span> (300 ms Ease out).'
+        };
+        function show(k) { btns.forEach(b => b.classList.toggle('primary', b.dataset.s4 === k)); out.innerHTML = data[k]; }
+        btns.forEach(b => b.addEventListener('click', () => show(b.dataset.s4)));
+        show('nav');
+      })();
+
+      // ===== VISUALIZADOR #4: CICLO DESIGN THINKING NO LINEAL =====
+      (() => {
+        const nodes = Array.from(document.querySelectorAll('#v4-track .dt-node'));
+        const cap = document.getElementById('v4-cap'), btns = Array.from(document.querySelectorAll('#v4-btns .btn'));
+        const data = {
+          f1: { on: [1], loop: [], m: '<strong>1. Empatizar (Comprender):</strong> entrevistas abiertas sin sesgo, diarios y observación contextual. En <code>FocusFlow</code> reveló que el estudio aislado genera procrastinación.' },
+          f2: { on: [2], loop: [], m: '<strong>2. Definir (Enfocar):</strong> sintetiza hallazgos en un <strong>POV</strong> y preguntas <strong>HMW (¿Cómo podríamos...?)</strong>. Si descubres que solo entrevistaste a un perfil sesgado, ↺ retrocedes a Empatizar.' },
+          f3: { on: [3], loop: [], m: '<strong>3. Idear (Divergir):</strong> <em>Brainstorming</em> sin juicios, <strong>Crazy 8s</strong> y <strong>SCAMPER</strong>. Prima la cantidad para desbloquear ideas originales (salas pasivas, XP, QR en biblioteca).' },
+          f4: { on: [4], loop: [], m: '<strong>4. Prototipar (Materializar):</strong> regla <strong>80/20</strong> para fallar rápido y barato (papel, wireframes Figma o <strong>Mago de Oz</strong>). «Ningún prototipo es sagrado».' },
+          f5: { on: [5], loop: [1, 3], m: '<strong>5. Testear → Retroceso Iterativo ↺:</strong> <em>Think-Aloud</em> con 5 usuarios (~85 % problemas NN/g). Si un botón confunde, ↺ vuelves a <strong>Idear/Prototipar</strong>; si aparece un miedo nuevo (como ansiedad en salas públicas de <code>FocusFlow</code>), ↺ vuelves a <strong>Empatizar</strong>.' }
+        };
+        function show(k) {
+          btns.forEach(b => b.classList.toggle('primary', b.dataset.v4 === k));
+          const d = data[k];
+          nodes.forEach(n => {
+            const id = Number(n.dataset.dt);
+            n.className = 'dt-node' + (d.on.includes(id) ? ' on' : '') + (d.loop.includes(id) ? ' loop' : '');
+          });
+          cap.innerHTML = d.m;
+        }
+        btns.forEach(b => b.addEventListener('click', () => show(b.dataset.v4)));
+        show('f1');
+      })();
+
+      // ===== CHECKLIST INTERACTIVO DT (M6) =====
+      (() => {
+        const boxes = Array.from(document.querySelectorAll('#dt-chk input[type="checkbox"]'));
+        const out = document.getElementById('dt-chk-out');
+        function evalChk() {
+          const n = boxes.filter(b => b.checked).length;
+          if (n >= 3) {
+            out.innerHTML = `<span class="ok">✓ PUNTUACIÓN: ${n} / 5 — DESIGN THINKING RECOMENDADO</span>\nTu proyecto tiene incertidumbre o foco en experiencia de usuario: aplica las 5 fases y testa temprano con 5 usuarios.`;
+          } else {
+            out.innerHTML = `<span class="hi">PUNTUACIÓN: ${n} / 5 — ENFOQUE TRADICIONAL PUEDE BASTAR</span>\nSi los requisitos son fijos y estrictos (p. ej. migración BD o normativa fija), usa planificación clásica (o marca 3+ criterios si buscas innovar en UX).`;
+          }
+        }
+        boxes.forEach(b => b.addEventListener('change', evalChk));
+        evalChk();
+      })();
+
+      // ===== ENTRENADOR 30 CONCEPTOS CLAVE RA-3 =====
+      (() => {
+        const c30 = [
+          { t: '1) AWT (Abstract Window Toolkit)', d: 'Conjunto GUI original de Java basado en widgets nativos (pesados) del SO. Robusto pero sin controles avanzados (tablas/anidación compleja); hoy es solo base histórica de java.desktop.' },
+          { t: '2) Swing (JFC) y su relación con AWT', d: 'Amplía AWT con componentes ligeros (JTable, JTree, JTabbedPane) dibujados en Java 2D. Consistencia multiplataforma y PLAF. ✅ Nota 2026: JTable SÍ tiene TableRowSorter y RowFilter nativos desde Java 6.' },
+          { t: '3) SWT (Standard Widget Toolkit)', d: 'Impulsado por Eclipse/IBM; usa JNI para mapear 1:1 a widgets nativos (Win32/Cocoa/GTK). Alto rendimiento e integración local, pero exige binarios nativos por SO y liberar recursos con dispose().' },
+          { t: '4) SwingX (y reemplazo moderno FlatLaf)', d: 'Extensión clásica de Swing para componentes ricos. ⚠️ En 2026 SwingX está archivado; para modernizar Swing usa FlatLaf (con flatlaf-swingx para legacy) o migra a OpenJFX.' },
+          { t: '5) JavaFX (OpenJFX 21/25 LTS)', d: 'Opción moderna oficial de UI en Java: FXML declarativo, CSS, animaciones, binding y Prism GPU. (JavaFX Script murió en 2011; móvil moderno vía Gluon Mobile).' },
+          { t: '6) JavaFX con FXML, Controller y Scene Builder', d: 'Vista en XML (.fxml), lógica en Java (@FXML, fx:id, fx:controller) y maquetación visual drag-and-drop con Gluon Scene Builder.' },
+          { t: '7) Apache Pivot (Estado 2026)', d: 'Framework open-source RIA para JVM con separación vista/lógica. ☠️ Retirado oficialmente al Apache Attic en enero de 2025: ya no debe usarse en proyectos nuevos.' },
+          { t: '8) Qt 6 (C++) y QtJambi (Java)', d: 'Framework multiplataforma líder (Qt Widgets + QSS y Qt Quick/QML GPU, LGPLv3/Comercial). QtJambi sigue activo en comunidad para Qt 6 y Java 11+ (qtjambi.io).' },
+          { t: '9) GTK 4 (antes GTK+) y GNOME', d: 'Toolkit libre LGPL v2.1+ usado por GNOME. Renombrado oficialmente a GTK desde GTK 4: motor GPU GSK (Vulkan/OpenGL), CSS y GtkGLArea para 3D.' },
+          { t: '10) OpenGL (y evolución a Vulkan/Metal)', d: 'API estándar multiplataforma 2D/3D basada en primitivas y GPU (CAD, juegos, ciencia). Congelada en 4.6 (2017) y deprecada en macOS (2018) → sucesores modernos: Vulkan y Apple Metal.' },
+          { t: '11) DirectX: Direct2D, Direct3D y DirectCompute', d: 'Suite multimedia Windows: Direct2D acelera 2D/UI, Direct3D 12 acelera 3D y DirectCompute es GPGPU/Compute Shaders (corrige la errata Slide 11).' },
+          { t: '12) Elección de toolkit: nativo vs ligero', d: 'Nativo (SWT/Qt/GTK) = integración local y rendimiento; ligero (Swing/JavaFX) = portabilidad uniforme y personalización.' },
+          { t: '13) Portabilidad vs rendimiento', d: 'Más portabilidad implica menor dependencia del SO (JavaFX/Swing); máximo rendimiento gráfico implica APIs nativas o de bajo nivel (Vulkan/D3D12/Metal).' },
+          { t: '14) Estructura de un proyecto JavaFX', d: 'App.java (Application/Stage/Scene), vistas .fxml, Controllers Java y gestión de build/dependencias con Maven (pom.xml) o Gradle.' },
+          { t: '15) Separación Vista–Lógica (MVC/MVVM)', d: 'Desacoplar vista declarativa (FXML/XAML/QML) de lógica (Controller/ViewModel) mejora pruebas, equipo y mantenimiento.' },
+          { t: '16) Recursos y estilos centralizados', d: 'Estilos globales coherentes: CSS en JavaFX/GTK, XAML Styles/Variables en WPF/MAUI/Figma y QSS en Qt.' },
+          { t: '17) Accesibilidad y contraste', d: 'Contraste WCAG ≥ 4.5:1 / 3:1, foco visible, TabOrder lógico y etiquetas claras: obligatorio independientemente del toolkit.' },
+          { t: '18) Maquetación con contenedores/layouts', d: 'Usar Grid, Flow, Box o Stack en lugar de coordenadas absolutas garantiza interfaces responsivas ante distintos tamaños y DPI.' },
+          { t: '19) Binding de datos (JavaFX / WPF / MAUI)', d: 'Enlaza propiedades de UI con datos observables para eliminar código repetitivo de sincronización manual.' },
+          { t: '20) Animaciones y transiciones', d: 'Comunican estado y continuidad sin saturar: transiciones CSS en GTK/JavaFX, Smart Animate en Figma, animaciones en Qt Quick.' },
+          { t: '21) Extensibilidad y ecosistema', d: 'Elegir librerías con comunidad activa (OpenJFX, FlatLaf, Qt 6, GTK 4) evita quedarse atrapado en proyectos muertos (Pivot/SwingX).' },
+          { t: '22) Rendimiento gráfico en la GUI', d: 'En listas largas o gráficos pesados usa virtualización de filas, renderizado GPU (Prism/GSK/Direct2D) y operaciones en segundo plano.' },
+          { t: '23) Internacionalización (i18n) y localización (l10n)', d: 'Separar textos y formatos por locale sin recompilar: ResourceBundle (UTF-8) en Java y .resx / IStringLocalizer en .NET.' },
+          { t: '24) Patrones de navegación y estructura', d: 'El toolkit no arregla una mala UX: diseña primero mapa de pantallas, menús, pestañas y breadcrumbs.' },
+          { t: '25) Pruebas de interfaz (UI testing)', d: 'Combina pruebas con usuarios (Think-Aloud, 5 usuarios NN/g) y tests automatizados de UI para evitar regresiones.' },
+          { t: '26) Empaquetado y distribución', d: 'Java: jpackage (JDK 16+ / JEP 392: .exe/.msi/.dmg/.deb) con runtime embebido. Windows/.NET: MSIX (moderno) y ClickOnce.' },
+          { t: '27) Compatibilidad multiplataforma', d: 'Define un baseline de pruebas reales en Windows, Linux y macOS porque tipografías, atajos y renderizado varían.' },
+          { t: '28) Buenas prácticas de nombrado', d: 'Prefijos consistentes (btn, lbl, txt, cbo) y convenciones CamelCase/PascalCase para código legible en equipo.' },
+          { t: '29) DirectX vs OpenGL / Vulkan / Metal', d: 'Windows puro → Direct2D/Direct3D 12; multiplataforma moderno → Vulkan (y Metal/MoltenVK en Apple).' },
+          { t: '30) Java vs C#: sintaxis y APIs cotidianas', d: 'Java: int[]/a.length/.equals()/println/switch sin boolean (JLS §14.11). C#: int[]/a.Length/== por valor/Console.WriteLine/foreach/goto case.' }
+        ];
+        const nav = document.getElementById('c30-nav'), out = document.getElementById('c30-out');
+        nav.innerHTML = c30.map((_, i) => `<button class="oral-pill${i === 0 ? ' active' : ''}" data-ci="${i}" type="button">#${i + 1}</button>`).join('');
+        function show(idx) {
+          const it = c30[idx];
+          out.innerHTML = `<span class="hi">CONCEPTO CLAVE ${it.t}</span>\n────────────────────────────────────────────────────────\n<span class="ok">RESUMEN VERIFICADO (2026):</span>\n${it.d}`;
+          nav.querySelectorAll('.oral-pill').forEach((b, i) => b.classList.toggle('active', i === idx));
+        }
+        nav.querySelectorAll('.oral-pill').forEach(b => b.addEventListener('click', () => show(Number(b.dataset.ci))));
+        document.getElementById('c30-rnd').addEventListener('click', () => show(Math.floor(Math.random() * c30.length)));
+        show(0);
+      })();
+
+      // ===== MOTOR DE QUIZZES + EXAMEN GLOBAL 20 Q (OPCIONES EQUILIBRADAS) =====
+      function renderQuiz(containerId, list, onAnswer) {
+        const el = document.getElementById(containerId);
+        el.innerHTML = list.map((q, qi) => `
+          <div class="q-card" data-qi="${qi}">
+            <p class="q-stem">${qi + 1}. ${q.q}</p>
+            <div class="q-opts">${q.opts.map((o, oi) => `<button class="q-opt" type="button" data-oi="${oi}">${o}</button>`).join('')}</div>
+            <div class="q-fb"></div>
+          </div>`).join('');
+        el.querySelectorAll('.q-card').forEach(card => {
+          const qi = Number(card.dataset.qi), q = list[qi];
+          const btns = Array.from(card.querySelectorAll('.q-opt'));
+          const fb = card.querySelector('.q-fb');
+          btns.forEach(btn => btn.addEventListener('click', () => {
+            if (card.dataset.done) return;
+            card.dataset.done = '1';
+            const oi = Number(btn.dataset.oi), ok = oi === q.ans;
+            btns.forEach((b, idx) => { b.disabled = true; if (idx === q.ans) b.classList.add('ok'); else if (idx === oi) b.classList.add('bad'); });
+            fb.textContent = (ok ? '✓ CORRECTO: ' : '✗ FALLO: ') + q.exp;
+            fb.classList.add('show');
+            if (onAnswer) onAnswer(ok);
+          }));
+        });
+      }
+
+      renderQuiz('quiz-m1', [
+        { q: '¿Cuál es el estado oficial en 2025–2026 de Apache Pivot y de la extensión SwingX?', opts: ['Ambos son estándares activos de Oracle en JDK 25', 'Pivot fue retirado al Attic y SwingX está archivado', 'Pivot sustituye a Qt 6 y SwingX reemplaza a GTK 4', 'Ambos forman parte oficial del SDK de .NET MAUI'], ans: 1, exp: 'Apache Pivot se retiró al Apache Attic en enero de 2025 y SwingX está archivado (hoy se usa FlatLaf u OpenJFX).' },
+        { q: '¿Qué afirmación corrige la diapositiva de T3 sobre el filtrado y ordenación en `JTable` de Swing?', opts: ['JTable incluye TableRowSorter y RowFilter desde Java 6', 'Swing prohíbe ordenar columnas sin instalar SwingX', 'AWT ofrece más tablas avanzadas que Swing y JavaFX', 'GTK 4 es obligatorio para filtrar filas en JTable'], ans: 0, exp: 'javax.swing.JTable incluye soporte nativo de ordenación y filtrado mediante TableRowSorter y RowFilter (sobrescribiendo getColumnClass).' }
+      ]);
+
+      renderQuiz('quiz-m2', [
+        { q: 'Corrigiendo la errata de la Diapositiva 11, ¿cuál es el propósito oficial de DirectCompute frente a Direct2D?', opts: ['DirectCompute diseña menús y Direct2D compila Java', 'DirectCompute es GPGPU y Direct2D acelera UI/2D', 'DirectCompute sustituye a Metal y Direct2D a Linux', 'Ambos forman parte del proyecto libre Apache Pivot'], ans: 1, exp: 'DirectCompute son Compute Shaders para cálculo paralelo en GPU (GPGPU), mientras Direct2D acelera gráficos 2D e interfaces en Windows.' },
+        { q: '¿Qué herramienta oficial del JDK (estable desde JDK 16 / JEP 392) empaqueta apps Java en instaladores nativos (`.exe`, `.dmg`, `.deb`)?', opts: ['La herramienta jpackage con runtime autocontenido', 'El compilador antiguo javac sin soporte de módulos', 'El formato MSIX exclusivo del SDK de Visual Studio', 'El paquete legacy SwingX de SwingLabs en Maven'], ans: 0, exp: 'jpackage genera instaladores nativos por SO con su propio runtime embebido (vía jlink), sin exigir JRE previo al usuario.' }
+      ]);
+
+      renderQuiz('quiz-m3', [
+        { q: 'En Figma UI3, ¿qué diferencia práctica separa a un `Frame` (`F`) de un `Group` (`Ctrl+G`)?', opts: ['Solo los Groups admiten Auto Layout y Layout Guides', 'Solo los Frames admiten Auto Layout, Clip y Guides', 'Frames y Groups tienen exactamente las mismas opciones', 'Los Frames solo se usan para exportar archivos PDF'], ans: 1, exp: 'Un Frame es un contenedor estructural real (soporta Auto Layout, Clip content, Constraints y Layout Guides); un Group solo agrupa capas.' },
+        { q: '¿Qué característica define a Penpot frente a Figma en entornos educativos y corporativos?', opts: ['Es software propietario exclusivo de ordenadores macOS', 'Es open-source MPL-2.0, autoalojable y nativo CSS/SVG', 'No soporta trabajo colaborativo ni Flexbox en web', 'Fue retirado al Apache Attic a principios de 2025'], ans: 1, exp: 'Penpot es software libre (MPL-2.0), autoalojable (Docker/Kubernetes) y construido sobre estándares web nativos (SVG, CSS Grid/Flexbox).' }
+      ]);
+
+      renderQuiz('quiz-m4', [
+        { q: 'Para que un carrusel horizontal funcione en Figma Prototype, ¿qué combinación exacta debes activar?', opts: ['Position: Fixed en el contenedor sin Clip content', 'Clip content en el frame hijo y Overflow: Horizontal', 'Trigger After delay en cada tarjeta y Open URL', 'Desactivar Prototype y exportar todo en formato JPG'], ans: 1, exp: 'Un carrusel horizontal exige contenido desbordando el frame hijo + Clip content activado + Overflow: Horizontal (corrigiendo Fig. 41).' },
+        { q: 'En Figma, ¿qué acción de prototipo te permite simular lógica `if / else` leyendo el valor de una variable?', opts: ['La acción Conditional combinada con Set variable', 'La acción Open URL apuntando a un enlace web', 'La acción Swap overlay sin guardar el historial', 'La acción Back para regresar al frame anterior'], ans: 0, exp: 'Conditional evalúa condiciones sobre variables (modificadas con Set variable) para ejecutar distintas ramas de interacción.' }
+      ]);
+
+      renderQuiz('quiz-m5', [
+        { q: '¿Qué técnica de prototipado de Design Thinking utiliza una persona oculta simulando en vivo una IA o sistema automático?', opts: ['El método Mago de Oz (Wizard of Oz)', 'La técnica Crazy 8s en ocho minutos', 'El test cuantitativo A/B de botones', 'La técnica Card Sorting de menús'], ans: 0, exp: 'Wizard of Oz permite validar el valor de una función compleja (como un chatbot o IA) operándola manualmente antes de programarla.' },
+        { q: 'Según la auditoría de fuentes primarias, ¿qué significa realmente la célebre cifra del ~85 % de Jakob Nielsen (NN/g)?', opts: ['Que el 85 % de los programadores ignoran Figma', 'Que probar con 5 usuarios halla ~85 % de problemas UX', 'Que el 85 % de proyectos Java usan Apache Pivot', 'Que Design Thinking recorta el código exactamente 85 %'], ans: 1, exp: 'Nielsen & Landauer demostraron que testar con 5 usuarios descubre ~85 % de los problemas de usabilidad de una interfaz.' }
+      ]);
+
+      renderQuiz('quiz-m6', [
+        { q: 'Según el Checklist oficial de Design Thinking, ¿a partir de cuántas respuestas afirmativas (de 5) se recomienda aplicarlo?', opts: ['Al responder sí al menos a 1 pregunta de 5', 'Al responder sí a 3 o más preguntas de 5', 'Únicamente si respondes sí a las 5 exactas', 'Nunca si el proyecto involucra usuarios reales'], ans: 1, exp: 'El Checklist oficial indica que responder ✓ a 3 o más criterios hace recomendable adoptar el enfoque de Design Thinking.' },
+        { q: 'En el caso `FocusFlow`, ¿qué iteración directa surgió tras descubrir en el test que las salas públicas generaban ansiedad?', opts: ['Eliminar por completo cualquier función colaborativa', 'Añadir audio pasivo, clanes privados y anonimato', 'Sustituir la app móvil por una hoja de cálculo', 'Quitar los objetivos de estudio y los recordatorios'], ans: 1, exp: 'El feedback real con 10 participantes llevó a iterar hacia audio pasivo, clanes exclusivos privados y opciones de anonimato.' }
+      ]);
+
+      const globalExam = [
+        { q: '¿Por qué los componentes de SWT logran apariencia 100 % nativa a costa de menor portabilidad «pura Java»?', opts: ['Porque dibujan todo en CSS sobre un navegador web', 'Porque usan JNI para mapear widgets nativos del SO', 'Porque dependen de Apache Pivot y JavaFX Script', 'Porque compilan únicamente a binarios de Windows XP'], ans: 1, exp: 'SWT utiliza JNI con mapeo 1:1 a controles nativos (Win32/Cocoa/GTK), exigiendo binarios específicos por SO y dispose() manual.' },
+        { q: 'Si heredas una app Java Swing antigua y quieres modernizarla sin reescribirla entera, ¿qué librería sustituye al archivado SwingX?', opts: ['FlatLaf (incluye flatlaf-swingx y soporte HiDPI)', 'Apache Pivot retirado al Attic en enero de 2025', 'JavaFX Script discontinuado desde JavaFX 2.0', 'DirectCompute de la suite Direct3D de Windows'], ans: 0, exp: 'FlatLaf es el Look & Feel moderno open-source de referencia en Swing, con temas claros/oscuros, HiDPI y puente para SwingX.' },
+        { q: '¿Qué cambió oficialmente en GTK a partir de GTK 4 (2019) respecto a nombre y motor de renderizado?', opts: ['Pasó a llamarse GTK+ y abandonó el soporte Linux', 'Eliminó el + (ahora GTK) y usa motor GPU GSK', 'Dejó de usar CSS y adoptó código propietario', 'Eliminó el widget GtkGLArea para gráficos 3D'], ans: 1, exp: 'GTK+ pasó a llamarse oficialmente GTK en GTK 4, incorporando el motor GPU GSK (Vulkan/OpenGL), CSS moderno y GtkGLArea.' },
+        { q: 'En Qt 6 (C++), ¿qué diferencia a `Qt Widgets` frente a `Qt Quick / QML`?', opts: ['Qt Widgets es escritorio clásico y QML es GPU declarativo', 'Qt Widgets solo corre en móvil y QML solo en consola', 'Qt Quick prohíbe usar GPU y Qt Widgets usa FXML', 'Ambos fueron discontinuados tras abandonar QtJambi'], ans: 0, exp: 'Qt Widgets está orientado a escritorio clásico (estilizado con QSS), mientras Qt Quick/QML es declarativo y acelerado por GPU.' },
+        { q: '¿Cuál es el estado actual real de `QtJambi` en el ecosistema Java/Kotlin?', opts: ['Desapareció definitivamente cuando lo dejó Nokia', 'Sigue activo en comunidad con soporte para Qt 6', 'Es un plugin de Figma para exportar archivos SVG', 'Solo funciona con Java 6 sobre sistemas Windows'], ans: 1, exp: 'El proyecto comunitario OmixVisualization/qtjambi (qtjambi.io) mantiene bindings activos de Qt 6 para Java 11+ y Kotlin.' },
+        { q: '¿Qué ocurrió con OpenGL en macOS y qué API gráfica es el estándar nativo actual en Apple Silicon?', opts: ['Apple adoptó OpenGL 4.6 como único motor oficial', 'Apple deprecó OpenGL (2018) en favor de Apple Metal', 'macOS exige Direct3D 12 nativo para toda ventana', 'Apple sustituyó OpenGL por el toolkit Eclipse SWT'], ans: 1, exp: 'Desde macOS 10.14 Mojave (2018), Apple deprecó OpenGL (congelado en 4.1) en favor de Metal (Vulkan corre vía MoltenVK).' },
+        { q: '¿Qué API multiplataforma de Khronos Group es la sucesora moderna de bajo nivel de OpenGL?', opts: ['Direct2D para gráficos vectoriales Windows', 'Vulkan con control explícito y colas multihilo', 'SwingX orientado a aplicaciones web antiguas', 'ClickOnce para instalación en red corporativa'], ans: 1, exp: 'Vulkan (Khronos) sustituye a OpenGL (congelado en 4.6) ofreciendo baja sobrecarga CPU, multihilo real y control explícito de GPU.' },
+        { q: '¿Qué mecanismos oficiales gestionan la internacionalización (i18n) en Java frente a .NET (C#)?', opts: ['ResourceBundle en Java y .resx / IStringLocalizer en .NET', 'jpackage en Java y MSIX / ClickOnce en .NET', 'TableRowSorter en Java y DirectCompute en .NET', 'FXML en Java y Auto Layout / Constraints en .NET'], ans: 0, exp: 'Java usa java.util.ResourceBundle (UTF-8) y .NET usa ficheros .resx junto con IStringLocalizer.' },
+        { q: 'Respecto a la errata del Concepto #50 y la Slide 4, ¿qué sentencia `switch` NO compila jamás en Java?', opts: ['Un switch evaluando una cadena de tipo String', 'Un switch evaluando un valor de tipo boolean', 'Un switch evaluando constantes de tipo enum', 'Un switch con Pattern Matching en Java 21'], ans: 1, exp: 'JLS §14.11 prohíbe boolean en switch en Java; sí admite int/char, enum, String y patrones de tipo (JEP 441).' },
+        { q: 'En C#, como está prohibido el *fall-through* implícito entre casos no vacíos de `switch`, ¿cómo se salta a otro caso?', opts: ['Omitiendo simplemente la palabra clave break', 'Usando explícitamente goto case o goto default', 'Anotando el bloque entero con @FXML en C#', 'Cambiando el switch por un bucle foreach'], ans: 1, exp: 'C# exige terminación explícita en cada case no vacío y ofrece goto case <etiqueta>; para saltos controlados.' },
+        { q: 'En Figma UI3, ¿qué tecla permite medir en tiempo real la distancia en píxeles entre la capa seleccionada y sus vecinas?', opts: ['Mantener pulsada la tecla Alt sobre el lienzo', 'Pulsar la tecla F para abrir el panel de Export', 'Pulsar Ctrl+Shift+G para agrupar las capas', 'Pulsar T para crear un estilo de texto nuevo'], ans: 0, exp: 'Mantener Alt muestra cotas rojas con la distancia exacta en píxeles respecto a bordes y elementos adyacentes.' },
+        { q: '¿Qué atajo de teclado crea un Main Component en Figma y qué ocurre cuando lo modificas después?', opts: ['Ctrl+Alt+K y todas sus Instances se actualizan auto', 'Ctrl+G y sus copias quedan totalmente desconectadas', 'Shift+A y convierte el texto en imagen PNG plana', 'Ctrl+Shift+K y publica el archivo en Apache Attic'], ans: 0, exp: 'Ctrl+Alt+K crea un Main Component en Assets; editar el maestro propaga los cambios automáticamente a todas sus Instances.' },
+        { q: '¿Cómo se llama oficialmente en Figma UI3 el antiguo panel «Layout Grids» y qué controla su parámetro `Gutter`?', opts: ['Layout Guides y controla la calle entre columnas', 'Auto Layout y controla la velocidad del scroll', 'Dev Mode y controla la licencia open-source MPL', 'Smart Animate y controla el retardo en segundos'], ans: 0, exp: 'Figma renombró Layout Grids a Layout Guides; Gutter define la separación (calle/medianil) entre columnas o filas.' },
+        { q: '¿Por qué es importante recordar la diferencia entre `Swap overlay` y `Open overlay` en Figma Prototype?', opts: ['Swap overlay reemplaza el overlay sin añadirlo a Back', 'Open overlay cierra por completo el prototipo web', 'Swap overlay solo funciona en pantallas iPhone 6', 'Open overlay elimina todas las variables de color'], ans: 0, exp: 'Swap overlay sustituye el overlay abierto por otro sin apilarlo en el historial, así que Back vuelve a la pantalla base.' },
+        { q: '¿Qué condición técnica exige `Smart Animate` en Figma para interpolar suavemente una capa entre dos frames?', opts: ['Que ambas capas compartan idéntico nombre y jerarquía', 'Que las dos pantallas estén exportadas antes a PDF', 'Que el trigger elegido sea obligatoriamente After delay', 'Que todas las capas estén agrupadas con Ctrl+G'], ans: 0, exp: 'Smart Animate empareja capas con el mismo nombre y posición en la jerarquía entre frames origen y destino para animarlas.' },
+        { q: 'En Design Thinking (IDEO / Tim Brown), ¿cuáles son las 3 lentes cuya intersección genera innovación sostenible?', opts: ['AWT, Swing y JavaFX en el escritorio', 'Deseabilidad, Factibilidad y Viabilidad', 'Wireframe, Mockup y Exportación a PNG', 'Direct2D, Direct3D 12 y DirectCompute'], ans: 1, exp: 'IDEO define la innovación en la intersección de Desirability (personas), Feasibility (tecnología) y Viability (negocio).' },
+        { q: '¿Cuál es el formato estándar de un planteamiento `POV` (Point of View) en la fase Definir de Design Thinking?', opts: ['[Usuario] necesita [necesidad] porque [insight]', 'Si [variable] entonces [navegar] sino [cerrar]', '[Librería] compila [BAML] usando [Maven]', '[Botón] tiene [color] con [radio 32 px]'], ans: 0, exp: 'El POV reformula la causa raíz desde el usuario: «[Usuario] necesita [necesidad] porque [insight]», paso previo a las preguntas HMW.' },
+        { q: '¿En qué consiste la técnica `Crazy 8s` dentro de la fase de Ideación?', opts: ['Dibujar 8 ideas distintas en 8 minutos sin juzgar', 'Probar una interfaz con 80 usuarios durante 8 días', 'Escribir 8 clases Java en el mismo archivo fuente', 'Configurar una retícula de 8 columnas en Figma'], ans: 0, exp: 'Crazy 8s fuerza ideación rápida y divergente (1 minuto por boceto) para superar las primeras ideas obvias.' },
+        { q: '¿Qué evalúa específicamente el `Test de los 5 segundos` en la fase de Testeo UX?', opts: ['El tiempo de compilación de Maven en NetBeans', 'La claridad inicial y qué recuerda el usuario al instante', 'El rendimiento en FPS de Direct3D 12 en juegos', 'La cobertura de pruebas unitarias de JUnit 5'], ans: 1, exp: 'Mostrar una interfaz 5 segundos y preguntar qué comprendió el usuario mide primeras impresiones, jerarquía visual y propósito.' },
+        { q: '¿Cuál de estas frases resume la diferencia esencial entre Design Thinking y las metodologías tradicionales?', opts: ['DT diseña lo correcto; lo tradicional lo diseña bien', 'DT prohíbe prototipar y exige código final primero', 'Lo tradicional testa desde el día 1 con post-its', 'DT solo se aplica en migraciones de bases de datos'], ans: 0, exp: '«El Design Thinking diseña lo correcto (problema humano real); los métodos tradicionales lo diseñan correctamente (requisitos fijos).»' }
+      ];
+
+      let examOrder = globalExam.map((_, i) => i);
+      let examScore = 0;
+      const scoreEl = document.getElementById('exam-score');
+      function mountExam() {
+        examScore = 0;
+        scoreEl.textContent = `0 / ${globalExam.length}`;
+        const ordered = examOrder.map(i => globalExam[i]);
+        renderQuiz('exam-container', ordered, (ok) => {
+          if (ok) examScore++;
+          scoreEl.textContent = `${examScore} / ${globalExam.length}`;
+        });
+      }
+      document.getElementById('exam-shuffle').addEventListener('click', () => {
+        for (let i = examOrder.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [examOrder[i], examOrder[j]] = [examOrder[j], examOrder[i]];
+        }
+        mountExam();
+      });
+      document.getElementById('exam-reset').addEventListener('click', () => {
+        examOrder = globalExam.map((_, i) => i);
+        mountExam();
+      });
+      mountExam();
+    })();
+  </script>
+</body>
+</html>

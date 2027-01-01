@@ -183,6 +183,77 @@ window.DAM2_ASIGNATURAS = {
             href: './temas/di/ra2-ejercicios.html'
           }
         ]
+      },
+      {
+        id: 'RA-3',
+        title: 'Librerías de Diseño de UI, APIs Gráficas GPU, Figma 2026 y Design Thinking',
+        summary: 'Unificación de los 8 materiales de clase (T3 Librerías, 30 Conceptos, 60 Fichas + Java vs C#, Manual Figma UB 2026 y Design Thinking completo) auditada contra Oracle JDK 21/25, OpenJFX, Apache Attic, Qt 6, GTK 4, Khronos, Figma Help Center y Stanford/IDEO/NN/g.',
+        topics: [
+          {
+            id: 'di-ra3-t1',
+            tag: 'TEMA 01 · LIBRERÍAS UI',
+            title: 'AWT, Swing (TableRowSorter), SWT, JavaFX, Qt 6 y GTK 4',
+            summary: 'Estado real 2026 de todos los toolkits: JTable sí filtra de serie, SwingX → FlatLaf, Apache Pivot retirado al Attic (2025), OpenJFX 21/25 LTS, QtJambi 6 activo, GTK 4 GPU y Viz #1.',
+            keywords: ['Swing / FlatLaf', 'SWT / JNI', 'OpenJFX / Pivot', 'Qt 6 / GTK 4'],
+            href: './temas/di/ra3-guia.html?view=m1'
+          },
+          {
+            id: 'di-ra3-t2',
+            tag: 'TEMA 02 · GPU & PRODUCCIÓN',
+            title: 'OpenGL/Vulkan/DirectX/Metal, i18n, jpackage y Java vs C#',
+            summary: 'Tríada GPU 2026 (Vulkan/D3D12/Metal), errata DirectCompute corregida, ResourceBundle vs .resx, jpackage vs MSIX/ClickOnce, auditoría Java vs C# (switch sin boolean) y Viz #2.',
+            keywords: ['Vulkan / Metal', 'Direct2D vs Compute', 'jpackage / MSIX', 'Errata #50'],
+            href: './temas/di/ra3-guia.html?view=m2'
+          },
+          {
+            id: 'di-ra3-t3',
+            tag: 'TEMA 03 · FIGMA PARTE 1',
+            title: 'Figma UI3 (2026), Penpot, Frames, Layout Guides y Componentes',
+            summary: 'Figma UI3 vs Penpot (MPL-2.0 autoalojable), Frames vs Groups, Layout Guides (Columns/Margin/Gutter + Alt), Auto Layout, Estilos, Variables Light/Dark, Main Component → Instances y Viz #3.',
+            keywords: ['Figma UI3', 'Penpot MPL-2.0', 'Layout Guides', 'Components / Vars'],
+            href: './temas/di/ra3-guia.html?view=m3'
+          },
+          {
+            id: 'di-ra3-t4',
+            tag: 'TEMA 04 · FIGMA PARTE 2',
+            title: 'Prototipado: 10 Triggers, 11 Actions, Scroll, Plugins y Dev Mode',
+            summary: 'Triggers/Actions reales (Set variable, Conditional, Overlays, Smart Animate), Overflow vs Position: Fixed, corrección de 4 erratas del manual UB, plugins, Export y recetas interactivas.',
+            keywords: ['10 Triggers / 11 Actions', 'Smart Animate', 'Overflow / Fixed', 'Dev Mode'],
+            href: './temas/di/ra3-guia.html?view=m4'
+          },
+          {
+            id: 'di-ra3-t5',
+            tag: 'TEMA 05 · DESIGN THINKING',
+            title: 'Design Thinking: 5 Fases (Stanford/IDEO), Técnicas y Auditoría',
+            summary: '5 características, 3 lentes IDEO, Empatizar→Testear (POV, HMW, Crazy 8s, SCAMPER, Wizard of Oz, Think-Aloud, 5 s), auditoría rigurosa de cifras NN/g/IBM/Boehm y Viz #4 no lineal.',
+            keywords: ['5 Fases DT', 'POV / HMW', 'Wizard of Oz', 'Auditoría Cifras'],
+            href: './temas/di/ra3-guia.html?view=m5'
+          },
+          {
+            id: 'di-ra3-t6',
+            tag: 'TEMA 06 · CASOS + 30 CONCEPTOS',
+            title: 'FocusFlow, Checklist DT Interactivo, 30 Conceptos y Flashcards',
+            summary: 'Casos aplicados FocusFlow y Biblioteca, evaluador interactivo del Checklist DT (≥ 3/5), entrenador de los 30 conceptos clave actualizados a 2026 y 6 flashcards 3D.',
+            keywords: ['FocusFlow', 'Checklist DT', '30 Conceptos', '6 Flashcards'],
+            href: './temas/di/ra3-guia.html?view=m6'
+          },
+          {
+            id: 'di-ra3-t7',
+            tag: 'TEMA 07 · REPASO GLOBAL',
+            title: 'Top 12 Trampas (Examen vs Industria 2026) + Examen 20 Q',
+            summary: 'Tabla definitiva con las 12 trampas y actualizaciones verificadas de DI RA-3 junto a un simulacro interactivo barajable de 20 preguntas con corrección inmediata.',
+            keywords: ['Top 12 Trampas', 'Erratas 2026', 'Examen 20 Q'],
+            href: './temas/di/ra3-guia.html?view=m7'
+          },
+          {
+            id: 'di-ra3-t8',
+            tag: 'TEMA 08 · PRÁCTICA + LABS',
+            title: '20 Ejercicios Progresivos: Toolkits, GPU, Figma y Design Thinking',
+            summary: '5 niveles progresivos: caza fallos de switch/DirectCompute/SWT/Figma, completa sintaxis/conceptos, diagnostica stacks 2026 y resuelve 8 prácticas y mini-labs (FlatLaf, Figma Vars, Sprint DT).',
+            keywords: ['20 Ejercicios', 'Lab FlatLaf', 'Figma Variables', 'Sprint DT'],
+            href: './temas/di/ra3-ejercicios.html'
+          }
+        ]
       }
     ]
   },
