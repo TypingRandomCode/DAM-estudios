@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AD · COMPLEMENTO RA-3 — Patrones ORM (Fowler PoEAA), DTO, Repositorio, Arquitectura CSR y MySQL/DBeaver</title>
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg?v=2" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../dam2-neobrutal.css" />
+  <script src="../dam2-neobrutal.js" data-back="../../asignatura.html?id=ad" data-back-label="← VOLVER A AD (COMPLEMENTO)" data-tag="AD · COMPLEMENTO RA-3 · PATRONES · CSR · DBEAVER"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html { font-size: 16px; scroll-behavior: smooth; }
+    body { margin: 0; line-height: 1.6; min-height: 100vh; }
+    button, input, select { font-family: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 3px solid var(--nb-accent-2); outline-offset: 2px; }
+
+    .app-frame { display: grid; grid-template-columns: 276px minmax(0, 1fr); min-height: calc(100vh - 46px); }
+    body.focus-mode .app-frame { grid-template-columns: minmax(0, 1fr); }
+    body.focus-mode .rail { display: none; }
+    body.focus-mode .stage-inner { max-width: 900px; }
+
+    .rail {
+      position: sticky; top: 46px; height: calc(100vh - 46px); overflow-y: auto;
+      padding: 1.1rem 0.95rem 1.5rem; display: flex; flex-direction: column; gap: 1rem; z-index: 30;
+    }
+    .rail-brand { display: flex; align-items: center; gap: 0.65rem; padding: 0.3rem; }
+    .rail-logo {
+      width: 38px; height: 38px; display: grid; place-items: center;
+      background: var(--nb-accent); color: #111111; border: 2.5px solid var(--nb-border);
+      box-shadow: 3px 3px 0 var(--nb-accent-2); font-family: 'Archivo Black', sans-serif; font-size: 0.88rem;
+    }
+    .rail-title { font-family: 'Archivo Black', sans-serif; font-size: 0.92rem; line-height: 1.1; }
+    .rail-sub { font-family: 'Space Mono', monospace; font-size: 0.67rem; color: var(--text-muted); }
+
+    .xp-card {
+      background: var(--nb-surface-alt); border: 2.5px solid var(--nb-border); box-shadow: 4px 4px 0 var(--nb-border);
+      padding: 0.75rem; display: flex; flex-direction: column; gap: 0.45rem;
+    }
+    .xp-top { display: flex; justify-content: space-between; align-items: baseline; font-family: 'Space Mono', monospace; font-weight: 800; font-size: 0.78rem; }
+    .xp-bar { height: 12px; border: 2px solid var(--nb-border); background: var(--nb-bg); overflow: hidden; }
+    .xp-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--nb-accent-2), var(--nb-accent)); transition: width 260ms ease; }
+    .xp-sub { font-family: 'Space Mono', monospace; font-size: 0.66rem; color: var(--text-muted); }
+
+    .rail-label { font-family: 'Space Mono', monospace; font-size: 0.66rem; font-weight: 800; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.35rem; }
+    .nav-list { display: flex; flex-direction: column; gap: 0.34rem; }
+    .nav-item {
+      width: 100%; display: flex; align-items: center; gap: 0.55rem; padding: 0.48rem 0.6rem;
+      background: transparent; color: var(--text); text-align: left; font-size: 0.82rem; font-weight: 700;
+      text-decoration: none; transition: transform 90ms ease;
+    }
+    .nav-badge {
+      width: 24px; height: 24px; flex-shrink: 0; display: grid; place-items: center;
+      background: var(--nb-ink); color: var(--nb-accent); font-family: 'Space Mono', monospace; font-size: 0.7rem; font-weight: 800;
+    }
+    .nav-text { flex: 1; min-width: 0; line-height: 1.2; }
+    .nav-stat { font-family: 'Space Mono', monospace; font-size: 0.66rem; opacity: 0.8; }
+
+    .main-col { min-width: 0; display: flex; flex-direction: column; }
+    .topbar {
+      position: sticky; top: 46px; z-index: 25;
+      padding: 0.62rem 1.2rem; display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap;
+    }
+    .search-box { position: relative; flex: 1; min-width: 200px; max-width: 440px; }
+    .search-box input { width: 100%; padding: 0.46rem 0.75rem; font-size: 0.84rem; font-weight: 600; }
+    .search-results {
+      position: absolute; top: calc(100% + 6px); left: 0; right: 0; max-height: 300px; overflow-y: auto;
+      background: var(--nb-surface); border: 2.5px solid var(--nb-border); box-shadow: 6px 6px 0 var(--nb-border);
+      display: none; z-index: 60;
+    }
+    .search-results.open { display: block; }
+    .search-hit {
+      width: 100%; text-align: left; padding: 0.55rem 0.75rem; background: transparent; color: var(--text);
+      border: 0; border-bottom: 1.5px solid var(--nb-border); display: flex; justify-content: space-between; gap: 0.5rem; font-size: 0.8rem;
+    }
+    .search-hit:hover { background: var(--nb-accent); color: #111111; }
+
+    .tb-actions { display: flex; align-items: center; gap: 0.45rem; margin-left: auto; flex-wrap: wrap; }
+    .pill-btn {
+      padding: 0.36rem 0.68rem; font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 800;
+      text-transform: uppercase; background: var(--nb-surface); color: var(--nb-ink); text-decoration: none;
+    }
+
+    .stage { padding: 1.5rem 1.35rem 4rem; min-width: 0; }
+    .stage-inner { max-width: 1020px; margin: 0 auto; min-width: 0; }
+    .view { display: none; animation: fadeIn 180ms ease; }
+    .view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .hero-panel { padding: 1.7rem 1.85rem; margin-bottom: 1.4rem; }
+    .hero-panel h1 { margin: 0.45rem 0 0.55rem; font-size: clamp(1.55rem, 3.1vw, 2.3rem); line-height: 1.05; }
+    .hero-panel p { margin: 0; font-size: 0.96rem; max-width: 72ch; }
+    .chips { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+    .chip { padding: 0.18rem 0.55rem; font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 800; }
+
+    .bento { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin-top: 1.2rem; }
+    .bento-card { padding: 1.15rem; display: flex; flex-direction: column; gap: 0.5rem; text-align: left; color: var(--text); text-decoration: none; }
+    .bento-card h3 { margin: 0; font-family: 'Archivo Black', sans-serif; font-size: 1.02rem; }
+    .bento-card p { margin: 0; font-size: 0.85rem; color: var(--text-soft); flex: 1; }
+    .bento-foot { display: flex; justify-content: space-between; align-items: center; font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 800; margin-top: 0.4rem; }
+
+    .chunk { padding: 1.35rem 1.45rem; margin-bottom: 1.2rem; min-width: 0; }
+    .chunk-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.8rem; flex-wrap: wrap; margin-bottom: 0.8rem; }
+    .chunk-kicker { font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 800; text-transform: uppercase; color: var(--text-muted); display: block; }
+    .chunk-title { margin: 0.15rem 0 0; font-size: 1.22rem; line-height: 1.15; }
+    .done-btn {
+      padding: 0.34rem 0.68rem; font-family: 'Space Mono', monospace; font-size: 0.7rem; font-weight: 800;
+      background: var(--nb-surface-alt); color: var(--nb-ink); border: 2px solid var(--nb-border); box-shadow: 2px 2px 0 var(--nb-border);
+    }
+    .done-btn.is-done { background: var(--nb-accent); color: #111111; }
+
+    .g2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.9rem; margin: 0.75rem 0; }
+    .card-sm { padding: 0.95rem 1rem; min-width: 0; }
+    .card-sm h4 { margin: 0 0 0.35rem; font-family: 'Archivo Black', sans-serif; font-size: 0.94rem; }
+    .card-sm p, .card-sm li { margin: 0; font-size: 0.86rem; color: var(--text-soft); }
+    .card-sm ul { margin: 0.35rem 0 0; padding-left: 1.1rem; }
+
+    .alert { padding: 0.85rem 1rem; margin: 0.85rem 0; font-size: 0.88rem; }
+    .alert strong { font-weight: 800; }
+
+    .code-win { margin: 0.85rem 0; overflow: hidden; }
+    .code-bar {
+      padding: 0.45rem 0.85rem; display: flex; justify-content: space-between; align-items: center;
+      font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 700; color: #f4f4f0;
+    }
+    .copy-btn {
+      padding: 0.2rem 0.55rem; background: var(--nb-accent); color: #111111;
+      border: 2px solid #000000; font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 800;
+    }
+    .code-win pre {
+      margin: 0; padding: 0.95rem 1rem; overflow-x: auto; font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem; line-height: 1.55; color: #f4f4f0;
+    }
+
+    .tbl-wrap { overflow-x: auto; margin: 0.85rem 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { padding: 0.58rem 0.72rem; text-align: left; border: 2px solid var(--nb-border); vertical-align: top; }
+
+    .lab { padding: 1.05rem; margin: 0.9rem 0; }
+    .lab-head { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.7rem; }
+    .lab-title { font-family: 'Space Mono', monospace; font-size: 0.74rem; font-weight: 800; text-transform: uppercase; background: #111111; color: var(--nb-accent); padding: 0.2rem 0.55rem; }
+    .lab-btns { display: flex; gap: 0.45rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+    .btn { padding: 0.42rem 0.78rem; font-size: 0.76rem; background: var(--nb-surface); color: var(--nb-ink); text-decoration: none; }
+    .lab-out {
+      padding: 0.9rem 1rem; background: #111111; color: #f4f4f0; border: 2.5px solid var(--nb-border);
+      font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; line-height: 1.55; white-space: pre-wrap;
+    }
+    .lab-out .hi { color: #c6ff00; font-weight: 700; }
+    .lab-out .err { color: #ff6b4a; font-weight: 700; }
+    .lab-out .ok { color: #4ade80; font-weight: 700; }
+    .lab-out .sky { color: #38bdf8; font-weight: 700; }
+
+    .csr-pipe { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.45rem; margin-bottom: 0.75rem; }
+    @media (max-width: 680px) { .csr-pipe { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .csr-node {
+      padding: 0.55rem 0.6rem; border: 2px solid #52525b; background: #18181f; color: #a1a1aa;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; text-align: center;
+    }
+    .csr-node.pass { border-color: #4ade80; background: rgba(74,222,128,0.14); color: #f4f4f5; }
+    .csr-node.stop { border-color: #ff4d1c; background: rgba(255,77,28,0.2); color: #fca5a5; font-weight: 800; }
+
+    .quiz-box { display: flex; flex-direction: column; gap: 0.85rem; margin-top: 0.7rem; }
+    .q-card { padding: 1rem; border: 2.5px solid var(--nb-border); background: var(--nb-surface); box-shadow: 4px 4px 0 var(--nb-border); }
+    .q-stem { font-weight: 800; font-size: 0.92rem; margin: 0 0 0.65rem; }
+    .q-opts { display: grid; gap: 0.45rem; }
+    .q-opt {
+      width: 100%; text-align: left; padding: 0.55rem 0.75rem; font-size: 0.84rem; font-weight: 600;
+      background: var(--nb-surface-alt); color: var(--nb-ink); border: 2px solid var(--nb-border);
+    }
+    .q-opt:hover:not(:disabled) { background: var(--nb-accent); color: #111111; }
+    .q-opt.ok { background: #c6ff00 !important; color: #111111 !important; font-weight: 800; }
+    .q-opt.bad { background: #ff4500 !important; color: #ffffff !important; }
+    .q-fb { margin-top: 0.55rem; font-size: 0.82rem; font-weight: 700; display: none; padding: 0.48rem 0.65rem; border-left: 4px solid var(--nb-border); background: var(--nb-surface-alt); }
+    .q-fb.show { display: block; }
+
+    .mod-footer { display: flex; justify-content: space-between; align-items: center; gap: 0.7rem; flex-wrap: wrap; margin-top: 1.4rem; padding-top: 1rem; border-top: 2.5px solid var(--nb-border); }
+    .mob-menu-btn { display: none; }
+    .sr-ref { font-size: 0.76rem; color: var(--text-muted); margin-top: 0.75rem; border-top: 1.5px dashed var(--nb-border); padding-top: 0.55rem; }
+    .sr-ref a { color: inherit; font-weight: 700; }
+
+    @media (max-width: 900px) {
+      .app-frame { grid-template-columns: minmax(0, 1fr); }
+      .rail { position: fixed; left: 0; top: 46px; bottom: 0; width: 280px; transform: translateX(-105%); transition: transform 180ms ease; z-index: 60; }
+      .rail.open { transform: translateX(0); }
+      .mob-menu-btn { display: inline-flex; }
+      .stage { padding: 1rem 0.85rem 3.5rem; }
+      .hero-panel { padding: 1.2rem; }
+      .chunk { padding: 1.05rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-frame">
+    <aside class="rail" id="rail" aria-label="Navegación de Complemento AD RA-3">
+      <div class="rail-brand">
+        <div class="rail-logo">C3</div>
+        <div>
+          <div class="rail-title">COMPLEMENTO RA-3</div>
+          <div class="rail-sub">Patrones CSR · DTO · DBeaver</div>
+        </div>
+      </div>
+
+      <div class="xp-card">
+        <div class="xp-top"><span>PROGRESO COMP. RA-3</span><span id="xp-val">0 XP</span></div>
+        <div class="xp-bar"><div class="xp-fill" id="xp-fill"></div></div>
+        <div class="xp-sub" id="xp-sub">0 de 12 bloques dominados</div>
+      </div>
+
+      <div>
+        <div class="rail-label">Bloques de Refuerzo RA-3</div>
+        <div class="nav-list">
+          <button class="nav-item active" data-view="home" type="button"><span class="nav-badge">0</span><span class="nav-text">Índice Complemento RA-3</span><span class="nav-stat">Hub</span></button>
+          <button class="nav-item" data-view="c1" type="button"><span class="nav-badge">1</span><span class="nav-text">Patrones Internos (PoEAA)</span><span class="nav-stat" id="st-c1">0/3</span></button>
+          <button class="nav-item" data-view="c2" type="button"><span class="nav-badge">2</span><span class="nav-text">DAO, Repositorio, DTO y Mapper</span><span class="nav-stat" id="st-c2">0/3</span></button>
+          <button class="nav-item" data-view="c3" type="button"><span class="nav-badge">3</span><span class="nav-text">Arquitectura CSR Estricta</span><span class="nav-stat" id="st-c3">0/2</span></button>
+          <button class="nav-item" data-view="c4" type="button"><span class="nav-badge">4</span><span class="nav-text">Eclipse JPA, DBeaver y POM</span><span class="nav-stat" id="st-c4">0/2</span></button>
+          <button class="nav-item" data-view="c5" type="button"><span class="nav-badge">★</span><span class="nav-text">Glosario + Test (10 Q)</span><span class="nav-stat" id="st-c5">0/2</span></button>
+        </div>
+      </div>
+
+      <div>
+        <div class="rail-label">Volver a AD</div>
+        <div class="nav-list">
+          <a class="nav-item" href="./ra3-guia.html"><span class="nav-badge">R3</span><span class="nav-text">Guía Principal RA-3</span><span class="nav-stat">7 Mód.</span></a>
+          <a class="nav-item" href="./ra3-ejercicios.html"><span class="nav-badge">E</span><span class="nav-text">Dojo 20 Ejercicios RA-3</span><span class="nav-stat">5 Niv.</span></a>
+          <a class="nav-item" href="./ra2-complemento.html"><span class="nav-badge">C2</span><span class="nav-text">Complemento Docker &amp; DAO</span><span class="nav-stat">5 Mód.</span></a>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-col">
+      <header class="topbar">
+        <button class="pill-btn mob-menu-btn" id="mob-menu" type="button">☰ TEMAS</button>
+        <div class="search-box">
+          <input id="search-in" type="search" placeholder="Buscar (ej. Data Mapper, Unit of Work, DTO, CSR, Public Key Retrieval, POM)..." aria-label="Buscar en Complemento RA-3" />
+          <div class="search-results" id="search-res"></div>
+        </div>
+        <div class="tb-actions">
+          <button class="pill-btn" id="focus-btn" type="button">MODO ENFOQUE</button>
+          <a class="pill-btn" href="./ra3-guia.html">← GUÍA RA-3</a>
+          <a class="pill-btn" href="./ra3-ejercicios.html">20 EJERCICIOS →</a>
+        </div>
+      </header>
+
+      <main class="stage">
+        <div class="stage-inner">
+
+          <!-- ==================== HOME ==================== -->
+          <section class="view active" id="view-home">
+            <div class="hero-panel">
+              <div class="chips">
+                <span class="chip">AD · PESTAÑA COMPLEMENTO · BLOQUE RA-3</span>
+                <span class="chip">EXTRA PATRONES UT3 · FOWLER POEAA · ARQUITECTURA CSR · DBEAVER/MYSQL</span>
+              </div>
+              <h1>Complemento Técnico RA-3: Patrones ORM, DTO/Mapper, CSR y Entorno Real</h1>
+              <p>Todo el bloque <strong>Extra de Patrones de Diseño (UT3)</strong> unificado sin contradicciones con la guía principal: los <strong>7 patrones que Hibernate ya implementa</strong> (Martin Fowler), la diferencia real entre <strong>DAO y Repositorio</strong>, <strong>DTOs con <code>record</code></strong>, la <strong>arquitectura CSR estricta</strong>, la configuración de <strong>Eclipse JPA Tools</strong> y la solución oficial al error <strong><code>Public Key Retrieval is not allowed</code></strong> en MySQL/DBeaver.</p>
+            </div>
+
+            <div class="bento">
+              <button class="bento-card" data-go="c1" type="button">
+                <span class="chip">COMP 12 · FOWLER POEAA</span>
+                <h3>Patrones Internos de Hibernate (Data Mapper, Unit of Work)</h3>
+                <p>Data Mapper, Identity Map (L1), Unit of Work (Flush/Dirty Checking), Lazy Load/Proxy, Optimistic Offline Lock y diferencia entre <em>Data Mapper</em> y <em>DTO Mapper</em>.</p>
+                <div class="bento-foot"><span>3 bloques</span><span>ABRIR →</span></div>
+              </button>
+
+              <button class="bento-card" data-go="c2" type="button">
+                <span class="chip">COMP 13 · VIZ #C1</span>
+                <h3>DAO vs Repositorio, DTO (record) y Mapper</h3>
+                <p><code>ContenidoDaoHibernate</code> vs <code>ResenaRepositorioHibernate</code> (sin <code>actualizar</code>), <code>ResenaDto</code>/<code>NuevaResenaDto</code>, <code>toDto()</code> en transacción y trazador CSR.</p>
+                <div class="bento-foot"><span>3 bloques + Lab</span><span>ABRIR →</span></div>
+              </button>
+
+              <button class="bento-card" data-go="c3" type="button">
+                <span class="chip">COMP 14 · CAPAS CSR</span>
+                <h3>Arquitectura CSR Estricta (Controlador → Servicio → Repo)</h3>
+                <p>Fronteras estrictas (sin atajo Controlador→Repo), qué objetos cruzan cada capa, traducción de errores (<code>NumberFormat</code>/<code>ReglaNegocio</code>/<code>Persistence</code>) y <code>AppPatrones</code>.</p>
+                <div class="bento-foot"><span>2 bloques</span><span>ABRIR →</span></div>
+              </button>
+
+              <button class="bento-card" data-go="c4" type="button">
+                <span class="chip">COMP 15 · VIZ #C2</span>
+                <h3>Eclipse JPA Tools, MySQL/DBeaver (Public Key) y POM RA-3</h3>
+                <p>Solución oficial a <code>Public Key Retrieval is not allowed</code> (<code>caching_sha2_password</code>), aviso de validación en Eclipse JPA y <code>pom.xml</code> maestro Hibernate 7.4.</p>
+                <div class="bento-foot"><span>2 bloques + Lab</span><span>ABRIR →</span></div>
+              </button>
+
+              <button class="bento-card" data-go="c5" type="button">
+                <span class="chip">COMP 16 · GLOSARIO + TEST</span>
+                <h3>Glosario de Anotaciones/Clases RA-3 + Test Rápido (10 Q)</h3>
+                <p>Mapa de bolsillo de <code>jakarta.persistence</code>, <code>org.hibernate</code> y <code>jakarta.data</code> más test de 10 preguntas sobre Patrones, CSR y DBeaver.</p>
+                <div class="bento-foot"><span>2 bloques + 10 Q</span><span>ABRIR →</span></div>
+              </button>
+            </div>
+          </section>
+
+          <!-- ==================== C1: PATRONES INTERNOS ==================== -->
+          <section class="view" id="view-c1">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">COMPLEMENTO 12 · POEAA</span><span class="chip">MARTIN FOWLER · ARQUITECTURA INTERNA DE HIBERNATE</span></div>
+              <h1>1. Los 7 Patrones de Diseño que Hibernate Ya Aplica por Ti</h1>
+              <p>Entender el vocabulario de Martin Fowler (<em>Patterns of Enterprise Application Architecture</em>) explica cómo funciona Hibernate por dentro y evita la confusión habitual entre <em>Data Mapper</em> y <em>DTO Mapper</em>.</p>
+            </div>
+
+            <article class="chunk" data-chunk="c1-1" data-mod="c1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE C1.1 · CATÁLOGO POEAA DENTRO DE HIBERNATE ORM</span><h2 class="chunk-title">Del patrón teórico a la clase exacta en CineVerso</h2></div>
+                <button class="done-btn" type="button">MARCAR HECHO</button>
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Patrón (Fowler / GoF)</th><th>Qué resuelve</th><th>Dónde está en Hibernate / CineVerso</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>Data Mapper</strong></td><td>Traslada datos entre objetos Java y tablas SQL manteniéndolos independientes.</td><td><strong>Hibernate ORM entero</strong> (las entidades no tienen ni una línea de SQL).</td></tr>
+                    <tr><td><strong>Identity Map</strong></td><td>Carga cada fila una sola vez por sesión (dos búsquedas del mismo ID → misma instancia <code>==</code>).</td><td>Contexto de persistencia / Caché de primer nivel (L1).</td></tr>
+                    <tr><td><strong>Unit of Work</strong></td><td>Registra altas, cambios y bajas en RAM y sincroniza el SQL en bloque.</td><td><em>Dirty Checking</em> + <code>flush()</code> / <code>tx.commit()</code>.</td></tr>
+                    <tr><td><strong>Lazy Load &amp; Proxy</strong></td><td>Pospone la carga de datos pesados hasta que el programa los toca realmente.</td><td><code>FetchType.LAZY</code>, <code>session.getReference()</code>, proxies.</td></tr>
+                    <tr><td><strong>Factory</strong></td><td>Encapsula la creación de objetos configurados.</td><td><code>SessionFactory.openSession()</code> / <code>Persistence.createEntityManagerFactory()</code>.</td></tr>
+                    <tr><td><strong>Singleton (Instancia única)</strong></td><td>Recurso costoso creado una sola vez y compartido por hilos.</td><td>Una sola <code>SessionFactory</code> por BD y aplicación.</td></tr>
+                    <tr><td><strong>Optimistic Offline Lock</strong></td><td>Detecta conflictos de edición simultánea sin bloquear filas en lectura.</td><td>Anotación <code>@Version</code> → <code>OptimisticLockException</code>.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="chunk" data-chunk="c1-2" data-mod="c1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE C1.2 · ACLARACIÓN DE ERRATA HISTÓRICA</span><h2 class="chunk-title"><em>Data Mapper</em> (Fowler) NO es el <em>DTO Mapper</em> (<code>ResenaMapper</code>)</h2></div>
+                <button class="done-btn" type="button">MARCAR HECHO</button>
+              </div>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4>Data Mapper (Fowler PoEAA)</h4>
+                  <p>Traduce entre <strong>Base de Datos (filas SQL) ↔ Entidades del dominio</strong>. En Java con JPA, ese papel lo cumple <strong>Hibernate</strong> a partir de <code>@Entity</code> u <code>orm.xml</code>.</p>
+                </div>
+                <div class="card-sm">
+                  <h4>DTO Mapper (<code>ResenaMapper</code> / MapStruct)</h4>
+                  <p>Traduce entre <strong>Entidades JPA ↔ DTOs (<code>record</code>)</strong> en la capa de servicio, sin tocar nunca la base de datos.</p>
+                </div>
+              </div>
+            </article>
+
+            <article class="chunk" data-chunk="c1-3" data-mod="c1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE C1.3 · POR QUÉ SEPARAR EL CÓDIGO DEL MAIN</span><h2 class="chunk-title">Los 3 síntomas del código espagueti</h2></div>
+                <button class="done-btn" type="button">MARCAR HECHO</button>
+              </div>
+              <ul>
+                <li><strong>Acoplamiento total:</strong> cambiar de MariaDB a MongoDB obliga a reescribir pantallas y reglas de negocio.</li>
+                <li><strong>Imposible probar por partes:</strong> validar «puntuación de 1 a 5» exige levantar Docker + MariaDB.</li>
+                <li><strong>Duplicidad crónica:</strong> la misma consulta HQL/SQL se copia y pega en cinco sitios distintos.</li>
+              </ul>
+              <p class="sr-ref">Fuentes verificadas: <a href="https://martinfowler.com/eaaCatalog/dataMapper.html" target="_blank" rel="noopener">Fowler Data Mapper</a> · <a href="https://martinfowler.com/eaaCatalog/identityMap.html" target="_blank" rel="noopener">Identity Map</a> · <a href="https://martinfowler.com/eaaCatalog/unitOfWork.html" target="_blank" rel="noopener">Unit of Work</a> · <a href="https://martinfowler.com/eaaCatalog/lazyLoad.html" target="_blank" rel="noopener">Lazy Load</a> · <a href="https://martinfowler.com/eaaCatalog/optimisticOfflineLock.html" target="_blank" rel="noopener">Optimistic Offline Lock</a>.</p>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-go="home" type="button">← Índice Complemento</button>
+              <button class="btn primary" data-go="c2" type="button">Siguiente: C2 DAO, Repositorio y DTO →</button>
+            </div>
+          </section>
+
+          <!-- ==================== C2: DAO, REPOSITORIO Y DTO ==================== -->
+          <section class="view" id="view-c2">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">COMPLEMENTO 13 · PATRONES</span><span class="chip">DAO · REPOSITORIO · DTO RECORD · MAPPER</span></div>
+              <h1>2. DAO vs Repositorio, DTOs con <code>record</code> y Mapper</h1>
+              <p>Por qué <code>ResenaRepositorio</code> no tiene método <code>actualizar()</code>, por qué devolver entidades al controlador rompe la app y cuándo llamar a <code>ResenaMapper.toDto()</code>.</p>
+            </div>
+
+            <article class="chunk" data-chunk="c2-1" data-mod="c2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE C2.1 · DAO VS REPOSITORIO (PRECISIÓN REAL)</span><h2 class="chunk-title">La diferencia es el nivel de abstracción, NO si usas JDBC o Hibernate</h2></div>
+                <button class="done-btn" type="button">MARCAR HECHO</button>
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Dimensión</th><th>Patrón DAO (<code>ContenidoDao</code>)</th><th>Patrón Repositorio (<code>ResenaRepositorio</code>)</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>Abstracción</strong></td><td>Baja: cercano a tablas/ficheros (almacenamiento).</td><td>Alta: ofrece los agregados como una <strong>colección en memoria</strong>.</td></tr>
+                    <tr><td><strong>Vocabulario</strong></td><td><code>insertar</code>, <code>actualizar</code>, <code>borrar</code>, <code>buscar</code>.</td><td><code>anadir</code>, <code>quitar</code>, <code>de(...)</code> — <strong>SIN método <code>actualizar()</code></strong> (dirty checking!).</td></tr>
+                    <tr><td><strong>Composición</strong></td><td>Atómico (normalmente 1 por tabla/fuente).</td><td>Puede combinar varios DAOs (p. ej. credenciales en MariaDB + perfil en MongoDB).</td></tr>
+                    <tr><td><strong>Estándar moderno</strong></td><td>Interfaz + impl. recibiendo <code>Session</code>/<code>Connection</code>.</td><td>Spring Data JPA (<code>JpaRepository</code>) y <strong>Jakarta Data 1.0</strong> (<code>@Repository</code>).</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="chunk" data-chunk="c2-2" data-mod="c2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE C2.2 · DTO (RECORD JAVA 17+) Y MAPPER</span><h2 class="chunk-title">6 razones para no devolver <code>@Entity</code> a presentación y dónde llamar a <code>toDto()</code></h2></div>
+                <button class="done-btn" type="button">MARCAR HECHO</button>
+              </div>
+              <div class="code-win">
+                <div class="code-bar"><span>DTOs inmutables (record) + ResenaMapper sin estado (CineVerso Patrones)</span><button class="copy-btn" type="button">COPIAR</button></div>
+                <pre>public record NuevaResenaDto(int idUsuario, int idContenido, int puntuacion, String texto) {}
+public record ResenaDto(Integer id, String usuario, String contenido,
+                        Integer puntuacion, String texto, LocalDate fecha) {}
+
+public final class ResenaMapper {
+    private ResenaMapper() {}
+    // ¡IMPORTANTE! Llamar DENTRO de la transacción porque accede a relaciones LAZY:
+    public static ResenaDto toDto(Resena r) {
+        return new ResenaDto(r.getId(), r.getUsuario().getNombre(),
+            r.getContenido().getTitulo(), r.getPuntuacion(), r.getTexto(), r.getFecha());
+    }
+    // Sin acceso a BD: el Servicio inyecta Usuario y Contenido ya cargados (100 % testeable):
+    public static Resena toEntity(NuevaResenaDto d, Usuario u, Contenido c) {
+        return new Resena(u, c, d.puntuacion(), d.texto());
+    }
+}</pre>
+              </div>
+              <p><strong>6 problemas que evita usar DTO en lugar de devolver la entidad <code>Resena</code>:</strong> (1) <code>LazyInitializationException</code> fuera de sesión, (2) modificaciones accidentales persistidas por <em>dirty checking</em>, (3) exposición de datos internos (<code>version</code>, contraseñas), (4) acoplamiento tabla↔API, (5) ciclos infinitos al serializar a JSON con Jackson, y (6) permite agrupar datos de varias entidades (o proyectar directo con <code>select new ...ResenaDto(...)</code>).</p>
+            </article>
+
+            <article class="chunk" data-chunk="c2-3" data-mod="c2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE C2.3 · TRAZADOR END-TO-END DE APPPATRONES</span><h2 class="chunk-title">Sigue el viaje exacto de los 6 casos reales de <code>AppPatrones.main()</code></h2></div>
+                <button class="done-btn" type="button">MARCAR HECHO</button>
+              </div>
+              <div class="lab">
+                <div class="lab-head"><span class="lab-title">VIZ #C1 · TRAZADOR END-TO-END CSR (APPPATRONES CINEVERSO)</span></div>
+                <div class="csr-pipe" id="vizc1-pipe"></div>
+                <div class="lab-btns" id="vizc1-btns">
+                  <button class="btn primary" data-p="alta" type="button">1. valorar("6","1","4","Primera")</button>
+                  <button class="btn" data-p="edit" type="button">2. valorar("6","1","2","Vuelto a ver")</button>
+                  <button class="btn" data-p="rango" type="button">3. valorar("6","1","7","Fuera rango")</button>
+                  <button class="btn" data-p="noex" type="button">4. valorar("6","999","3","No existe")</button>
+                  <button class="btn" data-p="mal" type="button">5. valorar("seis","1","3","Mal")</button>
+                </div>
+                <div class="lab-out" id="vizc1-out"></div>
+              </div>
+              <p class="sr-ref">Fuentes verificadas: <a href="https://martinfowler.com/eaaCatalog/dataTransferObject.html" target="_blank" rel="noopener">Fowler DTO</a> · <a href="https://martinfowler.com/eaaCatalog/repository.html" target="_blank" rel="noopener">Fowler Repository</a> · <a href="https://jakarta.ee/specifications/data/1.0/jakarta-data-spec-1.0.html" target="_blank" rel="noopener">Jakarta Data 1.0</a>.</p>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-go="c1" type="button">← C1 Patrones PoEAA</button>
+              <button class="btn primary" data-go="c3" type="button">Siguiente: C3 Arquitectura CSR →</button>
+            </div>
+          </section>
+
+          <!-- ==================== C3: ARQUITECTURA CSR ==================== -->
+          <section class="view" id="view-c3">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">COMPLEMENTO 14 · CAPAS</span><span class="chip">CONTROLADOR → SERVICIO → REPOSITORIO / DAO</span></div>
+              <h1>3. Arquitectura CSR Estricta: Fronteras y Traducción de Errores</h1>
+              <p>Qué hace (y qué tiene prohibido) cada capa, qué tipos de objetos viajan en cada frontera y cómo montar las dependencias de abajo arriba.</p>
+            </div>
+
+            <article class="chunk" data-chunk="c3-1" data-mod="c3">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE C3.1 · REGLA ESTRICTA DE CAPAS Y OBJETOS EN TRÁNSITO</span><h2 class="chunk-title">El Controlador solo habla con el Servicio (nunca con el Repositorio)</h2></div>
+                <button class="done-btn" type="button">MARCAR HECHO</button>
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Capa</th><th>Responsabilidad</th><th>Prohibido</th><th>Objetos en sus fronteras</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>Controlador</strong> (Presentación)</td><td>Parsear entrada (texto/JSON), crear DTO, llamar al Servicio, traducir excepciones a mensajes/HTTP.</td><td>Reglas de negocio, abrir transacciones, tocar Hibernate o llamar al Repositorio directo.</td><td>Texto/JSON ↔ <strong>DTO</strong></td></tr>
+                    <tr><td><strong>Servicio</strong> (Negocio)</td><td>Reglas baratas primero (sin tocar BD), abrir 1 transacción por caso de uso (<code>fromTransaction</code>), combinar DAO+Repo, mapear <code>toDto()</code>.</td><td>Saber si la petición viene de consola/REST o formatear salida.</td><td><strong>DTO</strong> arriba · <strong>Entidades</strong> abajo</td></tr>
+                    <tr><td><strong>Repositorio / DAO</strong> (Datos)</td><td>Ejecutar consultas/persistencia sobre la <code>Session</code> recibida.</td><td>Contener reglas de negocio ni abrir/cerrar transacciones propias.</td><td><strong>Entidades</strong> ↔ SQL (Hibernate)</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="chunk" data-chunk="c3-2" data-mod="c3">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE C3.2 · MONTAJE DE ABAJO ARRIBA Y TRADUCCIÓN DE ERRORES</span><h2 class="chunk-title">Inyección manual de dependencias y quién captura cada excepción</h2></div>
+                <button class="done-btn" type="button">MARCAR HECHO</button>
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Tipo de error</th><th>Dónde nace</th><th>Cómo responde <code>ResenaControlador</code></th></tr></thead>
+                  <tbody>
+                    <tr><td><code>NumberFormatException</code> (<code>"seis"</code>)</td><td>Controlador (<code>Integer.parseInt</code>)</td><td><code>"ERROR petición mal formada"</code> (ni llega al Servicio).</td></tr>
+                    <tr><td><code>ReglaNegocioException</code> (<code>7</code> o <code>999</code>)</td><td>Servicio (regla negocio / inexistente)</td><td><code>"ERROR " + e.getMessage()</code> (muestra la regla al usuario).</td></tr>
+                    <tr><td><code>PersistenceException</code> (caída BD)</td><td>Hibernate / MariaDB</td><td><code>"ERROR al guardar: inténtalo más tarde"</code> (oculta detalles técnicos!).</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-go="c2" type="button">← C2 DAO, Repositorio y DTO</button>
+              <button class="btn primary" data-go="c4" type="button">Siguiente: C4 Eclipse JPA, DBeaver y POM →</button>
+            </div>
+          </section>
+
+          <!-- ==================== C4: ECLIPSE JPA, DBEAVER Y POM ==================== -->
+          <section class="view" id="view-c4">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">COMPLEMENTO 15 · ENTORNO REAL</span><span class="chip">MYSQL 8/9 PUBLIC KEY · ECLIPSE JPA TOOLS · POM RA-3</span></div>
+              <h1>4. Troubleshooting MySQL/DBeaver, Eclipse JPA Tools y POM Maestro RA-3</h1>
+              <p>Por qué salta el error <code>Public Key Retrieval is not allowed</code> en MySQL 8/9 y DBeaver, cómo silenciar el falso error de validación JPA en Eclipse y el <code>pom.xml</code> maestro verificado.</p>
+            </div>
+
+            <article class="chunk" data-chunk="c4-1" data-mod="c4">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE C4.1 · TROUBLESHOOTING MYSQL 8/9 + DBEAVER + ECLIPSE</span><h2 class="chunk-title">Error <code>Public Key Retrieval is not allowed</code> (<code>caching_sha2_password</code>)</h2></div>
+                <button class="done-btn" type="button">MARCAR HECHO</button>
+              </div>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4>Por qué ocurre en MySQL 8/9 y DBeaver</h4>
+                  <p>MySQL 8/9 usa el plugin <strong><code>caching_sha2_password</code></strong> por defecto. Si conectas sin TLS (<code>useSSL=false</code>), el cliente necesita pedir la clave pública RSA al servidor, pero Connector/J fija <code>allowPublicKeyRetrieval=false</code> por seguridad contra ataques MitM.</p>
+                  <ul>
+                    <li><strong>En DBeaver (desarrollo local):</strong> Edit Connection → <em>Driver Properties</em> → <code>allowPublicKeyRetrieval = TRUE</code> (y <code>useSSL = false</code>).</li>
+                    <li><strong>En URL JDBC local:</strong> <code>jdbc:mysql://localhost:3306/bd?allowPublicKeyRetrieval=true&amp;useSSL=false</code> (en XML escapa <code>&amp;</code> como <code>&amp;amp;</code>).</li>
+                    <li><strong>En producción:</strong> usa TLS (<code>sslMode=REQUIRED</code>) en vez de activar <code>allowPublicKeyRetrieval</code>.</li>
+                  </ul>
+                </div>
+                <div class="card-sm">
+                  <h4>Eclipse JPA Tools (Ingeniería inversa &amp; aviso clásico)</h4>
+                  <ul>
+                    <li><strong>Convertir proyecto:</strong> clic derecho → <em>Configure → Convert to JPA Project</em> (Platform <em>Generic 3.1/3.2</em>, <em>Transaction type: RESOURCE_LOCAL</em>) y luego <em>Convert to Maven Project</em>.</li>
+                    <li><strong>Falso error clásico en Eclipse:</strong> <em>«Class is listed in the persistence.xml file, but is not annotated»</em> → ir a <em>Window → Preferences → Java Persistence → JPA → Errors/Warnings → Persistence unit</em> y poner esa regla en <strong>Ignore</strong>.</li>
+                  </ul>
+                </div>
+              </div>
+
+              <div class="lab">
+                <div class="lab-head"><span class="lab-title">VIZ #C2 · DIAGNOSTICADOR DE ERRORES DE ENTORNO (DBEAVER, ECLIPSE Y MAVEN)</span></div>
+                <div class="lab-btns" id="vizc2-btns">
+                  <button class="btn primary" data-e="pubkey" type="button">Public Key Retrieval</button>
+                  <button class="btn" data-e="eclipse" type="button">Eclipse: not annotated</button>
+                  <button class="btn" data-e="javax" type="button">package javax.persistence</button>
+                  <button class="btn" data-e="mysql_gav" type="button">mysql-connector-java</button>
+                </div>
+                <div class="lab-out" id="vizc2-out"></div>
+              </div>
+            </article>
+
+            <article class="chunk" data-chunk="c4-2" data-mod="c4">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE C4.2 · POM MAESTRO VERIFICADO PARA RA-3</span><h2 class="chunk-title"><code>pom.xml</code> con Hibernate ORM 7.4, MariaDB Connector/J 4.0 y nota MySQL 9.x</h2></div>
+                <button class="done-btn" type="button">MARCAR HECHO</button>
+              </div>
+              <div class="code-win">
+                <div class="code-bar"><span>modulo-orm-ejemplos/pom.xml — Coordenadas Maven verificadas (2026)</span><button class="copy-btn" type="button">COPIAR</button></div>
+                <pre>&lt;properties&gt;
+    &lt;maven.compiler.release&gt;21&lt;/maven.compiler.release&gt;
+    &lt;hibernate.version&gt;7.4.18.Final&lt;/hibernate.version&gt; &lt;!-- En aula: 7.4.17.Final --&gt;
+    &lt;mariadb.version&gt;4.0.0&lt;/mariadb.version&gt;
+&lt;/properties&gt;
+
+&lt;dependencies&gt;
+    &lt;!-- Hibernate ORM 7.4 (groupId org.hibernate.orm desde H6; trae jakarta.persistence-api 3.2) --&gt;
+    &lt;dependency&gt;
+        &lt;groupId&gt;org.hibernate.orm&lt;/groupId&gt;
+        &lt;artifactId&gt;hibernate-core&lt;/artifactId&gt;
+        &lt;version&gt;${hibernate.version}&lt;/version&gt;
+    &lt;/dependency&gt;
+
+    &lt;!-- Driver JDBC MariaDB (CineVerso) --&gt;
+    &lt;dependency&gt;
+        &lt;groupId&gt;org.mariadb.jdbc&lt;/groupId&gt;
+        &lt;artifactId&gt;mariadb-java-client&lt;/artifactId&gt;
+        &lt;version&gt;${mariadb.version}&lt;/version&gt;
+    &lt;/dependency&gt;
+
+    &lt;!-- Si tu proyecto usa MySQL 8/9 en vez de MariaDB (coordenadas vigentes desde 8.0.31+):
+    &lt;dependency&gt;
+        &lt;groupId&gt;com.mysql&lt;/groupId&gt;
+        &lt;artifactId&gt;mysql-connector-j&lt;/artifactId&gt;
+        &lt;version&gt;9.6.0&lt;/version&gt;
+    &lt;/dependency&gt; --&gt;
+&lt;/dependencies&gt;</pre>
+              </div>
+              <p class="sr-ref">Fuentes verificadas: <a href="https://dev.mysql.com/doc/connector-j/en/connector-j-connp-props-security.html" target="_blank" rel="noopener">MySQL Connector/J Security Props</a> · <a href="https://medium.com/@kiena/troubleshooting-dbeaver-public-key-retrieval-is-not-allowed-error-29f203d745c5" target="_blank" rel="noopener">DBeaver Public Key Retrieval Guide</a> · <a href="https://dev.mysql.com/doc/connector-j/en/connector-j-installing-maven.html" target="_blank" rel="noopener">MySQL Maven Artifact</a>.</p>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-go="c3" type="button">← C3 Arquitectura CSR</button>
+              <button class="btn primary" data-go="c5" type="button">Siguiente: C5 Glosario + Test 10 Q →</button>
+            </div>
+          </section>
+
+          <!-- ==================== C5: GLOSARIO + TEST ==================== -->
+          <section class="view" id="view-c5">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">COMPLEMENTO 16 · REFERENCIA</span><span class="chip">GLOSARIO RA-3 · TEST 10 Q</span></div>
+              <h1>5. Glosario de Paquetes/Anotaciones RA-3 y Test Rápido (10 Q)</h1>
+              <p>Referencia rápida de paquetes y anotaciones de Jakarta Persistence 3.2 y Hibernate 7.4 + autoevaluación de 10 preguntas.</p>
+            </div>
+
+            <article class="chunk" data-chunk="c5-1" data-mod="c5">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE C5.1 · MAPA DE PAQUETES Y ANOTACIONES</span><h2 class="chunk-title">De dónde se importa cada clase en Hibernate 7 / JPA 3.2</h2></div>
+                <button class="done-btn" type="button">MARCAR HECHO</button>
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Paquete</th><th>Anotaciones / Clases clave</th><th>Propósito</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>jakarta.persistence</code></td><td><code>@Entity</code>, <code>@Table</code>, <code>@Id</code>, <code>@GeneratedValue</code>, <code>@Column</code>, <code>@Enumerated</code>, <code>@Transient</code>, <code>@Version</code>, <code>@Embeddable</code>, <code>@EmbeddedId</code>, <code>@MapsId</code>, <code>@ManyToOne</code>, <code>@OneToMany</code>, <code>@ManyToMany</code>, <code>@JoinTable</code>, <code>@NamedQuery</code>, <code>EntityManager</code>, <code>EntityManagerFactory</code>, <code>Persistence</code>, <code>PersistenceConfiguration</code>, <code>LockModeType</code>, <code>PersistenceException</code></td><td>Especificación estándar <strong>Jakarta Persistence 3.2</strong> (nunca <code>javax.persistence</code>).</td></tr>
+                    <tr><td><code>jakarta.persistence.criteria</code></td><td><code>CriteriaBuilder</code>, <code>CriteriaQuery</code>, <code>Root</code>, <code>Predicate</code></td><td>Consultas dinámicas <em>type-safe</em> sin concatenar cadenas.</td></tr>
+                    <tr><td><code>org.hibernate</code></td><td><code>SessionFactory</code>, <code>Session</code>, <code>Transaction</code>, <code>FlushMode</code>, <code>LazyInitializationException</code></td><td>API nativa de Hibernate 7 (<code>Session</code> extiende <code>EntityManager</code>).</td></tr>
+                    <tr><td><code>org.hibernate.exception</code></td><td><code>ConstraintViolationException</code></td><td>Violación de restricción SQL (<code>UNIQUE</code>/<code>CHECK</code>/<code>FK</code>) devuelta por la BD.</td></tr>
+                    <tr><td><code>org.hibernate.jpa</code></td><td><code>HibernatePersistenceProvider</code>, <code>HibernatePersistenceConfiguration</code></td><td>Proveedor JPA y configuración programática fluida de Hibernate 7.</td></tr>
+                    <tr><td><code>jakarta.data.repository</code></td><td><code>@Repository</code>, <code>BasicRepository</code>, <code>CrudRepository</code></td><td>Estándar <strong>Jakarta Data 1.0</strong> (Jakarta EE 11) para repositorios declarativos.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="chunk" data-chunk="c5-2" data-mod="c5">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE C5.2 · TEST DE COMPLEMENTO RA-3 (10 PREGUNTAS)</span><h2 class="chunk-title">Comprueba tu dominio de Patrones ORM, CSR, DTO y DBeaver/MySQL</h2></div>
+                <button class="done-btn" type="button">MARCAR HECHO</button>
+              </div>
+              <div class="quiz-box" id="quiz-comp"></div>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-go="c4" type="button">← C4 Eclipse y DBeaver</button>
+              <a class="btn primary" href="./ra3-ejercicios.html">Ir al Dojo de 20 Ejercicios RA-3 →</a>
+            </div>
+          </section>
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const STORE = 'dam2_ad_ra3_comp_v1';
+      const MOD_TOTALS = { c1: 3, c2: 3, c3: 2, c4: 2, c5: 2 };
+      const TOTAL = 12;
+      let done = {};
+      try { done = JSON.parse(localStorage.getItem(STORE) || '{}'); } catch { done = {}; }
+
+      const views = Array.from(document.querySelectorAll('.view'));
+      const navItems = Array.from(document.querySelectorAll('.nav-item[data-view]'));
+      const rail = document.getElementById('rail');
+
+      function goView(id, pushUrl = true) {
+        if (!document.getElementById('view-' + id)) id = 'home';
+        views.forEach(v => v.classList.toggle('active', v.id === 'view-' + id));
+        navItems.forEach(n => n.classList.toggle('active', n.dataset.view === id));
+        rail.classList.remove('open');
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        if (pushUrl) {
+          const u = new URL(location.href);
+          if (id === 'home') u.searchParams.delete('view'); else u.searchParams.set('view', id);
+          history.replaceState(null, '', u);
+        }
+      }
+      navItems.forEach(n => n.addEventListener('click', () => goView(n.dataset.view)));
+      document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => goView(b.dataset.go)));
+      document.getElementById('mob-menu').addEventListener('click', () => rail.classList.toggle('open'));
+      goView(new URLSearchParams(location.search).get('view') || 'home', false);
+
+      function syncProgress() {
+        let total = 0;
+        const perMod = { c1: 0, c2: 0, c3: 0, c4: 0, c5: 0 };
+        document.querySelectorAll('.chunk[data-chunk]').forEach(ch => {
+          const id = ch.dataset.chunk, mod = ch.dataset.mod, isDone = !!done[id];
+          const btn = ch.querySelector('.done-btn');
+          if (btn) { btn.classList.toggle('is-done', isDone); btn.textContent = isDone ? '✓ DOMINADO' : 'MARCAR HECHO'; }
+          if (isDone) { total++; if (perMod[mod] !== undefined) perMod[mod]++; }
+        });
+        Object.keys(MOD_TOTALS).forEach(m => {
+          const el = document.getElementById('st-' + m);
+          if (el) el.textContent = `${perMod[m]}/${MOD_TOTALS[m]}`;
+        });
+        const pct = Math.round((total / TOTAL) * 100);
+        document.getElementById('xp-val').textContent = `${total * 50} XP`;
+        document.getElementById('xp-fill').style.width = pct + '%';
+        document.getElementById('xp-sub').textContent = `${total} de ${TOTAL} bloques dominados (${pct}%)`;
+        try { localStorage.setItem(STORE, JSON.stringify(done)); } catch {}
+      }
+      document.querySelectorAll('.chunk[data-chunk] .done-btn').forEach(btn => {
+        btn.addEventListener('click', () => { const id = btn.closest('.chunk').dataset.chunk; done[id] = !done[id]; syncProgress(); });
+      });
+      syncProgress();
+
+      document.querySelectorAll('.copy-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const pre = btn.closest('.code-win').querySelector('pre');
+          navigator.clipboard?.writeText(pre.textContent).then(() => {
+            btn.textContent = 'COPIADO ✓';
+            setTimeout(() => btn.textContent = 'COPIAR', 1200);
+          });
+        });
+      });
+      document.getElementById('focus-btn').addEventListener('click', () => document.body.classList.toggle('focus-mode'));
+
+      const searchIdx = Array.from(document.querySelectorAll('.chunk[data-chunk]')).map(ch => ({
+        mod: ch.dataset.mod, el: ch, title: ch.querySelector('.chunk-title')?.textContent || '', text: ch.textContent.toLowerCase()
+      }));
+      const sIn = document.getElementById('search-in'), sRes = document.getElementById('search-res');
+      sIn.addEventListener('input', () => {
+        const q = sIn.value.trim().toLowerCase();
+        if (q.length < 2) { sRes.classList.remove('open'); return; }
+        const hits = searchIdx.filter(it => it.text.includes(q)).slice(0, 8);
+        sRes.innerHTML = hits.length
+          ? hits.map((h, i) => `<button class="search-hit" data-i="${i}" type="button"><span>${h.title}</span><strong>${h.mod.toUpperCase()}</strong></button>`).join('')
+          : '<div class="search-hit"><span>Sin resultados en Complemento RA-3</span></div>';
+        sRes.classList.add('open');
+        sRes.querySelectorAll('.search-hit[data-i]').forEach(btn => btn.addEventListener('click', () => {
+          const hit = hits[Number(btn.dataset.i)];
+          goView(hit.mod); sRes.classList.remove('open'); hit.el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }));
+      });
+      document.addEventListener('click', e => { if (!e.target.closest('.search-box')) sRes.classList.remove('open'); });
+
+      // VIZ #C1: TRAZADOR CSR
+      (() => {
+        const pipe = document.getElementById('vizc1-pipe');
+        const out = document.getElementById('vizc1-out');
+        const btns = Array.from(document.querySelectorAll('#vizc1-btns .btn'));
+        const cases = {
+          alta: { st: ['pass', 'pass', 'pass', 'pass'], txt: `<span class="ok">✓ 1. ALTA DE RESEÑA (flujo completo E2E):</span>\nControlador parsea → NuevaResenaDto(6,1,4,"Primera") → Servicio valida (1..5 OK) → fromTransaction → Repo.anadir(Resena) → Mapper.toDto() dentro de la tx → COMMIT → "OK ...: 4/5".` },
+          edit: { st: ['pass', 'pass', 'pass', 'pass'], txt: `<span class="ok">✓ 2. MODIFICACIÓN SIN MÉTODO actualizar():</span>\nServicio encuentra Resena persistente con repo.de(6,1) → llama r.setPuntuacion(2) y r.setTexto(...) → Dirty Checking genera UPDATE al confirmar → Mapper.toDto(r) devuelve el DTO actualizado.` },
+          rango: { st: ['pass', 'stop', '', ''], txt: `<span class="err">✗ 3. REGLA BARATA PRIMERO (puntuación = 7):</span>\nControlador crea NuevaResenaDto(6,1,7) → Servicio lanza ReglaNegocioException <span class="hi">ANTES de abrir la transacción</span> (0 viajes a MariaDB!) → Controlador devuelve "ERROR La puntuación va de 1 a 5".` },
+          noex: { st: ['pass', 'pass', 'stop', ''], txt: `<span class="err">✗ 4. CONTENIDO 999 INEXISTENTE (rollback automático):</span>\nServicio abre fromTransaction → ContenidoDaoHibernate.buscar(999) devuelve Optional.empty() → lanza ReglaNegocioException → Hibernate hace ROLLBACK automático → Controlador muestra "ERROR No existe el contenido 999".` },
+          mal: { st: ['stop', '', '', ''], txt: `<span class="err">✗ 5. ENTRADA MAL FORMADA ("seis"):</span>\nControlador falla en Integer.parseInt("seis") → captura NumberFormatException y responde "ERROR petición mal formada". <span class="hi">Ni siquiera llama al Servicio</span>.` }
+        };
+        const names = ['1. Controlador (DTO)', '2. Servicio (Reglas/Tx)', '3. Repo / DAO (Session)', '4. MariaDB (SQL)'];
+        function render(k) {
+          const c = cases[k];
+          btns.forEach(b => b.classList.toggle('primary', b.dataset.p === k));
+          pipe.innerHTML = names.map((n, i) => `<div class="csr-node ${c.st[i]}">${n}</div>`).join('');
+          out.innerHTML = c.txt;
+        }
+        btns.forEach(b => b.addEventListener('click', () => render(b.dataset.p)));
+        render('alta');
+      })();
+
+      // VIZ #C2: TROUBLESHOOTING ENTORNO
+      (() => {
+        const btns = Array.from(document.querySelectorAll('#vizc2-btns .btn'));
+        const out = document.getElementById('vizc2-out');
+        const map = {
+          pubkey: `<span class="err">✗ MySQL 8/9 + DBeaver: "Public Key Retrieval is not allowed"</span>\nCausa: caching_sha2_password sin TLS necesita clave pública RSA, bloqueada por defecto contra MitM.\n<span class="ok">Fix local DBeaver:</span> Edit Connection → Driver Properties → allowPublicKeyRetrieval=TRUE, useSSL=false.\n<span class="ok">Fix local URL JDBC:</span> jdbc:mysql://localhost:3306/bd?allowPublicKeyRetrieval=true&amp;useSSL=false\n<span class="sky">Producción:</span> habilitar TLS (sslMode=REQUIRED).`,
+          eclipse: `<span class="err">✗ Eclipse JPA: "Class is listed in the persistence.xml file, but is not annotated"</span>\nCausa: Validador JPA antiguo de Eclipse no reconoce anotaciones Jakarta 3.x en proyectos Maven.\n<span class="ok">Fix:</span> Window → Preferences → Java Persistence → JPA → Errors/Warnings → Persistence unit → cambiar a Ignore.`,
+          javax: `<span class="err">✗ Compilation error: package javax.persistence does not exist</span>\nCausa: Código copiado de un tutorial Hibernate 5 / JPA 2.2 en un proyecto Hibernate 7.\n<span class="ok">Fix:</span> sustituir import javax.persistence.* por jakarta.persistence.* y métodos save/update/delete/load.`,
+          mysql_gav: `<span class="err">⚠ Maven legacy: mysql:mysql-connector-java (congelado en 8.0.33)</span>\n<span class="ok">Fix desde MySQL 8.0.31+:</span> migrar a &lt;groupId&gt;com.mysql&lt;/groupId&gt;&lt;artifactId&gt;mysql-connector-j&lt;/artifactId&gt; (9.6.0 GA).`
+        };
+        function render(k) { btns.forEach(b => b.classList.toggle('primary', b.dataset.e === k)); out.innerHTML = map[k]; }
+        btns.forEach(b => b.addEventListener('click', () => render(b.dataset.e)));
+        render('pubkey');
+      })();
+
+      // QUIZ COMPLEMENTO 10 Q
+      const qs = [
+        { q: 'Según el catálogo PoEAA de Martin Fowler, ¿qué patrón implementa el propio motor Hibernate al trasladar datos entre objetos Java y tablas SQL?', opts: ['Patrón Active Record dentro de cada entidad', 'Patrón Data Mapper (distinto del DTO Mapper)', 'Patrón Transfer Object sobre los controladores', 'Patrón JDBC-ODBC Bridge sobre el sistema'], ans: 1, exp: 'En PoEAA, Data Mapper es la capa que traduce entre BD y entidades de dominio (ese es exactamente Hibernate), distinto del Mapper de DTO.' },
+        { q: 'Dentro de una misma sesión Hibernate, llamas dos veces a <code>s.find(Contenido.class, 1)</code> y recibes exactamente el mismo objeto (<code>c1 == c2</code>). ¿Qué patrón de Fowler es?', opts: ['Optimistic Offline Lock sobre la versión', 'Unit of Work con escritura diferida', 'Identity Map (caché de primer nivel L1)', 'Factory Singleton sobre el controlador'], ans: 2, exp: 'Identity Map asegura una única instancia por fila y sesión (caché L1), evitando consultas repetidas e inconsistencias.' },
+        { q: '¿Por qué <code>ResenaRepositorio</code> no define un método <code>actualizar(Resena r)</code> cuando se implementa con Hibernate?', opts: ['Porque imita una colección y dirty checking actualiza', 'Porque Hibernate 7 prohíbe modificar filas existentes', 'Porque las actualizaciones siempre van en el controlador', 'Porque requiere usar un SQL nativo externo siempre'], ans: 0, exp: 'Un Repositorio modela una colección en memoria; al modificar una entidad persistente, Unit of Work/dirty checking dispara el UPDATE en el commit.' },
+        { q: '¿Por qué <code>ResenaMapper.toDto(r)</code> debe invocarse <strong>dentro</strong> de <code>sf.fromTransaction(...)</code> en el Servicio?', opts: ['Porque los record de Java no funcionan fuera de try', 'Porque accede a relaciones LAZY con sesión abierta', 'Porque toDto() ejecuta un INSERT en la base de datos', 'Porque Hibernate borra los DTO al cerrar la sesión'], ans: 1, exp: 'toDto() lee r.getUsuario().getNombre() y r.getContenido().getTitulo() (relaciones LAZY); fuera de la sesión lanzaría LazyInitializationException.' },
+        { q: 'En la arquitectura CSR estricta del módulo, ¿qué tipos de objetos deben viajar entre el <strong>Controlador</strong> y el <strong>Servicio</strong>?', opts: ['Entidades @Entity gestionadas con proxies activos', 'ResultSet y objetos Session abiertos de Hibernate', 'DTOs planos (como record NuevaResenaDto/ResenaDto)', 'Sentencias SQL nativas en formato String directo'], ans: 2, exp: 'Entre Controlador y Servicio solo viajan DTOs; las entidades quedan confinadas entre Servicio y Repositorio/DAO.' },
+        { q: 'En <code>AppPatrones</code>, el usuario envía <code>controlador.valorar("6", "1", "7", "...")</code> (puntuación 7, fuera de 1..5). ¿Qué hace el Servicio?', opts: ['Abre transacción y espera a que falle el CHECK SQL', 'Guarda la reseña con puntuación 5 automáticamente', 'Rechaza antes de abrir transacción (regla barata)', 'Delega el error al DAO para que cierre la factoría'], ans: 2, exp: 'Validar la regla barata en Java antes de fromTransaction evita abrir sesión/transacción inútilmente (el CHECK en BD sigue como última defensa).' },
+        { q: 'Cuando ocurre una <code>PersistenceException</code> real de base de datos, ¿qué debe devolver el Controlador al usuario final?', opts: ['El mensaje genérico seguro ocultando detalles SQL', 'La traza completa con nombre de tablas y contraseñas', 'Un objeto null sin capturar nunca la excepción', 'El código fuente XML del fichero persistence.xml'], ans: 0, exp: 'El controlador traduce PersistenceException a un mensaje genérico ("ERROR al guardar: inténtalo más tarde") para no filtrar detalles internos.' },
+        { q: '¿Qué causa el error <code>Public Key Retrieval is not allowed</code> al conectar con DBeaver o JDBC a MySQL 8/9 en local sin SSL?', opts: ['Que MariaDB Connector/J no soporta puertos 3306', 'El plugin caching_sha2_password sin TLS ni permiso RSA', 'Que falta la anotación @Entity en la clase principal', 'Que Eclipse tiene activado el modo debug en Maven'], ans: 1, exp: 'caching_sha2_password sobre conexión no cifrada necesita solicitar la clave pública RSA, bloqueada por defecto (allowPublicKeyRetrieval=false).' },
+        { q: '¿Cuáles son las coordenadas Maven vigentes de MySQL Connector/J desde la versión 8.0.31+?', opts: ['mysql:mysql-connector-java (mismas de siempre)', 'org.mysql:mysql-driver-jpa para Jakarta 3.2', 'com.mysql:mysql-connector-j (reemplaza al antiguo)', 'org.mariadb.jdbc:mysql-connector-j sin cambio'], ans: 2, exp: 'Desde 8.0.31+, Oracle migró las coordenadas oficiales a com.mysql:mysql-connector-j.' },
+        { q: '¿Qué estándar oficial de Jakarta EE 11 (compatible con Hibernate 7) permite declarar repositorios con <code>@Repository</code> igual que Spring Data?', opts: ['Jakarta Data 1.0 (jakarta.data:jakarta.data-api)', 'Jakarta Servlet 6.1 (jakarta.servlet-api)', 'Java JDBC-ODBC 1.0 (sun.jdbc.odbc)', 'Hibernate Legacy Mapping (hbm.xml 3.0)'], ans: 0, exp: 'Jakarta Data 1.0 estandariza interfaces @Repository (BasicRepository, CrudRepository) y JDQL en Jakarta EE 11.' }
+      ];
+      const qEl = document.getElementById('quiz-comp');
+      qEl.innerHTML = qs.map((q, qi) => `
+        <div class="q-card" data-qi="${qi}">
+          <p class="q-stem">${qi + 1}. ${q.q}</p>
+          <div class="q-opts">${q.opts.map((o, oi) => `<button class="q-opt" type="button" data-oi="${oi}">${o}</button>`).join('')}</div>
+          <div class="q-fb"></div>
+        </div>`).join('');
+      qEl.querySelectorAll('.q-card').forEach(card => {
+        const qi = Number(card.dataset.qi), q = qs[qi];
+        const btns = Array.from(card.querySelectorAll('.q-opt'));
+        const fb = card.querySelector('.q-fb');
+        btns.forEach(btn => btn.addEventListener('click', () => {
+          if (card.dataset.done) return;
+          card.dataset.done = '1';
+          const oi = Number(btn.dataset.oi), ok = oi === q.ans;
+          btns.forEach((b, idx) => { b.disabled = true; if (idx === q.ans) b.classList.add('ok'); else if (idx === oi) b.classList.add('bad'); });
+          fb.textContent = (ok ? '✓ CORRECTO: ' : '✗ FALLO: ') + q.exp;
+          fb.classList.add('show');
+        }));
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AD · RA-3 — 20 Ejercicios Progresivos: Hibernate 7.4, JPA 3.2, JPQL, @Version y Patrones CSR</title>
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg?v=2" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../dam2-neobrutal.css" />
+  <script src="../dam2-neobrutal.js" data-back="../../asignatura.html?id=ad" data-back-label="← VOLVER A AD (RA-3)" data-tag="AD · RA-3 · 20 EJERCICIOS"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; line-height: 1.58; min-height: 100vh; }
+    button, input, select { font-family: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 3px solid var(--nb-accent-2); outline-offset: 2px; }
+
+    .topbar {
+      position: sticky; top: 46px; z-index: 30;
+      padding: 0.65rem 1.25rem; display: flex; justify-content: space-between; align-items: center; gap: 0.7rem; flex-wrap: wrap;
+    }
+    .tb-brand { font-family: 'Archivo Black', sans-serif; font-size: 0.96rem; }
+    .tb-stats { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; font-family: 'Space Mono', monospace; font-size: 0.74rem; font-weight: 800; }
+    .stat-pill { padding: 0.3rem 0.65rem; background: var(--nb-surface-alt); border: 2.5px solid var(--nb-border); }
+    .prog-track { height: 5px; background: #27272a; }
+    .prog-fill { height: 100%; width: 0%; transition: width 260ms ease; }
+
+    .wrap { max-width: 1060px; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; min-width: 0; }
+    .hero { padding: 1.65rem 1.8rem; margin-bottom: 1.35rem; }
+    .hero h1 { margin: 0.45rem 0 0.5rem; font-size: clamp(1.5rem, 3vw, 2.2rem); line-height: 1.06; }
+    .hero p { margin: 0; max-width: 72ch; font-size: 0.95rem; }
+    .chips { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+    .chip { padding: 0.18rem 0.55rem; font-family: 'Space Mono', monospace; font-size: 0.67rem; font-weight: 800; }
+
+    .filters { display: flex; gap: 0.45rem; flex-wrap: wrap; margin-bottom: 1.3rem; }
+    .filter-btn { padding: 0.38rem 0.72rem; background: var(--nb-surface); color: var(--nb-ink); font-size: 0.72rem; }
+
+    .level-banner {
+      padding: 0.85rem 1.15rem; margin: 1.6rem 0 0.9rem;
+      background: #111111; color: #ffffff;
+      display: flex; justify-content: space-between; align-items: center; gap: 0.7rem; flex-wrap: wrap;
+    }
+    .level-banner h2 { margin: 0; font-size: 1.12rem; color: var(--nb-accent); text-transform: uppercase; }
+    .level-banner span { font-family: 'Space Mono', monospace; font-size: 0.7rem; color: #d4d4d8; }
+
+    .ex-card { padding: 1.25rem 1.35rem; margin-bottom: 1rem; transition: transform 110ms ease; min-width: 0; }
+    .ex-card.hidden { display: none; }
+    .ex-top { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 0.55rem; }
+    .ex-badge {
+      padding: 0.16rem 0.55rem; background: var(--nb-accent); color: #111111;
+      border: 2px solid var(--nb-border); font-family: 'Space Mono', monospace; font-size: 0.67rem; font-weight: 800;
+    }
+    .ex-status { font-family: 'Space Mono', monospace; font-size: 0.7rem; font-weight: 800; padding: 0.16rem 0.5rem; border: 2px solid var(--nb-border); background: var(--nb-surface-alt); }
+    .ex-status.ok { background: var(--nb-accent); color: #111111; }
+    .ex-card h3 { margin: 0.2rem 0 0.45rem; font-family: 'Archivo Black', sans-serif; font-size: 1.08rem; }
+    .ex-prompt { margin: 0 0 0.75rem; font-size: 0.89rem; color: var(--text-soft); }
+
+    .bug-code { border: 2.5px solid var(--nb-border); background: #111111; padding: 0.5rem 0; margin: 0.6rem 0; overflow-x: auto; }
+    .bug-line {
+      width: 100%; text-align: left; display: flex; gap: 0.75rem; align-items: baseline;
+      padding: 0.34rem 0.85rem; background: transparent; border: 0; color: #f4f4f0;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.8rem;
+    }
+    .bug-line:hover { background: rgba(198,255,0,0.14); }
+    .bug-line.ok { background: #c6ff00 !important; color: #111111 !important; font-weight: 800; }
+    .bug-line.bad { background: #ff4500 !important; color: #ffffff !important; }
+    .ln { opacity: 0.45; min-width: 18px; user-select: none; }
+
+    .fill-box {
+      padding: 0.9rem 1rem; background: #111111; color: #f4f4f0; border: 2.5px solid var(--nb-border);
+      font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; line-height: 1.85; overflow-x: auto; white-space: pre-wrap;
+    }
+    .fill-in {
+      width: 186px; padding: 0.16rem 0.42rem; border: 2px solid var(--nb-accent); background: #1c1c20; color: #c6ff00;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; font-weight: 700;
+    }
+
+    .opts { display: grid; gap: 0.45rem; margin: 0.6rem 0; }
+    .opt-btn {
+      width: 100%; text-align: left; padding: 0.55rem 0.75rem; font-size: 0.84rem; font-weight: 600;
+      background: var(--nb-surface-alt); color: var(--nb-ink); border: 2px solid var(--nb-border);
+    }
+    .opt-btn:hover:not(:disabled) { background: var(--nb-accent); color: #111111; }
+    .opt-btn.ok { background: #c6ff00 !important; color: #111111 !important; font-weight: 800; }
+    .opt-btn.bad { background: #ff4500 !important; color: #ffffff !important; }
+
+    .ex-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.75rem; }
+    .btn { padding: 0.42rem 0.78rem; font-size: 0.75rem; background: var(--nb-surface); color: var(--nb-ink); text-decoration: none; }
+    .fb { margin-top: 0.65rem; padding: 0.6rem 0.8rem; font-size: 0.84rem; font-weight: 700; display: none; border-left: 4px solid var(--nb-border); background: var(--nb-surface-alt); }
+    .fb.show { display: block; }
+
+    .sol-box { display: none; margin-top: 0.75rem; border: 2.5px solid var(--nb-border); background: #111111; color: #f4f4f0; }
+    .sol-box.open { display: block; }
+    .sol-bar { padding: 0.42rem 0.8rem; background: #1c1c20; display: flex; justify-content: space-between; align-items: center; font-family: 'Space Mono', monospace; font-size: 0.7rem; color: var(--nb-accent); font-weight: 800; }
+    .sol-box pre { margin: 0; padding: 0.85rem 1rem; overflow-x: auto; font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; line-height: 1.5; white-space: pre-wrap; }
+    .copy-sol { padding: 0.18rem 0.5rem; background: var(--nb-accent); color: #111; border: 2px solid #000; font-family: 'Space Mono', monospace; font-size: 0.66rem; font-weight: 800; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="tb-brand">AD · RA-3 · DOJO 20 EJERCICIOS</div>
+    <div class="tb-stats">
+      <span class="stat-pill" id="stat-done">0 / 20 RESUELTOS</span>
+      <span class="stat-pill" id="stat-xp">0 XP</span>
+      <a class="btn" href="./ra3-guia.html">← GUÍA RA-3</a>
+      <a class="btn" href="./ra3-complemento.html">COMPLEMENTO RA-3 →</a>
+    </div>
+  </header>
+  <div class="prog-track"><div class="prog-fill" id="prog-fill"></div></div>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="chips">
+        <span class="chip">5 NIVELES PROGRESIVOS</span>
+        <span class="chip">HIBERNATE ORM 7.4 · JAKARTA PERSISTENCE 3.2 · CINEVERSO · PATRONES CSR</span>
+        <span class="chip">SOLUCIONES COMENTADAS + JAVA 21</span>
+      </div>
+      <h1>20 Ejercicios Progresivos AD RA-3 (Hibernate 7, JPQL, Concurrencia y Patrones)</h1>
+      <p>Entrena desde los bugs reales de las diapositivas antiguas (<code>private static Session</code>, <code>merge(r)</code> sin reasignar, <code>remove(update)</code>, <code>javax.persistence</code>) hasta construir las entidades de <strong>CineVerso</strong>, el mapeo <strong><code>orm.xml</code></strong>, consultas <strong>HQL/Nativo/Criteria</strong> y la <strong>arquitectura CSR con DTOs</strong>.</p>
+    </section>
+
+    <div class="filters">
+      <button class="btn filter-btn active" data-lvl="all" type="button">TODOS (20)</button>
+      <button class="btn filter-btn" data-lvl="1" type="button">N1 · CAZA EL BUG (4)</button>
+      <button class="btn filter-btn" data-lvl="2" type="button">N2 · COMPLETA SINTAXIS (4)</button>
+      <button class="btn filter-btn" data-lvl="3" type="button">N3 · DIAGNÓSTICO H7 + DBEAVER (4)</button>
+      <button class="btn filter-btn" data-lvl="4" type="button">N4 · PRÁCTICAS CINEVERSO (5)</button>
+      <button class="btn filter-btn" data-lvl="5" type="button">N5 · MINI-LABS COMPLETOS (3)</button>
+    </div>
+
+    <!-- ==================== NIVEL 1 ==================== -->
+    <div class="level-banner" data-lvl="1">
+      <h2>Nivel 1 · Caza el Bug en Diapositivas Antiguas y Ciclo de Vida JPA</h2>
+      <span>HAZ CLIC EN LA LÍNEA CULPABLE</span>
+    </div>
+
+    <article class="ex-card" data-ex="e01" data-lvl="1">
+      <div class="ex-top"><span class="ex-badge">E01 · DIAP. 13 ANTIGUA · CONCURRENCIA</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Antipatrón crítico en <code>HibernateUtil</code></h3>
+      <p class="ex-prompt">En una aplicación con varios hilos o varias operaciones seguidas, esta clase utilitaria corrompe la caché L1 y lanza errores aleatorios. Señala la línea culpable.</p>
+      <div class="bug-code" data-bug="e01" data-ok="2" data-exp="Session NO es thread-safe ni debe guardarse en un campo estático compartido. Solo SessionFactory es singleton; cada operación abre y cierra su propia Session.">
+        <button class="bug-line" data-ln="1" type="button"><span class="ln">1</span><span>private static SessionFactory sessionFactory;</span></button>
+        <button class="bug-line" data-ln="2" type="button"><span class="ln">2</span><span>private static Session session;</span></button>
+        <button class="bug-line" data-ln="3" type="button"><span class="ln">3</span><span>public static SessionFactory getFactory() { return sessionFactory; }</span></button>
+        <button class="bug-line" data-ln="4" type="button"><span class="ln">4</span><span>public static void close() { if (sessionFactory != null) sessionFactory.close(); }</span></button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e02" data-lvl="1">
+      <div class="ex-top"><span class="ex-badge">E02 · E03ESTADOS · TRAMPA MERGE</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>El nuevo texto <code>"Editado tras merge"</code> nunca se guarda en MariaDB</h3>
+      <p class="ex-prompt">La reseña <code>r</code> viene en estado separado (<em>detached</em>) de una sesión anterior. Al hacer <code>commit()</code>, la puntuación <code>5</code> sí se guarda pero el texto no. Señala la línea culpable.</p>
+      <div class="bug-code" data-bug="e02" data-ok="2" data-exp="s2.merge(r) devuelve OTRA instancia gestionada; r sigue en estado separado (detached). Hay que asignar r = s2.merge(r); antes de llamar a r.setTexto(...).">
+        <button class="bug-line" data-ln="1" type="button"><span class="ln">1</span><span>r.setPuntuacion(5);</span></button>
+        <button class="bug-line" data-ln="2" type="button"><span class="ln">2</span><span>s2.merge(r);</span></button>
+        <button class="bug-line" data-ln="3" type="button"><span class="ln">3</span><span>r.setTexto("Editado tras merge");</span></button>
+        <button class="bug-line" data-ln="4" type="button"><span class="ln">4</span><span>tx.commit();</span></button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e03" data-lvl="1">
+      <div class="ex-top"><span class="ex-badge">E03 · DIAP. 40 ANTIGUA · REMOVE</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Fallo de variable equivocada al eliminar una entidad</h3>
+      <p class="ex-prompt">Este ejemplo copiado literalmente de unas diapositivas antiguas busca al empleado #6 para borrarlo, pero pasa otra referencia a <code>remove()</code>. Señala la línea culpable.</p>
+      <div class="bug-code" data-bug="e03" data-ok="3" data-exp="Se declara 'Empleado delete = ...' pero luego se invoca entityManager.remove(update) en vez de remove(delete).">
+        <button class="bug-line" data-ln="1" type="button"><span class="ln">1</span><span>Empleado delete = entityManager.find(Empleado.class, 6L);</span></button>
+        <button class="bug-line" data-ln="2" type="button"><span class="ln">2</span><span>transaction.begin();</span></button>
+        <button class="bug-line" data-ln="3" type="button"><span class="ln">3</span><span>entityManager.remove(update);</span></button>
+        <button class="bug-line" data-ln="4" type="button"><span class="ln">4</span><span>transaction.commit();</span></button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e04" data-lvl="1">
+      <div class="ex-top"><span class="ex-badge">E04 · HIBERNATE 7 · EXCEPCIONES + SAVE</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>No compila en Hibernate 7 y usa un método eliminado</h3>
+      <p class="ex-prompt">Al migrar un proyecto de Hibernate 5 a Hibernate 7.4 con Jakarta Persistence 3.2, una de estas líneas deja de compilar. Señala la línea culpable.</p>
+      <div class="bug-code" data-bug="e04" data-ok="3" data-exp="session.save() fue eliminado en Hibernate 7 (junto a update, saveOrUpdate, delete y load). Usa session.persist(r).">
+        <button class="bug-line" data-ln="1" type="button"><span class="ln">1</span><span>import jakarta.persistence.PersistenceException;</span></button>
+        <button class="bug-line" data-ln="2" type="button"><span class="ln">2</span><span>try (Session s = sf.openSession()) {</span></button>
+        <button class="bug-line" data-ln="3" type="button"><span class="ln">3</span><span>    Transaction tx = s.beginTransaction(); s.save(r); tx.commit();</span></button>
+        <button class="bug-line" data-ln="4" type="button"><span class="ln">4</span><span>} catch (PersistenceException e) { System.err.println(e.getMessage()); }</span></button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <!-- ==================== NIVEL 2 ==================== -->
+    <div class="level-banner" data-lvl="2">
+      <h2>Nivel 2 · Completa la Sintaxis Hibernate 7 / Jakarta Persistence 3.2</h2>
+      <span>RELLENA LOS HUECOS EXACTOS</span>
+    </div>
+
+    <article class="ex-card" data-ex="e05" data-lvl="2">
+      <div class="ex-top"><span class="ex-badge">E05 · PERSISTENCE.XML 3.2</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Tipo de transacción local y propiedad estándar de URL en JPA 3.2</h3>
+      <p class="ex-prompt">Completa el tipo de transacción para aplicaciones Java SE (control manual) y el nombre estándar de la propiedad JDBC URL en Jakarta Persistence 3.2.</p>
+      <div class="fill-box" data-fill="e05">&lt;persistence-unit name="cineverso" transaction-type="<input class="fill-in" data-ok="RESOURCE_LOCAL" placeholder="tipo transacción..." />"&gt;
+  &lt;properties&gt;
+    &lt;property name="<input class="fill-in" data-ok="jakarta.persistence.jdbc.url" placeholder="propiedad URL JPA 3.2..." />" value="jdbc:mariadb://localhost:3306/cineverso?sslMode=disable"/&gt;</div>
+      <div class="ex-actions"><button class="btn primary check-fill" type="button">COMPROBAR</button></div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e06" data-lvl="2">
+      <div class="ex-top"><span class="ex-badge">E06 · CLAVE COMPUESTA CON @MAPSID</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Mapea la clave compuesta de <code>Episodio</code> en CineVerso</h3>
+      <p class="ex-prompt">Completa las anotaciones sobre el campo de clave compuesta y sobre la asociación <code>serie</code> que reutiliza <code>idContenido</code>.</p>
+      <div class="fill-box" data-fill="e06">@<input class="fill-in" data-ok="EmbeddedId" placeholder="anotación PK compuesta..." />
+private EpisodioId id;
+
+@<input class="fill-in" data-ok="MapsId" placeholder="anotación FK compartida..." />("idContenido")
+@ManyToOne(fetch = FetchType.LAZY)
+@JoinColumn(name = "id_contenido")
+private Contenido serie;</div>
+      <div class="ex-actions"><button class="btn primary check-fill" type="button">COMPROBAR</button></div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e07" data-lvl="2">
+      <div class="ex-top"><span class="ex-badge">E07 · JOIN FETCH + JPA 3.2 SINGLE RESULT</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Evita el N+1 en HQL y obtén 0 o 1 resultado sin <code>NoResultException</code></h3>
+      <p class="ex-prompt">Completa la cláusula HQL que carga la relación perezosa en un único <code>SELECT</code> y el método introducido en JPA 3.2 para devolver <code>null</code> si no hay coincidencias.</p>
+      <div class="fill-box" data-fill="e07">String hql = "select c from Contenido c <input class="fill-in" data-ok="join fetch" placeholder="cláusula HQL..." /> c.genero where c.id = :id";
+Contenido c = session.createSelectionQuery(hql, Contenido.class)
+    .setParameter("id", 1)
+    .<input class="fill-in" data-ok="getSingleResultOrNull" placeholder="método JPA 3.2..." />();</div>
+      <div class="ex-actions"><button class="btn primary check-fill" type="button">COMPROBAR</button></div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e08" data-lvl="2">
+      <div class="ex-top"><span class="ex-badge">E08 · CONCURRENCIA OPTIMISTA Y PESIMISTA</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Anotación de bloqueo optimista y modo de bloqueo pesimista exclusivo</h3>
+      <p class="ex-prompt">Completa la anotación que habilita el control optimista en <code>Resena</code> y la constante de <code>LockModeType</code> que genera <code>SELECT ... FOR UPDATE</code>.</p>
+      <div class="fill-box" data-fill="e08">@<input class="fill-in" data-ok="Version" placeholder="anotación optimista..." />
+private Integer version;
+
+Resena r = session.find(Resena.class, id, LockModeType.<input class="fill-in" data-ok="PESSIMISTIC_WRITE" placeholder="constante LockModeType..." />);</div>
+      <div class="ex-actions"><button class="btn primary check-fill" type="button">COMPROBAR</button></div>
+      <div class="fb"></div>
+    </article>
+
+    <!-- ==================== NIVEL 3 ==================== -->
+    <div class="level-banner" data-lvl="3">
+      <h2>Nivel 3 · Diagnóstico Hibernate 7, JPQL y MySQL/DBeaver</h2>
+      <span>ELIGE EL DIAGNÓSTICO CORRECTO</span>
+    </div>
+
+    <article class="ex-card" data-ex="e09" data-lvl="3">
+      <div class="ex-top"><span class="ex-badge">E09 · SCHEMA-GENERATION EN CINEVERSO</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Arrancas el proyecto con <code>drop-and-create</code> sin propiedades <code>script</code></h3>
+      <p class="ex-prompt">Has mapeado las 6 tablas de CineVerso más las 3 nuevas, y pones <code>jakarta.persistence.schema-generation.database.action = drop-and-create</code> sin indicar <code>drop-source</code> ni <code>create-source</code>. ¿Qué pasa?</p>
+      <div class="opts" data-mc="e09" data-ok="2" data-exp="Sin source=script usa metadata (todas las @Entity), borrando y recreando vacías las 6 tablas base de CineVerso junto con las 3 nuevas.">
+        <button class="opt-btn" data-i="0" type="button">Solo borra y crea las tres tablas nuevas de la UT3</button>
+        <button class="opt-btn" data-i="1" type="button">Valida las tablas sin tocar ninguna fila existente</button>
+        <button class="opt-btn" data-i="2" type="button">Borra y vacía todas las tablas mapeadas (CineVerso)</button>
+        <button class="opt-btn" data-i="3" type="button">Ignora la propiedad porque MariaDB usa InnoDB siempre</button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e10" data-lvl="3">
+      <div class="ex-top"><span class="ex-badge">E10 · TOSTRING + RELACIONES LAZY</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Imprimes un <code>Genero</code> tras cerrar la sesión y salta <code>LazyInitializationException</code></h3>
+      <p class="ex-prompt">Solo escribiste <code>System.out.println(genero);</code> con la sesión cerrada. ¿Cuál es la causa más probable y cómo se corrige bien?</p>
+      <div class="opts" data-mc="e10" data-ok="0" data-exp="toString() incluye la colección contenidos (LAZY). La regla es mostrar solo atributos simples en toString(), jamás colecciones ni relaciones LAZY (y nunca cambiar a EAGER).">
+        <button class="opt-btn" data-i="0" type="button">toString() incluye la colección contenidos; quitarla de toString()</button>
+        <button class="opt-btn" data-i="1" type="button">Falta cambiar @OneToMany a FetchType.EAGER en toda la app</button>
+        <button class="opt-btn" data-i="2" type="button">Genero no implementa Serializable ni tiene @Version</button>
+        <button class="opt-btn" data-i="3" type="button">System.out.println solo funciona dentro de inTransaction</button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e11" data-lvl="3">
+      <div class="ex-top"><span class="ex-badge">E11 · CONSULTA MASIVA + CACHÉ L1</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Cargas <code>Resena#1</code> en la sesión, lanzas un <code>UPDATE</code> masivo HQL y lees <code>r.getTexto()</code></h3>
+      <p class="ex-prompt">La consulta <code>createMutationQuery("update Resena r set r.texto = 'Sin comentario' ...")</code> devuelve <code>1</code> fila afectada, pero <code>r.getTexto()</code> en Java sigue devolviendo <code>null</code>. ¿Por qué?</p>
+      <div class="opts" data-mc="e11" data-ok="1" data-exp="Las consultas masivas se envían directas a MariaDB sin pasar por la caché L1 (y sin subir @Version salvo update versioned). Hay que llamar a session.refresh(r) o clear().">
+        <button class="opt-btn" data-i="0" type="button">Porque executeUpdate() nunca modifica la base de datos real</button>
+        <button class="opt-btn" data-i="1" type="button">Porque las masivas saltan la caché L1 (falta refresh o clear)</button>
+        <button class="opt-btn" data-i="2" type="button">Porque falta llamar a session.update(r) tras executeUpdate()</button>
+        <button class="opt-btn" data-i="3" type="button">Porque FlushMode.AUTO bloquea las consultas de modificación</button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <article class="ex-card" data-ex="e12" data-lvl="3">
+      <div class="ex-top"><span class="ex-badge">E12 · TROUBLESHOOTING MYSQL 8/9 + DBEAVER</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Error <code>Public Key Retrieval is not allowed</code> al conectar en local sin TLS</h3>
+      <p class="ex-prompt">Al conectar desde DBeaver o JPA/JDBC a MySQL 8/9 en <code>localhost:3306</code> sin certificado TLS aparece ese mensaje. ¿Cuál es la causa y la solución en desarrollo local?</p>
+      <div class="opts" data-mc="e12" data-ok="3" data-exp="MySQL 8/9 usa caching_sha2_password; sin TLS requiere clave pública RSA, bloqueada por defecto. En local activa allowPublicKeyRetrieval=true (y useSSL=false); en producción usa TLS.">
+        <button class="opt-btn" data-i="0" type="button">Falta crear la clave primaria @Id en las tablas de MySQL</button>
+        <button class="opt-btn" data-i="1" type="button">Hay que bajar el conector a mysql-connector-java 5.1</button>
+        <button class="opt-btn" data-i="2" type="button">DBeaver exige cambiar persistence.xml a transaction-type JTA</button>
+        <button class="opt-btn" data-i="3" type="button">caching_sha2_password sin TLS → allowPublicKeyRetrieval=true</button>
+      </div>
+      <div class="fb"></div>
+    </article>
+
+    <!-- ==================== NIVEL 4 ==================== -->
+    <div class="level-banner" data-lvl="4">
+      <h2>Nivel 4 · Prácticas Guiadas de CineVerso (UT3 ORM)</h2>
+      <span>PROGRÁMALAS EN ECLIPSE Y COMPARA CON LA SOLUCIÓN COMENTADA</span>
+    </div>
+
+    <article class="ex-card" data-ex="e13" data-lvl="4">
+      <div class="ex-top"><span class="ex-badge">E13 · ENTIDAD RESENA + @VERSION + @NAMEDQUERY</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Mapea la entidad <code>Resena</code> completa con bloqueo optimista y consulta nombrada</h3>
+      <p class="ex-prompt">Crea <code>Resena</code> con <code>IDENTITY</code>, dos <code>@ManyToOne(fetch = LAZY, optional = false)</code> (<code>usuario</code> y <code>contenido</code>), <code>@Version</code>, <code>@NamedQuery("Resena.deContenido")</code> con <code>join fetch r.usuario</code> y <code>toString()</code> seguro sin relaciones.</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER SOLUCIÓN COMENTADA</button>
+        <button class="btn primary mark-ide" type="button">MARCAR HECHO EN IDE ✓</button>
+      </div>
+      <div class="sol-box"><div class="sol-bar"><span>modelo/Resena.java — Hibernate 7.4 / Jakarta Persistence 3.2</span><button class="copy-sol" type="button">COPIAR</button></div><pre>@Entity
+@Table(name = "resena")
+@NamedQuery(name = "Resena.deContenido",
+    query = "select r from Resena r join fetch r.usuario where r.contenido.id = :id order by r.fecha desc, r.id")
+public class Resena {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id_resena")
+    private Integer id;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "id_usuario", nullable = false)
+    private Usuario usuario;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "id_contenido", nullable = false)
+    private Contenido contenido;
+
+    @Column(nullable = false) private Integer puntuacion;
+    @Column(length = 500)     private String texto;
+    @Column(nullable = false) private LocalDate fecha;
+    @Version                  private Integer version;
+
+    protected Resena() {}
+    public Resena(Usuario u, Contenido c, int puntuacion, String texto) {
+        this.usuario = u; this.contenido = c; this.puntuacion = puntuacion;
+        this.texto = texto; this.fecha = LocalDate.now();
+    }
+    @Override public String toString() { return "Resena[" + id + ", " + puntuacion + "/5, v" + version + "]"; }
+}</pre></div>
+    </article>
+
+    <article class="ex-card" data-ex="e14" data-lvl="4">
+      <div class="ex-top"><span class="ex-badge">E14 · @MANYTOMANY + ENUMTYPE.STRING</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Mapea <code>Coleccion</code> con <code>@JoinTable</code>, <code>Set&lt;Contenido&gt;</code> y <code>Visibilidad</code></h3>
+      <p class="ex-prompt">Mapea la tabla <code>coleccion</code> con <code>@Enumerated(EnumType.STRING)</code> para <code>Visibilidad</code>, <code>@ManyToMany @JoinTable(name = "coleccion_contenido")</code> sobre un <code>Set</code> ordenado por título y métodos helper <code>anadir</code>/<code>quitar</code> (sin <code>cascade = REMOVE</code>).</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER SOLUCIÓN COMENTADA</button>
+        <button class="btn primary mark-ide" type="button">MARCAR HECHO EN IDE ✓</button>
+      </div>
+      <div class="sol-box"><div class="sol-bar"><span>modelo/Coleccion.java — @ManyToMany seguro sobre LinkedHashSet</span><button class="copy-sol" type="button">COPIAR</button></div><pre>@Entity @Table(name = "coleccion")
+public class Coleccion {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id_coleccion") private Integer id;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "id_usuario", nullable = false) private Usuario propietario;
+
+    @Column(nullable = false, length = 60) private String nombre;
+
+    @Enumerated(EnumType.STRING) // Nunca ORDINAL!
+    @Column(nullable = false, length = 10) private Visibilidad visibilidad = Visibilidad.PRIVADA;
+
+    @Column(nullable = false) private LocalDate creada = LocalDate.now();
+
+    @ManyToMany // SIN cascade=REMOVE: borrar colección solo borra filas de coleccion_contenido
+    @JoinTable(name = "coleccion_contenido",
+        joinColumns = @JoinColumn(name = "id_coleccion"),
+        inverseJoinColumns = @JoinColumn(name = "id_contenido"))
+    @OrderBy("titulo")
+    private Set&lt;Contenido&gt; contenidos = new LinkedHashSet&lt;&gt;();
+
+    protected Coleccion() {}
+    public void anadir(Contenido c) { contenidos.add(c); }
+    public void quitar(Contenido c) { contenidos.remove(c); }
+}</pre></div>
+    </article>
+
+    <article class="ex-card" data-ex="e15" data-lvl="4">
+      <div class="ex-top"><span class="ex-badge">E15 · MAPEO XML ESTÁNDAR (ORM.XML)</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Mapea <code>GeneroXml</code> sin anotaciones en <code>META-INF/genero-orm.xml</code></h3>
+      <p class="ex-prompt">Escribe el archivo <code>orm.xml</code> validado contra <code>orm_3_2.xsd</code> con <code>access="FIELD"</code> y regístralo en <code>persistence.xml</code> mediante <code>&lt;mapping-file&gt;</code>.</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER SOLUCIÓN COMENTADA</button>
+        <button class="btn primary mark-ide" type="button">MARCAR HECHO EN IDE ✓</button>
+      </div>
+      <div class="sol-box"><div class="sol-bar"><span>META-INF/genero-orm.xml + registro en persistence.xml</span><button class="copy-sol" type="button">COPIAR</button></div><pre>&lt;!-- En persistence.xml: &lt;mapping-file&gt;META-INF/genero-orm.xml&lt;/mapping-file&gt; --&gt;
+&lt;entity-mappings xmlns="https://jakarta.ee/xml/ns/persistence/orm"
+                 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                 xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence/orm
+                   https://jakarta.ee/xml/ns/persistence/orm/orm_3_2.xsd"
+                 version="3.2"&gt;
+  &lt;package&gt;com.edu.accesosdatos.orm.xml&lt;/package&gt;
+  &lt;entity class="GeneroXml" name="GeneroXml" access="FIELD"&gt;
+    &lt;table name="genero"/&gt;
+    &lt;attributes&gt;
+      &lt;id name="id"&gt;&lt;column name="id_genero"/&gt;&lt;generated-value strategy="IDENTITY"/&gt;&lt;/id&gt;
+      &lt;basic name="nombre"&gt;&lt;column name="nombre" nullable="false" unique="true"/&gt;&lt;/basic&gt;
+    &lt;/attributes&gt;
+  &lt;/entity&gt;
+&lt;/entity-mappings&gt;</pre></div>
+    </article>
+
+    <article class="ex-card" data-ex="e16" data-lvl="4">
+      <div class="ex-top"><span class="ex-badge">E16 · CONSULTAS HQL + NATIVO + CRITERIA</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Ranking en <code>record</code>, usuarios sin reseñas, <code>GROUP_CONCAT</code> y Criteria dinámica</h3>
+      <p class="ex-prompt">Escribe: (1) <code>select new ...MinutosPorTitulo</code> agrupado con <code>count</code> y <code>sum</code> (<code>Long</code>), (2) <code>is empty</code>, (3) SQL nativo con <code>flush()</code> previo y (4) filtro opcional con <code>CriteriaBuilder</code>.</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER SOLUCIÓN COMENTADA</button>
+        <button class="btn primary mark-ide" type="button">MARCAR HECHO EN IDE ✓</button>
+      </div>
+      <div class="sol-box"><div class="sol-bar"><span>E07Hql + E08SqlCriteria — Consultas esenciales RA-3</span><button class="copy-sol" type="button">COPIAR</button></div><pre>// 1) Ranking proyectado a record (count y sum → Long):
+List&lt;MinutosPorTitulo&gt; ranking = s.createSelectionQuery("""
+    select new com.edu.accesosdatos.orm.modelo.MinutosPorTitulo(c.titulo, count(v), sum(v.minutos))
+    from Visualizacion v join v.contenido c group by c.titulo order by sum(v.minutos) desc""",
+    MinutosPorTitulo.class).getResultList();
+
+// 2) Colección vacía:
+List&lt;String&gt; sinResenas = s.createSelectionQuery(
+    "select u.nombre from Usuario u where u.resenas is empty order by u.id", String.class).getResultList();
+
+// 3) SQL nativo con flush previo:
+s.flush();
+List&lt;Object[]&gt; filas = s.createNativeQuery(
+    "SELECT u.nombre, GROUP_CONCAT(DISTINCT c.titulo ORDER BY c.titulo SEPARATOR ', ') FROM usuario u "
+    + "JOIN visualizacion v ON v.id_usuario = u.id_usuario JOIN contenido c ON c.id_contenido = v.id_contenido "
+    + "GROUP BY u.id_usuario, u.nombre", Object[].class).getResultList();
+
+// 4) Criteria dinámica (sin concatenar Strings):
+CriteriaBuilder cb = s.getCriteriaBuilder();
+CriteriaQuery&lt;Contenido&gt; cq = cb.createQuery(Contenido.class);
+Root&lt;Contenido&gt; c = cq.from(Contenido.class);
+List&lt;Predicate&gt; p = new ArrayList&lt;&gt;();
+if (genero != null) p.add(cb.equal(c.get("genero").get("nombre"), genero));
+if (desdeAnio != null) p.add(cb.greaterThanOrEqualTo(c.&lt;Integer&gt;get("anio"), desdeAnio));
+cq.select(c).where(p.toArray(new Predicate[0])).orderBy(cb.asc(c.get("titulo")));</pre></div>
+    </article>
+
+    <article class="ex-card" data-ex="e17" data-lvl="4">
+      <div class="ex-top"><span class="ex-badge">E17 · TRANSACCIÓN + CONCURRENCIA @VERSION</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Rollback atómico con <code>Orm.causa()</code> y test de colisión optimista Ana vs Bea</h3>
+      <p class="ex-prompt">Captura <code>PersistenceException</code> al guardar 2 reseñas (una inválida por <code>CHECK</code>) extrayendo <code>org.hibernate.exception.ConstraintViolationException</code>, y prueba dos sesiones simultáneas editando <code>Resena#1</code> con <code>@Version</code>.</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER SOLUCIÓN COMENTADA</button>
+        <button class="btn primary mark-ide" type="button">MARCAR HECHO EN IDE ✓</button>
+      </div>
+      <div class="sol-box"><div class="sol-bar"><span>E09Transacciones + E10Concurrencia — Manejo de causa y @Version</span><button class="copy-sol" type="button">COPIAR</button></div><pre>try (Session s1 = sf.openSession(); Session s2 = sf.openSession()) {
+    Transaction t1 = s1.beginTransaction();
+    Transaction t2 = s2.beginTransaction();
+    Resena deAna = s1.find(Resena.class, 1); // version = v
+    Resena deBea = s2.find(Resena.class, 1); // version = v
+
+    deAna.setTexto("Cambio de Ana");
+    t1.commit(); // UPDATE ... WHERE id=1 AND version=v → version=v+1 OK
+
+    deBea.setTexto("Cambio de Bea");
+    try {
+        t2.commit(); // 0 filas afectadas → lanza OptimisticLockException (envuelta o directa)
+    } catch (PersistenceException e) {
+        if (t2.isActive()) t2.rollback();
+        OptimisticLockException ole = Orm.causa(e, OptimisticLockException.class);
+        System.out.println("Conflicto optimista detectado: " + (ole != null));
+    }
+}</pre></div>
+    </article>
+
+    <!-- ==================== NIVEL 5 ==================== -->
+    <div class="level-banner" data-lvl="5">
+      <h2>Nivel 5 · Mini-Labs Completos (Arquitectura CSR, Migración H5→H7 y Defensa)</h2>
+      <span>PROYECTOS DE CIERRE DEL RA-3</span>
+    </div>
+
+    <article class="ex-card" data-ex="e18" data-lvl="5">
+      <div class="ex-top"><span class="ex-badge">E18 · LAB 1 · ARQUITECTURA CSR COMPLETA</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Implementa el caso de uso <code>valorar</code> en 3 capas estrictas (CSR + DTO + Mapper)</h3>
+      <p class="ex-prompt">Separa <code>ResenaControlador</code> (parsea texto → <code>NuevaResenaDto</code>, traduce errores), <code>ResenaServicio</code> (regla barata 1..5 antes de <code>fromTransaction</code>, combina <code>ContenidoDaoHibernate</code> + <code>ResenaRepositorioHibernate</code>, mapea <code>ResenaMapper.toDto()</code> dentro de la tx) y montaje de abajo arriba en <code>AppPatrones</code>.</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER SOLUCIÓN COMENTADA</button>
+        <button class="btn primary mark-ide" type="button">MARCAR HECHO EN IDE ✓</button>
+      </div>
+      <div class="sol-box"><div class="sol-bar"><span>ResenaServicio.valorar() — Regla barata + 1 tx + DAO/Repo + DTO</span><button class="copy-sol" type="button">COPIAR</button></div><pre>public ResenaDto valorar(NuevaResenaDto p) {
+    if (p.puntuacion() &lt; 1 || p.puntuacion() &gt; 5)
+        throw new ReglaNegocioException("La puntuación va de 1 a 5"); // Sin abrir BD!
+    return sf.fromTransaction(session -&gt; {
+        ResenaRepositorio repo = new ResenaRepositorioHibernate(session);
+        Usuario u = session.find(Usuario.class, p.idUsuario());
+        if (u == null) throw new ReglaNegocioException("No existe usuario " + p.idUsuario());
+        Contenido c = new ContenidoDaoHibernate(session).buscar(p.idContenido())
+            .orElseThrow(() -&gt; new ReglaNegocioException("No existe contenido " + p.idContenido()));
+        Resena r = repo.de(u.getId(), c.getId()).orElse(null);
+        if (r == null) {
+            r = ResenaMapper.toEntity(p, u, c);
+            repo.anadir(r);
+        } else {
+            r.setPuntuacion(p.puntuacion()); // Persistente: UPDATE automático al confirmar
+            r.setTexto(p.texto());
+        }
+        return ResenaMapper.toDto(r); // Mapeo DENTRO de la sesión (relaciones LAZY)
+    });
+}</pre></div>
+    </article>
+
+    <article class="ex-card" data-ex="e19" data-lvl="5">
+      <div class="ex-top"><span class="ex-badge">E19 · LAB 2 · MIGRACIÓN HIBERNATE 5 → HIBERNATE 7.4</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Checklist completo para resucitar un proyecto antiguo de JPA 2.2 / Hibernate 5</h3>
+      <p class="ex-prompt">Recibes un proyecto heredado con <code>org.hibernate:hibernate-core:5.5.3</code>, <code>javax.persistence.*</code>, <code>mysql-connector-java</code>, <code>*.hbm.xml</code>, <code>session.save/update/delete/load</code> y <code>persistence_2_2.xsd</code>. Enumera los 7 cambios obligatorios.</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER CHECKLIST DE MIGRACIÓN</button>
+        <button class="btn primary mark-ide" type="button">MARCAR HECHO EN IDE ✓</button>
+      </div>
+      <div class="sol-box"><div class="sol-bar"><span>Migración Hibernate 5.x → Hibernate ORM 7.4 + Jakarta Persistence 3.2</span><button class="copy-sol" type="button">COPIAR</button></div><pre>1. Maven: org.hibernate:hibernate-core:5.x  →  org.hibernate.orm:hibernate-core:7.4.18.Final (Java 17+)
+2. Driver: mysql:mysql-connector-java       →  com.mysql:mysql-connector-j:9.6.0 (o mariadb-java-client:4.0.0)
+3. Imports: import javax.persistence.*      →  import jakarta.persistence.*
+4. persistence.xml: version="3.2" + persistence_3_2.xsd + jakarta.persistence.jdbc.* (quitar hibernate.dialect)
+5. Mapeo XML: *.hbm.xml (deprecado H7 / fuera H8) → anotaciones JPA o META-INF/orm.xml (orm_3_2.xsd)
+6. Session API: save→persist · update→merge/setters · delete→remove · load→getReference · get→find
+7. Consultas: createQuery sin tipo → createSelectionQuery(hql, Clase.class) / createMutationQuery(hql)</pre></div>
+    </article>
+
+    <article class="ex-card" data-ex="e20" data-lvl="5">
+      <div class="ex-top"><span class="ex-badge">E20 · LAB 3 · CHECKLIST PRE-ENTREGA Y DEFENSA ORAL</span><span class="ex-status">PENDIENTE</span></div>
+      <h3>Las 10 comprobaciones obligatorias antes de entregar y defender tu práctica UT3</h3>
+      <p class="ex-prompt">Repasa los 10 puntos de la lista de comprobación oficial (Apartado 12.3 de los apuntes) y comprueba que tu proyecto de CineVerso cumple todos los criterios CE a)–g).</p>
+      <div class="ex-actions">
+        <button class="btn toggle-sol" type="button">VER LISTA OFICIAL DE COMPROBACIÓN</button>
+        <button class="btn primary mark-ide" type="button">MARCAR HECHO EN IDE ✓</button>
+      </div>
+      <div class="sol-box"><div class="sol-bar"><span>Lista de comprobación oficial UT3 (CE a–g · CineVerso)</span><button class="copy-sol" type="button">COPIAR</button></div><pre>1. Una sola SessionFactory por programa (AutoCloseable en try-with-resources).
+2. Cada operación con su propia Session cerrada (try-with-resources o inTransaction/fromTransaction).
+3. Toda escritura dentro de transacción con rollback en catch (si tx.isActive()).
+4. Ningún valor concatenado en HQL/SQL: siempre setParameter(:nombre, valor).
+5. @ManyToOne con fetch = FetchType.LAZY + JOIN FETCH cuando la consulta necesita la relación.
+6. Cero rastro de save(), update(), delete(), load() ni javax.persistence.*.
+7. EnumType.STRING en enums · BigDecimal para precios · envoltorios (Integer) para columnas NULL.
+8. toString() de entidades sin colecciones ni relaciones LAZY.
+9. Capturar PersistenceException buscando la causa (Orm.causa) — jamás catch vacío.
+10. hibernate.show_sql=true mientras desarrollas para auditar el SQL real y evitar N+1.</pre></div>
+    </article>
+  </main>
+
+  <script>
+    (() => {
+      const STORE = 'dam2_ad_ra3_dojo_v1';
+      let solved = {};
+      try { solved = JSON.parse(localStorage.getItem(STORE) || '{}'); } catch { solved = {}; }
+
+      function sync() {
+        const count = Object.values(solved).filter(Boolean).length;
+        document.getElementById('stat-done').textContent = `${count} / 20 RESUELTOS`;
+        document.getElementById('stat-xp').textContent = `${count * 50} XP`;
+        document.getElementById('prog-fill').style.width = Math.round((count / 20) * 100) + '%';
+        document.querySelectorAll('.ex-card[data-ex]').forEach(card => {
+          const ok = !!solved[card.dataset.ex];
+          const st = card.querySelector('.ex-status');
+          if (st) { st.classList.toggle('ok', ok); st.textContent = ok ? '✓ RESUELTO' : 'PENDIENTE'; }
+        });
+        try { localStorage.setItem(STORE, JSON.stringify(solved)); } catch {}
+      }
+
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const lvl = btn.dataset.lvl;
+          document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b === btn));
+          document.querySelectorAll('.ex-card, .level-banner').forEach(el => {
+            el.classList.toggle('hidden', lvl !== 'all' && el.dataset.lvl !== lvl);
+          });
+        });
+      });
+
+      document.querySelectorAll('.bug-code').forEach(box => {
+        const okLn = box.dataset.ok, exp = box.dataset.exp, exId = box.dataset.bug;
+        const fb = box.closest('.ex-card').querySelector('.fb');
+        box.querySelectorAll('.bug-line').forEach(line => {
+          line.addEventListener('click', () => {
+            box.querySelectorAll('.bug-line').forEach(l => l.classList.remove('ok', 'bad'));
+            const isOk = line.dataset.ln === okLn;
+            line.classList.add(isOk ? 'ok' : 'bad');
+            fb.textContent = (isOk ? '✓ BUG CAZADO: ' : '✗ ESA LÍNEA ES CORRECTA — sigue buscando: ') + (isOk ? exp : 'revisa el ciclo de vida JPA o la API de Hibernate 7.');
+            fb.classList.add('show');
+            if (isOk) { solved[exId] = true; sync(); }
+          });
+        });
+      });
+
+      document.querySelectorAll('.check-fill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const card = btn.closest('.ex-card');
+          const box = card.querySelector('.fill-box');
+          const inputs = Array.from(box.querySelectorAll('.fill-in'));
+          const fb = card.querySelector('.fb');
+          let allOk = true;
+          inputs.forEach(inp => {
+            const val = inp.value.trim();
+            const ok = val.toLowerCase() === inp.dataset.ok.toLowerCase();
+            inp.style.borderColor = ok ? '#4ade80' : '#ff4500';
+            if (!ok) allOk = false;
+          });
+          if (allOk) {
+            fb.textContent = '✓ SINTAXIS EXACTA: coincide con Jakarta Persistence 3.2 y Hibernate ORM 7.4.';
+            solved[card.dataset.ex] = true;
+            sync();
+          } else {
+            fb.textContent = '✗ REVISA LOS HUECOS EN ROJO. Solución esperada: ' + inputs.map(i => i.dataset.ok).join(' · ');
+          }
+          fb.classList.add('show');
+        });
+      });
+
+      document.querySelectorAll('.opts[data-mc]').forEach(box => {
+        const okIdx = Number(box.dataset.ok), exp = box.dataset.exp, exId = box.dataset.mc;
+        const fb = box.closest('.ex-card').querySelector('.fb');
+        const btns = Array.from(box.querySelectorAll('.opt-btn'));
+        btns.forEach(btn => btn.addEventListener('click', () => {
+          if (box.dataset.done) return;
+          box.dataset.done = '1';
+          const i = Number(btn.dataset.i), ok = i === okIdx;
+          btns.forEach((b, idx) => { b.disabled = true; if (idx === okIdx) b.classList.add('ok'); else if (idx === i) b.classList.add('bad'); });
+          fb.textContent = (ok ? '✓ DIAGNÓSTICO CORRECTO: ' : '✗ FALLO: ') + exp;
+          fb.classList.add('show');
+          if (ok) { solved[exId] = true; sync(); }
+        }));
+      });
+
+      document.querySelectorAll('.toggle-sol').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const sol = btn.closest('.ex-card').querySelector('.sol-box');
+          sol.classList.toggle('open');
+          btn.textContent = sol.classList.contains('open') ? 'OCULTAR SOLUCIÓN' : 'VER SOLUCIÓN COMENTADA';
+        });
+      });
+      document.querySelectorAll('.mark-ide').forEach(btn => {
+        btn.addEventListener('click', () => { const id = btn.closest('.ex-card').dataset.ex; solved[id] = !solved[id]; sync(); });
+      });
+      document.querySelectorAll('.copy-sol').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const pre = btn.closest('.sol-box').querySelector('pre');
+          navigator.clipboard?.writeText(pre.textContent).then(() => {
+            btn.textContent = 'COPIADO ✓';
+            setTimeout(() => btn.textContent = 'COPIAR', 1200);
+          });
+        });
+      });
+
+      sync();
+    })();
+  </script>
+</body>
+</html>

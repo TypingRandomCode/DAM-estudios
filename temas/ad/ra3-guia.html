@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AD · RA-3 — Herramientas ORM: Hibernate 7.4, Jakarta Persistence 3.2, JPQL/HQL, Transacciones y Concurrencia</title>
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg?v=2" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../dam2-neobrutal.css" />
+  <script src="../dam2-neobrutal.js" data-back="../../asignatura.html?id=ad" data-back-label="← VOLVER A AD (RA-3)" data-tag="AD · RA-3 · HIBERNATE 7 · JPA 3.2 · JPQL"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html { font-size: 16px; scroll-behavior: smooth; }
+    body { margin: 0; line-height: 1.6; min-height: 100vh; }
+    button, input, select { font-family: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 3px solid var(--nb-accent-2); outline-offset: 2px; }
+
+    .app-frame { display: grid; grid-template-columns: 276px minmax(0, 1fr); min-height: calc(100vh - 46px); }
+    body.focus-mode .app-frame { grid-template-columns: minmax(0, 1fr); }
+    body.focus-mode .rail { display: none; }
+    body.focus-mode .stage-inner { max-width: 900px; }
+
+    .rail {
+      position: sticky; top: 46px; height: calc(100vh - 46px); overflow-y: auto;
+      padding: 1.1rem 0.95rem 1.5rem; display: flex; flex-direction: column; gap: 1rem; z-index: 30;
+    }
+    .rail-brand { display: flex; align-items: center; gap: 0.65rem; padding: 0.3rem; }
+    .rail-logo {
+      width: 38px; height: 38px; display: grid; place-items: center;
+      background: var(--nb-accent); color: #111111; border: 2.5px solid var(--nb-border);
+      box-shadow: 3px 3px 0 var(--nb-accent-2); font-family: 'Archivo Black', sans-serif; font-size: 0.88rem;
+    }
+    .rail-title { font-family: 'Archivo Black', sans-serif; font-size: 0.92rem; line-height: 1.1; }
+    .rail-sub { font-family: 'Space Mono', monospace; font-size: 0.67rem; color: var(--text-muted); }
+
+    .xp-card {
+      background: var(--nb-surface-alt); border: 2.5px solid var(--nb-border); box-shadow: 4px 4px 0 var(--nb-border);
+      padding: 0.75rem; display: flex; flex-direction: column; gap: 0.45rem;
+    }
+    .xp-top { display: flex; justify-content: space-between; align-items: baseline; font-family: 'Space Mono', monospace; font-weight: 800; font-size: 0.78rem; }
+    .xp-bar { height: 12px; border: 2px solid var(--nb-border); background: var(--nb-bg); overflow: hidden; }
+    .xp-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--nb-accent-2), var(--nb-accent)); transition: width 260ms ease; }
+    .xp-sub { font-family: 'Space Mono', monospace; font-size: 0.66rem; color: var(--text-muted); }
+
+    .rail-label { font-family: 'Space Mono', monospace; font-size: 0.66rem; font-weight: 800; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.35rem; }
+    .nav-list { display: flex; flex-direction: column; gap: 0.34rem; }
+    .nav-item {
+      width: 100%; display: flex; align-items: center; gap: 0.55rem; padding: 0.48rem 0.6rem;
+      background: transparent; color: var(--text); text-align: left; font-size: 0.82rem; font-weight: 700;
+      text-decoration: none; transition: transform 90ms ease;
+    }
+    .nav-badge {
+      width: 24px; height: 24px; flex-shrink: 0; display: grid; place-items: center;
+      background: var(--nb-ink); color: var(--nb-accent); font-family: 'Space Mono', monospace; font-size: 0.7rem; font-weight: 800;
+    }
+    .nav-text { flex: 1; min-width: 0; line-height: 1.2; }
+    .nav-stat { font-family: 'Space Mono', monospace; font-size: 0.66rem; opacity: 0.8; }
+
+    .main-col { min-width: 0; display: flex; flex-direction: column; }
+    .topbar {
+      position: sticky; top: 46px; z-index: 25;
+      padding: 0.62rem 1.2rem; display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap;
+    }
+    .search-box { position: relative; flex: 1; min-width: 200px; max-width: 440px; }
+    .search-box input { width: 100%; padding: 0.46rem 0.75rem; font-size: 0.84rem; font-weight: 600; }
+    .search-results {
+      position: absolute; top: calc(100% + 6px); left: 0; right: 0; max-height: 300px; overflow-y: auto;
+      background: var(--nb-surface); border: 2.5px solid var(--nb-border); box-shadow: 6px 6px 0 var(--nb-border);
+      display: none; z-index: 60;
+    }
+    .search-results.open { display: block; }
+    .search-hit {
+      width: 100%; text-align: left; padding: 0.55rem 0.75rem; background: transparent; color: var(--text);
+      border: 0; border-bottom: 1.5px solid var(--nb-border); display: flex; justify-content: space-between; gap: 0.5rem; font-size: 0.8rem;
+    }
+    .search-hit:hover { background: var(--nb-accent); color: #111111; }
+
+    .tb-actions { display: flex; align-items: center; gap: 0.45rem; margin-left: auto; flex-wrap: wrap; }
+    .pill-btn {
+      padding: 0.36rem 0.68rem; font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 800;
+      text-transform: uppercase; background: var(--nb-surface); color: var(--nb-ink); text-decoration: none;
+    }
+    .pill-btn.running { background: var(--nb-accent-2) !important; color: #ffffff !important; }
+
+    .stage { padding: 1.5rem 1.35rem 4rem; min-width: 0; }
+    .stage-inner { max-width: 1020px; margin: 0 auto; min-width: 0; }
+    .view { display: none; animation: fadeIn 180ms ease; }
+    .view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .hero-panel { padding: 1.7rem 1.85rem; margin-bottom: 1.4rem; }
+    .hero-panel h1 { margin: 0.45rem 0 0.55rem; font-size: clamp(1.55rem, 3.1vw, 2.3rem); line-height: 1.05; }
+    .hero-panel p { margin: 0; font-size: 0.96rem; max-width: 72ch; }
+    .chips { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+    .chip { padding: 0.18rem 0.55rem; font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 800; }
+
+    .bento { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin-top: 1.2rem; }
+    .bento-card { padding: 1.15rem; display: flex; flex-direction: column; gap: 0.5rem; text-align: left; color: var(--text); text-decoration: none; }
+    .bento-card h3 { margin: 0; font-family: 'Archivo Black', sans-serif; font-size: 1.02rem; }
+    .bento-card p { margin: 0; font-size: 0.85rem; color: var(--text-soft); flex: 1; }
+    .bento-foot { display: flex; justify-content: space-between; align-items: center; font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 800; margin-top: 0.4rem; }
+
+    .chunk { padding: 1.35rem 1.45rem; margin-bottom: 1.2rem; min-width: 0; }
+    .chunk-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.8rem; flex-wrap: wrap; margin-bottom: 0.8rem; }
+    .chunk-kicker { font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 800; text-transform: uppercase; color: var(--text-muted); display: block; }
+    .chunk-title { margin: 0.15rem 0 0; font-size: 1.22rem; line-height: 1.15; }
+    .done-btn {
+      padding: 0.34rem 0.68rem; font-family: 'Space Mono', monospace; font-size: 0.7rem; font-weight: 800;
+      background: var(--nb-surface-alt); color: var(--nb-ink); border: 2px solid var(--nb-border); box-shadow: 2px 2px 0 var(--nb-border);
+    }
+    .done-btn.is-done { background: var(--nb-accent); color: #111111; }
+
+    .g2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.9rem; margin: 0.75rem 0; }
+    .g3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.8rem; margin: 0.75rem 0; }
+    .card-sm { padding: 0.95rem 1rem; min-width: 0; }
+    .card-sm h4 { margin: 0 0 0.35rem; font-family: 'Archivo Black', sans-serif; font-size: 0.94rem; }
+    .card-sm p, .card-sm li { margin: 0; font-size: 0.86rem; color: var(--text-soft); }
+    .card-sm ul { margin: 0.35rem 0 0; padding-left: 1.1rem; }
+
+    .alert { padding: 0.85rem 1rem; margin: 0.85rem 0; font-size: 0.88rem; }
+    .alert strong { font-weight: 800; }
+
+    .code-win { margin: 0.85rem 0; overflow: hidden; }
+    .code-bar {
+      padding: 0.45rem 0.85rem; display: flex; justify-content: space-between; align-items: center;
+      font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 700; color: #f4f4f0;
+    }
+    .copy-btn {
+      padding: 0.2rem 0.55rem; background: var(--nb-accent); color: #111111;
+      border: 2px solid #000000; font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 800;
+    }
+    .code-win pre {
+      margin: 0; padding: 0.95rem 1rem; overflow-x: auto; font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem; line-height: 1.55; color: #f4f4f0;
+    }
+
+    .tbl-wrap { overflow-x: auto; margin: 0.85rem 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { padding: 0.58rem 0.72rem; text-align: left; border: 2px solid var(--nb-border); vertical-align: top; }
+
+    .lab { padding: 1.05rem; margin: 0.9rem 0; }
+    .lab-head { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.7rem; }
+    .lab-title { font-family: 'Space Mono', monospace; font-size: 0.74rem; font-weight: 800; text-transform: uppercase; background: #111111; color: var(--nb-accent); padding: 0.2rem 0.55rem; }
+    .lab-btns { display: flex; gap: 0.45rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+    .btn { padding: 0.42rem 0.78rem; font-size: 0.76rem; background: var(--nb-surface); color: var(--nb-ink); text-decoration: none; }
+    .lab-out {
+      padding: 0.9rem 1rem; background: #111111; color: #f4f4f0; border: 2.5px solid var(--nb-border);
+      font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; line-height: 1.55; white-space: pre-wrap;
+    }
+    .lab-out .hi { color: #c6ff00; font-weight: 700; }
+    .lab-out .err { color: #ff6b4a; font-weight: 700; }
+    .lab-out .ok { color: #4ade80; font-weight: 700; }
+    .lab-out .sky { color: #38bdf8; font-weight: 700; }
+
+    /* Visualizadores AD RA-3 */
+    .state-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.45rem; margin-bottom: 0.75rem; }
+    @media (max-width: 680px) { .state-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .st-box {
+      padding: 0.55rem 0.6rem; border: 2px solid #52525b; background: #18181f; color: #a1a1aa;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; text-align: center;
+    }
+    .st-box strong { display: block; font-size: 0.78rem; margin-bottom: 0.15rem; }
+    .st-box.on { border-color: #c6ff00; background: rgba(198,255,0,0.18); color: #c6ff00; font-weight: 800; }
+    .st-box.warn { border-color: #ff4d1c; background: rgba(255,77,28,0.18); color: #fca5a5; font-weight: 800; }
+    .st-box.info { border-color: #38bdf8; background: rgba(56,189,248,0.16); color: #e0f2fe; font-weight: 800; }
+
+    .oral-list { display: flex; flex-direction: column; gap: 0.55rem; margin: 0.8rem 0; }
+    .oral-item { border: 2.5px solid var(--nb-border); background: var(--nb-surface); }
+    .oral-item summary {
+      padding: 0.68rem 0.9rem; font-weight: 800; font-size: 0.87rem; cursor: pointer;
+      list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;
+    }
+    .oral-item summary::-webkit-details-marker { display: none; }
+    .oral-item[open] summary { background: var(--nb-accent); color: #111111; border-bottom: 2px solid var(--nb-border); }
+    .oral-body { padding: 0.75rem 0.9rem; font-size: 0.84rem; color: var(--text-soft); background: var(--nb-surface-alt); }
+
+    .fc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.85rem; margin: 0.85rem 0; }
+    .fc { perspective: 900px; height: 176px; cursor: pointer; background: transparent; border: 0; padding: 0; text-align: left; }
+    .fc-inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 380ms cubic-bezier(.2,.8,.2,1); }
+    .fc.flipped .fc-inner { transform: rotateY(180deg); }
+    .fc-face {
+      position: absolute; inset: 0; backface-visibility: hidden; padding: 0.9rem;
+      display: flex; flex-direction: column; justify-content: space-between;
+      border: 2.5px solid var(--nb-border); box-shadow: 4px 4px 0 var(--nb-border);
+    }
+    .fc-front { background: var(--nb-surface); color: var(--nb-ink); }
+    .fc-back { background: #111111; color: #f4f4f0; transform: rotateY(180deg); }
+    .fc-tag { font-family: 'Space Mono', monospace; font-size: 0.64rem; font-weight: 800; text-transform: uppercase; opacity: 0.75; }
+    .fc-q { font-weight: 800; font-size: 0.86rem; line-height: 1.3; }
+    .fc-a { font-size: 0.8rem; line-height: 1.38; color: var(--nb-accent); font-weight: 700; }
+
+    .quiz-box { display: flex; flex-direction: column; gap: 0.85rem; margin-top: 0.7rem; }
+    .q-card { padding: 1rem; border: 2.5px solid var(--nb-border); background: var(--nb-surface); box-shadow: 4px 4px 0 var(--nb-border); }
+    .q-stem { font-weight: 800; font-size: 0.92rem; margin: 0 0 0.65rem; }
+    .q-opts { display: grid; gap: 0.45rem; }
+    .q-opt {
+      width: 100%; text-align: left; padding: 0.55rem 0.75rem; font-size: 0.84rem; font-weight: 600;
+      background: var(--nb-surface-alt); color: var(--nb-ink); border: 2px solid var(--nb-border);
+    }
+    .q-opt:hover:not(:disabled) { background: var(--nb-accent); color: #111111; }
+    .q-opt.ok { background: #c6ff00 !important; color: #111111 !important; font-weight: 800; }
+    .q-opt.bad { background: #ff4500 !important; color: #ffffff !important; }
+    .q-fb { margin-top: 0.55rem; font-size: 0.82rem; font-weight: 700; display: none; padding: 0.48rem 0.65rem; border-left: 4px solid var(--nb-border); background: var(--nb-surface-alt); }
+    .q-fb.show { display: block; }
+
+    .mod-footer { display: flex; justify-content: space-between; align-items: center; gap: 0.7rem; flex-wrap: wrap; margin-top: 1.4rem; padding-top: 1rem; border-top: 2.5px solid var(--nb-border); }
+    .mob-menu-btn { display: none; }
+    .sr-ref { font-size: 0.76rem; color: var(--text-muted); margin-top: 0.75rem; border-top: 1.5px dashed var(--nb-border); padding-top: 0.55rem; }
+    .sr-ref a { color: inherit; font-weight: 700; }
+
+    @media (max-width: 900px) {
+      .app-frame { grid-template-columns: minmax(0, 1fr); }
+      .rail { position: fixed; left: 0; top: 46px; bottom: 0; width: 280px; transform: translateX(-105%); transition: transform 180ms ease; z-index: 60; }
+      .rail.open { transform: translateX(0); }
+      .mob-menu-btn { display: inline-flex; }
+      .stage { padding: 1rem 0.85rem 3.5rem; }
+      .hero-panel { padding: 1.2rem; }
+      .chunk { padding: 1.05rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-frame">
+    <aside class="rail" id="rail" aria-label="Navegación de módulos AD RA-3">
+      <div class="rail-brand">
+        <div class="rail-logo">R3</div>
+        <div>
+          <div class="rail-title">AD · RA-3</div>
+          <div class="rail-sub">Hibernate 7.4 · JPA 3.2 · JPQL</div>
+        </div>
+      </div>
+
+      <div class="xp-card">
+        <div class="xp-top"><span>PROGRESO RA-3</span><span id="xp-val">0 XP</span></div>
+        <div class="xp-bar"><div class="xp-fill" id="xp-fill"></div></div>
+        <div class="xp-sub" id="xp-sub">0 de 24 bloques dominados</div>
+      </div>
+
+      <div>
+        <div class="rail-label">Mapa de Módulos (0–7)</div>
+        <div class="nav-list">
+          <button class="nav-item active" data-view="home" type="button"><span class="nav-badge">0</span><span class="nav-text">Panel Bento RA-3</span><span class="nav-stat">Hub</span></button>
+          <button class="nav-item" data-view="m1" type="button"><span class="nav-badge">1</span><span class="nav-text">ORM, Maven y persistence.xml</span><span class="nav-stat" id="st-m1">0/4</span></button>
+          <button class="nav-item" data-view="m2" type="button"><span class="nav-badge">2</span><span class="nav-text">Entidades, Relaciones y N+1</span><span class="nav-stat" id="st-m2">0/4</span></button>
+          <button class="nav-item" data-view="m3" type="button"><span class="nav-badge">3</span><span class="nav-text">Mapeo XML (orm.xml vs hbm)</span><span class="nav-stat" id="st-m3">0/3</span></button>
+          <button class="nav-item" data-view="m4" type="button"><span class="nav-badge">4</span><span class="nav-text">Sesiones, Estados y CRUD H7</span><span class="nav-stat" id="st-m4">0/4</span></button>
+          <button class="nav-item" data-view="m5" type="button"><span class="nav-badge">5</span><span class="nav-text">HQL/JPQL, SQL Nativo y Criteria</span><span class="nav-stat" id="st-m5">0/3</span></button>
+          <button class="nav-item" data-view="m6" type="button"><span class="nav-badge">6</span><span class="nav-text">Transacciones y @Version</span><span class="nav-stat" id="st-m6">0/4</span></button>
+          <button class="nav-item" data-view="m7" type="button"><span class="nav-badge">★</span><span class="nav-text">16 Erratas, Defensa y 20 Q</span><span class="nav-stat" id="st-m7">0/2</span></button>
+        </div>
+      </div>
+
+      <div>
+        <div class="rail-label">Pestañas Relacionadas</div>
+        <div class="nav-list">
+          <a class="nav-item" href="./ra3-complemento.html"><span class="nav-badge">+</span><span class="nav-text">Complemento RA-3 (CSR/DTO)</span><span class="nav-stat">5 Mód.</span></a>
+          <a class="nav-item" href="./ra3-ejercicios.html"><span class="nav-badge">E</span><span class="nav-text">Dojo 20 Ejercicios RA-3</span><span class="nav-stat">5 Niv.</span></a>
+          <a class="nav-item" href="./ra2-guia.html"><span class="nav-badge">R2</span><span class="nav-text">Guía RA-2 (JDBC/MariaDB)</span><span class="nav-stat">7 Mód.</span></a>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-col">
+      <header class="topbar">
+        <button class="pill-btn mob-menu-btn" id="mob-menu" type="button">☰ TEMAS</button>
+        <div class="search-box">
+          <input id="search-in" type="search" placeholder="Buscar concepto (ej. persistence.xml, MapsId, N+1, merge, flush, @Version, JPQL)..." aria-label="Buscar en AD RA-3" />
+          <div class="search-results" id="search-res"></div>
+        </div>
+        <div class="tb-actions">
+          <button class="pill-btn" id="pomo-btn" type="button">⏱ 10:00</button>
+          <button class="pill-btn" id="focus-btn" type="button">MODO ENFOQUE</button>
+          <a class="pill-btn" href="./ra3-complemento.html">COMPLEMENTO RA-3 →</a>
+          <a class="pill-btn" href="./ra3-ejercicios.html">20 EJERCICIOS →</a>
+        </div>
+      </header>
+
+      <main class="stage">
+        <div class="stage-inner">
+
+          <!-- ==================== VISTA 0: HOME ==================== -->
+          <section class="view active" id="view-home">
+            <div class="hero-panel">
+              <div class="chips">
+                <span class="chip">ACCESO A DATOS · 2.º DAM</span>
+                <span class="chip">RA-3 · MAPEO OBJETO-RELACIONAL (ORM)</span>
+                <span class="chip">HIBERNATE ORM 7.4 · JAKARTA PERSISTENCE 3.2 · MARIADB 10.11</span>
+              </div>
+              <h1>Mapeo Objeto-Relacional con Hibernate ORM 7 y Jakarta Persistence 3.2</h1>
+              <p>Síntesis unificada de los <strong>8 PDFs de clase</strong> (Apuntes CineVerso 68 págs., Presentaciones UT3, Extra de Patrones CSR/DTO/DAO, Eclipse JPA Tools y apuntes heredados) y los <strong>2 enlaces de referencia</strong> (JPQL Wikibooks y troubleshooting DBeaver/MySQL), auditada contra <strong>Jakarta Persistence 3.2, Hibernate ORM 7.4 Migration/User Guide y Martin Fowler PoEAA</strong> con <strong>16 erratas y métodos eliminados corregidos</strong>.</p>
+            </div>
+
+            <div class="alert">
+              <strong>¿Buscas el Extra de Patrones de Diseño (DAO vs Repositorio, DTO con <code>record</code>, Mapper, Arquitectura CSR, Patrones internos de Hibernate y solución al error <code>Public Key Retrieval is not allowed</code>)?</strong> Abre <a href="./ra3-complemento.html" style="font-weight:800;color:inherit;text-decoration:underline;">Complemento Técnico RA-3 (Patrones CSR, DTO, Eclipse JPA y MySQL/DBeaver)</a>.
+            </div>
+
+            <div class="bento">
+              <button class="bento-card" data-go="m1" type="button">
+                <span class="chip">MÓDULO 01 · VIZ #1</span>
+                <h3>ORM, Jakarta 3.2, Maven y persistence.xml</h3>
+                <p>JDBC vs ORM, <code>jakarta.persistence.*</code>, <code>org.hibernate.orm</code> 7.4, detección automática de <code>MariaDBDialect</code>, scripts de esquema y arranque.</p>
+                <div class="bento-foot"><span>4 bloques + Lab</span><span>ABRIR →</span></div>
+              </button>
+
+              <button class="bento-card" data-go="m2" type="button">
+                <span class="chip">MÓDULO 02 · VIZ #2</span>
+                <h3>Entidades, Relaciones, Clave Compuesta y N+1</h3>
+                <p>Reglas <code>@Entity</code>, <code>EnumType.STRING</code>, <code>EpisodioId</code> + <code>@MapsId</code>, propietario vs <code>mappedBy</code>, <code>@ManyToMany</code>, <code>LAZY</code> y solución <code>JOIN FETCH</code>.</p>
+                <div class="bento-foot"><span>4 bloques + Lab</span><span>ABRIR →</span></div>
+              </button>
+
+              <button class="bento-card" data-go="m3" type="button">
+                <span class="chip">MÓDULO 03 · XML</span>
+                <h3>Mapeo XML Estándar (orm.xml vs hbm.xml)</h3>
+                <p><code>META-INF/genero-orm.xml</code> (<code>orm_3_2.xsd</code>), orden de <code>&lt;attributes&gt;</code>, <code>metadata-complete="true"</code> y obsolescencia de <code>*.hbm.xml</code> (eliminado en H8).</p>
+                <div class="bento-foot"><span>3 bloques + Quiz</span><span>ABRIR →</span></div>
+              </button>
+
+              <button class="bento-card" data-go="m4" type="button">
+                <span class="chip">MÓDULO 04 · VIZ #3</span>
+                <h3>Sesiones, Estados, Flush y CRUD en Hibernate 7</h3>
+                <p><code>SessionFactory</code> vs <code>Session</code>, caché L1 y <em>dirty checking</em>, 4 estados, trampa <code>merge()</code>/<code>remove()</code> y fin de <code>save/update/delete/load</code>.</p>
+                <div class="bento-foot"><span>4 bloques + Lab</span><span>ABRIR →</span></div>
+              </button>
+
+              <button class="bento-card" data-go="m5" type="button">
+                <span class="chip">MÓDULO 05 · VIZ #4</span>
+                <h3>Consultas HQL/JPQL, SQL Nativo y Criteria API</h3>
+                <p><code>createSelectionQuery</code>, <code>getSingleResultOrNull</code>, <code>select new</code> a <code>record</code>, agregados (<code>Long</code>/<code>Double</code>), masivas, <code>GROUP_CONCAT</code> y Criteria.</p>
+                <div class="bento-foot"><span>3 bloques + Lab</span><span>ABRIR →</span></div>
+              </button>
+
+              <button class="bento-card" data-go="m6" type="button">
+                <span class="chip">MÓDULO 06 · VIZ #5 + 6 FC</span>
+                <h3>Transacciones, Excepciones y Concurrencia (@Version)</h3>
+                <p>Patrón transaccional, <code>inTransaction</code>/<code>callInTransaction</code>, <code>PersistenceException</code> + <code>Orm.causa()</code>, bloqueo optimista vs pesimista y 6 flashcards 3D.</p>
+                <div class="bento-foot"><span>4 bloques + Lab</span><span>ABRIR →</span></div>
+              </button>
+
+              <button class="bento-card" data-go="m7" type="button">
+                <span class="chip">MÓDULO 07 · AUDITORÍA + EXAMEN</span>
+                <h3>16 Erratas, 12 Defensa Oral y Examen 20 Q</h3>
+                <p>Errores graves cazados en diapositivas antiguas (<code>@MappedBy</code>, <code>NativeQuery</code>, <code>static Session</code>, <code>show_sql</code>) + defensa oral + examen barajable.</p>
+                <div class="bento-foot"><span>2 bloques + 20 Q</span><span>ABRIR →</span></div>
+              </button>
+
+              <a class="bento-card" href="./ra3-complemento.html">
+                <span class="chip">PESTAÑA EXTRA · PATRONES + DBEAVER</span>
+                <h3>Complemento RA-3: Patrones CSR, DTO, PoEAA y DBeaver</h3>
+                <p>Patrones internos de Hibernate (Fowler), DAO vs Repositorio, DTOs con <code>record</code>, arquitectura CSR y fix de <code>Public Key Retrieval is not allowed</code>.</p>
+                <div class="bento-foot"><span>5 módulos + 10 Q</span><span>ABRIR →</span></div>
+              </a>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 1 ==================== -->
+          <section class="view" id="view-m1">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 01 · CE A, B</span><span class="chip">HIBERNATE 7.4 · JAKARTA PERSISTENCE 3.2 · MAVEN</span></div>
+              <h1>1. Concepto ORM, Jakarta Persistence 3.2, Instalación y persistence.xml</h1>
+              <p>Qué problema resuelve un ORM sobre JDBC, por qué nunca debes copiar <code>javax.persistence</code> ni <code>org.hibernate:hibernate-core</code> 5.x, y cómo configurar <code>persistence.xml</code> sin destruir las 6 tablas base de CineVerso.</p>
+            </div>
+
+            <article class="chunk" data-chunk="m1-1" data-mod="m1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 1.1 · DEL CONECTOR AL ORM Y ESTÁNDARES ACTUALES</span><h2 class="chunk-title">Jakarta Persistence 3.2 (especificación) frente a Hibernate ORM 7.4 (implementación)</h2></div>
+                <button class="done-btn" type="button">MARCAR HECHO</button>
+              </div>
+              <p>Un <strong>ORM</strong> (<em>Object-Relational Mapping</em>) automatiza el puente entre tus objetos Java y las tablas relacionales a partir de un <strong>mapeo declarativo</strong> (anotaciones o XML). <strong>Importante:</strong> el ORM <strong>NO sustituye a JDBC ni a SQL</strong>; genera el SQL con el dialecto del SGBD y lo ejecuta a través del driver JDBC de la UT2 (<code>mariadb-java-client 4.0.0</code>).</p>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Tecnología / Especificación</th><th>Paquete / Coordenadas Maven</th><th>Situación actual verificada (2026)</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>Jakarta Persistence 3.2</strong></td><td><code>jakarta.persistence.*</code></td><td>Estándar vigente (Jakarta EE 11, Java 17+). Reemplaza al histórico <code>javax.persistence.*</code> (JPA ≤ 2.2, incompatible con Hibernate 6/7).</td></tr>
+                    <tr><td><strong>Hibernate ORM 7.4</strong></td><td><code>org.hibernate.orm:hibernate-core:7.4.18.Final</code></td><td>Implementación líder de JPA 3.2 (en el aula se usa <code>7.4.17.Final</code>). Desde Hibernate 6 cambió el <code>groupId</code> de <code>org.hibernate</code> a <code>org.hibernate.orm</code>. Exige MariaDB ≥ 10.6.</td></tr>
+                    <tr><td><strong>EclipseLink 5.0</strong></td><td><code>org.eclipse.persistence:eclipselink:5.0.x</code></td><td>Alternativa certificada para Jakarta Persistence 3.2 (Java 17+).</td></tr>
+                    <tr><td><strong>Spring Data JPA / Jakarta Data 1.0</strong></td><td><code>jakarta.data:jakarta.data-api:1.0.2</code></td><td>No son ORM: generan repositorios (<code>@Repository</code>) por encima de un proveedor JPA como Hibernate.</td></tr>
+                    <tr><td><strong>MyBatis / jOOQ</strong></td><td>—</td><td>No son ORM completos: mapean SQL que escribes tú (MyBatis) o construyen SQL tipado en Java (jOOQ).</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="alert">
+                <strong>Aviso de dependencias Maven:</strong> Al declarar <code>org.hibernate.orm:hibernate-core</code>, Maven descarga por transitividad <code>jakarta.persistence-api:3.2.0</code> (verificable con <code>mvn dependency:tree</code>). Si además usas MySQL 8/9 en otro proyecto, el artefacto moderno desde 8.0.31+ es <code>com.mysql:mysql-connector-j</code> (no el antiguo <code>mysql:mysql-connector-java</code>).
+              </div>
+            </article>
+
+            <article class="chunk" data-chunk="m1-2" data-mod="m1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 1.2 · UNIDAD DE PERSISTENCIA Y PROTECCIÓN DE CINEVERSO</span><h2 class="chunk-title"><code>META-INF/persistence.xml</code> (v3.2), <code>RESOURCE_LOCAL</code> y scripts de esquema</h2></div>
+                <button class="done-btn" type="button">MARCAR HECHO</button>
+              </div>
+              <p>El archivo estándar <strong>debe ubicarse exactamente en <code>src/main/resources/META-INF/persistence.xml</code></strong> (si está fuera de <code>META-INF/</code> o el nombre de la unidad no coincide → error <em>«No Persistence provider for EntityManager named cineverso»</em>).</p>
+              <div class="code-win">
+                <div class="code-bar"><span>src/main/resources/META-INF/persistence.xml (CineVerso · Jakarta Persistence 3.2)</span><button class="copy-btn" type="button">COPIAR</button></div>
+                <pre>&lt;persistence xmlns="https://jakarta.ee/xml/ns/persistence"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence
+               https://jakarta.ee/xml/ns/persistence/persistence_3_2.xsd"
+             version="3.2"&gt;
+  &lt;persistence-unit name="cineverso" transaction-type="RESOURCE_LOCAL"&gt;
+    &lt;provider&gt;org.hibernate.jpa.HibernatePersistenceProvider&lt;/provider&gt;
+    &lt;mapping-file&gt;META-INF/genero-orm.xml&lt;/mapping-file&gt;
+    &lt;class&gt;com.edu.accesosdatos.orm.modelo.Resena&lt;/class&gt;
+    &lt;!-- ... resto de entidades ... --&gt;
+    &lt;exclude-unlisted-classes&gt;true&lt;/exclude-unlisted-classes&gt;
+    &lt;properties&gt;
+      &lt;property name="jakarta.persistence.jdbc.url"
+                value="jdbc:mariadb://localhost:3306/cineverso?sslMode=disable"/&gt;
+      &lt;property name="jakarta.persistence.jdbc.user" value="alumno"/&gt;
+      &lt;property name="jakarta.persistence.jdbc.password" value="Alumno.2026"/&gt;
+      &lt;property name="hibernate.show_sql" value="true"/&gt;
+      &lt;property name="hibernate.format_sql" value="true"/&gt;
+      &lt;!-- Solo borra y crea las 3 tablas nuevas UT3 sin tocar CineVerso --&gt;
+      &lt;property name="jakarta.persistence.schema-generation.database.action" value="drop-and-create"/&gt;
+      &lt;property name="jakarta.persistence.schema-generation.drop-source" value="script"/&gt;
+      &lt;property name="jakarta.persistence.schema-generation.drop-script-source" value="sql/ut3_borrar.sql"/&gt;
+      &lt;property name="jakarta.persistence.schema-generation.create-source" value="script"/&gt;
+      &lt;property name="jakarta.persistence.schema-generation.create-script-source" value="sql/ut3_crear.sql"/&gt;
+      &lt;property name="jakarta.persistence.sql-load-script-source" value="sql/ut3_datos.sql"/&gt;
+      &lt;property name="hibernate.hbm2ddl.import_files_sql_extractor" value="multi-line"/&gt;
+    &lt;/properties&gt;
+  &lt;/persistence-unit&gt;
+&lt;/persistence&gt;</pre>
+              </div>
+              <ul>
+                <li><strong>No fijes <code>hibernate.dialect</code> manualmente:</strong> En Hibernate 6/7 se autodetecta desde la conexión JDBC (<code>MariaDBDialect</code>); ponerlo a mano genera el aviso <code>HHH90000025</code>.</li>
+                <li><strong>¡Cuidado con <code>drop-and-create</code> desde <code>metadata</code>!</strong> Borraría las 6 tablas base de CineVerso (<code>plan</code>, <code>genero</code>, <code>usuario</code>, <code>contenido</code>, <code>episodio</code>, <code>visualizacion</code>). Con <code>drop-source</code>/<code>create-source = script</code> solo recrea las 3 tablas nuevas (<code>resena</code>, <code>coleccion</code>, <code>coleccion_contenido</code>). En producción se usa siempre <code>validate</code> o <code>none</code> + Flyway/Liquibase.</li>
+                <li><strong><code>hibernate.show_sql</code>:</strong> Su valor por defecto es <strong><code>false</code></strong> (corrigiendo diapositivas antiguas que decían <code>true</code>).</li>
+              </ul>
+            </article>
+
+            <article class="chunk" data-chunk="m1-3" data-mod="m1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 1.3 · ARRANQUE DESDE JAVA Y CONFIGURACIÓN PROGRAMÁTICA</span><h2 class="chunk-title"><code>Orm.crearFactoria()</code>, <code>PersistenceConfiguration</code> (JPA 3.2) y <code>hibernate.cfg.xml</code></h2></div>
+                <button class="done-btn" type="button">MARCAR HECHO</button>
+              </div>
+              <div class="code-win">
+                <div class="code-bar"><span>Orm.java (estándar + unwrap a SessionFactory) y alternativa programática JPA 3.2</span><button class="copy-btn" type="button">COPIAR</button></div>
+                <pre>// 1) Arranque estándar desde META-INF/persistence.xml (una sola vez en la app):
+public static SessionFactory crearFactoria() {
+    return Persistence.createEntityManagerFactory("cineverso")
+                      .unwrap(SessionFactory.class);
+}
+
+// 2) Alternativa programática (JPA 3.2 PersistenceConfiguration / HibernatePersistenceConfiguration):
+SessionFactory sf = new HibernatePersistenceConfiguration("cineverso")
+    .managedClass(Genero.class).managedClass(Contenido.class)
+    .jdbcUrl("jdbc:mariadb://localhost:3306/cineverso?sslMode=disable")
+    .jdbcCredentials("alumno", "Alumno.2026")
+    .showSql(true, true, false)
+    .schemaToolingAction(Action.NONE)
+    .createEntityManagerFactory();</pre>
+              </div>
+              <div class="lab">
+                <div class="lab-head"><span class="lab-title">VIZ #1 · INSPECTOR DE SCHEMA-GENERATION Y ERRORES DE ARRANQUE EN CINEVERSO</span></div>
+                <div class="lab-btns" id="viz1-btns">
+                  <button class="btn primary" data-k="scripts" type="button">drop-and-create + script</button>
+                  <button class="btn" data-k="meta" type="button">drop-and-create SIN script</button>
+                  <button class="btn" data-k="validate" type="button">validate (producción)</button>
+                  <button class="btn" data-k="noprovider" type="button">persistence.xml mal puesto</button>
+                  <button class="btn" data-k="noclass" type="button">Falta &lt;class&gt; Resena</button>
+                </div>
+                <div class="lab-out" id="viz1-out"></div>
+              </div>
+            </article>
+
+            <article class="chunk" data-chunk="m1-4" data-mod="m1">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 1.4 · PRÁCTICA DE RECUPERACIÓN M1</span><h2 class="chunk-title">Comprueba lo aprendido (Módulo 1)</h2></div>
+                <button class="done-btn" type="button">MARCAR HECHO</button>
+              </div>
+              <div class="quiz-box" id="quiz-m1"></div>
+              <p class="sr-ref">Fuentes verificadas: <a href="https://hibernate.org/orm/releases/" target="_blank" rel="noopener">Hibernate ORM Releases</a> · <a href="https://jakarta.ee/specifications/persistence/3.2/jakarta-persistence-spec-3.2.html" target="_blank" rel="noopener">Jakarta Persistence 3.2 Spec</a> · <a href="https://jakarta.ee/specifications/persistence/3.2/apidocs/jakarta.persistence/jakarta/persistence/PersistenceConfiguration.html" target="_blank" rel="noopener">PersistenceConfiguration Javadoc</a>.</p>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-go="home" type="button">← Panel Bento</button>
+              <button class="btn primary" data-go="m2" type="button">Siguiente: M2 Entidades, Relaciones y N+1 →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 2 ==================== -->
+          <section class="view" id="view-m2">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 02 · CE C, D</span><span class="chip">@ENTITY · @EMBEDDEDID · @MAPSID · LAZY · JOIN FETCH</span></div>
+              <h1>2. Entidades, Claves Compuestas, Relaciones, Lazy Loading y N+1</h1>
+              <p>Reglas obligatorias de toda clase persistente, mapeo de <code>Episodio</code> con <code>@MapsId</code>, lado propietario vs inverso (<code>mappedBy</code>), peligro de <code>cascade=REMOVE</code> y cómo derrotar al problema <code>N+1</code> con <code>JOIN FETCH</code>.</p>
+            </div>
+
+            <article class="chunk" data-chunk="m2-1" data-mod="m2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 2.1 · REGLAS DE @ENTITY, ANOTACIONES Y CLAVES</span><h2 class="chunk-title">Reglas JPA §2.1, trampa <code>EnumType.ORDINAL</code> y clave compuesta con <code>@MapsId</code></h2></div>
+                <button class="done-btn" type="button">MARCAR HECHO</button>
+              </div>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4>6 Reglas obligatorias de una <code>@Entity</code></h4>
+                  <ul>
+                    <li>Llevar <code>@Entity</code> (o declararse en <code>orm.xml</code>) y un identificador <code>@Id</code> / <code>@EmbeddedId</code>.</li>
+                    <li><strong>Constructor sin argumentos <code>public</code> o <code>protected</code></strong> (Hibernate instancia por reflexión).</li>
+                    <li><strong>No ser <code>final</code> ni tener métodos/atributos <code>final</code></strong> (necesario para generar subclases proxy).</li>
+                    <li>Usar <strong>envoltorios (<code>Integer</code>)</strong> en columnas que admiten <code>NULL</code> (<code>int</code> fallaría).</li>
+                    <li><strong><code>@Enumerated(EnumType.STRING)</code></strong> siempre (<code>ORDINAL</code> guarda <code>0,1...</code> y corrompe datos si reordenas).</li>
+                    <li><strong><code>toString()</code> sin colecciones ni relaciones LAZY</strong> (evita consultas ocultas, <code>LazyInitializationException</code> y <code>StackOverflowError</code>).</li>
+                  </ul>
+                </div>
+                <div class="card-sm">
+                  <h4>Generadores <code>@GeneratedValue</code></h4>
+                  <ul>
+                    <li><strong><code>IDENTITY</code></strong> (<code>AUTO_INCREMENT</code> en MariaDB): el ID solo se conoce tras el <code>INSERT</code> → <strong><code>persist()</code> ejecuta el <code>INSERT</code> inmediatamente</strong> en lugar de esperar al <code>flush()</code> (desactiva JDBC batching en inserts).</li>
+                    <li><strong><code>SEQUENCE</code>:</strong> secuencias SQL (PostgreSQL, Oracle, MariaDB soporta secuencias).</li>
+                    <li><strong><code>UUID</code>:</strong> identificador universal generado en Java (JPA 3.1+).</li>
+                    <li><strong>Sin <code>@GeneratedValue</code>:</strong> clave asignada por la app (como <code>Plan.id</code>).</li>
+                    <li><strong>Aviso <code>@Column</code>:</strong> <code>nullable</code>, <code>unique</code> y <code>length</code> solo se usan al generar el DDL; no validan en Java.</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="code-win">
+                <div class="code-bar"><span>EpisodioId.java (@Embeddable) + Episodio.java (@EmbeddedId + @MapsId) en CineVerso</span><button class="copy-btn" type="button">COPIAR</button></div>
+                <pre>@Embeddable
+public class EpisodioId implements Serializable { // public, ctor vacío, equals + hashCode!
+    @Column(name = "id_contenido") private Integer idContenido;
+    private Integer temporada;
+    private Integer numero;
+    protected EpisodioId() {}
+    public EpisodioId(Integer idContenido, Integer temporada, Integer numero) { /*...*/ }
+    // equals() y hashCode() obligatorios con Objects.equals / Objects.hash
+}
+
+@Entity @Table(name = "episodio")
+public class Episodio {
+    @EmbeddedId private EpisodioId id;
+
+    @MapsId("idContenido") // id_contenido es a la vez parte de la PK y FK hacia Contenido
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_contenido")
+    private Contenido serie;
+}</pre>
+              </div>
+            </article>
+
+            <article class="chunk" data-chunk="m2-2" data-mod="m2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 2.2 · RELACIONES, CASCADAS Y HERENCIA</span><h2 class="chunk-title">Lado propietario vs <code>mappedBy</code>, <code>@ManyToMany</code>, <code>orphanRemoval</code> y herencia</h2></div>
+                <button class="done-btn" type="button">MARCAR HECHO</button>
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Relación</th><th>Lado propietario (escribe la FK)</th><th>Lado inverso (solo lectura BD)</th><th><code>FetchType</code> defecto JPA</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>N:1 / 1:N</strong></td><td><code>@ManyToOne</code> + <code>@JoinColumn(name="id_genero")</code></td><td><code>@OneToMany(mappedBy="genero")</code></td><td><code>@ManyToOne</code>: <strong>EAGER</strong> · <code>@OneToMany</code>: <strong>LAZY</strong></td></tr>
+                    <tr><td><strong>1:1</strong></td><td><code>@OneToOne</code> + <code>@JoinColumn(unique=true)</code></td><td><code>@OneToOne(mappedBy="...")</code></td><td><strong>EAGER</strong></td></tr>
+                    <tr><td><strong>N:M</strong></td><td><code>@ManyToMany</code> + <code>@JoinTable(joinColumns, inverseJoinColumns)</code> (usar <code>Set&lt;&gt;</code>)</td><td><code>@ManyToMany(mappedBy="contenidos")</code></td><td><strong>LAZY</strong></td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="alert">
+                <strong>3 Errores clásicos que tumban exámenes:</strong> (1) <strong>NO existe la anotación <code>@MappedBy</code></strong> (errata de diapositivas antiguas); <code>mappedBy</code> es un atributo dentro de <code>@OneToMany</code>/<code>@OneToOne</code>/<code>@ManyToMany</code>. (2) Añadir un <code>Contenido</code> solo a <code>genero.getContenidos()</code> (lado <code>mappedBy</code>) <strong>NO guarda la FK</strong>; siempre manda el lado propietario (<code>contenido.setGenero(g)</code>). (3) <strong>NUNCA pongas <code>cascade = REMOVE</code> (ni <code>ALL</code>) en <code>@ManyToOne</code> ni <code>@ManyToMany</code></strong>: borrar una reseña borraría a su usuario, y borrar una colección borraría las películas de CineVerso. Si una tabla intermedia N:M tiene columnas propias (p. ej. <code>fecha_anadido</code>), se rompe en una <strong>entidad intermedia + dos <code>@ManyToOne</code></strong>.
+              </div>
+              <p><strong>Herencia en JPA (<code>@Inheritance</code>):</strong> <code>@MappedSuperclass</code> (reutiliza campos Java, no crea tabla ni permite consultas polimórficas), <code>SINGLE_TABLE</code> (1 tabla + columna discriminadora — la más rápida, como <code>contenido.tipo</code> en CineVerso), <code>JOINED</code> (1 tabla base + 1 por subclase con JOIN) y <code>TABLE_PER_CLASS</code> (1 tabla completa por subclase concreta → <code>UNION</code> costoso).</p>
+            </article>
+
+            <article class="chunk" data-chunk="m2-3" data-mod="m2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 2.3 · CARGA PEREZOSA, LAZYINITIALIZATIONEXCEPTION Y N+1</span><h2 class="chunk-title">Por qué poner <code>LAZY</code> en todos los <code>@ManyToOne</code> y resolver con <code>JOIN FETCH</code></h2></div>
+                <button class="done-btn" type="button">MARCAR HECHO</button>
+              </div>
+              <p>La regla profesional (aplicada en todas las entidades de CineVerso) es marcar <code>@ManyToOne(fetch = FetchType.LAZY)</code> y traer la relación solo cuando la consulta la necesita mediante <code>JOIN FETCH</code>. Jamás "arregles" una <code>LazyInitializationException</code> cambiando el mapeo a <code>EAGER</code>: cargarías relaciones innecesarias en toda la aplicación.</p>
+
+              <div class="lab">
+                <div class="lab-head"><span class="lab-title">VIZ #2 · SIMULADOR E06CARGA: PROXY LAZY, N+1 Y SOLUCIÓN JOIN FETCH</span></div>
+                <div class="lab-btns" id="viz2-btns">
+                  <button class="btn primary" data-m="proxy_id" type="button">1. Sesión cerrada → getGenero().getId()</button>
+                  <button class="btn" data-m="lazy_err" type="button">2. Sesión cerrada → getGenero().getNombre()</button>
+                  <button class="btn" data-m="n1" type="button">3. Problema N+1 (8 contenidos)</button>
+                  <button class="btn" data-m="joinfetch" type="button">4. Solución JOIN FETCH (1 SELECT)</button>
+                </div>
+                <div class="lab-out" id="viz2-out"></div>
+              </div>
+            </article>
+
+            <article class="chunk" data-chunk="m2-4" data-mod="m2">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 2.4 · PRÁCTICA DE RECUPERACIÓN M2</span><h2 class="chunk-title">Comprueba lo aprendido (Módulo 2)</h2></div>
+                <button class="done-btn" type="button">MARCAR HECHO</button>
+              </div>
+              <div class="quiz-box" id="quiz-m2"></div>
+              <p class="sr-ref">Fuentes verificadas: <a href="https://jakarta.ee/specifications/persistence/3.2/jakarta-persistence-spec-3.2.html" target="_blank" rel="noopener">Jakarta Persistence 3.2 §2.1–§2.12</a> · <a href="https://docs.hibernate.org/orm/current/userguide/html_single/" target="_blank" rel="noopener">Hibernate ORM User Guide</a>.</p>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-go="m1" type="button">← M1 Instalación y persistence.xml</button>
+              <button class="btn primary" data-go="m3" type="button">Siguiente: M3 Mapeo XML (orm.xml) →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 3 ==================== -->
+          <section class="view" id="view-m3">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 03 · CE C</span><span class="chip">ORM_3_2.XSD · METADATA-COMPLETE · FIN DE HBM.XML</span></div>
+              <h1>3. Mapeo Declarativo en XML (<code>orm.xml</code> vs <code>hbm.xml</code> Obsoleto)</h1>
+              <p>Cómo mapear una clase Java pura sin ninguna anotación JPA mediante <code>META-INF/genero-orm.xml</code>, qué prevalece si coexisten XML y anotaciones, y por qué <code>*.hbm.xml</code> desaparece en Hibernate 8.</p>
+            </div>
+
+            <article class="chunk" data-chunk="m3-1" data-mod="m3">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 3.1 · FICHERO ESTÁNDAR ORM.XML (JAKARTA PERSISTENCE 3.2)</span><h2 class="chunk-title"><code>GeneroXml</code> + <code>META-INF/genero-orm.xml</code> y orden estricto de <code>&lt;attributes&gt;</code></h2></div>
+                <button class="done-btn" type="button">MARCAR HECHO</button>
+              </div>
+              <p>Con el descriptor estándar <code>orm.xml</code> (registrado en <code>persistence.xml</code> vía <code>&lt;mapping-file&gt;META-INF/genero-orm.xml&lt;/mapping-file&gt;</code>), la clase Java <code>GeneroXml</code> no importa nada de <code>jakarta.persistence</code>. Es imprescindible para mapear clases de librerías externas o cambiar mapeos por entorno sin recompilar.</p>
+              <div class="code-win">
+                <div class="code-bar"><span>src/main/resources/META-INF/genero-orm.xml (validado contra orm_3_2.xsd)</span><button class="copy-btn" type="button">COPIAR</button></div>
+                <pre>&lt;entity-mappings xmlns="https://jakarta.ee/xml/ns/persistence/orm"
+                 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                 xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence/orm
+                   https://jakarta.ee/xml/ns/persistence/orm/orm_3_2.xsd"
+                 version="3.2"&gt;
+  &lt;package&gt;com.edu.accesosdatos.orm.xml&lt;/package&gt;
+  &lt;entity class="GeneroXml" name="GeneroXml" access="FIELD"&gt;
+    &lt;table name="genero"/&gt;
+    &lt;attributes&gt;
+      &lt;!-- ¡ORDEN ESTRICTO XSD!: id/embedded-id → basic → version → many-to-one → one-to-many → many-to-many → transient --&gt;
+      &lt;id name="id"&gt;
+        &lt;column name="id_genero"/&gt;
+        &lt;generated-value strategy="IDENTITY"/&gt;
+      &lt;/id&gt;
+      &lt;basic name="nombre"&gt;
+        &lt;column name="nombre" nullable="false" unique="true"/&gt;
+      &lt;/basic&gt;
+    &lt;/attributes&gt;
+  &lt;/entity&gt;
+&lt;/entity-mappings&gt;</pre>
+              </div>
+              <div class="alert">
+                <strong>Regla de precedencia:</strong> Si una clase tiene anotaciones Java y además figura en <code>orm.xml</code>, <strong>el XML prevalece sobre las anotaciones</strong> en lo que declara. Si añades <code>metadata-complete="true"</code> en <code>&lt;entity&gt;</code>, Hibernate ignora por completo todas las anotaciones de esa clase.
+              </div>
+            </article>
+
+            <article class="chunk" data-chunk="m3-2" data-mod="m3">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 3.2 · HBM.XML OBSOLETO VS ORM.XML Y ANOTACIONES</span><h2 class="chunk-title">Deprecación oficial de <code>*.hbm.xml</code> (<code>HHH90000028</code>) y comparativa</h2></div>
+                <button class="done-btn" type="button">MARCAR HECHO</button>
+              </div>
+              <p>El formato antiguo propietario de Hibernate (<code>&lt;hibernate-mapping&gt;</code> en archivos <code>*.hbm.xml</code>) está <strong>oficialmente deprecado en Hibernate 7.0</strong> (emite aviso <code>HHH90000028</code>) y su soporte <strong>desaparece en Hibernate 8.0</strong>. Sus sustitutos son anotaciones JPA, el estándar <code>orm.xml</code> o el nuevo <code>mapping.xml</code> de Hibernate.</p>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Dimensión</th><th>Anotaciones JPA (<code>@Entity</code>)</th><th>XML estándar (<code>orm.xml</code>)</th><th>Legado (<code>*.hbm.xml</code>)</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>Estándar</strong></td><td>Sí (Jakarta Persistence 3.2)</td><td>Sí (Jakarta Persistence 3.2)</td><td>No (solo Hibernate, <strong>deprecado en H7 / fuera en H8</strong>)</td></tr>
+                    <tr><td><strong>Detección errores</strong></td><td>Al compilar (compilador Java)</td><td>Al arrancar / validando contra <code>orm_3_2.xsd</code></td><td>Al arrancar (DTD antiguo)</td></tr>
+                    <tr><td><strong>Clases externas</strong></td><td>No se pueden modificar/anotar</td><td>Sí, mapeo externo sin recompilar</td><td>Sí (legacy)</td></tr>
+                    <tr><td><strong>Cuándo elegirlo</strong></td><td>95 % del desarrollo habitual</td><td>Librerías externas o sobrescritura por entorno</td><td>Solo para reconocerlo en código heredado</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="chunk" data-chunk="m3-3" data-mod="m3">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 3.3 · PRÁCTICA DE RECUPERACIÓN M3</span><h2 class="chunk-title">Comprueba lo aprendido (Módulo 3)</h2></div>
+                <button class="done-btn" type="button">MARCAR HECHO</button>
+              </div>
+              <div class="quiz-box" id="quiz-m3"></div>
+              <p class="sr-ref">Fuentes verificadas: <a href="https://docs.hibernate.org/orm/7.0/migration-guide/" target="_blank" rel="noopener">Hibernate 7.0 Migration Guide (hbm.xml deprecation)</a> · <a href="https://jakarta.ee/xml/ns/persistence/orm/orm_3_2.xsd" target="_blank" rel="noopener">Jakarta Persistence orm_3_2.xsd</a>.</p>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-go="m2" type="button">← M2 Entidades y N+1</button>
+              <button class="btn primary" data-go="m4" type="button">Siguiente: M4 Sesiones, Estados y CRUD H7 →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 4 ==================== -->
+          <section class="view" id="view-m4">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 04 · CE D, E</span><span class="chip">SESSION · CACHÉ L1 · DIRTY CHECKING · MERGE · HIBERNATE 7</span></div>
+              <h1>4. Sesiones, Contexto de Persistencia, Estados y Operaciones CRUD en Hibernate 7</h1>
+              <p>Cómo funciona el contexto de persistencia (identidad <code>==</code>, caché L1 y <em>dirty checking</em>), el ciclo de vida completo de <code>E03Estados</code> y los métodos antiguos eliminados en Hibernate 7.</p>
+            </div>
+
+            <article class="chunk" data-chunk="m4-1" data-mod="m4">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 4.1 · SESSIONFACTORY VS SESSION Y CACHÉ DE PRIMER NIVEL</span><h2 class="chunk-title">Concurrencia, identidad garantizada y por qué <code>private static Session</code> es un bug grave</h2></div>
+                <button class="done-btn" type="button">MARCAR HECHO</button>
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Característica</th><th><code>SessionFactory</code> / <code>EntityManagerFactory</code></th><th><code>Session</code> / <code>EntityManager</code></th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>Equivalente en UT2</strong></td><td>Pool de conexiones (<code>HikariDataSource</code>)</td><td>Una <code>Connection</code> + contexto de trabajo</td></tr>
+                    <tr><td><strong>Ciclo de vida / Coste</strong></td><td>Costosa: <strong>una sola por BD y aplicación</strong> (<code>AutoCloseable</code>).</td><td>Ligera: <strong>una por operación / petición</strong> (<code>try-with-resources</code>).</td></tr>
+                    <tr><td><strong>Hilos (Thread-safety)</strong></td><td><strong>Thread-safe</strong> (compartida por toda la app).</td><td><strong>NO thread-safe</strong> (jamás la pongas en un campo <code>static</code>!).</td></tr>
+                    <tr><td><strong>Contexto de persistencia</strong></td><td>No tiene caché de primer nivel.</td><td><strong>Identidad <code>==</code></strong> + <strong>Caché L1</strong> + <strong><em>Dirty Checking</em></strong>.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p><strong>Flush vs Commit:</strong> <code>flush()</code> envía el SQL acumulado (<em>write-behind</em>) a MariaDB <strong>dentro</strong> de la transacción (sigue siendo reversible con <code>rollback()</code>); <code>commit()</code> hace <code>flush()</code> y confirma definitivamente. Modos: <strong><code>AUTO</code></strong> (defecto: antes de <code>commit</code> y de consultas afectadas), <code>COMMIT</code> (solo antes de <code>commit</code>), y en Hibernate nativo <code>MANUAL</code> y <code>ALWAYS</code>.</p>
+            </article>
+
+            <article class="chunk" data-chunk="m4-2" data-mod="m4">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 4.2 · MÉTODOS ELIMINADOS EN HIBERNATE 7 Y OPERACIONES CRUD</span><h2 class="chunk-title">Adiós <code>save</code>, <code>update</code>, <code>delete</code>, <code>load</code>: tabla de sustitución oficial</h2></div>
+                <button class="done-btn" type="button">MARCAR HECHO</button>
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Método antiguo (H5/H6)</th><th>Estado en Hibernate 7</th><th>Sustituto estándar JPA / H7</th><th>Semántica clave</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>session.save(obj)</code></td><td><strong>Eliminado</strong> (no compila)</td><td><code>session.persist(obj)</code></td><td>Devuelve <code>void</code>; pasa de transitorio a persistente (con <code>IDENTITY</code> lanza <code>INSERT</code> inmediato).</td></tr>
+                    <tr><td><code>session.update(obj)</code></td><td><strong>Eliminado</strong> (no compila)</td><td><strong>Setters</strong> (si persistente) o <strong><code>merge(obj)</code></strong> (si separado)</td><td><strong>¡Trampa!</strong> <code>merge(r)</code> devuelve <strong>OTRA instancia</strong> gestionada; <code>r</code> sigue separado → usa <code>r = session.merge(r)</code>.</td></tr>
+                    <tr><td><code>session.saveOrUpdate(obj)</code></td><td><strong>Eliminado</strong> (no compila)</td><td><code>persist(obj)</code> o <code>merge(obj)</code></td><td>También eliminado <code>CascadeType.SAVE_UPDATE</code>.</td></tr>
+                    <tr><td><code>session.delete(obj)</code></td><td><strong>Eliminado</strong> (no compila)</td><td><code>session.remove(obj)</code></td><td>Exige objeto <strong>persistente</strong>; sobre un separado lanza <code>IllegalArgumentException</code>.</td></tr>
+                    <tr><td><code>session.load(Clase, id)</code></td><td><strong>Eliminado</strong> (no compila)</td><td><code>session.getReference(Clase, id)</code></td><td>Devuelve proxy sin lanzar <code>SELECT</code> (ideal para asignar FKs sin consultar); si no existe → <code>EntityNotFoundException</code> al usarlo.</td></tr>
+                    <tr><td><code>session.get(Clase, id)</code></td><td><strong>Deprecado</strong></td><td><code>session.find(Clase, id)</code></td><td>Consulta (si no está en L1) y devuelve la entidad o <code>null</code>.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="chunk" data-chunk="m4-3" data-mod="m4">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 4.3 · MÁQUINA DE ESTADOS INTERACTIVA (E03ESTADOS + E04CRUD)</span><h2 class="chunk-title">Simula el paso de una <code>Resena</code> por los 4 estados y comprueba <code>contains()</code></h2></div>
+                <button class="done-btn" type="button">MARCAR HECHO</button>
+              </div>
+              <div class="lab">
+                <div class="lab-head"><span class="lab-title">VIZ #3 · SIMULADOR DE ESTADOS (E03ESTADOS) Y TRAMPAS MERGE / REMOVE</span></div>
+                <div class="state-grid" id="viz3-grid"></div>
+                <div class="lab-btns" id="viz3-btns">
+                  <button class="btn primary" data-st="new" type="button">1. new Resena()</button>
+                  <button class="btn" data-st="persist" type="button">2. s1.persist(r)</button>
+                  <button class="btn" data-st="dirty" type="button">3. r.setTexto() + commit</button>
+                  <button class="btn" data-st="close" type="button">4. s1.close()</button>
+                  <button class="btn" data-st="merge" type="button">5. g = s2.merge(r)</button>
+                  <button class="btn" data-st="remove" type="button">6. s2.remove(g)</button>
+                  <button class="btn" data-st="bug_rm" type="button">Bug: s2.remove(r) separado</button>
+                </div>
+                <div class="lab-out" id="viz3-out"></div>
+              </div>
+            </article>
+
+            <article class="chunk" data-chunk="m4-4" data-mod="m4">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 4.4 · PRÁCTICA DE RECUPERACIÓN M4</span><h2 class="chunk-title">Comprueba lo aprendido (Módulo 4)</h2></div>
+                <button class="done-btn" type="button">MARCAR HECHO</button>
+              </div>
+              <div class="quiz-box" id="quiz-m4"></div>
+              <p class="sr-ref">Fuentes verificadas: <a href="https://docs.hibernate.org/orm/7.0/migration-guide/" target="_blank" rel="noopener">Hibernate 7.0 Migration Guide</a> · <a href="https://docs.hibernate.org/orm/current/javadocs/org/hibernate/Session.html" target="_blank" rel="noopener">Hibernate Session Javadoc</a> · <a href="https://jakarta.ee/specifications/persistence/3.2/apidocs/jakarta.persistence/jakarta/persistence/EntityManager.html" target="_blank" rel="noopener">EntityManager Javadoc</a>.</p>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-go="m3" type="button">← M3 Mapeo XML</button>
+              <button class="btn primary" data-go="m5" type="button">Siguiente: M5 HQL/JPQL, SQL Nativo y Criteria →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 5 ==================== -->
+          <section class="view" id="view-m5">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 05 · CE F</span><span class="chip">JPQL / HQL · SELECT NEW · SQL NATIVO · CRITERIA API</span></div>
+              <h1>5. Consultas HQL/JPQL, SQL Nativo y Criteria API</h1>
+              <p>Las tres formas de consultar en Hibernate 7 / JPA 3.2 (<code>E07Hql</code> y <code>E08SqlCriteria</code>): proyecciones a <code>record</code>, agregados, consultas masivas, seguridad contra inyección HQL y el <code>flush()</code> previo al SQL nativo.</p>
+            </div>
+
+            <article class="chunk" data-chunk="m5-1" data-mod="m5">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 5.1 · HQL / JPQL Y REGLAS QUE CAEN EN EXAMEN</span><h2 class="chunk-title"><code>createSelectionQuery</code>, <code>getSingleResultOrNull</code>, agregados y masivas</h2></div>
+                <button class="done-btn" type="button">MARCAR HECHO</button>
+              </div>
+              <p><strong>JPQL / HQL trabaja sobre entidades y atributos Java (distingue mayúsculas):</strong> <code>from Contenido c where c.genero.nombre = :g</code> funciona; <code>from contenido</code> (nombre de tabla en minúsculas) falla. Puntos críticos verificados en JPA 3.2 §4.8.5 y Wikibooks JPQL:</p>
+              <ul>
+                <li><strong><code>getSingleResult()</code> vs <code>getSingleResultOrNull()</code> (JPA 3.2):</strong> El primero lanza <code>NoResultException</code> si hay 0 filas; el segundo devuelve <code>null</code> (ambos lanzan <code>NonUniqueResultException</code> si hay &gt;1 fila).</li>
+                <li><strong>Tipos exactos de agregados:</strong> <code>COUNT(...)</code> → <code>Long</code> (<code>0L</code> si vacío); <code>SUM(Integer)</code> → <strong><code>Long</code></strong> (<code>null</code> si vacío); <code>AVG(...)</code> → <strong><code>Double</code></strong> (<code>null</code> si vacío). Por eso <code>record MinutosPorTitulo(String titulo, Long vistas, Long minutos)</code> usa <code>Long</code>, no <code>Integer</code>.</li>
+                <li><strong>Proyección <code>select new</code>:</strong> Requiere nombre totalmente cualificado del <code>record</code>/DTO y devuelve objetos planos sin gestión JPA.</li>
+                <li><strong><code>@NamedQuery</code>:</strong> Se valida al <strong>arrancar</strong> la <code>SessionFactory</code> (los fallos de sintaxis se detectan enseguida).</li>
+                <li><strong>Consultas masivas (<code>createMutationQuery</code>):</strong> Ejecutan <code>UPDATE</code>/<code>DELETE</code> directo en BD sin pasar por caché L1 (los objetos ya cargados quedan obsoletos hasta <code>refresh()</code>/<code>clear()</code>) y <strong>NO incrementan <code>@Version</code></strong> (salvo usar HQL <code>update versioned</code>).</li>
+                <li><strong>Seguridad:</strong> Nunca concatenes texto en HQL; usa siempre parámetros nombrados (<code>:email</code>) o numerados (<code>?1</code>) con <code>setParameter()</code>.</li>
+              </ul>
+            </article>
+
+            <article class="chunk" data-chunk="m5-2" data-mod="m5">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 5.2 · SQL NATIVO, CRITERIA API Y LABORATORIO INTERACTIVO</span><h2 class="chunk-title"><code>createNativeQuery</code> (con <code>flush()</code> previo) y filtros dinámicos con <code>CriteriaBuilder</code></h2></div>
+                <button class="done-btn" type="button">MARCAR HECHO</button>
+              </div>
+              <div class="alert">
+                <strong>Errata importante en diapositivas antiguas (Slide 32):</strong> En Jakarta Persistence estándar (<code>jakarta.persistence.*</code>) <strong>NO existen las interfaces <code>NativeQuery</code> ni <code>NativeTypedQuery</code></strong>. <code>EntityManager.createNativeQuery(...)</code> devuelve <code>jakarta.persistence.Query</code>. Solo la API propietaria de Hibernate tiene <code>org.hibernate.query.NativeQuery&lt;T&gt;</code>. Además, si hay cambios pendientes en memoria antes de lanzar SQL nativo, llama primero a <strong><code>session.flush()</code></strong>.
+              </div>
+              <div class="lab">
+                <div class="lab-head"><span class="lab-title">VIZ #4 · LABORATORIO DE CONSULTAS CINEVERSO (E07HQL + E08SQLCRITERIA)</span></div>
+                <div class="lab-btns" id="viz4-btns">
+                  <button class="btn primary" data-q="dto" type="button">HQL: select new record</button>
+                  <button class="btn" data-q="empty" type="button">HQL: is empty + paginación</button>
+                  <button class="btn" data-q="bulk" type="button">HQL: MutationQuery masiva</button>
+                  <button class="btn" data-q="native" type="button">SQL Nativo: GROUP_CONCAT</button>
+                  <button class="btn" data-q="criteria" type="button">Criteria API dinámica</button>
+                </div>
+                <div class="lab-out" id="viz4-out"></div>
+              </div>
+            </article>
+
+            <article class="chunk" data-chunk="m5-3" data-mod="m5">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 5.3 · PRÁCTICA DE RECUPERACIÓN M5</span><h2 class="chunk-title">Comprueba lo aprendido (Módulo 5)</h2></div>
+                <button class="done-btn" type="button">MARCAR HECHO</button>
+              </div>
+              <div class="quiz-box" id="quiz-m5"></div>
+              <p class="sr-ref">Fuentes verificadas: <a href="https://en.wikibooks.org/wiki/Java_Persistence/JPQL" target="_blank" rel="noopener">Wikibooks JPQL</a> · <a href="https://jakarta.ee/specifications/persistence/3.2/apidocs/jakarta.persistence/jakarta/persistence/Query.html" target="_blank" rel="noopener">JPA 3.2 Query Javadoc</a> · <a href="https://docs.hibernate.org/orm/current/javadocs/org/hibernate/query/NativeQuery.html" target="_blank" rel="noopener">Hibernate NativeQuery Javadoc</a>.</p>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-go="m4" type="button">← M4 Sesiones y Estados</button>
+              <button class="btn primary" data-go="m6" type="button">Siguiente: M6 Transacciones y @Version →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 6 ==================== -->
+          <section class="view" id="view-m6">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 06 · CE G</span><span class="chip">TRANSACCIONES · PERSISTENCEEXCEPTION · @VERSION · PESSIMISTIC_WRITE</span></div>
+              <h1>6. Transacciones, Excepciones y Concurrencia Optimista vs Pesimista</h1>
+              <p>Cómo gestionar transacciones de forma atómica (manual o funcional con <code>inTransaction</code>/<code>callInTransaction</code>), desenrollar excepciones con <code>Orm.causa()</code> y evitar actualizaciones perdidas con <code>@Version</code>.</p>
+            </div>
+
+            <article class="chunk" data-chunk="m6-1" data-mod="m6">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 6.1 · PATRÓN TRANSACCIONAL Y EXCEPCIONES UNCHECKED</span><h2 class="chunk-title">Manual vs <code>inTransaction</code>/<code>callInTransaction</code>, rollback y 2 <code>ConstraintViolationException</code></h2></div>
+                <button class="done-btn" type="button">MARCAR HECHO</button>
+              </div>
+              <div class="code-win">
+                <div class="code-bar"><span>Patrón manual completo (E09Transacciones) vs forma funcional (Hibernate / JPA 3.2)</span><button class="copy-btn" type="button">COPIAR</button></div>
+                <pre>// 1) Control manual completo:
+try (Session s = sf.openSession()) {
+    Transaction tx = s.beginTransaction();
+    try {
+        // ... persist, modificaciones, consultas ...
+        tx.commit();                        // Hace flush + COMMIT
+    } catch (RuntimeException e) {
+        if (tx.isActive()) tx.rollback();   // Deshace BD (NO los objetos Java en RAM!)
+        throw e;                            // Descartar siempre la sesión tras excepción
+    }
+}
+
+// 2) Forma funcional concisa (Hibernate: inTransaction / fromTransaction · JPA 3.2: runInTransaction / callInTransaction):
+sf.inTransaction(session -&gt; {
+    session.persist(new Resena(u, c1, 4, "Primera"));
+    session.persist(new Resena(u, c2, 9, "Inválida por CHECK")); // Rollback de AMBAS
+});</pre>
+              </div>
+              <div class="g2">
+                <div class="card-sm">
+                  <h4>Reglas vitales tras una excepción / rollback</h4>
+                  <ul>
+                    <li><code>PersistenceException</code> hereda de <code>RuntimeException</code> (<strong>no comprobada</strong>, a diferencia de <code>SQLException</code>).</li>
+                    <li><strong>El error real puede llegar envuelto</strong> dentro de <code>RollbackException</code> al fallar <code>commit()</code>: captura <code>PersistenceException</code> y recorre <code>getCause()</code> (<code>Orm.causa(e, ConstraintViolationException.class)</code>).</li>
+                    <li><strong><code>rollback()</code> NO revierte los atributos de los objetos Java en RAM</strong> y <strong>la sesión debe cerrarse y descartarse</strong>.</li>
+                  </ul>
+                </div>
+                <div class="card-sm">
+                  <h4>Desambiguación: las 2 <code>ConstraintViolationException</code></h4>
+                  <ul>
+                    <li><strong><code>org.hibernate.exception.ConstraintViolationException</code>:</strong> viene de <strong>MariaDB</strong> (<code>UNIQUE</code>, <code>CHECK</code>, <code>FK</code>, <code>NOT NULL</code>).</li>
+                    <li><strong><code>jakarta.validation.ConstraintViolationException</code>:</strong> viene de <strong>Bean Validation</strong> en Java (<code>@NotNull</code>, <code>@Min</code>) antes de tocar la BD.</li>
+                  </ul>
+                </div>
+              </div>
+            </article>
+
+            <article class="chunk" data-chunk="m6-2" data-mod="m6">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 6.2 · CONCURRENCIA: OPTIMISTA (@VERSION) VS PESIMISTA</span><h2 class="chunk-title">Evitar la actualización perdida (<code>E10Concurrencia</code>: Ana vs Bea)</h2></div>
+                <button class="done-btn" type="button">MARCAR HECHO</button>
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>Estrategia</th><th>Mecanismo en JPA/Hibernate</th><th>SQL generado</th><th>Qué pasa en conflicto</th><th>Cuándo usarla</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>Optimista</strong></td><td>Anotación <code>@Version</code> en un campo entero</td><td><code>UPDATE resena SET ..., version = v+1 WHERE id = ? AND version = v</code></td><td>0 filas afectadas → <strong><code>OptimisticLockException</code></strong></td><td><strong>Por defecto</strong> en web y gestión (sin bloquear filas al leer).</td></tr>
+                    <tr><td><strong>Pesimista</strong></td><td><code>find(Resena.class, id, LockModeType.PESSIMISTIC_WRITE)</code></td><td><code>SELECT ... FOR UPDATE</code></td><td>La 2.ª transacción <strong>espera</strong> hasta <code>commit</code>/<code>rollback</code></td><td>Operaciones cortas críticas (saldos, aforos/plazas).</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="lab">
+                <div class="lab-head"><span class="lab-title">VIZ #5 · SIMULADOR CONCURRENCIA (E10CONCURRENCIA · ANA VS BEA)</span></div>
+                <div class="lab-btns" id="viz5-btns">
+                  <button class="btn primary" data-c="none" type="button">Sin control (Actualización perdida)</button>
+                  <button class="btn" data-c="opt" type="button">Optimista (@Version → OptimisticLock)</button>
+                  <button class="btn" data-c="pes" type="button">Pesimista (PESSIMISTIC_WRITE)</button>
+                </div>
+                <div class="lab-out" id="viz5-out"></div>
+              </div>
+            </article>
+
+            <article class="chunk" data-chunk="m6-3" data-mod="m6">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 6.3 · REPASO ACTIVO · 6 FLASHCARDS 3D</span><h2 class="chunk-title">Gira cada tarjeta para probar tu memoria sin mirar</h2></div>
+                <button class="done-btn" type="button">MARCAR HECHO</button>
+              </div>
+              <div class="fc-grid">
+                <button class="fc" type="button"><div class="fc-inner"><div class="fc-face fc-front"><span class="fc-tag">FLASHCARD 01 · HIBERNATE 7</span><div class="fc-q">¿Qué ocurrió en Hibernate 7 con session.save(), update(), delete() y load()?</div><span class="fc-tag">CLIC PARA GIRAR ↻</span></div><div class="fc-face fc-back"><span class="fc-tag">RESPUESTA</span><div class="fc-a">Fueron ELIMINADOS (no compilan). Sus sustitutos son persist(), merge()/setters, remove() y getReference(). Además get() está deprecado → find().</div></div></div></button>
+                <button class="fc" type="button"><div class="fc-inner"><div class="fc-face fc-front"><span class="fc-tag">FLASHCARD 02 · IDENTIDAD</span><div class="fc-q">¿Por qué persist(r) ejecuta el INSERT inmediatamente con GenerationType.IDENTITY?</div><span class="fc-tag">CLIC PARA GIRAR ↻</span></div><div class="fc-face fc-back"><span class="fc-tag">RESPUESTA</span><div class="fc-a">Porque el contexto de persistencia necesita el ID para registrar la entidad, y con AUTO_INCREMENT MariaDB solo genera el ID tras ejecutar el INSERT.</div></div></div></button>
+                <button class="fc" type="button"><div class="fc-inner"><div class="fc-face fc-front"><span class="fc-tag">FLASHCARD 03 · MERGE</span><div class="fc-q">Haces session.merge(r) sobre una reseña separada y luego r.setTexto("X"). ¿Se guarda "X"?</div><span class="fc-tag">CLIC PARA GIRAR ↻</span></div><div class="fc-face fc-back"><span class="fc-tag">RESPUESTA</span><div class="fc-a">NO. merge(r) devuelve OTRA instancia gestionada; r sigue separado. Debes escribir r = session.merge(r); y modificar la copia devuelta.</div></div></div></button>
+                <button class="fc" type="button"><div class="fc-inner"><div class="fc-face fc-front"><span class="fc-tag">FLASHCARD 04 · CARGA N+1</span><div class="fc-q">¿Cómo se resuelve una LazyInitializationException o un problema N+1 sin poner EAGER?</div><span class="fc-tag">CLIC PARA GIRAR ↻</span></div><div class="fc-face fc-back"><span class="fc-tag">RESPUESTA</span><div class="fc-a">Manteniendo FetchType.LAZY en el mapeo y usando JOIN FETCH en la consulta HQL/JPQL (con la sesión abierta) para traer el grafo en un solo SELECT.</div></div></div></button>
+                <button class="fc" type="button"><div class="fc-inner"><div class="fc-face fc-front"><span class="fc-tag">FLASHCARD 05 · ROLLBACK</span><div class="fc-q">Tras un rollback() en Hibernate, ¿vuelven los atributos del objeto Java a su valor anterior?</div><span class="fc-tag">CLIC PARA GIRAR ↻</span></div><div class="fc-face fc-back"><span class="fc-tag">RESPUESTA</span><div class="fc-a">NO. rollback() solo revierte la BD; el objeto Java en RAM conserva sus cambios/ID y la sesión debe cerrarse y descartarse siempre.</div></div></div></button>
+                <button class="fc" type="button"><div class="fc-inner"><div class="fc-face fc-front"><span class="fc-tag">FLASHCARD 06 · @VERSION</span><div class="fc-q">¿Cómo detecta @Version que otro usuario modificó la reseña antes que tú?</div><span class="fc-tag">CLIC PARA GIRAR ↻</span></div><div class="fc-face fc-back"><span class="fc-tag">RESPUESTA</span><div class="fc-a">Añade WHERE id = ? AND version = v al UPDATE e incrementa version. Si MariaDB devuelve 0 filas afectadas, Hibernate lanza OptimisticLockException.</div></div></div></button>
+              </div>
+            </article>
+
+            <article class="chunk" data-chunk="m6-4" data-mod="m6">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 6.4 · PRÁCTICA DE RECUPERACIÓN M6</span><h2 class="chunk-title">Comprueba lo aprendido (Módulo 6)</h2></div>
+                <button class="done-btn" type="button">MARCAR HECHO</button>
+              </div>
+              <div class="quiz-box" id="quiz-m6"></div>
+              <p class="sr-ref">Fuentes verificadas: <a href="https://jakarta.ee/specifications/persistence/3.2/apidocs/jakarta.persistence/jakarta/persistence/OptimisticLockException.html" target="_blank" rel="noopener">OptimisticLockException</a> · <a href="https://jakarta.ee/specifications/persistence/3.2/apidocs/jakarta.persistence/jakarta/persistence/LockModeType.html" target="_blank" rel="noopener">LockModeType</a> · <a href="https://jakarta.ee/specifications/bean-validation/3.1/apidocs/jakarta.validation/jakarta/validation/ConstraintViolationException.html" target="_blank" rel="noopener">Jakarta Validation CVE</a>.</p>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-go="m5" type="button">← M5 Consultas HQL/SQL/Criteria</button>
+              <button class="btn primary" data-go="m7" type="button">Siguiente: M7 Erratas, Defensa y Examen 20 Q →</button>
+            </div>
+          </section>
+
+          <!-- ==================== MÓDULO 7 ==================== -->
+          <section class="view" id="view-m7">
+            <div class="hero-panel">
+              <div class="chips"><span class="chip">MÓDULO 07 · AUDITORÍA + DEFENSA + EXAMEN</span><span class="chip">16 ERRATAS · 12 DEFENSA ORAL · 20 Q</span></div>
+              <h1>7. Auditoría de 16 Erratas, Defensa Oral por CE y Examen Global (20 Q)</h1>
+              <p>Todas las erratas, antipatrones y APIs obsoletas detectadas al auditar los 8 PDFs de RA-3, 12 preguntas de defensa oral desplegables y un simulacro barajable de 20 preguntas.</p>
+            </div>
+
+            <article class="chunk" data-chunk="m7-1" data-mod="m7">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 7.1 · 16 ERRATAS Y OBSOLETOS AUDITADOS EN LOS PDFS DE CLASE</span><h2 class="chunk-title">Qué corregir de apuntes antiguos para que compile y funcione en Hibernate 7 / JPA 3.2</h2></div>
+                <button class="done-btn" type="button">MARCAR HECHO</button>
+              </div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>#</th><th>PDF / Diapositiva</th><th>Error / Obsoleto</th><th>Corrección verificada (2026)</th></tr></thead>
+                  <tbody>
+                    <tr><td>1</td><td>Diap. antiguas 10</td><td><code>org.hibernate:hibernate-core:5.5.3.Final</code> + <code>javax.persistence.*</code>.</td><td>Desde H6 el <code>groupId</code> es <code>org.hibernate.orm</code> (rama <code>7.4.x</code>) y paquete <code>jakarta.persistence.*</code>.</td></tr>
+                    <tr><td>2</td><td>Diap. antiguas 11</td><td><code>Hibernate.dialect</code> con <code>H</code> mayúscula y dice <code>show_sql</code> es <code>true</code> por defecto.</td><td>Es en minúsculas; el dialecto se autodetecta (fijarlo emite <code>HHH90000025</code>) y <code>show_sql</code> es <strong><code>false</code></strong> por defecto.</td></tr>
+                    <tr><td>3</td><td>Diap. antiguas 12</td><td>Propiedad <code>hibernate.connection.user</code> en <code>persistence_2_2.xsd</code>.</td><td>En JPA es <code>jakarta.persistence.jdbc.user</code> (y en Hibernate <code>hibernate.connection.username</code>).</td></tr>
+                    <tr><td>4</td><td><strong>Diap. antiguas 13</strong></td><td><code>private static Session session;</code> compartida en <code>HibernateUtil</code>.</td><td><strong>Antipatrón grave:</strong> <code>Session</code> NO es thread-safe; abre una nueva por operación (solo <code>SessionFactory</code> es singleton).</td></tr>
+                    <tr><td>5</td><td><strong>Diap. antiguas 20</strong></td><td>Habla de la anotación <code>@MappedBy</code>.</td><td><strong>No existe <code>@MappedBy</code></strong>; es el atributo <code>mappedBy="..."</code> dentro de <code>@OneToMany</code>/<code>@OneToOne</code>/<code>@ManyToMany</code>.</td></tr>
+                    <tr><td>6</td><td>Diap. antiguas 21/24</td><td><code>@OneToOne</code> con <code>@PrimaryKeyJoinColumn</code> + <code>ALL</code> en ambos lados; escribe <code>@EmbeddId</code>.</td><td>Definir un lado propietario y el inverso con <code>mappedBy</code>; la anotación exacta es <code>@EmbeddedId</code>.</td></tr>
+                    <tr><td>7</td><td><strong>Diap. antiguas 32</strong></td><td>Afirma que existen <code>javax.persistence.NativeQuery</code> y <code>NativeTypedQuery</code>.</td><td><strong>No existen en JPA:</strong> <code>createNativeQuery</code> devuelve <code>jakarta.persistence.Query</code> (<code>NativeQuery</code> es propio de Hibernate).</td></tr>
+                    <tr><td>8</td><td>Diap. antiguas 35–37</td><td>Typo <code>"Departamento.finAll"</code> (falta <code>d</code>).</td><td><code>"Departamento.findAll"</code> y usar <code>TypedQuery</code>/<code>createSelectionQuery</code>.</td></tr>
+                    <tr><td>9</td><td>Diap. antiguas 39–40</td><td><code>em.merge(update)</code> tras <code>find()</code> (innecesario) y <code>Empleado delete = ...; em.remove(update);</code>.</td><td>En objeto gestionado sobra <code>merge</code> (dirty checking); en <code>remove</code> pasar la variable <code>delete</code>!</td></tr>
+                    <tr><td>10</td><td>PDF <em>Persistir entidades</em></td><td><code>" UnidadPersitencia "</code> con espacios, <code>tx.commit;</code> sin <code>()</code>, <code>em.close()</code> comentado, sin <code>tx.rollback()</code>.</td><td>Nombre exacto sin espacios, <code>tx.commit();</code>, <code>if (tx.isActive()) tx.rollback();</code> y <code>try-with-resources</code>.</td></tr>
+                    <tr><td>11</td><td>PDF <em>Proyecto JPA</em> p. 3–4</td><td>Busca <code>mysql-connector-java</code> y mezcla <code>version="3.0"</code> con <code>javax.persistence.jdbc.*</code>.</td><td>Usar <code>com.mysql:mysql-connector-j</code> (desde 8.0.31+) y propiedades <code>jakarta.persistence.jdbc.*</code>.</td></tr>
+                    <tr><td>12</td><td>PDF <em>JPA-Hibernate</em> 2p</td><td><code>Producto</code> usa <code>Double precio</code>, carece de setters que usa <code>Main</code> y nunca cierra el <code>EMF</code>.</td><td><code>BigDecimal</code> para dinero, añadir setters y cerrar <code>EntityManagerFactory</code> con <code>try-with-resources</code>.</td></tr>
+                    <tr><td>13</td><td>Hibernate 5→7</td><td>Llamadas a <code>session.save/update/saveOrUpdate/delete/load</code>.</td><td><strong>Eliminados en Hibernate 7:</strong> usar <code>persist</code>, <code>merge</code>/setters, <code>remove</code>, <code>getReference</code> y <code>find</code>.</td></tr>
+                    <tr><td>14</td><td>Mapeo XML</td><td>Ficheros <code>*.hbm.xml</code>.</td><td>Deprecados en Hibernate 7 (<code>HHH90000028</code>) y eliminados en Hibernate 8 → usar anotaciones o <code>orm.xml</code>.</td></tr>
+                    <tr><td>15</td><td>Patrones (curso pas.)</td><td>Flecha <code>Controlador → Repositorio</code>, DTO entre Repo y BD, confundir <em>Data Mapper</em> con <em>DTO Mapper</em>.</td><td>Controlador solo habla con Servicio; DTO entre Controlador↔Servicio; <em>Data Mapper</em> es Hibernate.</td></tr>
+                    <tr><td>16</td><td>PGA UD3</td><td>Desarrolla las siglas SQL como <em>«Standard Query Language»</em>.</td><td>Lo correcto es <strong><em>Structured Query Language</em></strong>.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <h3 style="margin:1rem 0 0.5rem;font-family:'Archivo Black',sans-serif;font-size:1rem;">12 Preguntas Clásicas de Defensa Oral por CE (haz clic para desplegar)</h3>
+              <div class="oral-list">
+                <details class="oral-item"><summary><span>1. [CE a] ¿Por qué hace falta todavía el driver JDBC de MariaDB si ya usamos Hibernate?</span><span>+</span></summary><div class="oral-body">Hibernate no habla el protocolo binario de red de MariaDB: traduce tus operaciones y consultas HQL a SQL mediante <code>MariaDBDialect</code> y las ejecuta a través de JDBC y <code>mariadb-java-client</code>.</div></details>
+                <details class="oral-item"><summary><span>2. [CE b] ¿Qué ocurriría si pones <code>drop-and-create</code> en <code>persistence.xml</code> y borras las líneas <code>drop-source</code>/<code>create-source = script</code>?</span><span>+</span></summary><div class="oral-body">Hibernate usaría la fuente por defecto (<code>metadata</code>): borraría y recrearía vacías <strong>todas</strong> las tablas mapeadas, incluyendo las 6 tablas base precargadas de CineVerso.</div></details>
+                <details class="oral-item"><summary><span>3. [CE c] ¿Por qué una entidad JPA no puede ser <code>final</code> y necesita constructor sin argumentos?</span><span>+</span></summary><div class="oral-body">Hibernate crea objetos vacíos por reflexión usando el constructor sin argumentos (<code>protected</code> o <code>public</code>) y genera subclases dinámicas (proxies) para la carga perezosa, lo cual es imposible si la clase o sus métodos son <code>final</code>.</div></details>
+                <details class="oral-item"><summary><span>4. [CE c] ¿Por qué <code>Episodio</code> necesita <code>EpisodioId</code> (<code>@Embeddable</code>) y <code>@MapsId("idContenido")</code>?</span><span>+</span></summary><div class="oral-body">Su PK tiene 3 columnas (se encapsulan en un <code>@Embeddable</code> <code>Serializable</code> con <code>equals</code>/<code>hashCode</code>). <code>@MapsId</code> vincula la relación <code>@ManyToOne serie</code> con el campo <code>idContenido</code> de la PK para no mapear dos veces la columna <code>id_contenido</code>.</div></details>
+                <details class="oral-item"><summary><span>5. [CE c] ¿Por qué añadir un <code>Contenido</code> solo a <code>genero.getContenidos()</code> no guarda la FK en BD?</span><span>+</span></summary><div class="oral-body">Porque <code>Genero.contenidos</code> lleva <code>mappedBy="genero"</code> (es el lado inverso y no escribe en BD). El lado propietario que posee la FK es <code>Contenido.genero</code> (<code>@ManyToOne</code>).</div></details>
+                <details class="oral-item"><summary><span>6. [CE c] ¿Por qué nunca debe usarse <code>CascadeType.REMOVE</code> en <code>@ManyToOne</code> o <code>@ManyToMany</code>?</span><span>+</span></summary><div class="oral-body">En <code>@ManyToOne</code> borrar una reseña borraría al usuario (y el resto de sus datos); en <code>@ManyToMany</code> borrar una colección borraría las películas compartidas de CineVerso.</div></details>
+                <details class="oral-item"><summary><span>7. [CE d] ¿En qué estado queda una entidad tras cerrar la sesión y qué trampa tiene <code>merge(r)</code>?</span><span>+</span></summary><div class="oral-body">Queda en estado <strong>separado (detached)</strong>: conserva su <code>id</code> pero sus cambios ya no se guardan solos. Al reintegrarla con <code>merge(r)</code>, Hibernate devuelve <strong>otra instancia gestionada</strong> y <code>r</code> sigue separado; hay que asignar <code>r = session.merge(r)</code>.</div></details>
+                <details class="oral-item"><summary><span>8. [CE e] ¿Qué diferencia hay entre <code>find()</code> y <code>getReference()</code> cuando el ID no existe?</span><span>+</span></summary><div class="oral-body"><code>find()</code> consulta inmediatamente la BD y devuelve <code>null</code>. <code>getReference()</code> no lanza SQL, devuelve un proxy y lanza <code>EntityNotFoundException</code> al acceder a cualquier atributo distinto del ID.</div></details>
+                <details class="oral-item"><summary><span>9. [CE f] ¿Qué diferencia hay entre <code>join</code> y <code>join fetch</code> en HQL/JPQL?</span><span>+</span></summary><div class="oral-body"><code>join</code> solo permite usar el alias de la relación en <code>WHERE</code>/<code>SELECT</code> sin inicializarla en los objetos devueltos. <code>join fetch</code> además carga la asociación en el mismo <code>SELECT</code>, eliminando el problema <code>N+1</code> y la <code>LazyInitializationException</code>.</div></details>
+                <details class="oral-item"><summary><span>10. [CE f] Tras un <code>UPDATE</code> masivo con <code>createMutationQuery</code>, ¿ven los objetos ya cargados en la sesión el cambio?</span><span>+</span></summary><div class="oral-body">No: las sentencias masivas van directas a MariaDB saltándose la caché L1 y sin incrementar <code>@Version</code> (salvo <code>update versioned</code>). Hay que hacer <code>refresh()</code>/<code>clear()</code> o ejecutarla al inicio.</div></details>
+                <details class="oral-item"><summary><span>11. [CE g] ¿Por qué puede fallar <code>catch (ConstraintViolationException e)</code> alrededor de <code>tx.commit()</code>?</span><span>+</span></summary><div class="oral-body">Porque al fallar durante el <code>commit()</code>, Hibernate envuelve la <code>ConstraintViolationException</code> dentro de una <code>RollbackException</code>. Lo fiable es capturar <code>PersistenceException</code> y recorrer <code>getCause()</code> (<code>Orm.causa()</code>).</div></details>
+                <details class="oral-item"><summary><span>12. [CE g] ¿Qué diferencia hay entre bloqueo optimista (<code>@Version</code>) y pesimista (<code>PESSIMISTIC_WRITE</code>)?</span><span>+</span></summary><div class="oral-body">El optimista no bloquea filas al leer y detecta colisiones en el <code>UPDATE ... WHERE version = v</code> lanzando <code>OptimisticLockException</code>. El pesimista lanza <code>SELECT ... FOR UPDATE</code> bloqueando la fila en MariaDB hasta el final de la transacción.</div></details>
+              </div>
+            </article>
+
+            <article class="chunk" data-chunk="m7-2" data-mod="m7">
+              <div class="chunk-head">
+                <div><span class="chunk-kicker">BLOQUE 7.2 · EXAMEN GLOBAL BARAJABLE AD RA-3 (20 PREGUNTAS)</span><h2 class="chunk-title">Simulacro completo de Hibernate ORM 7.4, Jakarta Persistence 3.2 y Patrones</h2></div>
+                <button class="done-btn" type="button">MARCAR HECHO</button>
+              </div>
+              <div class="lab-head">
+                <span class="lab-title" id="exam-score">0 / 20</span>
+                <div class="lab-btns" style="margin:0;">
+                  <button class="btn primary" id="exam-shuffle" type="button">🔀 BARAJAR 20 Q</button>
+                  <button class="btn" id="exam-reset" type="button">↺ REINICIAR</button>
+                </div>
+              </div>
+              <div class="quiz-box" id="exam-container"></div>
+              <p class="sr-ref">¿Algún concepto de Hibernate 7, JPQL, <code>orm.xml</code> o Patrones CSR necesita otro ejemplo? Pregúntame en el chat o practica en el <a href="./ra3-ejercicios.html">Dojo de 20 Ejercicios RA-3</a> y el <a href="./ra3-complemento.html">Complemento RA-3</a>.</p>
+            </article>
+
+            <div class="mod-footer">
+              <button class="btn" data-go="m6" type="button">← M6 Transacciones y @Version</button>
+              <a class="btn primary" href="./ra3-ejercicios.html">Ir al Dojo de 20 Ejercicios RA-3 →</a>
+            </div>
+          </section>
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const STORE = 'dam2_ad_ra3_guia_v1';
+      const MOD_TOTALS = { m1: 4, m2: 4, m3: 3, m4: 4, m5: 3, m6: 4, m7: 2 };
+      const TOTAL_CHUNKS = 24;
+      let done = {};
+      try { done = JSON.parse(localStorage.getItem(STORE) || '{}'); } catch { done = {}; }
+
+      const views = Array.from(document.querySelectorAll('.view'));
+      const navItems = Array.from(document.querySelectorAll('.nav-item[data-view]'));
+      const rail = document.getElementById('rail');
+
+      function goView(id, pushUrl = true) {
+        if (!document.getElementById('view-' + id)) id = 'home';
+        views.forEach(v => v.classList.toggle('active', v.id === 'view-' + id));
+        navItems.forEach(n => n.classList.toggle('active', n.dataset.view === id));
+        rail.classList.remove('open');
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        if (pushUrl) {
+          const u = new URL(location.href);
+          if (id === 'home') u.searchParams.delete('view'); else u.searchParams.set('view', id);
+          history.replaceState(null, '', u);
+        }
+      }
+      navItems.forEach(n => n.addEventListener('click', () => goView(n.dataset.view)));
+      document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => goView(b.dataset.go)));
+      document.getElementById('mob-menu').addEventListener('click', () => rail.classList.toggle('open'));
+      goView(new URLSearchParams(location.search).get('view') || 'home', false);
+
+      function syncProgress() {
+        let total = 0;
+        const perMod = { m1: 0, m2: 0, m3: 0, m4: 0, m5: 0, m6: 0, m7: 0 };
+        document.querySelectorAll('.chunk[data-chunk]').forEach(ch => {
+          const id = ch.dataset.chunk, mod = ch.dataset.mod, isDone = !!done[id];
+          const btn = ch.querySelector('.done-btn');
+          if (btn) { btn.classList.toggle('is-done', isDone); btn.textContent = isDone ? '✓ DOMINADO' : 'MARCAR HECHO'; }
+          if (isDone) { total++; if (perMod[mod] !== undefined) perMod[mod]++; }
+        });
+        Object.keys(MOD_TOTALS).forEach(m => {
+          const el = document.getElementById('st-' + m);
+          if (el) el.textContent = `${perMod[m]}/${MOD_TOTALS[m]}`;
+        });
+        const pct = Math.round((total / TOTAL_CHUNKS) * 100);
+        document.getElementById('xp-val').textContent = `${total * 50} XP`;
+        document.getElementById('xp-fill').style.width = pct + '%';
+        document.getElementById('xp-sub').textContent = `${total} de ${TOTAL_CHUNKS} bloques dominados (${pct}%)`;
+        try { localStorage.setItem(STORE, JSON.stringify(done)); } catch {}
+      }
+      document.querySelectorAll('.chunk[data-chunk] .done-btn').forEach(btn => {
+        btn.addEventListener('click', () => { const id = btn.closest('.chunk').dataset.chunk; done[id] = !done[id]; syncProgress(); });
+      });
+      syncProgress();
+
+      document.querySelectorAll('.copy-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const pre = btn.closest('.code-win').querySelector('pre');
+          navigator.clipboard?.writeText(pre.textContent).then(() => {
+            btn.textContent = 'COPIADO ✓';
+            setTimeout(() => btn.textContent = 'COPIAR', 1200);
+          });
+        });
+      });
+      document.querySelectorAll('.fc').forEach(fc => fc.addEventListener('click', () => fc.classList.toggle('flipped')));
+      document.getElementById('focus-btn').addEventListener('click', () => document.body.classList.toggle('focus-mode'));
+
+      let pomoSec = 600, pomoTimer = null;
+      const pomoBtn = document.getElementById('pomo-btn');
+      const fmtPomo = () => `⏱ ${String(Math.floor(pomoSec / 60)).padStart(2, '0')}:${String(pomoSec % 60).padStart(2, '0')}`;
+      pomoBtn.addEventListener('click', () => {
+        if (pomoTimer) { clearInterval(pomoTimer); pomoTimer = null; pomoBtn.classList.remove('running'); return; }
+        if (pomoSec <= 0) pomoSec = 600;
+        pomoBtn.classList.add('running');
+        pomoTimer = setInterval(() => {
+          pomoSec--; pomoBtn.textContent = fmtPomo();
+          if (pomoSec <= 0) { clearInterval(pomoTimer); pomoTimer = null; pomoBtn.classList.remove('running'); pomoBtn.textContent = '✓ 00:00'; }
+        }, 1000);
+      });
+
+      const searchIdx = Array.from(document.querySelectorAll('.chunk[data-chunk]')).map(ch => ({
+        mod: ch.dataset.mod, el: ch, title: ch.querySelector('.chunk-title')?.textContent || '', text: ch.textContent.toLowerCase()
+      }));
+      const sIn = document.getElementById('search-in'), sRes = document.getElementById('search-res');
+      sIn.addEventListener('input', () => {
+        const q = sIn.value.trim().toLowerCase();
+        if (q.length < 2) { sRes.classList.remove('open'); return; }
+        const hits = searchIdx.filter(it => it.text.includes(q)).slice(0, 8);
+        sRes.innerHTML = hits.length
+          ? hits.map((h, i) => `<button class="search-hit" data-i="${i}" type="button"><span>${h.title}</span><strong>${h.mod.toUpperCase()}</strong></button>`).join('')
+          : '<div class="search-hit"><span>Sin resultados en RA-3</span></div>';
+        sRes.classList.add('open');
+        sRes.querySelectorAll('.search-hit[data-i]').forEach(btn => btn.addEventListener('click', () => {
+          const hit = hits[Number(btn.dataset.i)];
+          goView(hit.mod); sRes.classList.remove('open'); hit.el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }));
+      });
+      document.addEventListener('click', e => { if (!e.target.closest('.search-box')) sRes.classList.remove('open'); });
+
+      // VIZ #1: SCHEMA GENERATION & ARRANQUE
+      (() => {
+        const btns = Array.from(document.querySelectorAll('#viz1-btns .btn'));
+        const out = document.getElementById('viz1-out');
+        const map = {
+          scripts: `<span class="ok">✓ CONFIGURACIÓN SEGURA DEL MÓDULO (CineVerso UT3):</span>\n` +
+            `database.action = drop-and-create · drop-source = script · create-source = script\n` +
+            `→ Ejecuta ut3_borrar.sql → ut3_crear.sql → ut3_datos.sql (con multi-line).\n` +
+            `→ Las 6 tablas base de CineVerso (plan, genero, usuario, contenido...) quedan INTACTAS.`,
+          meta: `<span class="err">⚠ PELIGRO: drop-and-create con fuente por defecto (metadata)</span>\n` +
+            `Hibernate deduce el DROP/CREATE de TODAS las entidades declaradas en persistence.xml.\n` +
+            `→ Borra y vacía usuario, contenido, episodio, visualizacion... ¡Adiós datos de CineVerso!`,
+          validate: `<span class="sky">🛡 MODO PRODUCCIÓN (validate o none):</span>\n` +
+            `Comprueba que tablas y columnas coinciden con las entidades sin modificar nada.\n` +
+            `Si falta una columna o un tipo no encaja, Hibernate aborta el arranque antes de fallar en caliente.`,
+          noprovider: `<span class="err">✗ PersistenceException: No Persistence provider for EntityManager named cineverso</span>\n` +
+            `Causas habituales:\n` +
+            `1) persistence.xml no está en src/main/resources/META-INF/\n` +
+            `2) El atributo name="..." no coincide (ej. espacios extra " cineverso ")\n` +
+            `3) Falta org.hibernate.orm:hibernate-core en pom.xml o falta Maven Update Project.`,
+          noclass: `<span class="err">✗ QuerySyntaxException / SemanticException: Could not resolve root entity 'Resena'</span>\n` +
+            `Causa: En Java SE con &lt;exclude-unlisted-classes&gt;true&lt;/exclude-unlisted-classes&gt;,\n` +
+            `si creas @Entity Resena pero olvidas &lt;class&gt;...Resena&lt;/class&gt; en persistence.xml, Hibernate no la ve.`
+        };
+        function render(k) { btns.forEach(b => b.classList.toggle('primary', b.dataset.k === k)); out.innerHTML = map[k]; }
+        btns.forEach(b => b.addEventListener('click', () => render(b.dataset.k)));
+        render('scripts');
+      })();
+
+      // VIZ #2: E06CARGA (PROXY, LAZY, N+1, JOIN FETCH)
+      (() => {
+        const btns = Array.from(document.querySelectorAll('#viz2-btns .btn'));
+        const out = document.getElementById('viz2-out');
+        const map = {
+          proxy_id: `<span class="ok">✓ 1 SOLO SELECT (solo tabla contenido) · SIN ERROR</span>\n` +
+            `try (Session s = sf.openSession()) { c = s.find(Contenido.class, 1); }\n` +
+            `c.getGenero().getId() → <span class="hi">2</span>\n` +
+            `¿Por qué funciona con la sesión cerrada? Porque el proxy de Genero ya guarda la FK id_genero.`,
+          lazy_err: `<span class="err">✗ org.hibernate.LazyInitializationException: could not initialize proxy [Genero#2] - no Session</span>\n` +
+            `c.getGenero().getNombre() intenta consultar la tabla genero, pero la Session ya está cerrada.\n` +
+            `<span class="hi">Antipatrón:</span> cambiar a FetchType.EAGER (penaliza TODAS las consultas).\n` +
+            `<span class="ok">Solución:</span> usar JOIN FETCH en la consulta mientras la sesión está abierta.`,
+          n1: `<span class="err">⚠ PROBLEMA N+1 (1 + 6 = 7 consultas SQL para listar 8 contenidos)</span>\n` +
+            `SQL #1: SELECT * FROM contenido ORDER BY id_contenido\n` +
+            `SQL #2..#7: SELECT * FROM genero WHERE id_genero = ? (1 extra por cada género distinto no cacheado en L1)\n` +
+            `Con 10.000 contenidos y 500 géneros → ¡501 viajes de red innecesarios!`,
+          joinfetch: `<span class="ok">✓ SOLUCIÓN ÓPTIMA: 1 ÚNICO SELECT CON JOIN</span>\n` +
+            `HQL: select c from Contenido c <span class="hi">join fetch c.genero</span> order by c.id\n` +
+            `SQL: SELECT c.*, g.* FROM contenido c JOIN genero g ON g.id_genero = c.id_genero ORDER BY c.id_contenido\n` +
+            `→ Los géneros llegan inicializados: funciona incluso después de cerrar la sesión.`
+        };
+        function render(k) { btns.forEach(b => b.classList.toggle('primary', b.dataset.m === k)); out.innerHTML = map[k]; }
+        btns.forEach(b => b.addEventListener('click', () => render(b.dataset.m)));
+        render('proxy_id');
+      })();
+
+      // VIZ #3: MÁQUINA DE ESTADOS (E03ESTADOS)
+      (() => {
+        const grid = document.getElementById('viz3-grid');
+        const out = document.getElementById('viz3-out');
+        const btns = Array.from(document.querySelectorAll('#viz3-btns .btn'));
+        const data = {
+          new: { active: 'T', log: `<span class="sky">Estado: TRANSITORIO (new Resena(u, c, 4, "Me ha gustado"))</span>\nid = null · version = null · s1.contains(r) = <span class="err">false</span>\nSQL ejecutado: ninguno. Es un objeto Java normal sin fila en MariaDB.` },
+          persist: { active: 'P', log: `<span class="ok">Estado: PERSISTENTE (s1.persist(r))</span>\nid = <span class="hi">15</span> (asignado ya!) · version = 0 · s1.contains(r) = <span class="ok">true</span>\nSQL: <span class="hi">INSERT INTO resena (...)</span> ejecutado al instante porque usa GenerationType.IDENTITY.` },
+          dirty: { active: 'P', log: `<span class="ok">Estado: PERSISTENTE + DIRTY CHECKING (r.setTexto("Me ha gustado mucho") + tx.commit())</span>\ns1.isDirty() = <span class="hi">true</span> · NO se llama a ningún método update() (no existe en Hibernate 7).\nAl confirmar: flush compara con el clon original y dispara <span class="ok">UPDATE resena SET texto=?, version=1 WHERE id=15 AND version=0</span>.` },
+          close: { active: 'S', log: `<span class="sky">Estado: SEPARADO / DETACHED (s1.close())</span>\nid = 15 · version = 1 · sin sesión activa.\nSi haces r.setPuntuacion(5) ahora, Hibernate NO lo vigila y NO se guarda en BD.` },
+          merge: { active: 'P', log: `<span class="hi">Estado: PERSISTENTE EN COPIA (Resena g = s2.merge(r))</span>\n(g == r) → <span class="err">false</span> · s2.contains(r) = <span class="err">false</span> · s2.contains(g) = <span class="ok">true</span>\n¡OJO! El cambio se guarda sobre <strong>g</strong>. Si sigues usando r, sus futuros cambios se pierden.` },
+          remove: { active: 'E', log: `<span class="err">Estado: ELIMINADO / REMOVED (s2.remove(g) + tx.commit())</span>\ns2.contains(g) = <span class="err">false</span> · SQL en el flush/commit: <span class="err">DELETE FROM resena WHERE id_resena=15 AND version=1</span>.` },
+          bug_rm: { active: 'S', warn: true, log: `<span class="err">✗ IllegalArgumentException: Removing a detached instance [Resena#15]</span>\nCausa: r sigue en estado SEPARADO en s2. remove() exige una entidad gestionada (find o merge antes).` }
+        };
+        function render(k) {
+          const d = data[k];
+          btns.forEach(b => b.classList.toggle('primary', b.dataset.st === k));
+          const defs = [
+            { id: 'T', name: 'TRANSITORIO', sub: 'id=null · contains=false' },
+            { id: 'P', name: 'PERSISTENTE', sub: 'id≠null · contains=true' },
+            { id: 'S', name: 'SEPARADO', sub: 'id≠null · contains=false' },
+            { id: 'E', name: 'ELIMINADO', sub: 'DELETE en flush' }
+          ];
+          grid.innerHTML = defs.map(x => `<div class="st-box${d.active === x.id ? (d.warn ? ' warn' : ' on') : ''}"><strong>${x.name}</strong>${x.sub}</div>`).join('');
+          out.innerHTML = d.log;
+        }
+        btns.forEach(b => b.addEventListener('click', () => render(b.dataset.st)));
+        render('new');
+      })();
+
+      // VIZ #4: LABORATORIO HQL / SQL NATIVO / CRITERIA
+      (() => {
+        const btns = Array.from(document.querySelectorAll('#viz4-btns .btn'));
+        const out = document.getElementById('viz4-out');
+        const map = {
+          dto: `<span class="hi">HQL · Proyección directa a record (sin cargar entidades en L1):</span>\nselect new com.edu.accesosdatos.orm.modelo.MinutosPorTitulo(\n       c.titulo, count(v), sum(v.minutos))\nfrom Visualizacion v join v.contenido c\ngroup by c.titulo order by sum(v.minutos) desc\n<span class="ok">Tipos obligatorios en el record:</span> (String, <span class="hi">Long</span>, <span class="hi">Long</span>) — nunca Integer para count/sum.`,
+          empty: `<span class="hi">HQL · Colección vacía + Paginación portable:</span>\n1) select u.nombre from Usuario u where <span class="ok">u.resenas is empty</span> order by u.id\n   → SQL: NOT EXISTS (SELECT 1 FROM resena r WHERE r.id_usuario = u.id_usuario)\n2) Paginación página n de tam elementos:\n   .setFirstResult((n - 1) * tam).setMaxResults(tam) → SQL: LIMIT tam OFFSET ...`,
+          bulk: `<span class="err">HQL · UPDATE / DELETE masivo (createMutationQuery):</span>\ns.createMutationQuery("update Resena r set r.texto = 'Sin comentario' where r.texto is null").executeUpdate();\n⚠ Va directo a MariaDB: <span class="err">NO actualiza entidades ya en L1</span> ni incrementa <span class="err">@Version</span> (salvo update versioned).`,
+          native: `<span class="sky">SQL Nativo · Función propia de MariaDB (GROUP_CONCAT):</span>\ns.flush(); // Asegura ver cambios pendientes en memoria!\nList&lt;Object[]&gt; filas = s.createNativeQuery("""\n    SELECT u.nombre, GROUP_CONCAT(DISTINCT c.titulo ORDER BY c.titulo SEPARATOR ', ')\n    FROM usuario u JOIN visualizacion v ... GROUP BY u.id_usuario, u.nombre""", Object[].class).getResultList();`,
+          criteria: `<span class="ok">Criteria API · Filtros opcionales sin concatenar Strings (0 % riesgo inyección):</span>\nCriteriaBuilder cb = s.getCriteriaBuilder();\nCriteriaQuery&lt;Contenido&gt; cq = cb.createQuery(Contenido.class);\nRoot&lt;Contenido&gt; c = cq.from(Contenido.class);\nif (genero != null) filtros.add(cb.equal(c.get("genero").get("nombre"), genero));\ncq.select(c).where(filtros.toArray(new Predicate[0])).orderBy(cb.asc(c.get("titulo")));`
+        };
+        function render(k) { btns.forEach(b => b.classList.toggle('primary', b.dataset.q === k)); out.innerHTML = map[k]; }
+        btns.forEach(b => b.addEventListener('click', () => render(b.dataset.q)));
+        render('dto');
+      })();
+
+      // VIZ #5: CONCURRENCIA ANA VS BEA
+      (() => {
+        const btns = Array.from(document.querySelectorAll('#viz5-btns .btn'));
+        const out = document.getElementById('viz5-out');
+        const map = {
+          none: `<span class="err">✗ SIN @Version NI BLOQUEO (Actualización perdida / Lost Update):</span>\n1. Ana lee Resena#1 ("Original") · Bea lee Resena#1 ("Original")\n2. Ana guarda "Cambio de Ana" → COMMIT OK\n3. Bea guarda "Cambio de Bea" → COMMIT OK (pisa silenciosamente a Ana sin avisar a nadie!).`,
+          opt: `<span class="ok">✓ BLOQUEO OPTIMISTA (@Version en Resena · E10Concurrencia):</span>\n1. Ana lee Resena#1 (<span class="hi">v=0</span>) · Bea lee Resena#1 (<span class="hi">v=0</span>)\n2. Ana hace commit → UPDATE resena SET texto='Ana', version=1 WHERE id=1 AND <span class="ok">version=0</span> (1 fila ✓)\n3. Bea hace commit → UPDATE resena SET texto='Bea', version=1 WHERE id=1 AND <span class="err">version=0</span> (0 filas ✗)\n→ Hibernate detecta 0 filas y lanza <span class="err">OptimisticLockException</span>: el cambio de Ana queda protegido.`,
+          pes: `<span class="sky">🔒 BLOQUEO PESIMISTA (LockModeType.PESSIMISTIC_WRITE):</span>\n1. Ana ejecuta s1.find(Resena.class, 1, LockModeType.PESSIMISTIC_WRITE) → <span class="hi">SELECT ... FOR UPDATE</span>\n2. Bea intenta leer con bloqueo o actualizar la fila #1 → <span class="sky">ESPERA en MariaDB</span> hasta que Ana haga commit/rollback.\n3. Cuando Ana termina, Bea lee ya el valor actualizado y aplica su cambio sin pérdida.`
+        };
+        function render(k) { btns.forEach(b => b.classList.toggle('primary', b.dataset.c === k)); out.innerHTML = map[k]; }
+        btns.forEach(b => b.addEventListener('click', () => render(b.dataset.c)));
+        render('none');
+      })();
+
+      // MOTOR DE QUIZZES + EXAMEN 20 Q
+      function renderQuiz(containerId, list, onAnswer) {
+        const el = document.getElementById(containerId);
+        el.innerHTML = list.map((q, qi) => `
+          <div class="q-card" data-qi="${qi}">
+            <p class="q-stem">${qi + 1}. ${q.q}</p>
+            <div class="q-opts">${q.opts.map((o, oi) => `<button class="q-opt" type="button" data-oi="${oi}">${o}</button>`).join('')}</div>
+            <div class="q-fb"></div>
+          </div>`).join('');
+        el.querySelectorAll('.q-card').forEach(card => {
+          const qi = Number(card.dataset.qi), q = list[qi];
+          const btns = Array.from(card.querySelectorAll('.q-opt'));
+          const fb = card.querySelector('.q-fb');
+          btns.forEach(btn => btn.addEventListener('click', () => {
+            if (card.dataset.done) return;
+            card.dataset.done = '1';
+            const oi = Number(btn.dataset.oi), ok = oi === q.ans;
+            btns.forEach((b, idx) => { b.disabled = true; if (idx === q.ans) b.classList.add('ok'); else if (idx === oi) b.classList.add('bad'); });
+            fb.textContent = (ok ? '✓ CORRECTO: ' : '✗ FALLO: ') + q.exp;
+            fb.classList.add('show');
+            if (onAnswer) onAnswer(ok);
+          }));
+        });
+      }
+
+      renderQuiz('quiz-m1', [
+        { q: '¿Cuál es el <code>groupId</code> y espacio de nombres correcto al usar Hibernate ORM 7.4 con Jakarta Persistence 3.2?', opts: ['org.hibernate y paquete javax.persistence.*', 'org.hibernate.orm y paquete jakarta.persistence.*', 'jakarta.hibernate y paquete java.persistence.*', 'org.eclipse.orm y paquete javax.persistence.*'], ans: 1, exp: 'Desde Hibernate 6 el groupId es org.hibernate.orm y el estándar Jakarta Persistence 3.x usa el paquete jakarta.persistence.*.' },
+        { q: '¿Qué sucede en CineVerso si pones <code>drop-and-create</code> en <code>persistence.xml</code> sin especificar <code>drop-source</code> ni <code>create-source = script</code>?', opts: ['Solo borra y crea las tres tablas nuevas UT3', 'Valida el esquema sin borrar ninguna fila base', 'Borra y vacía todas las tablas mapeadas (CineVerso)', 'No arranca y lanza OptimisticLockException'], ans: 2, exp: 'Sin source=script usa metadata (todas las @Entity declaradas), borrando y recreando vacías las 6 tablas base de CineVerso.' }
+      ]);
+
+      renderQuiz('quiz-m2', [
+        { q: 'En una relación bidireccional <code>Contenido</code> (<code>@ManyToOne</code>) ↔ <code>Genero</code> (<code>@OneToMany(mappedBy = "genero")</code>), ¿qué ocurre si solo haces <code>genero.getContenidos().add(c)</code>?', opts: ['La FK no se guarda porque mappedBy es inverso', 'Hibernate inserta la FK automáticamente en género', 'Se lanza StackOverflowError al guardar el cambio', 'Hibernate borra el contenido por orphanRemoval'], ans: 0, exp: 'El lado inverso (mappedBy) no escribe en BD; la FK solo se persiste desde el lado propietario (@ManyToOne Contenido.genero).' },
+        { q: '¿Cuál es el <code>FetchType</code> por defecto de JPA en <code>@ManyToOne</code> y qué práctica recomienda la guía?', opts: ['Es LAZY por defecto y conviene subirlo a EAGER', 'Es EAGER por defecto y conviene fijarlo a LAZY', 'Es LAZY en ambos lados y nunca requiere JOIN FETCH', 'Es EAGER solo cuando existe una clave compuesta'], ans: 1, exp: 'JPA marca @ManyToOne y @OneToOne como EAGER por defecto; conviene cambiarlos explícitamente a LAZY y usar JOIN FETCH donde haga falta.' }
+      ]);
+
+      renderQuiz('quiz-m3', [
+        { q: 'Una entidad tiene anotaciones Java y además está declarada en <code>orm.xml</code> con <code>metadata-complete="true"</code>. ¿Qué hace Hibernate?', opts: ['Ignora el fichero orm.xml y usa las anotaciones', 'Lanza error de compilación por mapeo duplicado', 'Ignora por completo las anotaciones y usa el XML', 'Convierte el fichero automáticamente a hbm.xml'], ans: 2, exp: 'El XML prevalece sobre anotaciones, y metadata-complete="true" hace que Hibernate ignore todas las anotaciones de esa entidad.' },
+        { q: '¿Cuál es el estado actual de los ficheros <code>*.hbm.xml</code> en Hibernate ORM 7.x?', opts: ['Son el formato recomendado para proyectos nuevos', 'Están deprecados en H7 y desaparecen en H8.0', 'Solo funcionan con Jakarta Persistence 3.2 puro', 'Son obligatorios para mapear claves compuestas'], ans: 1, exp: 'Hibernate 7.0 deprecó oficialmente *.hbm.xml (HHH90000028) con eliminación prevista en Hibernate 8.0; usa anotaciones u orm.xml.' }
+      ]);
+
+      renderQuiz('quiz-m4', [
+        { q: '¿Por qué falla el código <code>session.save(r); session.update(r); session.delete(r);</code> al compilar con Hibernate 7.4?', opts: ['Porque faltan permisos GRANT en el usuario alumno', 'Porque requieren usar javax.persistence.Session', 'Porque save, update y delete se eliminaron en H7', 'Porque Hibernate 7 solo permite consultas nativas'], ans: 2, exp: 'Hibernate 7 eliminó save, update, saveOrUpdate, delete y load (y deprecó get); sus sustitutos son persist, merge/setters, remove, getReference y find.' },
+        { q: 'Tras ejecutar <code>Resena g = s2.merge(r);</code> sobre un objeto separado <code>r</code>, ¿qué afirma la especificación?', opts: ['r pasa a ser persistente y g es una copia vacía', 'g es la instancia gestionada y r sigue separado', 'Ambos apuntan exactamente al mismo objeto (g == r)', 'merge elimina la fila antigua y crea un ID nuevo'], ans: 1, exp: 'merge(r) copia el estado en una instancia gestionada que devuelve (g != r); el argumento r sigue separado (detached).' }
+      ]);
+
+      renderQuiz('quiz-m5', [
+        { q: '¿Qué tipo Java devuelven <code>COUNT(v)</code> y <code>SUM(v.minutos)</code> (siendo <code>minutos</code> un <code>Integer</code>) en una proyección <code>select new</code> de JPQL?', opts: ['Ambos devuelven Long (y SUM devuelve null si vacío)', 'Ambos devuelven Integer (y 0 cuando no hay filas)', 'COUNT devuelve int y SUM devuelve BigDecimal', 'COUNT devuelve Long y SUM devuelve Double siempre'], ans: 0, exp: 'Según JPA 3.2 §4.8.5, COUNT y SUM sobre tipos enteros devuelven Long (AVG devuelve Double; SUM y AVG dan null si 0 filas).' },
+        { q: '¿Por qué conviene llamar a <code>session.flush()</code> antes de lanzar una consulta <code>createNativeQuery</code> si hubo cambios previos en la misma sesión?', opts: ['Porque el SQL nativo cierra la transacción abierta', 'Porque Hibernate no siempre sabe qué tablas lee el SQL', 'Porque createNativeQuery requiere FlushMode.MANUAL', 'Porque sin flush() MariaDB devuelve Error 1064'], ans: 1, exp: 'Con SQL nativo Hibernate puede no saber qué tablas se consultan y devolver datos previos a tus cambios pendientes en L1.' }
+      ]);
+
+      renderQuiz('quiz-m6', [
+        { q: '¿Qué ocurre en Java cuando se ejecuta <code>tx.rollback()</code> tras un fallo en una transacción Hibernate?', opts: ['Deshace la BD y restaura también los objetos en RAM', 'Deshace la BD pero NO los objetos Java; descarta sesión', 'Permite seguir usando la misma sesión sin problema', 'Lanza SQLException comprobada obligatoria siempre'], ans: 1, exp: 'rollback() solo revierte la BD (los objetos Java conservan sus valores mutados) y la sesión debe cerrarse y descartarse siempre.' },
+        { q: '¿Qué diferencia a <code>org.hibernate.exception.ConstraintViolationException</code> de <code>jakarta.validation.ConstraintViolationException</code>?', opts: ['Ambas vienen de MariaDB pero en versiones distintas', 'La primera viene de la BD y la segunda de Bean Validation', 'La primera es checked y la segunda solo existe en JDBC', 'La segunda solo salta al usar bloqueo optimista'], ans: 1, exp: 'org.hibernate.exception.ConstraintViolationException viene de restricciones SQL en BD; jakarta.validation valida anotaciones (@NotNull) en Java.' }
+      ]);
+
+      const globalExam = [
+        { q: '¿Cuál es el valor por defecto real de la propiedad <code>hibernate.show_sql</code> en Hibernate ORM?', opts: ['false (corrigiendo diapositivas que dicen true)', 'true siempre que haya una consola de Eclipse abierta', 'true en RESOURCE_LOCAL y false en entornos JTA', 'No existe; se eliminó en Jakarta Persistence 3.2'], ans: 0, exp: 'hibernate.show_sql es false por defecto; hay que activarlo explícitamente en desarrollo (o usar logging org.hibernate.SQL=DEBUG).' },
+        { q: '¿Por qué en Hibernate 7 no debes escribir <code>&lt;property name="hibernate.dialect" value="org.hibernate.dialect.MariaDBDialect"/&gt;</code>?', opts: ['Porque Hibernate 7 eliminó el soporte para MariaDB', 'Porque se autodetecta y fijarlo emite HHH90000025', 'Porque los dialectos solo existen en hibernate.cfg.xml', 'Porque MariaDB usa exactamente el dialecto de Oracle'], ans: 1, exp: 'Hibernate 6/7 inspecciona la conexión JDBC y elige MariaDBDialect automáticamente; declararlo innecesariamente lanza warning HHH90000025.' },
+        { q: '¿Qué propiedad de usuario es correcta en <code>persistence.xml</code> (Jakarta Persistence 3.2)?', opts: ['hibernate.connection.user en formato antiguo', 'javax.persistence.jdbc.user en esquema 3.2', 'jakarta.persistence.jdbc.user en esquema 3.2', 'jdbc.mariadb.username sin prefijo de paquete'], ans: 2, exp: 'En Jakarta Persistence 3.x las propiedades estándar usan el prefijo jakarta.persistence.jdbc.* (y en Hibernate nativo es hibernate.connection.username).' },
+        { q: 'Una entidad <code>Resena</code> tiene <code>@Id @GeneratedValue(strategy = GenerationType.IDENTITY)</code>. ¿Cuándo se ejecuta su <code>INSERT</code>?', opts: ['Solo al llamar a tx.commit() al final de la sesión', 'Únicamente si el usuario invoca session.flush()', 'Al cerrar la SessionFactory en try-with-resources', 'Al instante en session.persist(r) para obtener el ID'], ans: 3, exp: 'Con IDENTITY MariaDB solo asigna el AUTO_INCREMENT al insertar, por lo que Hibernate ejecuta el INSERT al llamar a persist().' },
+        { q: 'Tienes un atributo <code>private Visibilidad visibilidad;</code> anotado solo con <code>@Enumerated</code> (sin indicar <code>EnumType</code>). ¿Qué problema puede provocar?', opts: ['Guarda 0,1... (ORDINAL) y reordenar corrompe datos', 'No compila porque EnumType es obligatorio en Java 21', 'Guarda el nombre en minúsculas rompiendo el CHECK', 'Almacena el enum serializado en binario BLOB siempre'], ans: 0, exp: 'El valor por defecto es EnumType.ORDINAL (posición numérica); siempre debes poner @Enumerated(EnumType.STRING).' },
+        { q: 'En <code>Episodio</code> (clave compuesta <code>id_contenido, temporada, numero</code>), ¿qué misión cumple <code>@MapsId("idContenido")</code>?', opts: ['Genera un AUTO_INCREMENT sobre las tres columnas', 'Comparte id_contenido entre la PK compuesta y la FK', 'Convierte la clase EpisodioId en un Java record', 'Activa la carga inmediata EAGER sobre la serie'], ans: 1, exp: '@MapsId("idContenido") indica que la relación @ManyToOne serie reutiliza la columna id_contenido de la PK compuesta sin duplicarla.' },
+        { q: '¿Por qué las diapositivas antiguas que hablan de una anotación <code>@MappedBy</code> contienen una errata?', opts: ['Porque @MappedBy solo existe en EclipseLink 5.0', 'Porque @MappedBy fue renombrada a @InverseSide', 'Porque mappedBy es un atributo, no una anotación', 'Porque mappedBy solo se escribe en el lado @ManyToOne'], ans: 2, exp: 'No existe ninguna anotación @MappedBy en JPA; mappedBy="..." es un atributo dentro de @OneToMany, @OneToOne o @ManyToMany.' },
+        { q: '¿Qué tres problemas causa incluir una colección <code>@OneToMany</code> dentro del método <code>toString()</code> de una entidad?', opts: ['Impide compilar con Java 21 y bloquea el pool', 'Desactiva @Version y borra los hijos huérfanos', 'Convierte la clase en final y rompe persistence.xml', 'Dispara SQL oculto, LazyInitialization o StackOverflow'], ans: 3, exp: 'Imprimir la colección fuerza consultas extra, falla fuera de sesión (LazyInitializationException) o entra en bucle infinito (StackOverflowError).' },
+        { q: '¿Qué ocurre si ejecutas <code>session.remove(obj)</code> pasando una entidad en estado <strong>separado (detached)</strong>?', opts: ['Lanza IllegalArgumentException (Removing detached)', 'Ejecuta DELETE directamente usando su ID en memoria', 'La convierte silenciosamente en transitoria sin SQL', 'Hace un merge automático y luego borra al padre'], ans: 0, exp: 'Según la especificación JPA, remove() solo acepta entidades gestionadas; pasar una separada lanza IllegalArgumentException.' },
+        { q: '¿Por qué es un antipatrón declarar <code>private static Session session;</code> en una clase utilitaria <code>HibernateUtil</code>?', opts: ['Porque SessionFactory solo puede crear una sesión', 'Porque Session no es thread-safe y acumula caché L1', 'Porque Session no implementa AutoCloseable en H7', 'Porque impide usar consultas con parámetros :nombre'], ans: 1, exp: 'Session/EntityManager NO es thread-safe y retiene todo lo cargado en L1; debe crearse una por operación/petición.' },
+        { q: '¿Qué devuelve <code>session.getReference(Usuario.class, 2)</code> al crear una <code>Resena</code> nueva?', opts: ['Lanza un SELECT inmediato y devuelve null si falta', 'Devuelve un DTO plano de tipo Java record', 'Un proxy sin SELECT con el ID 2 para asignar la FK', 'Un Optional<Usuario> validado por Bean Validation'], ans: 2, exp: 'getReference() crea un proxy ligero con la clave sin consultar la BD; perfecto para establecer una clave foránea sin SELECT extra.' },
+        { q: '¿Por qué falla la consulta HQL <code>select c from contenido c</code> en CineVerso?', opts: ['Porque falta la cláusula WHERE obligatoria en HQL', 'Porque HQL no permite alias de una sola letra', 'Porque Hibernate 7 solo admite SQL nativo puro', 'Porque HQL usa nombres de clase Java (Contenido)'], ans: 3, exp: 'HQL/JPQL opera sobre entidades y atributos Java (distingue mayúsculas): el nombre de entidad es Contenido, no la tabla contenido.' },
+        { q: '¿Qué novedad trajo <strong>Jakarta Persistence 3.2</strong> para consultas que pueden devolver 0 o 1 fila sin usar <code>try/catch (NoResultException)</code>?', opts: ['Query.getSingleResultOrNull() devolviendo null', 'Query.findFirstOptional() devolviendo Optional', 'EntityManager.selectOneSafe() sin excepciones', 'Session.loadOrNull() sustituyendo a get()'], ans: 0, exp: 'JPA 3.2 añadió getSingleResultOrNull() (devuelve null si hay 0 filas; sigue lanzando NonUniqueResultException si hay >1).' },
+        { q: '¿Cuál es el tipo real que devuelve <code>EntityManager.createNativeQuery(...)</code> en Jakarta Persistence estándar?', opts: ['jakarta.persistence.NativeTypedQuery<T>', 'jakarta.persistence.Query (NativeQuery es de Hibernate)', 'java.sql.ResultSet directamente desde MariaDB', 'org.hibernate.query.SelectionQuery<Object>'], ans: 1, exp: 'En JPA estándar NO existen NativeQuery ni NativeTypedQuery; EntityManager.createNativeQuery devuelve jakarta.persistence.Query.' },
+        { q: 'En <code>E07Hql</code> ejecutas <code>select avg(r.puntuacion) from Resena r where r.contenido.id = 999</code> (sin reseñas). ¿Qué devuelve?', opts: ['Devuelve 0.0 (Double) por defecto en JPQL', 'Lanza NoResultException al no existir reseñas', 'Devuelve null (Double), nunca 0 ni excepción', 'Devuelve 0L (Long) igual que la función count()'], ans: 2, exp: 'AVG y SUM sobre un conjunto vacío devuelven null (solo COUNT devuelve 0L).' },
+        { q: '¿Qué ocurre con la columna <code>@Version</code> cuando ejecutas un <code>UPDATE</code> masivo estándar con <code>createMutationQuery</code>?', opts: ['Hibernate incrementa @Version fila por fila siempre', 'MariaDB lanza Error 4025 por conflicto de versión', 'Borra la columna version y cambia a bloqueo pesimista', 'No se incrementa salvo escribir update versioned'], ans: 3, exp: 'Los UPDATE masivos no tocan @Version automáticamente (en HQL puedes usar update versioned para incrementarla).' },
+        { q: '¿Cuál es el equivalente estándar de <strong>Jakarta Persistence 3.2</strong> a <code>sf.inTransaction(...)</code> y <code>sf.fromTransaction(...)</code> de Hibernate?', opts: ['emf.runInTransaction(...) y emf.callInTransaction(...)', 'emf.beginAuto(...) y emf.commitAuto(...)', 'em.executeTx(...) y em.returnTx(...)', 'Persistence.withTransaction(...) estático'], ans: 0, exp: 'Jakarta Persistence 3.2 añadió runInTransaction (void) y callInTransaction (con retorno) directamente en EntityManagerFactory.' },
+        { q: 'En <code>E10Concurrencia</code>, Ana y Bea leen <code>Resena#1</code> con <code>version = 0</code>. Ana hace <code>commit()</code> primero. ¿Qué ocurre cuando Bea intenta hacer <code>commit()</code>?', opts: ['Bea sobrescribe a Ana dejando version = 2', '0 filas afectadas → OptimisticLockException', 'Bea espera bloqueada hasta reiniciar MariaDB', 'Hibernate fusiona ambos textos automáticamente'], ans: 1, exp: 'El UPDATE de Bea incluye WHERE version = 0; como ya vale 1, afecta a 0 filas y Hibernate lanza OptimisticLockException.' },
+        { q: 'En un proyecto con MySQL 8/9 y DBeaver sin TLS aparece <code>Public Key Retrieval is not allowed</code>. ¿Cómo se resuelve en desarrollo local?', opts: ['Cambiando el driver a JDBC-ODBC Tipo 1 en Windows', 'Añadiendo hibernate.show_sql=true en persistence.xml', 'Activando allowPublicKeyRetrieval=true (y useSSL=false)', 'Cambiando el aislamiento a TRANSACTION_SERIALIZABLE'], ans: 2, exp: 'Con caching_sha2_password sin TLS, MySQL Connector/J exige allowPublicKeyRetrieval=true en local (y TLS en producción).' },
+        { q: '¿Qué diferencia conceptual distingue un <strong>Repositorio</strong> de un <strong>DAO</strong> según los apuntes de Patrones UT3?', opts: ['DAO usa siempre JDBC y Repositorio siempre Hibernate', 'Repositorio incluye reglas de negocio y DAO pantallas', 'DAO no puede usar interfaces y Repositorio sí', 'Nivel de abstracción: colección dominio vs tabla'], ans: 3, exp: 'La diferencia es el nivel de abstracción y vocabulario (colección de dominio anadir/quitar sin actualizar vs CRUD de almacenamiento), no la tecnología.' }
+      ];
+
+      let examOrder = globalExam.map((_, i) => i), examScore = 0;
+      const scoreEl = document.getElementById('exam-score');
+      function mountExam() {
+        examScore = 0;
+        scoreEl.textContent = `0 / ${globalExam.length}`;
+        renderQuiz('exam-container', examOrder.map(i => globalExam[i]), (ok) => {
+          if (ok) examScore++;
+          scoreEl.textContent = `${examScore} / ${globalExam.length}`;
+        });
+      }
+      document.getElementById('exam-shuffle').addEventListener('click', () => {
+        for (let i = examOrder.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [examOrder[i], examOrder[j]] = [examOrder[j], examOrder[i]];
+        }
+        mountExam();
+      });
+      document.getElementById('exam-reset').addEventListener('click', () => { examOrder = globalExam.map((_, i) => i); mountExam(); });
+      mountExam();
+    })();
+  </script>
+</body>
+</html>

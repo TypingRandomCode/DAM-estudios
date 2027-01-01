@@ -24,7 +24,7 @@ window.DAM2_ASIGNATURAS = {
     order: '01',
     short: 'AD',
     name: 'Acceso a Datos',
-    tagline: 'JAVA I/O · NIO.2 · XML/JSON · JDBC 4.3 · MARIADB · DAO · MAVEN',
+    tagline: 'JAVA I/O · NIO.2 · XML/JSON · JDBC 4.3 · HIBERNATE 7 · JPA 3.2 · MAVEN',
     accentVar: '--accent',
     badgeBg: '#111111',
     badgeInk: '#c6ff00',
@@ -173,9 +173,80 @@ window.DAM2_ASIGNATURAS = {
         ]
       },
       {
+        id: 'RA-3',
+        title: 'Mapeo Objeto-Relacional (ORM): Hibernate 7.4, Jakarta Persistence 3.2, JPQL, Criteria y @Version',
+        summary: 'Unificación de los 8 PDFs del curso (Guía CineVerso UT3 68 págs., Presentación UT3, El Traductor Universal, Patrones Extra UT3, Diapositivas Hibernate 5, Proyecto Eclipse JPA y Persistir Entidades) más Wikibooks JPQL y DBeaver MySQL, auditada contra Hibernate ORM 7.4, Jakarta Persistence 3.2, EclipseLink 5.0 y MariaDB con 16 erratas corregidas.',
+        topics: [
+          {
+            id: 'ad-ra3-t1',
+            tag: 'TEMA 01 · ORM Y CONFIG',
+            title: 'ORM, Jakarta Persistence 3.2, Hibernate 7.4 y persistence.xml',
+            summary: 'Impedance mismatch, Hibernate 7.4 (org.hibernate.orm) vs Jakarta Persistence 3.2 vs EclipseLink 5.0, PersistenceConfiguration sin XML, autodetección de dialecto (HHH90000025), hbm2ddl.auto y Viz #1.',
+            keywords: ['Hibernate 7.4', 'Jakarta 3.2', 'persistence.xml', 'Viz #1'],
+            href: './temas/ad/ra3-guia.html?view=m1'
+          },
+          {
+            id: 'ad-ra3-t2',
+            tag: 'TEMA 02 · ENTIDADES Y N+1',
+            title: 'Entidades, Relaciones (1:1, 1:N, N:M), @MapsId, LAZY y Problema N+1',
+            summary: 'Reglas JPA de entidad, @GeneratedValue(IDENTITY), lado dueño vs mappedBy (no existe @MappedBy), @EmbeddedId/@MapsId, FetchType LAZY vs EAGER, LazyInitializationException, JOIN FETCH y Viz #2.',
+            keywords: ['@MapsId / mappedBy', 'FetchType.LAZY', 'Problema N+1', 'Viz #2'],
+            href: './temas/ad/ra3-guia.html?view=m2'
+          },
+          {
+            id: 'ad-ra3-t3',
+            tag: 'TEMA 03 · MAPEO XML',
+            title: 'Mapeo XML Estándar (orm.xml 3.2) frente a *.hbm.xml Obsoleto',
+            summary: 'Por qué *.hbm.xml emite HHH90000028 en Hibernate 7 y desaparece en Hibernate 8, cómo migrar a META-INF/orm.xml (orm_3_2.xsd), prioridad XML sobre anotaciones y estrategia mixta en proyectos legacy.',
+            keywords: ['orm_3_2.xsd', 'HHH90000028', 'hbm.xml Deprecado', 'Herencia'],
+            href: './temas/ad/ra3-guia.html?view=m3'
+          },
+          {
+            id: 'ad-ra3-t4',
+            tag: 'TEMA 04 · ESTADOS Y CRUD',
+            title: 'Session, Estados (Transient/Managed/Detached/Removed), Flush y CRUD H7',
+            summary: 'EntityManagerFactory vs EntityManager (no thread-safe), caché L1 (Identity Map), dirty checking, flush automático vs manual, adiós a save/update/delete/load en H7 (persist/merge/remove/find/getReference) y Viz #3.',
+            keywords: ['Estados JPA', 'Dirty Checking', 'persist/merge', 'Viz #3'],
+            href: './temas/ad/ra3-guia.html?view=m4'
+          },
+          {
+            id: 'ad-ra3-t5',
+            tag: 'TEMA 05 · CONSULTAS',
+            title: 'HQL / JPQL (Wikibooks), SQL Nativo, NamedQuery y Criteria API',
+            summary: 'JPQL sobre clases y atributos Java, TypedQuery, JOIN FETCH, proyecciones DTO (SELECT new), getSingleResultOrNull() (JPA 3.2), createNativeQuery (no existe NativeTypedQuery), Criteria API dinámica y Viz #4.',
+            keywords: ['JPQL / HQL', 'JOIN FETCH', 'getSingleResultOrNull', 'Viz #4'],
+            href: './temas/ad/ra3-guia.html?view=m5'
+          },
+          {
+            id: 'ad-ra3-t6',
+            tag: 'TEMA 06 · TX Y @VERSION',
+            title: 'Transacciones (runInTransaction), Excepciones y Bloqueo Optimista @Version',
+            summary: 'Plantilla tx.begin/commit/rollback segura y runInTransaction (JPA 3.2), ConstraintViolationException vs OptimisticLockException, control concurrente @Version (lost update) vs PESSIMISTIC_WRITE, Viz #5 y 6 flashcards 3D.',
+            keywords: ['runInTransaction', '@Version Optimista', 'Rollback Seguro', 'Viz #5 + 6 FC'],
+            href: './temas/ad/ra3-guia.html?view=m6'
+          },
+          {
+            id: 'ad-ra3-t7',
+            tag: 'TEMA 07 · AUDITORÍA + EXAMEN',
+            title: '16 Erratas Auditadas, 12 Defensa Oral (CE a–g) y Examen Global RA-3 (20 Q)',
+            summary: 'Auditoría completa de las 16 erratas y APIs eliminadas cazadas en los 8 PDFs (javax.persistence, @MappedBy, @EmbeddId, static Session, remove(update), show_sql), 12 preguntas de defensa oral y examen de 20 preguntas.',
+            keywords: ['16 Erratas', '12 Defensa Oral', 'Examen 20 Q'],
+            href: './temas/ad/ra3-guia.html?view=m7'
+          },
+          {
+            id: 'ad-ra3-t8',
+            tag: 'TEMA 08 · DOJO HIBERNATE 7',
+            title: '20 Ejercicios Progresivos: CineVerso UT3, Migración H5→H7, DBeaver y CSR',
+            summary: '5 niveles progresivos: caza el bug en diapositivas antiguas, sintaxis Hibernate 7 / JPA 3.2, diagnósticos DBeaver/N+1/@Version, prácticas guiadas CineVerso UT3, mini-lab CSR y checklist de entrega.',
+            keywords: ['20 Ejercicios', 'CineVerso UT3', 'Migración H5→H7'],
+            href: './temas/ad/ra3-ejercicios.html'
+          }
+        ]
+      },
+      {
         id: 'COMPLEMENTO',
-        title: 'Complemento Técnico: Maven, Docker MariaDB 10.11, Patrón DAO, HikariCP y Java Base',
-        summary: 'Pestaña de refuerzo sin gaps de información para RA-1 y RA-2, verificada contra Apache Maven, Oracle JLS/JDK 21, Docker Hub, Core J2EE Patterns, Fowler PoEAA y HikariCP.',
+        title: 'Complemento Técnico: Maven, Docker MariaDB, Patrones (DAO/CSR/DTO), HikariCP, DBeaver y Java Base',
+        summary: 'Pestaña de refuerzo sin gaps de información para RA-1, RA-2 y RA-3, verificada contra Apache Maven, Oracle JLS/JDK 21, Docker Hub, Core J2EE Patterns, Martin Fowler PoEAA, HikariCP, Jakarta Data 1.0 y MySQL Connector/J.',
         topics: [
           {
             id: 'ad-comp-t1',
@@ -264,6 +335,46 @@ window.DAM2_ASIGNATURAS = {
             summary: 'Mapa rápido de java.sql, javax.sql, com.zaxxer.hikari, java.util, java.math y java.time en CineVerso junto a un test rápido de 10 preguntas sobre Docker, DAO, HikariCP y tipos Java.',
             keywords: ['Glosario JDBC', 'Paquetes RA-2', 'Test 10 Q'],
             href: './temas/ad/ra2-complemento.html?view=c5'
+          },
+          {
+            id: 'ad-comp-t12',
+            tag: 'COMP 12 · ARQUITECTURA CSR',
+            title: 'Patrones de Acceso a Datos: Fowler Data Mapper, DAO vs Repository y CSR',
+            summary: 'Diferencia entre Data Mapper (Hibernate) y DTO Mapper, Identity Map (L1), Unit of Work (dirty checking), DAO vs Repository (anadir/quitar sin actualizar), Jakarta Data 1.0, arquitectura estricta CSR y Viz #C1.',
+            keywords: ['Data Mapper', 'DAO vs Repository', 'CSR + DTO', 'Viz #C1'],
+            href: './temas/ad/ra3-complemento.html?view=c1'
+          },
+          {
+            id: 'ad-comp-t13',
+            tag: 'COMP 13 · ECLIPSE + DBEAVER',
+            title: 'Proyecto Maven-JPA en Eclipse, MySQL 9.x y Error Public Key Retrieval',
+            summary: 'De mysql:mysql-connector-java a com.mysql:mysql-connector-j (9.6.0), diagnóstico completo de Public Key Retrieval is not allowed (caching_sha2_password + TLS vs allowPublicKeyRetrieval=true) y Viz #C2.',
+            keywords: ['mysql-connector-j', 'Public Key Retrieval', 'DBeaver', 'Viz #C2'],
+            href: './temas/ad/ra3-complemento.html?view=c2'
+          },
+          {
+            id: 'ad-comp-t14',
+            tag: 'COMP 14 · POM MAESTRO RA-3',
+            title: 'POM Maestro Hibernate 7.4 + MariaDB + HikariCP + ByteBuddy y Logging',
+            summary: 'pom.xml listo para copiar con org.hibernate.orm:hibernate-core:7.4.18.Final, hibernate-hikaricp, MariaDB Connector/J, H2 de tests, SLF4J/Logback y tabla de migración directa de coordenadas Hibernate 5 → 7.',
+            keywords: ['hibernate-core 7.4', 'hibernate-hikaricp', 'POM RA-3', 'SLF4J'],
+            href: './temas/ad/ra3-complemento.html?view=c3'
+          },
+          {
+            id: 'ad-comp-t15',
+            tag: 'COMP 15 · PROXIES E IGUALDAD',
+            title: 'Proxies ByteBuddy, equals/hashCode en Entidades, Records DTO y Enums',
+            summary: 'Cómo genera proxies ByteBuddy (clases no final, constructor sin args), por qué equals/hashCode con @Id autogenerado rompe HashSet, uso correcto de Java record para DTOs (nunca para @Entity) y @Enumerated(STRING).',
+            keywords: ['ByteBuddy Proxy', 'equals/hashCode', 'Record DTO', '@Enumerated'],
+            href: './temas/ad/ra3-complemento.html?view=c4'
+          },
+          {
+            id: 'ad-comp-t16',
+            tag: 'COMP 16 · GLOSARIO + TEST',
+            title: 'Glosario de Anotaciones/Paquetes RA-3 + Test Complemento (10 Q)',
+            summary: 'Chuleta de bolsillo con las anotaciones y paquetes clave de jakarta.persistence, org.hibernate, HikariCP y MySQL/MariaDB junto a un test rápido de 10 preguntas sobre CSR, DTO, DBeaver y proxies.',
+            keywords: ['Glosario JPA 3.2', 'Anotaciones', 'Test 10 Q'],
+            href: './temas/ad/ra3-complemento.html?view=c5'
           }
         ]
       }
