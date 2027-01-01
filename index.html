@@ -13,7 +13,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #f3efe4;
@@ -78,6 +78,239 @@
       --shadow-md: 7px 7px 0 #d4ff00;
       --shadow-lg: 10px 10px 0 #ff5e5b;
     }
+
+    /* ================= MODO MINIMAL (BAJA ESTIMULACIÓN · PIZARRA OSCURA · IBM PLEX) ================= */
+    body[data-theme="minimal"] {
+      --bg: #14171c;
+      --dot: transparent;
+      --surface: #1c2128;
+      --surface-alt: #22272f;
+      --ink: #e6edf3;
+      --ink-muted: #9198a1;
+      --border: #2d333b;
+      --accent: #58a6ff;
+      --accent-ink: #0d1117;
+      --accent-2: #58a6ff;
+      --accent-2-ink: #0d1117;
+      --accent-3: #22272f;
+      --accent-4: #2d333b;
+      --accent-5: #3fb950;
+      --dark-band: #101318;
+      --dark-card: #1c2128;
+      --dark-text: #e6edf3;
+      --shadow-sm: none;
+      --shadow-md: none;
+      --shadow-lg: none;
+      background-image: none;
+      font-family: 'IBM Plex Sans', system-ui, sans-serif;
+      line-height: 1.62;
+    }
+    body[data-theme="minimal"] h1,
+    body[data-theme="minimal"] h2,
+    body[data-theme="minimal"] h3,
+    body[data-theme="minimal"] h4,
+    body[data-theme="minimal"] .brand-box,
+    body[data-theme="minimal"] .sec-title,
+    body[data-theme="minimal"] .cd-title,
+    body[data-theme="minimal"] .cal-month,
+    body[data-theme="minimal"] .stat-stamp strong,
+    body[data-theme="minimal"] .emu-num,
+    body[data-theme="minimal"] .sticker-stamp {
+      font-family: 'IBM Plex Sans', system-ui, sans-serif;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    body[data-theme="minimal"] .brand-sub,
+    body[data-theme="minimal"] .nav-pill,
+    body[data-theme="minimal"] .th-btn,
+    body[data-theme="minimal"] .hero-eyebrow,
+    body[data-theme="minimal"] .btn-brutal,
+    body[data-theme="minimal"] .stat-stamp span,
+    body[data-theme="minimal"] .sec-tag,
+    body[data-theme="minimal"] .b-badge,
+    body[data-theme="minimal"] .t-chip,
+    body[data-theme="minimal"] .sc-key,
+    body[data-theme="minimal"] .wpf-bar,
+    body[data-theme="minimal"] .wpf-row,
+    body[data-theme="minimal"] .sql-card,
+    body[data-theme="minimal"] .dev-ta,
+    body[data-theme="minimal"] .snip-pre,
+    body[data-theme="minimal"] .vs-bar,
+    body[data-theme="minimal"] .term-win,
+    body[data-theme="minimal"] .cal-nbtn,
+    body[data-theme="minimal"] .cal-weekdays,
+    body[data-theme="minimal"] .cal-dnum,
+    body[data-theme="minimal"] .ev-fbtn,
+    body[data-theme="minimal"] .sub-fbtn,
+    body[data-theme="minimal"] .tab-btn,
+    body[data-theme="minimal"] .open-sub-btn {
+      font-family: 'IBM Plex Mono', monospace;
+    }
+    body[data-theme="minimal"] .scroll-prog { height: 2px; background: #58a6ff; }
+    body[data-theme="minimal"] .hazard-ribbon { height: 1px; background: #2d333b; border: none; }
+    body[data-theme="minimal"] .news-bar { background: #101318; border-bottom: 1px solid #2d333b; }
+    body[data-theme="minimal"] .news-badge { background: #1c2128; color: #58a6ff; border-right: 1px solid #2d333b; }
+    body[data-theme="minimal"] .news-dot { background: #58a6ff; border-color: #58a6ff; animation: none; }
+    body[data-theme="minimal"] .news-track { animation-play-state: paused !important; }
+    body[data-theme="minimal"] .nav-wrap { border-bottom-width: 1px; background: rgba(20, 23, 28, 0.94); backdrop-filter: blur(8px); }
+    body[data-theme="minimal"] .brand-box,
+    body[data-theme="minimal"] .hero-eyebrow,
+    body[data-theme="minimal"] .hero-word,
+    body[data-theme="minimal"] .emu-phone,
+    body[data-theme="minimal"] .wpf-card,
+    body[data-theme="minimal"] .sql-card,
+    body[data-theme="minimal"] .sticker-stamp,
+    body[data-theme="minimal"] .float-top {
+      transform: none !important;
+      animation: none !important;
+    }
+    body[data-theme="minimal"] .collage-bg-card { display: none; }
+    body[data-theme="minimal"] .sticker-stamp {
+      background: #1c2128; color: #9198a1; border: 1px solid #2d333b; box-shadow: none;
+      border-radius: 6px; font-weight: 600; top: 0; right: 8px;
+    }
+    body[data-theme="minimal"] .brand-box,
+    body[data-theme="minimal"] .nav-pill,
+    body[data-theme="minimal"] .theme-switch,
+    body[data-theme="minimal"] .hero-eyebrow,
+    body[data-theme="minimal"] .btn-brutal,
+    body[data-theme="minimal"] .stat-stamp,
+    body[data-theme="minimal"] .emu-phone,
+    body[data-theme="minimal"] .wpf-card,
+    body[data-theme="minimal"] .sql-card,
+    body[data-theme="minimal"] .cd-card,
+    body[data-theme="minimal"] .cd-unit,
+    body[data-theme="minimal"] .cd-qlink,
+    body[data-theme="minimal"] .cal-card,
+    body[data-theme="minimal"] .cal-ro-banner,
+    body[data-theme="minimal"] .cal-day,
+    body[data-theme="minimal"] .cal-nbtn,
+    body[data-theme="minimal"] .ev-item,
+    body[data-theme="minimal"] .sub-toolbar,
+    body[data-theme="minimal"] .b-card,
+    body[data-theme="minimal"] .mini-toy,
+    body[data-theme="minimal"] .aim-panel,
+    body[data-theme="minimal"] .tool-box,
+    body[data-theme="minimal"] .radar-box,
+    body[data-theme="minimal"] .otd-card,
+    body[data-theme="minimal"] .nf-item,
+    body[data-theme="minimal"] .modal-box,
+    body[data-theme="minimal"] .term-win,
+    body[data-theme="minimal"] .arch-slide,
+    body[data-theme="minimal"] .arch-nbtn,
+    body[data-theme="minimal"] .float-top,
+    body[data-theme="minimal"] .chapter-hud {
+      border-width: 1px !important;
+      border-color: #2d333b !important;
+      box-shadow: none !important;
+      border-radius: 8px;
+    }
+    body[data-theme="minimal"] .brand-box { background: #1c2128; color: #e6edf3; border-radius: 6px; }
+    body[data-theme="minimal"] .th-btn,
+    body[data-theme="minimal"] .ev-fbtn,
+    body[data-theme="minimal"] .sub-fbtn,
+    body[data-theme="minimal"] .tab-btn,
+    body[data-theme="minimal"] .b-badge,
+    body[data-theme="minimal"] .t-chip,
+    body[data-theme="minimal"] .sc-key,
+    body[data-theme="minimal"] .open-sub-btn,
+    body[data-theme="minimal"] .wpf-val,
+    body[data-theme="minimal"] .emu-btn,
+    body[data-theme="minimal"] .emu-chip {
+      border-width: 1px !important;
+      box-shadow: none !important;
+      border-radius: 6px;
+    }
+    body[data-theme="minimal"] .hero-eyebrow span.dot { background: #58a6ff; border: none; border-radius: 50%; width: 7px; height: 7px; }
+    body[data-theme="minimal"] .hero-word {
+      border: 1px solid #2d333b !important; box-shadow: none !important; border-radius: 8px;
+      padding: 0.06em 0.24em; font-size: 0.88em;
+    }
+    body[data-theme="minimal"] .hero-word.w-mob { background: #1c2128; color: #e6edf3; }
+    body[data-theme="minimal"] .hero-word.w-dsk { background: #1d2d44; color: #58a6ff; border-color: #30496b !important; }
+    body[data-theme="minimal"] .hero-word.w-dat { background: #1c2128; color: #c9d1d9; }
+    body[data-theme="minimal"] .hero-word:hover { transform: none !important; border-color: #58a6ff !important; }
+    body[data-theme="minimal"] .btn-brutal { border-color: #58a6ff !important; }
+    body[data-theme="minimal"] .btn-brutal.secondary,
+    body[data-theme="minimal"] .btn-brutal.hot,
+    body[data-theme="minimal"] .btn-brutal.purple {
+      background: #1c2128; color: #e6edf3; border-color: #2d333b !important;
+    }
+    body[data-theme="minimal"] .btn-brutal:hover { transform: none; border-color: #58a6ff !important; }
+    body[data-theme="minimal"] .emu-phone { background: #1c2128; color: #e6edf3; }
+    body[data-theme="minimal"] .emu-top { border-bottom: 1px solid #2d333b; color: #9198a1; }
+    body[data-theme="minimal"] .emu-screen { background: #14171c; color: #e6edf3; border: 1px solid #2d333b; border-radius: 6px; }
+    body[data-theme="minimal"] .emu-chip { background: #1d2d44; color: #58a6ff; border-color: #30496b !important; }
+    body[data-theme="minimal"] .emu-btn { background: #58a6ff; color: #0d1117; border-color: #58a6ff !important; }
+    body[data-theme="minimal"] .emu-btn.mode { background: #22272f; color: #e6edf3; border-color: #2d333b !important; }
+    body[data-theme="minimal"] .wpf-bar { background: #22272f; color: #e6edf3; border-bottom: 1px solid #2d333b; border-radius: 7px 7px 0 0; }
+    body[data-theme="minimal"] .wpf-val { background: #0f1217; color: #58a6ff; border-color: #2d333b !important; }
+    body[data-theme="minimal"] .wpf-meter { border: 1px solid #2d333b; border-radius: 4px; background: #0f1217; }
+    body[data-theme="minimal"] .wpf-fill { background: #58a6ff; border-right: none; }
+    body[data-theme="minimal"] .sql-card { background: #0f1217; color: #d2dbe5; }
+    body[data-theme="minimal"] .sql-head { color: #9198a1; border-bottom-color: #2d333b; }
+    body[data-theme="minimal"] .cd-card,
+    body[data-theme="minimal"] .cal-ro-banner,
+    body[data-theme="minimal"] .aim-panel { background: #1c2128; color: #e6edf3; }
+    body[data-theme="minimal"] .cd-unit { background: #14171c; }
+    body[data-theme="minimal"] .cd-pill { background: #1d2d44; color: #58a6ff; border: 1px solid #30496b; border-radius: 4px; }
+    body[data-theme="minimal"] .cd-pill.sub { background: #22272f; color: #e6edf3; border: 1px solid #2d333b; }
+    body[data-theme="minimal"] .cd-qlink { background: #22272f; color: #e6edf3; }
+    body[data-theme="minimal"] .cd-qlink:hover { background: #58a6ff; color: #0d1117; transform: none; }
+    body[data-theme="minimal"] .sec-tag {
+      background: #1d2d44 !important; color: #58a6ff !important;
+      border: 1px solid #30496b !important; border-radius: 4px;
+    }
+    body[data-theme="minimal"] .sec-title.fill-ready {
+      color: #e6edf3 !important; -webkit-text-stroke: 0 !important; background: none !important;
+    }
+    body[data-theme="minimal"].sr-on [data-reveal] {
+      opacity: 1 !important; transform: none !important; transition: none !important;
+    }
+    body[data-theme="minimal"] .cal-day.today { background: #1d2d44; color: #58a6ff; border-color: #58a6ff !important; }
+    body[data-theme="minimal"] .b-card.featured,
+    body[data-theme="minimal"] .b-card.inverted,
+    body[data-theme="minimal"] .b-card.warm,
+    body[data-theme="minimal"] .otd-card {
+      background: #1c2128; color: #e6edf3; border-left: 3px solid #58a6ff !important;
+    }
+    body[data-theme="minimal"] .b-card:hover { transform: none; border-color: #58a6ff !important; }
+    body[data-theme="minimal"] .b-card .b-badge {
+      background: #22272f !important; color: #e6edf3 !important; border: 1px solid #2d333b !important;
+    }
+    body[data-theme="minimal"] .b-foot { border-top: 1px solid #2d333b; }
+    body[data-theme="minimal"] .open-sub-btn,
+    body[data-theme="minimal"] .b-card.inverted .open-sub-btn {
+      background: #22272f; color: #e6edf3; border-color: #2d333b !important;
+    }
+    body[data-theme="minimal"] .open-sub-btn:hover { background: #58a6ff; color: #0d1117; border-color: #58a6ff !important; }
+    body[data-theme="minimal"] .nav-pill.in-view,
+    body[data-theme="minimal"] .ev-fbtn.active,
+    body[data-theme="minimal"] .sub-fbtn.active,
+    body[data-theme="minimal"] .tab-btn.active,
+    body[data-theme="minimal"] .th-btn.active,
+    body[data-theme="minimal"] .aim-mbtn.active,
+    body[data-theme="minimal"] .arch-nbtn.active {
+      background: #58a6ff; color: #0d1117; border-color: #58a6ff !important;
+    }
+    body[data-theme="minimal"] .sc-key,
+    body[data-theme="minimal"] .ev-sub,
+    body[data-theme="minimal"] .otd-year {
+      background: #0f1217; color: #58a6ff; border: 1px solid #2d333b; border-radius: 4px;
+    }
+    body[data-theme="minimal"] .snip-pre,
+    body[data-theme="minimal"] .dev-ta { background: #0f1217; color: #d2dbe5; border: 1px solid #2d333b; border-radius: 6px; }
+    body[data-theme="minimal"] .lb-pod.r1 { background: #1d2d44; color: #e6edf3; border: 1px solid #58a6ff; box-shadow: none; }
+    body[data-theme="minimal"] .vs-bar { background: #101318; border-top: 1px solid #2d333b; }
+    body[data-theme="minimal"] .vs-item.branch { background: #1d2d44; color: #58a6ff; border-right: 1px solid #2d333b; }
+    body[data-theme="minimal"] .vs-item.top-btn { background: #1c2128; color: #e6edf3; }
+    body[data-theme="minimal"] .arch-kicker {
+      background: #1d2d44 !important; color: #58a6ff !important; border: 1px solid #30496b !important; border-radius: 4px;
+    }
+    body[data-theme="minimal"] .cal-sec,
+    body[data-theme="minimal"] .subjects-sec,
+    body[data-theme="minimal"] .arch-band,
+    body[data-theme="minimal"] .cd-band { border-bottom-width: 1px; border-bottom-color: #2d333b; }
 
     *, *::before, *::after { box-sizing: border-box; scrollbar-width: none; -ms-overflow-style: none; }
     *::-webkit-scrollbar { display: none; width: 0; height: 0; }
@@ -1006,6 +1239,7 @@
           <button class="th-btn active" data-th="acid" type="button">ÁCIDO</button>
           <button class="th-btn" data-th="editorial" type="button">EDITORIAL</button>
           <button class="th-btn" data-th="dark" type="button">DARK</button>
+          <button class="th-btn" data-th="minimal" type="button">MINIMAL</button>
         </div>
       </nav>
     </div>
@@ -1679,15 +1913,25 @@ public class Maraton {
         const p = newsBar.classList.toggle('paused');
         newsBtn.textContent = p ? 'SEGUIR' : 'PAUSA';
       });
+      const LS_THEME = 'dam2_theme_v1';
       const thBtns = Array.from(document.querySelectorAll('.th-btn'));
-      const themeNames = { acid: 'ÁCIDO', editorial: 'EDITORIAL', dark: 'DARK' };
+      const themeNames = { acid: 'ÁCIDO', editorial: 'EDITORIAL', dark: 'DARK', minimal: 'MINIMAL' };
+      const themeColors = { acid: '#c6ff00', editorial: '#f8f5ee', dark: '#111113', minimal: '#14171c' };
       function setTheme(name) {
-        document.body.dataset.theme = name;
-        thBtns.forEach(x => x.classList.toggle('active', x.dataset.th === name));
+        const valid = themeNames[name] ? name : 'acid';
+        document.body.dataset.theme = valid;
+        thBtns.forEach(x => x.classList.toggle('active', x.dataset.th === valid));
         const vsTh = document.getElementById('vs-theme');
-        if (vsTh) vsTh.textContent = 'TEMA: ' + (themeNames[name] || name.toUpperCase());
+        if (vsTh) vsTh.textContent = 'TEMA: ' + themeNames[valid];
+        const metaTheme = document.querySelector('meta[name="theme-color"]');
+        if (metaTheme) metaTheme.setAttribute('content', themeColors[valid] || '#14171c');
+        try { localStorage.setItem(LS_THEME, valid); } catch {}
       }
       thBtns.forEach(b => b.addEventListener('click', () => setTheme(b.dataset.th)));
+      try {
+        const savedTheme = localStorage.getItem(LS_THEME);
+        if (savedTheme && themeNames[savedTheme]) setTheme(savedTheme);
+      } catch {}
 
       // ===== 2. HERO COLLAGE =====
       let cnt = 0;
@@ -3089,7 +3333,7 @@ public class Maraton {
         termOut.scrollTop = termOut.scrollHeight;
       }
 
-      const themeOrder = ['acid', 'editorial', 'dark'];
+      const themeOrder = ['acid', 'editorial', 'dark', 'minimal'];
       function execTerm(raw) {
         const c = raw.trim().toLowerCase();
         if (!c) return;

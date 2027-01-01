@@ -8,7 +8,7 @@
   <title>Asignatura · Cuaderno DAM2</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
   <script src="./asignaturas-data.js"></script>
   <style>
     :root {
@@ -73,6 +73,113 @@
       --shadow-md: 7px 7px 0 #d4ff00;
       --shadow-lg: 10px 10px 0 #ff5e5b;
     }
+
+    body[data-theme="minimal"] {
+      --bg: #14171c;
+      --dot: transparent;
+      --surface: #1c2128;
+      --surface-alt: #22272f;
+      --ink: #e6edf3;
+      --ink-muted: #9198a1;
+      --border: #2d333b;
+      --accent: #58a6ff;
+      --accent-ink: #0d1117;
+      --accent-2: #58a6ff;
+      --accent-2-ink: #0d1117;
+      --accent-3: #22272f;
+      --accent-4: #2d333b;
+      --accent-5: #3fb950;
+      --dark-band: #101318;
+      --dark-card: #1c2128;
+      --shadow-sm: none;
+      --shadow-md: none;
+      --shadow-lg: none;
+      background-image: none;
+      font-family: 'IBM Plex Sans', system-ui, sans-serif;
+      line-height: 1.62;
+    }
+    body[data-theme="minimal"] h1,
+    body[data-theme="minimal"] h2,
+    body[data-theme="minimal"] h3,
+    body[data-theme="minimal"] .ra-id,
+    body[data-theme="minimal"] .p-stat strong {
+      font-family: 'IBM Plex Sans', system-ui, sans-serif;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    body[data-theme="minimal"] .back-btn,
+    body[data-theme="minimal"] .sw-pill,
+    body[data-theme="minimal"] .th-btn,
+    body[data-theme="minimal"] .sub-kicker,
+    body[data-theme="minimal"] .sub-tagline,
+    body[data-theme="minimal"] .p-stat span,
+    body[data-theme="minimal"] .prog-note,
+    body[data-theme="minimal"] .ra-fbtn,
+    body[data-theme="minimal"] .ra-search,
+    body[data-theme="minimal"] .ra-count,
+    body[data-theme="minimal"] .tc-tag,
+    body[data-theme="minimal"] .tc-check,
+    body[data-theme="minimal"] .tc-kw,
+    body[data-theme="minimal"] .tc-open,
+    body[data-theme="minimal"] .mini-foot {
+      font-family: 'IBM Plex Mono', monospace;
+    }
+    body[data-theme="minimal"] .nav-wrap { border-bottom-width: 1px; background: rgba(20, 23, 28, 0.94); backdrop-filter: blur(8px); }
+    body[data-theme="minimal"] .sub-hero { border-bottom-width: 1px; }
+    body[data-theme="minimal"] .ra-head { border-bottom-width: 1px; }
+    body[data-theme="minimal"] .tc-foot { border-top: 1px solid #2d333b; }
+    body[data-theme="minimal"] .back-btn,
+    body[data-theme="minimal"] .sw-pill,
+    body[data-theme="minimal"] .theme-switch,
+    body[data-theme="minimal"] .th-btn,
+    body[data-theme="minimal"] .sub-kicker,
+    body[data-theme="minimal"] .sub-tagline,
+    body[data-theme="minimal"] .hero-prog-card,
+    body[data-theme="minimal"] .p-stat,
+    body[data-theme="minimal"] .prog-bar-wrap,
+    body[data-theme="minimal"] .ra-toolbar,
+    body[data-theme="minimal"] .ra-fbtn,
+    body[data-theme="minimal"] .ra-search,
+    body[data-theme="minimal"] .ra-block,
+    body[data-theme="minimal"] .ra-id,
+    body[data-theme="minimal"] .ra-count,
+    body[data-theme="minimal"] .topic-card,
+    body[data-theme="minimal"] .tc-tag,
+    body[data-theme="minimal"] .tc-check,
+    body[data-theme="minimal"] .tc-kw,
+    body[data-theme="minimal"] .tc-open,
+    body[data-theme="minimal"] .empty-box {
+      border-width: 1px !important;
+      border-color: #2d333b !important;
+      box-shadow: none !important;
+      border-radius: 8px;
+    }
+    body[data-theme="minimal"] .back-btn,
+    body[data-theme="minimal"] .sw-pill,
+    body[data-theme="minimal"] .th-btn,
+    body[data-theme="minimal"] .ra-fbtn,
+    body[data-theme="minimal"] .ra-id,
+    body[data-theme="minimal"] .tc-tag,
+    body[data-theme="minimal"] .tc-check,
+    body[data-theme="minimal"] .tc-kw,
+    body[data-theme="minimal"] .tc-open { border-radius: 6px; }
+    body[data-theme="minimal"] .back-btn { background: #1c2128; color: #e6edf3; }
+    body[data-theme="minimal"] .back-btn:hover { background: #58a6ff; color: #0d1117; border-color: #58a6ff !important; transform: none; }
+    body[data-theme="minimal"] .sub-kicker { background: #1d2d44 !important; color: #58a6ff !important; border-color: #30496b !important; }
+    body[data-theme="minimal"] .p-stat { background: #14171c; }
+    body[data-theme="minimal"] .prog-bar-wrap { background: #14171c; height: 10px; border-radius: 999px; }
+    body[data-theme="minimal"] .prog-bar-fill { background: #58a6ff; }
+    body[data-theme="minimal"] .sw-pill.active,
+    body[data-theme="minimal"] .ra-fbtn.active,
+    body[data-theme="minimal"] .th-btn.active {
+      background: #58a6ff; color: #0d1117; border-color: #58a6ff !important;
+    }
+    body[data-theme="minimal"] .ra-id { background: #1d2d44; color: #58a6ff; border-color: #30496b !important; }
+    body[data-theme="minimal"] .tc-tag { background: #0f1217; color: #58a6ff; }
+    body[data-theme="minimal"] .tc-open { background: #22272f; color: #e6edf3; }
+    body[data-theme="minimal"] .tc-open:hover { background: #58a6ff; color: #0d1117; border-color: #58a6ff !important; transform: none; }
+    body[data-theme="minimal"] .topic-card:hover { transform: none; border-color: #58a6ff !important; }
+    body[data-theme="minimal"] .mini-foot { background: #101318; border-top: 1px solid #2d333b; color: #9198a1; }
 
     *, *::before, *::after { box-sizing: border-box; scrollbar-width: none; -ms-overflow-style: none; }
     *::-webkit-scrollbar { display: none; width: 0; height: 0; }
@@ -344,6 +451,7 @@
         <button class="th-btn active" data-th="acid" type="button">ÁCIDO</button>
         <button class="th-btn" data-th="editorial" type="button">EDITORIAL</button>
         <button class="th-btn" data-th="dark" type="button">DARK</button>
+        <button class="th-btn" data-th="minimal" type="button">MINIMAL</button>
       </div>
     </div>
   </header>
@@ -401,10 +509,15 @@
       // 1. Tema sincronizado con la portada (localStorage)
       const LS_THEME = 'dam2_theme_v1';
       const thBtns = Array.from(document.querySelectorAll('.th-btn'));
+      const validThemes = ['acid', 'editorial', 'dark', 'minimal'];
+      const themeColors = { acid: '#c6ff00', editorial: '#f8f5ee', dark: '#111113', minimal: '#14171c' };
       function setTheme(t) {
-        document.body.dataset.theme = t;
-        thBtns.forEach(b => b.classList.toggle('active', b.dataset.th === t));
-        try { localStorage.setItem(LS_THEME, t); } catch {}
+        const valid = validThemes.includes(t) ? t : 'acid';
+        document.body.dataset.theme = valid;
+        thBtns.forEach(b => b.classList.toggle('active', b.dataset.th === valid));
+        const metaTheme = document.querySelector('meta[name="theme-color"]');
+        if (metaTheme) metaTheme.setAttribute('content', themeColors[valid] || '#14171c');
+        try { localStorage.setItem(LS_THEME, valid); } catch {}
       }
       setTheme(localStorage.getItem(LS_THEME) || 'acid');
       thBtns.forEach(b => b.addEventListener('click', () => setTheme(b.dataset.th)));

@@ -11,11 +11,28 @@
     .replace(/\s+/g, ' ')
     .trim();
 
+  const IBM_PLEX_URL = 'https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap';
+  const THEME_COLORS = { acid: '#c6ff00', editorial: '#f8f5ee', dark: '#111113', minimal: '#14171c' };
+
+  function ensureMinimalFonts() {
+    if (document.getElementById('dam2-ibm-plex-font')) return;
+    const target = document.head || document.documentElement;
+    if (!target) return;
+    const link = document.createElement('link');
+    link.id = 'dam2-ibm-plex-font';
+    link.rel = 'stylesheet';
+    link.href = IBM_PLEX_URL;
+    target.appendChild(link);
+  }
+
   function applyTheme(t) {
-    const valid = ['acid', 'editorial', 'dark'].includes(t) ? t : 'acid';
+    const valid = ['acid', 'editorial', 'dark', 'minimal'].includes(t) ? t : 'acid';
     root.setAttribute('data-dam2-theme', valid);
     // Sincroniza también el data-theme interno de las guías (dark vs light) para contrastes de SVGs/elementos internos
-    root.setAttribute('data-theme', valid === 'dark' ? 'dark' : 'light');
+    root.setAttribute('data-theme', (valid === 'dark' || valid === 'minimal') ? 'dark' : 'light');
+    if (valid === 'minimal') ensureMinimalFonts();
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) metaTheme.setAttribute('content', THEME_COLORS[valid] || '#14171c');
     document.querySelectorAll('.dam2-nb-th').forEach(b => b.classList.toggle('active', b.dataset.th === valid));
     try { localStorage.setItem(LS_THEME, valid); } catch {}
   }
@@ -94,8 +111,9 @@
       </div>
       <div class="dam2-nb-themes" role="group" aria-label="Cambiar paleta DAM2">
         <button class="dam2-nb-th" data-th="acid" type="button">ÁCIDO</button>
-        <button class="dam2-nb-th" data-th="editorial" type="button">EDITORIAL</button>
+        <button class="dam2-nb-th" data-th="editorial" type="button"><span class="nb-lbl-full">EDITORIAL</span><span class="nb-lbl-short">EDIT</span></button>
         <button class="dam2-nb-th" data-th="dark" type="button">DARK</button>
+        <button class="dam2-nb-th" data-th="minimal" type="button">MINIMAL</button>
       </div>
     `;
     document.body.prepend(bar);
