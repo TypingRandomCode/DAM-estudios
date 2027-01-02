@@ -532,8 +532,9 @@
       display: inline-block; animation: blinkDot 1.2s infinite;
     }
     .news-viewport { overflow: hidden; flex: 1; display: flex; align-items: center; }
-    .news-track { display: inline-flex; white-space: nowrap; animation: tickerMove 34s linear infinite; }
-    .news-bar.paused .news-track { animation-play-state: paused; }
+    .news-track { display: inline-flex; white-space: nowrap; animation: tickerMove 95s linear infinite; }
+    .news-bar.paused .news-track,
+    .news-bar:hover .news-track { animation-play-state: paused; }
     .news-item { padding: 0 1.3rem; color: #ffffff; display: inline-flex; align-items: center; gap: 0.55rem; }
     .news-pill { padding: 0.1rem 0.42rem; border: 1.5px solid #111111; font-size: 0.68rem; font-weight: 800; }
     .news-pill.examen { background: #ff4d1c; color: #ffffff; }
@@ -2793,6 +2794,9 @@ Repo: https://github.com/TypingRandomCode/DAM-estudios</textarea>
           ? upcoming.map(e => `<span class="news-item"><span class="news-pill ${e.type}">${typeLabel[e.type]} · ${e.sub}</span> ${e.title} <strong>(${dueText(e.date)})</strong> <span class="news-sep">///</span></span>`).join('')
           : `<span class="news-item"><span class="news-pill entrega">AGENDA AL DÍA</span> Sin exámenes ni entregas próximas · Aquí aparecerán las próximas fechas de clase <span class="news-sep">///</span></span>`;
         track.innerHTML = html + html + (upcoming.length <= 2 ? html + html : '');
+        // Velocidad constante y cómoda de lectura según cuántos eventos haya
+        const durSec = upcoming.length ? Math.max(58, upcoming.length * 10) : 55;
+        track.style.animationDuration = `${durSec}s`;
       }
 
       function renderCalendar() {
