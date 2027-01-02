@@ -569,7 +569,7 @@
     .brand-sub { font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 700; color: var(--ink-muted); white-space: nowrap; }
     @media (max-width: 1240px) { .brand-sub { display: none; } }
 
-    .nav-links { display: flex; align-items: center; gap: 0.44rem; flex-wrap: wrap; }
+    .nav-links { display: flex; align-items: center; justify-content: center; flex: 1 1 auto; gap: 0.48rem; flex-wrap: wrap; }
     .nav-pill {
       background: var(--surface-alt); color: var(--ink);
       border: 2.5px solid var(--border); box-shadow: 3px 3px 0 var(--border);
@@ -582,14 +582,8 @@
     .nav-pill:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--border); }
 
     .theme-switch { display: flex; align-items: center; gap: 0.2rem; background: var(--bg); border: 2.5px solid var(--border); padding: 0.14rem; flex-shrink: 0; }
-    .nav-links .theme-switch { margin-left: 0.55rem; position: relative; }
-    .nav-links .theme-switch::before {
-      content: ''; position: absolute; left: -0.45rem; top: 15%; bottom: 15%;
-      width: 2px; background: var(--border); opacity: 0.35;
-    }
     @media (max-width: 1080px) {
-      .nav-links .theme-switch { margin-left: 0; }
-      .nav-links .theme-switch::before { display: none; }
+      .nav-links { order: 3; width: 100%; justify-content: flex-start; }
     }
     .th-btn {
       border: 2px solid transparent; background: transparent; color: var(--ink);
@@ -1616,7 +1610,7 @@
       .nav-in { padding: 0.65rem 0.95rem; gap: 0.6rem; }
       .brand-sub { display: none; }
       .nav-links { width: 100%; justify-content: flex-start; gap: 0.46rem; }
-      .nav-links .theme-switch { margin-top: 0.22rem; }
+      .nav-in .theme-switch { margin-top: 0.12rem; }
       .nav-pill { padding: 0.3rem 0.52rem; font-size: 0.65rem; }
       .hero { padding: 1.55rem 0 2rem; gap: 1.6rem; }
       .hero-eyebrow { font-size: 0.64rem; padding: 0.28rem 0.6rem; transform: none; }
@@ -1767,13 +1761,13 @@
         <a class="nav-pill" href="#aimlab">AIM LAB</a>
         <a class="nav-pill" href="#geek">TOOLS &amp; GEEK</a>
         <button class="nav-pill nav-cmdk" data-cmdk-open type="button" title="Buscador global (Ctrl + K)" aria-label="Buscador global (Ctrl + K)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>CTRL+K</button>
-        <div class="theme-switch" role="group" aria-label="Cambiar paleta">
-          <button class="th-btn active" data-th="acid" type="button">ÁCIDO</button>
-          <button class="th-btn" data-th="editorial" type="button">EDITORIAL</button>
-          <button class="th-btn" data-th="dark" type="button">DARK</button>
-          <button class="th-btn" data-th="minimal" type="button">MINIMAL</button>
-        </div>
       </nav>
+      <div class="theme-switch" role="group" aria-label="Cambiar paleta">
+        <button class="th-btn active" data-th="acid" type="button">ÁCIDO</button>
+        <button class="th-btn" data-th="editorial" type="button">EDITORIAL</button>
+        <button class="th-btn" data-th="dark" type="button">DARK</button>
+        <button class="th-btn" data-th="minimal" type="button">MINIMAL</button>
+      </div>
     </div>
   </header>
 
