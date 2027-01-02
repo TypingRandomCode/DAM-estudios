@@ -1,5 +1,21 @@
 [
   {
+    "id": "ingles-u6-u7-escrito",
+    "date": "2027-01-15",
+    "type": "examen",
+    "sub": "INGLÉS",
+    "title": "Examen escrito · Unidades 6 y 7",
+    "desc": "Examen escrito de Inglés correspondiente a las unidades 6 y 7."
+  },
+  {
+    "id": "ingles-u6-u7-vocabulario",
+    "date": "2027-01-18",
+    "type": "examen",
+    "sub": "INGLÉS",
+    "title": "Examen de vocabulario · Unidades 6 y 7",
+    "desc": "Examen de vocabulario de Inglés correspondiente a las unidades 6 y 7."
+  },
+  {
     "id": "ipe-ra4-ideaNeg",
     "date": "2027-01-19",
     "type": "presentacion",
