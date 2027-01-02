@@ -17,5 +17,25 @@
         "url": "./adjuntos/ipe-ra4-elevator-pitch.pdf"
       }
     ]
+  },
+  {
+    "id": "ad-ut4-clubes-mongodb",
+    "date": "2027-01-25",
+    "type": "entrega",
+    "sub": "AD",
+    "ra": "RA-4",
+    "title": "MongoDB · Práctica 1: Clubes de visionado (CineVerso)",
+    "desc": "Cierre: lunes 25 de enero de 2027 a las 23:00.\nImplementar los clubes de visionado y sesiones de CineVerso en MongoDB 8 (localhost:27017, replica set rs0, driver mongodb-driver-sync:5.15.0) con arquitectura en capas (Controlador–Servicio–Repositorio–DTO/Mapper).\n- Requisito previo: ejecutar E02Migracion para tener la BD cineverso (contenidos y usuarios con 8 docs cada una).\n- Entrega: módulo Maven completo en .zip SIN la carpeta target/ + texto de valoración del apartado 10.\n- Defensa oral: preparar las preguntas «Explica» de los 10 apartados y posibles cambios en directo.",
+    "files": [
+      {
+        "label": "Enunciado oficial · Práctica 1 Clubes de visionado (PDF)",
+        "url": "./adjuntos/ad-ut4-practica-clubes-mongodb.pdf"
+      },
+      {
+        "label": "Material de partida · modulo-mongo-clubes-ut4practica-base.zip",
+        "url": "./adjuntos/modulo-mongo-clubes-ut4practica-base.zip",
+        "type": "file"
+      }
+    ]
   }
 ]
