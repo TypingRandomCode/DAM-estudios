@@ -3165,7 +3165,7 @@ Repo: https://github.com/TypingRandomCode/DAM-estudios</textarea>
         KOTLIN: 'kotlin',
         SGE: 'sge', 'SISTEMAS DE GESTIÓN': 'sge', 'SISTEMAS DE GESTION': 'sge'
       };
-      let nextEvTarget = null, nextEvSubKey = null;
+      let nextEvTarget = null, nextEvSubKey = null, nextEvObj = null;
 
       function syncCountdown() {
         const now = new Date();
@@ -3177,6 +3177,7 @@ Repo: https://github.com/TypingRandomCode/DAM-estudios</textarea>
         if (!ev) {
           nextEvTarget = null;
           nextEvSubKey = null;
+          nextEvObj = null;
           document.getElementById('cd-type').textContent = 'SIN FECHAS PRÓXIMAS';
           document.getElementById('cd-sub').textContent = 'DAM2';
           document.getElementById('cd-date').textContent = 'TODO AL DÍA';
@@ -3192,20 +3193,23 @@ Repo: https://github.com/TypingRandomCode/DAM-estudios</textarea>
         // Set target deadline at 09:00 local time on the exam/delivery date
         nextEvTarget = new Date(parts[0], parts[1] - 1, parts[2], 9, 0, 0);
         if (nextEvTarget <= now) nextEvTarget = new Date(parts[0], parts[1] - 1, parts[2], 23, 59, 59);
-        nextEvSubKey = subToKey[(ev.sub || '').toUpperCase()] || 'kotlin';
-        const subEntry = subCatalog[nextEvSubKey];
-        const st = getSubjectStats(nextEvSubKey);
+        nextEvObj = ev;
+        nextEvSubKey = subToKey[(ev.sub || '').toUpperCase()] || null;
+        const subEntry = nextEvSubKey ? subCatalog[nextEvSubKey] : null;
+        const st = nextEvSubKey ? getSubjectStats(nextEvSubKey) : { ras: 0, topics: 0 };
 
         document.getElementById('cd-type').textContent = 'PRÓXIMO · ' + (typeLabel[ev.type] || 'EVENTO');
         document.getElementById('cd-sub').textContent = ev.sub;
         document.getElementById('cd-date').textContent = `${ev.date} · ${dueText(ev.date)}`;
         if (vsN) vsN.textContent = `PRÓXIMO: ${ev.sub} (${dueText(ev.date)})`;
         document.getElementById('cd-title').textContent = ev.title;
-        document.getElementById('cd-desc').textContent = `Pulsa esta tarjeta para ir al temario por RAs de ${ev.sub}:`;
-        document.getElementById('cd-cta-txt').textContent = st.ras
-          ? `→ ABRIR TEMARIO ${ev.sub} (${st.ras} RAs · ${st.topics} TEMAS)`
-          : `→ ABRIR PÁGINA DE ${ev.sub} (POR RAs)`;
         const evFiles = getEventFiles(ev);
+        document.getElementById('cd-desc').textContent = nextEvSubKey
+          ? `Pulsa esta tarjeta para ir al temario por RAs de ${ev.sub}:`
+          : `Pulsa esta tarjeta para abrir los detalles${evFiles.length ? ' y el PDF adjunto' : ''} de ${ev.sub}:`;
+        document.getElementById('cd-cta-txt').textContent = nextEvSubKey
+          ? (st.ras ? `→ ABRIR TEMARIO ${ev.sub} (${st.ras} RAs · ${st.topics} TEMAS)` : `→ ABRIR PÁGINA DE ${ev.sub} (POR RAs)`)
+          : `→ VER DETALLES Y ARCHIVOS DE ${ev.sub}`;
         const quickParts = [];
         if (evFiles.length || (ev.desc && ev.desc.trim())) {
           quickParts.push(`<button class="cd-qlink" id="cd-open-detail" type="button" style="background:var(--accent);color:#111;border-color:var(--accent);cursor:pointer;">${evFiles.length ? `VER TAREA & ARCHIVOS (${evFiles.length})` : 'VER DETALLES DE TAREA'}</button>`);
@@ -3217,7 +3221,7 @@ Repo: https://github.com/TypingRandomCode/DAM-estudios</textarea>
         }
         document.getElementById('cd-quick').innerHTML = quickParts.length
           ? quickParts.join('')
-          : `<span class="cd-qlink" style="pointer-events:none;">TEMARIO POR RAs EN CONSTRUCCIÓN</span>`;
+          : `<span class="cd-qlink" style="pointer-events:none;">ACTIVIDAD PROGRAMADA · ${escHtml(ev.sub)}</span>`;
         document.querySelectorAll('#cd-quick .cd-qlink').forEach(a => a.addEventListener('click', e => e.stopPropagation()));
         const cdDetBtn = document.getElementById('cd-open-detail');
         if (cdDetBtn) cdDetBtn.addEventListener('click', (e) => { e.stopPropagation(); openEventModal(ev); });
@@ -3240,6 +3244,7 @@ Repo: https://github.com/TypingRandomCode/DAM-estudios</textarea>
       const cdCard = document.getElementById('cd-card');
       const activateCountdown = () => {
         if (nextEvSubKey) openSubjectTab(nextEvSubKey);
+        else if (nextEvObj) openEventModal(nextEvObj);
         else {
           const targetEl = document.getElementById('asignaturas');
           if (lenisInst && targetEl) lenisInst.scrollTo(targetEl, { offset: -54 });

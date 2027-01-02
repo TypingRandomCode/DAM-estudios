@@ -1,1 +1,17 @@
-[]
+[
+  {
+    "id": "ipe-ra4-ideaNeg",
+    "date": "2027-01-19",
+    "type": "presentacion",
+    "sub": "IPE",
+    "ra": "RA-4",
+    "title": "Presentación Idea de Negocio",
+    "desc": "Entregar y presentar la idea propuesta para esta tarea.\nFormato: presentación visual en PowerPoint o Canva (1 idea por diapositiva, máx. 3–6 puntos de texto y tablas simples). Incluye los 8 apartados del Plan de Empresa y su rúbrica oficial en el PDF adjunto.",
+    "files": [
+      {
+        "label": "Guía y Rúbrica · Plan de Empresa RA-4 (PDF)",
+        "url": "./adjuntos/ipe-ra4-plan-empresa.pdf"
+      }
+    ]
+  }
+]
