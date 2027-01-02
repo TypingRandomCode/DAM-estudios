@@ -30,7 +30,8 @@
     const cleanPath = u.pathname.replace(/\/+$/, '');
     if (cleanPath === '' || /\/index\.html$/i.test(cleanPath)) {
       e.preventDefault();
-      window.parent.postMessage({ type: 'DAM2_STAGE_HOME', hash: u.hash || '' }, window.location.origin);
+      const taskId = u.searchParams.get('tarea') || u.searchParams.get('ev') || '';
+      window.parent.postMessage({ type: 'DAM2_STAGE_HOME', hash: u.hash || '', taskId }, window.location.origin);
     }
   }, true);
 

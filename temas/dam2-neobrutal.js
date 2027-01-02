@@ -1,5 +1,7 @@
 (() => {
   const LS_THEME = 'dam2_theme_v1';
+  const LS_RA_DONE = 'dam2_ra_topics_done_v1';
+  const LS_RECENT = 'dam2_recent_v1';
   const root = document.documentElement;
   const metaScript = document.currentScript;
   const backHref = (metaScript && metaScript.dataset.back) || '../../asignatura.html?id=kotlin';
@@ -37,11 +39,14 @@
     try { localStorage.setItem(LS_THEME, valid); } catch {}
   }
 
+  // Expone setter global para la paleta Ctrl+K
+  window.__dam2SetTheme = applyTheme;
+
   // Aplica inmediatamente antes del render para evitar flash
   applyTheme(localStorage.getItem(LS_THEME) || 'acid');
 
   // Convierte backticks inline (`codigo`) en <code> reales dentro de prosa, quizzes, flashcards y ejercicios
-  const SKIP_BT_SELECTOR = 'pre, code, script, style, noscript, textarea, input, select, option, svg, .sim-out, .lab-out, .sim-log, .bs-log, .phone-log, .sol-box, .bug-code, .fill-box, .code-win, .code-block, .code-wrap, .ide-box, .starter-pre';
+  const SKIP_BT_SELECTOR = 'pre, code, script, style, noscript, textarea, input, select, option, svg, .sim-out, .lab-out, .sim-log, .bs-log, .phone-log, .sol-box, .bug-code, .fill-box, .code-win, .code-block, .code-wrap, .ide-box, .starter-pre, .dam2-study-foot';
   const BT_RE = /`([^`\n]{1,160})`/g;
   let btBusy = false;
 
@@ -98,6 +103,240 @@
     obs.observe(document.body, { childList: true, subtree: true, characterData: true });
   }
 
+  // ===== PROGRESO REAL POR TEMA + "CONTINUAR DONDE LO DEJASTE" =====
+  function readJson(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch { return fallback; }
+  }
+
+  function notifyParentProgress() {
+    if (window.self === window.top) return;
+    try {
+      window.parent.postMessage({ type: 'DAM2_PROGRESS_SYNC' }, window.location.origin);
+    } catch {}
+  }
+
+  function getActiveViewKey() {
+    const activeSec = document.querySelector('section.view.active[id^="view-"]');
+    if (activeSec && activeSec.id) {
+      return activeSec.id.replace(/^view-/, '');
+    }
+    const activeNav = document.querySelector('.nav-item.active[data-view]');
+    if (activeNav && activeNav.dataset.view) return activeNav.dataset.view;
+    const sp = new URLSearchParams(window.location.search);
+    return sp.get('view') || '';
+  }
+
+  function getRelPagePath() {
+    const m = window.location.pathname.match(/temas\/[^/]+\/[^/]+\.html$/i);
+    return m ? ('./' + m[0].replace(/^\/+/, '')) : '';
+  }
+
+  function resolveCurrentTopic() {
+    const catalog = window.DAM2_ASIGNATURAS;
+    const relPath = getRelPagePath();
+    if (!catalog || !relPath) return null;
+
+    const viewKey = getActiveViewKey();
+    const candidates = [];
+
+    for (const sub of Object.values(catalog)) {
+      for (const ra of (sub.ras || [])) {
+        for (const t of (ra.topics || [])) {
+          if (!t.href) continue;
+          const [baseHref, qs] = t.href.split('?');
+          if (baseHref.toLowerCase() !== relPath.toLowerCase()) continue;
+          const params = new URLSearchParams(qs || '');
+          const tView = params.get('view') || '';
+          candidates.push({
+            id: t.id,
+            tag: t.tag || '',
+            title: t.title || '',
+            href: t.href,
+            view: tView,
+            subId: sub.id,
+            subShort: sub.short,
+            subName: sub.name,
+            raId: ra.id
+          });
+        }
+      }
+    }
+
+    if (!candidates.length) return null;
+    if (viewKey) {
+      const exact = candidates.find(c => c.view === viewKey);
+      if (exact) return exact;
+    }
+    // Si es una guía en vista "home" (portada del RA), devuelve un descriptor de la guía sin pisar el ID de un módulo específico
+    if (viewKey === 'home' && candidates.some(c => c.view)) {
+      const first = candidates[0];
+      return {
+        id: null,
+        tag: `${first.subShort} · ${first.raId}`,
+        title: `${first.subName} · ${first.raId} (Portada)`,
+        href: relPath,
+        view: 'home',
+        subId: first.subId,
+        subShort: first.subShort,
+        subName: first.subName,
+        raId: first.raId,
+        siblings: candidates
+      };
+    }
+    return candidates[0];
+  }
+
+  function recordRecentTopic(topic) {
+    if (!topic || !topic.href) return;
+    const list = readJson(LS_RECENT, []);
+    const arr = Array.isArray(list) ? list : [];
+    const entry = {
+      id: topic.id || '',
+      title: topic.title,
+      tag: topic.tag,
+      subId: topic.subId,
+      subShort: topic.subShort,
+      subName: topic.subName,
+      raId: topic.raId,
+      href: topic.href,
+      ts: Date.now()
+    };
+    const key = entry.id || entry.href;
+    const filtered = arr.filter(x => x && (x.id || x.href) !== key);
+    filtered.unshift(entry);
+    try { localStorage.setItem(LS_RECENT, JSON.stringify(filtered.slice(0, 6))); } catch {}
+    notifyParentProgress();
+  }
+
+  let currentTopic = null;
+
+  function isTopicDone(tid) {
+    if (!tid) return false;
+    const map = readJson(LS_RA_DONE, {});
+    return Boolean(map[tid]);
+  }
+
+  function toggleCurrentTopicDone() {
+    if (!currentTopic || !currentTopic.id) return;
+    const map = readJson(LS_RA_DONE, {});
+    map[currentTopic.id] = !map[currentTopic.id];
+    try { localStorage.setItem(LS_RA_DONE, JSON.stringify(map)); } catch {}
+    renderStudyControls();
+    notifyParentProgress();
+  }
+
+  function ensureFooterWidget(container) {
+    if (!container) return null;
+    let box = document.getElementById('dam2-study-foot');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'dam2-study-foot';
+      box.className = 'dam2-study-foot';
+      box.innerHTML = `
+        <div class="dsf-left">
+          <span class="dsf-kicker" id="dsf-kicker">PROGRESO REAL · DAM2</span>
+          <strong class="dsf-title" id="dsf-title">Tema actual</strong>
+          <span class="dsf-meta" id="dsf-meta">Se sincroniza automáticamente con tu barra de progreso en Inicio y Asignaturas.</span>
+        </div>
+        <div class="dsf-acts">
+          <button class="dsf-btn primary" id="dsf-toggle" type="button">[ ] MARCAR COMO ESTUDIADO</button>
+          <a class="dsf-btn" href="${backHref}">VER TODOS LOS RAs →</a>
+        </div>
+      `;
+      box.querySelector('#dsf-toggle').addEventListener('click', toggleCurrentTopicDone);
+    }
+    if (box.parentNode !== container) {
+      container.appendChild(box);
+    }
+    return box;
+  }
+
+  function renderStudyControls() {
+    const topBtn = document.getElementById('dam2-nb-done');
+    const topic = currentTopic;
+
+    if (!topic || !topic.id) {
+      if (topBtn) topBtn.style.display = 'none';
+      const oldFoot = document.getElementById('dam2-study-foot');
+      if (oldFoot) oldFoot.style.display = 'none';
+      return;
+    }
+
+    const done = isTopicDone(topic.id);
+    if (topBtn) {
+      topBtn.style.display = 'inline-flex';
+      topBtn.classList.toggle('is-done', done);
+      topBtn.innerHTML = done
+        ? '<span class="nb-lbl-full">[✓] ESTUDIADO</span><span class="nb-lbl-short">✓ LISTO</span>'
+        : '<span class="nb-lbl-full">[ ] MARCAR TEMA</span><span class="nb-lbl-short">MARCAR</span>';
+      topBtn.title = done
+        ? `Tema dominado: ${topic.title}. Pulsa para desmarcar.`
+        : `Marcar como estudiado: ${topic.title}`;
+    }
+
+    const activeView = document.querySelector('section.view.active');
+    const host = activeView || document.querySelector('.stage-inner, .wrap, main') || document.body;
+    const box = ensureFooterWidget(host);
+    if (box) {
+      box.style.display = 'flex';
+      box.classList.toggle('is-done', done);
+      box.querySelector('#dsf-kicker').textContent = `${topic.subShort} · ${topic.raId} · ${topic.tag || 'PROGRESO'}`;
+      box.querySelector('#dsf-title').textContent = done
+        ? `✓ Dominado: ${topic.title}`
+        : `¿Terminaste «${topic.title}»?`;
+      const btn = box.querySelector('#dsf-toggle');
+      btn.classList.toggle('is-done', done);
+      btn.textContent = done ? '[✓] TEMA ESTUDIADO' : '[ ] MARCAR COMO ESTUDIADO';
+    }
+  }
+
+  let lastTrackedKey = '';
+  function syncActiveTopic() {
+    const topic = resolveCurrentTopic();
+    currentTopic = topic;
+    if (topic) {
+      const k = (topic.id || topic.href) + '|' + (topic.view || '');
+      if (k !== lastTrackedKey) {
+        lastTrackedKey = k;
+        // Solo guardamos en "Continuar donde lo dejaste" módulos concretos o páginas de ejercicios
+        if (topic.id) recordRecentTopic(topic);
+      }
+    }
+    renderStudyControls();
+  }
+
+  function initStudyTracking() {
+    const start = () => {
+      syncActiveTopic();
+      // Observa cambios de módulo interno (.view.active) en guías interactivas
+      const views = document.querySelectorAll('section.view');
+      if (views.length && typeof MutationObserver === 'function') {
+        const vObs = new MutationObserver(() => {
+          requestAnimationFrame(syncActiveTopic);
+        });
+        views.forEach(v => vObs.observe(v, { attributes: true, attributeFilter: ['class'] }));
+      }
+      window.addEventListener('popstate', () => setTimeout(syncActiveTopic, 40));
+      window.addEventListener('hashchange', () => setTimeout(syncActiveTopic, 40));
+      window.addEventListener('storage', (e) => {
+        if (e.key === LS_RA_DONE) renderStudyControls();
+      });
+    };
+
+    if (window.DAM2_ASIGNATURAS) {
+      start();
+      return;
+    }
+    const sc = document.createElement('script');
+    sc.src = '../../asignaturas-data.js';
+    sc.dataset.dam2Catalog = '1';
+    sc.onload = start;
+    document.head.appendChild(sc);
+  }
+
   function mountBar() {
     if (document.getElementById('dam2-nb-bar')) return;
     const bar = document.createElement('div');
@@ -109,11 +348,15 @@
         <a class="dam2-nb-home" href="../../index.html"><span class="nb-lbl-full">INICIO DAM2</span><span class="nb-lbl-short">INICIO</span></a>
         <span class="dam2-nb-tag">${tagLabel}</span>
       </div>
-      <div class="dam2-nb-themes" role="group" aria-label="Cambiar paleta DAM2">
-        <button class="dam2-nb-th" data-th="acid" type="button">ÁCIDO</button>
-        <button class="dam2-nb-th" data-th="editorial" type="button"><span class="nb-lbl-full">EDITORIAL</span><span class="nb-lbl-short">EDIT</span></button>
-        <button class="dam2-nb-th" data-th="dark" type="button">DARK</button>
-        <button class="dam2-nb-th" data-th="minimal" type="button">MINIMAL</button>
+      <div class="dam2-nb-right">
+        <button class="dam2-nb-study" id="dam2-nb-done" type="button" style="display:none;">[ ] MARCAR TEMA</button>
+        <button class="dam2-nb-search" id="dam2-nb-cmdk" data-cmdk-open type="button" title="Buscador global (Ctrl + K)"><span class="nb-lbl-full">BUSCAR [CTRL+K]</span><span class="nb-lbl-short">BUSCAR</span></button>
+        <div class="dam2-nb-themes" role="group" aria-label="Cambiar paleta DAM2">
+          <button class="dam2-nb-th" data-th="acid" type="button">ÁCIDO</button>
+          <button class="dam2-nb-th" data-th="editorial" type="button"><span class="nb-lbl-full">EDITORIAL</span><span class="nb-lbl-short">EDIT</span></button>
+          <button class="dam2-nb-th" data-th="dark" type="button">DARK</button>
+          <button class="dam2-nb-th" data-th="minimal" type="button">MINIMAL</button>
+        </div>
       </div>
     `;
     document.body.prepend(bar);
@@ -127,18 +370,35 @@
     bar.querySelectorAll('.dam2-nb-th').forEach(btn => {
       btn.addEventListener('click', () => applyTheme(btn.dataset.th));
     });
+    const doneBtn = document.getElementById('dam2-nb-done');
+    if (doneBtn) doneBtn.addEventListener('click', toggleCurrentTopicDone);
+    const cmdkBtn = document.getElementById('dam2-nb-cmdk');
+    if (cmdkBtn) {
+      cmdkBtn.addEventListener('click', () => {
+        if (typeof window.__dam2OpenCmdk === 'function') window.__dam2OpenCmdk();
+      });
+    }
     // Re-aplica tras los scripts internos de la guía para que gane siempre la paleta global DAM2
     const current = localStorage.getItem(LS_THEME) || 'acid';
     applyTheme(current);
     setTimeout(() => applyTheme(localStorage.getItem(LS_THEME) || 'acid'), 60);
     initBackticks();
-    // Carga el mini-dock sincronizado de Radio Global si existe en la raíz
+    initStudyTracking();
+
+    // Carga el puente de Radio continua + buscador global Ctrl+K
     if (!document.getElementById('dam2-radio-dock-js')) {
       const rs = document.createElement('script');
       rs.id = 'dam2-radio-dock-js';
       rs.defer = true;
       rs.src = '../../radio-dock.js';
       document.body.appendChild(rs);
+    }
+    if (!document.getElementById('dam2-cmdk-js')) {
+      const cs = document.createElement('script');
+      cs.id = 'dam2-cmdk-js';
+      cs.defer = true;
+      cs.src = '../../dam2-cmdk.js';
+      document.body.appendChild(cs);
     }
   }
 

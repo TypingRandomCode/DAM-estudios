@@ -1641,6 +1641,98 @@
       .vs-hide-mob { display: none; }
       .float-top { right: 0.75rem; bottom: 0.75rem; padding: 0.44rem 0.68rem; font-size: 0.68rem; }
     }
+
+    /* ===== BUSCADOR CTRL+K + CONTINUAR DONDE LO DEJASTE + EXPORTAR .ICS ===== */
+    .nav-cmdk {
+      background: var(--accent); color: var(--accent-ink);
+      cursor: pointer; display: inline-flex; align-items: center; gap: 0.32rem;
+    }
+    .nav-cmdk:hover { background: var(--accent-2); color: var(--accent-2-ink); }
+    body[data-theme="minimal"] .nav-cmdk {
+      background: #1d2d44; color: #58a6ff; border-color: #30496b !important;
+    }
+    body[data-theme="minimal"] .nav-cmdk:hover {
+      background: #58a6ff; color: #0d1117; border-color: #58a6ff !important;
+    }
+
+    .continue-wrap { padding: 0 0 1.85rem; }
+    .continue-box {
+      background: var(--surface); border: 3px solid var(--border); box-shadow: var(--shadow-md);
+      padding: 0.95rem 1.15rem; display: flex; flex-direction: column; gap: 0.75rem;
+    }
+    .continue-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; flex-wrap: wrap;
+    }
+    .continue-title-row { display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap; }
+    .continue-kicker {
+      background: var(--ink); color: var(--accent); border: 2px solid var(--border);
+      padding: 0.14rem 0.5rem; font-family: 'Space Mono', monospace; font-size: 0.66rem; font-weight: 800;
+    }
+    body[data-theme="dark"] .continue-kicker { background: #0d0d11; border-color: var(--accent); }
+    .continue-prog-pill {
+      font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 700;
+      color: var(--ink-muted);
+    }
+    .continue-actions { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
+    .continue-grid {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem;
+    }
+    @media (max-width: 860px) { .continue-grid { grid-template-columns: 1fr; } }
+    .cont-card {
+      background: var(--surface-alt); color: var(--ink);
+      border: 2.5px solid var(--border); box-shadow: 4px 4px 0 var(--border);
+      padding: 0.75rem 0.85rem; text-decoration: none;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 0.45rem;
+      transition: transform 90ms ease, background 100ms ease;
+    }
+    .cont-card:hover { background: var(--accent); color: var(--accent-ink); transform: translate(-2px, -2px); }
+    .cont-card-top { display: flex; justify-content: space-between; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
+    .cont-sub {
+      font-family: 'Space Mono', monospace; font-size: 0.62rem; font-weight: 800;
+      background: var(--ink); color: var(--accent); padding: 0.1rem 0.38rem;
+    }
+    .cont-card:hover .cont-sub { background: #111111; color: #ffffff; }
+    .cont-when { font-family: 'Space Mono', monospace; font-size: 0.62rem; opacity: 0.76; font-weight: 700; }
+    .cont-title { font-weight: 800; font-size: 0.88rem; line-height: 1.25; }
+    .cont-foot {
+      display: flex; justify-content: space-between; align-items: center; gap: 0.4rem;
+      font-family: 'Space Mono', monospace; font-size: 0.64rem; font-weight: 700; opacity: 0.85;
+    }
+    .continue-empty {
+      display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap;
+      font-size: 0.86rem; color: var(--ink-muted);
+      padding: 0.35rem 0.2rem 0.1rem;
+    }
+
+    body[data-theme="minimal"] .continue-box,
+    body[data-theme="minimal"] .cont-card {
+      border-width: 1px !important; border-color: #2d333b !important; box-shadow: none !important; border-radius: 8px;
+    }
+    body[data-theme="minimal"] .continue-kicker,
+    body[data-theme="minimal"] .cont-sub {
+      background: #1d2d44; color: #58a6ff; border: 1px solid #30496b; border-radius: 4px;
+      font-family: 'IBM Plex Mono', monospace;
+    }
+    body[data-theme="minimal"] .cont-card:hover {
+      background: #22272f; color: #e6edf3; border-color: #58a6ff !important; transform: none;
+    }
+
+    .ev-ics-btn {
+      margin-left: auto;
+      background: var(--accent); color: var(--accent-ink);
+      border: 2px solid var(--border);
+      padding: 0.32rem 0.65rem; font-family: 'Space Mono', monospace; font-size: 0.69rem; font-weight: 800;
+      transition: transform 90ms ease, background 100ms ease;
+    }
+    .ev-ics-btn:hover { background: var(--accent-2); color: var(--accent-2-ink); transform: translate(-1px, -1px); }
+    body[data-theme="minimal"] .ev-ics-btn {
+      background: #1d2d44; color: #58a6ff; border: 1px solid #30496b; border-radius: 6px;
+      font-family: 'IBM Plex Mono', monospace;
+    }
+    body[data-theme="minimal"] .ev-ics-btn:hover { background: #58a6ff; color: #0d1117; transform: none; }
+    @media (max-width: 680px) { .ev-ics-btn { margin-left: 0; } }
+
+    .evm-foot-left, .evm-foot-right { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
   </style>
 </head>
 <body data-theme="acid">
@@ -1669,6 +1761,7 @@
         <a class="nav-pill" href="#asignaturas">ASIGNATURAS</a>
         <a class="nav-pill" href="#aimlab">AIM LAB</a>
         <a class="nav-pill" href="#geek">TOOLS &amp; GEEK</a>
+        <button class="nav-pill nav-cmdk" data-cmdk-open type="button" title="Buscador global (Ctrl + K)">BUSCAR [CTRL+K]</button>
         <div class="theme-switch" role="group" aria-label="Cambiar paleta">
           <button class="th-btn active" data-th="acid" type="button">ÁCIDO</button>
           <button class="th-btn" data-th="editorial" type="button">EDITORIAL</button>
@@ -1753,6 +1846,23 @@
               </div>
             </div>
           </div>
+        </div>
+      </section>
+
+      <!-- CONTINUAR DONDE LO DEJASTE + PROGRESO REAL SINCRONIZADO -->
+      <section class="continue-wrap" id="continue-wrap" aria-label="Continuar donde lo dejaste">
+        <div class="continue-box">
+          <div class="continue-head">
+            <div class="continue-title-row">
+              <span class="continue-kicker">CONTINUAR DONDE LO DEJASTE</span>
+              <span class="continue-prog-pill" id="continue-prog-pill">PROGRESO REAL: 0 / 158 TEMAS (0%)</span>
+            </div>
+            <div class="continue-actions">
+              <button class="ev-fbtn" data-cmdk-open type="button">BUSCAR TEMA [CTRL+K]</button>
+              <button class="ev-fbtn" id="continue-clear" type="button" style="display:none;">LIMPIAR HISTORIAL</button>
+            </div>
+          </div>
+          <div id="continue-body"></div>
         </div>
       </section>
     </div>
@@ -1915,6 +2025,7 @@ public class Maraton {
               <button class="ev-fbtn" data-ef="presentacion" type="button">PRESENTACIONES</button>
               <button class="ev-fbtn" data-ef="test" type="button">TESTS</button>
               <button class="ev-fbtn" id="clear-day-filter" style="display:none;background:var(--accent-2);color:#fff;" type="button">QUITAR DÍA ×</button>
+              <button class="ev-ics-btn" id="cal-export-ics" type="button" title="Descargar todo el calendario en formato .ics (Google / Apple / Outlook)">EXPORTAR .ICS ↓</button>
             </div>
 
             <div class="ev-list" id="ev-list" data-lenis-prevent></div>
@@ -2610,8 +2721,14 @@ Repo: https://github.com/TypingRandomCode/DAM-estudios</textarea>
       </div>
 
       <div class="evm-foot">
-        <button class="btn-brutal" id="evm-go-sub" type="button" style="padding:0.55rem 0.95rem;font-size:0.74rem;">IR AL TEMARIO →</button>
-        <button class="ev-act" id="evm-toggle-done" type="button" style="padding:0.52rem 0.85rem;">MARCAR COMO HECHO</button>
+        <div class="evm-foot-left">
+          <button class="btn-brutal" id="evm-go-sub" type="button" style="padding:0.55rem 0.95rem;font-size:0.74rem;">IR AL TEMARIO →</button>
+          <button class="ev-fbtn" id="evm-export-ics" type="button" style="padding:0.52rem 0.78rem;" title="Añadir esta actividad a Google Calendar / Apple Calendar">AÑADIR A CALENDARIO (.ICS)</button>
+          <button class="ev-fbtn" id="evm-copy-link" type="button" style="padding:0.52rem 0.78rem;" title="Copiar enlace directo a esta tarea para compartir">COPIAR ENLACE</button>
+        </div>
+        <div class="evm-foot-right">
+          <button class="ev-act" id="evm-toggle-done" type="button" style="padding:0.52rem 0.85rem;">MARCAR COMO HECHO</button>
+        </div>
       </div>
     </div>
   </div>
@@ -2705,6 +2822,7 @@ Repo: https://github.com/TypingRandomCode/DAM-estudios</textarea>
         const savedTheme = localStorage.getItem(LS_THEME);
         if (savedTheme && themeNames[savedTheme]) setTheme(savedTheme);
       } catch {}
+      window.__dam2SetTheme = setTheme;
 
       // ===== 2. HERO COLLAGE =====
       let cnt = 0;
@@ -2775,6 +2893,7 @@ Repo: https://github.com/TypingRandomCode/DAM-estudios</textarea>
         if (Array.isArray(data)) {
           officialEvents = data;
           renderCalendar(); renderEventList(); renderLiveTicker(); if (typeof syncCountdown === 'function') syncCountdown();
+          handleDeepLinkTask();
         }
       }).catch(() => {});
 
@@ -2878,6 +2997,195 @@ Repo: https://github.com/TypingRandomCode/DAM-estudios</textarea>
         evModal.classList.remove('open');
         hidePdfViewer();
         curModalEv = null;
+        try {
+          const sp = new URLSearchParams(window.location.search);
+          if (sp.has('tarea') || sp.has('ev')) {
+            sp.delete('tarea');
+            sp.delete('ev');
+            const qs = sp.toString();
+            history.replaceState(null, '', window.location.pathname + (qs ? '?' + qs : '') + window.location.hash);
+          }
+        } catch {}
+      }
+
+      // ===== EXPORTACIÓN .ICS (RFC 5545) + ENLACES DIRECTOS ?tarea=<id> =====
+      function icsEscape(str) {
+        return String(str || '')
+          .replace(/\\/g, '\\\\')
+          .replace(/;/g, '\\;')
+          .replace(/,/g, '\\,')
+          .replace(/\r?\n/g, '\\n');
+      }
+      function icsFold(line) {
+        const parts = [];
+        let cur = String(line || '');
+        while (cur.length > 72) {
+          parts.push(cur.slice(0, 72));
+          cur = ' ' + cur.slice(72);
+        }
+        parts.push(cur);
+        return parts.join('\r\n');
+      }
+      function icsStampUtc(d) {
+        return `${d.getUTCFullYear()}${pad2(d.getUTCMonth() + 1)}${pad2(d.getUTCDate())}T${pad2(d.getUTCHours())}${pad2(d.getUTCMinutes())}${pad2(d.getUTCSeconds())}Z`;
+      }
+      function getTaskDirectUrl(evId) {
+        try {
+          const u = new URL(window.location.href);
+          u.search = '?tarea=' + encodeURIComponent(evId);
+          u.hash = '#calendario';
+          return u.href;
+        } catch {
+          return `?tarea=${encodeURIComponent(evId)}#calendario`;
+        }
+      }
+      function buildIcs(eventsList) {
+        const nowStamp = icsStampUtc(new Date());
+        const lines = [
+          'BEGIN:VCALENDAR',
+          'VERSION:2.0',
+          'PRODID:-//Cuaderno DAM2//Agenda Oficial 2 DAM//ES',
+          'CALSCALE:GREGORIAN',
+          'METHOD:PUBLISH',
+          'X-WR-CALNAME:Cuaderno DAM2 · Agenda',
+          'X-WR-TIMEZONE:Europe/Madrid'
+        ];
+        (eventsList || []).forEach(ev => {
+          if (!ev || !ev.date) return;
+          const [y, m, d] = ev.date.split('-').map(Number);
+          const ymd = `${y}${pad2(m)}${pad2(d)}`;
+          const nextDay = new Date(y, m - 1, d + 1);
+          const nextYmd = `${nextDay.getFullYear()}${pad2(nextDay.getMonth() + 1)}${pad2(nextDay.getDate())}`;
+          const timeMatch = String(ev.desc || '').match(/a las (\d{1,2}):(\d{2})/i);
+          const summary = `[${typeLabel[ev.type] || 'EVENTO'} · ${ev.sub || 'DAM2'}] ${ev.title || 'Actividad'}`;
+          const link = getTaskDirectUrl(ev.id);
+          const files = getEventFiles(ev);
+          const descLines = [
+            (ev.desc || '').trim(),
+            files.length ? ('Archivos adjuntos: ' + files.map(f => f.label).join(' | ')) : '',
+            'Ver tarea y PDFs en Cuaderno DAM2: ' + link
+          ].filter(Boolean).join('\n\n');
+
+          lines.push('BEGIN:VEVENT');
+          lines.push(icsFold(`UID:${ev.id || ymd}@cuaderno-dam2`));
+          lines.push(`DTSTAMP:${nowStamp}`);
+          if (timeMatch) {
+            const hh = Number(timeMatch[1]);
+            const mm = Number(timeMatch[2]);
+            const startH = Math.max(0, hh - 1);
+            lines.push(`DTSTART:${ymd}T${pad2(startH)}${pad2(mm)}00`);
+            lines.push(`DTEND:${ymd}T${pad2(hh)}${pad2(mm)}00`);
+          } else {
+            lines.push(`DTSTART;VALUE=DATE:${ymd}`);
+            lines.push(`DTEND;VALUE=DATE:${nextYmd}`);
+          }
+          lines.push(icsFold(`SUMMARY:${icsEscape(summary)}`));
+          lines.push(icsFold(`DESCRIPTION:${icsEscape(descLines)}`));
+          lines.push(icsFold(`URL:${link}`));
+          lines.push(icsFold(`CATEGORIES:DAM2,${icsEscape(ev.sub || 'CLASE')},${icsEscape(typeLabel[ev.type] || 'EVENTO')}`));
+          lines.push('BEGIN:VALARM');
+          lines.push('ACTION:DISPLAY');
+          lines.push('TRIGGER:-P1D');
+          lines.push(icsFold(`DESCRIPTION:Mañana: ${icsEscape(summary)}`));
+          lines.push('END:VALARM');
+          lines.push('END:VEVENT');
+        });
+        lines.push('END:VCALENDAR');
+        return lines.join('\r\n') + '\r\n';
+      }
+      function downloadIcs(filename, eventsList) {
+        if (!eventsList || !eventsList.length) return;
+        const blob = new Blob([buildIcs(eventsList)], { type: 'text/calendar;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      }
+
+      function openTaskById(taskId, shouldScroll) {
+        if (!taskId || !officialEvents.length) return false;
+        const ev = officialEvents.find(x => x.id === taskId);
+        if (!ev) return false;
+        const parts = ev.date.split('-').map(Number);
+        if (parts.length === 3) {
+          viewYear = parts[0];
+          viewMonth = parts[1] - 1;
+          filterDate = ev.date;
+          const clr = document.getElementById('clear-day-filter');
+          if (clr) clr.style.display = 'inline-block';
+          renderCalendar();
+          renderEventList();
+        }
+        if (shouldScroll) {
+          const calSec = document.getElementById('calendario');
+          if (calSec) {
+            if (lenisInst) lenisInst.scrollTo(calSec, { offset: -54 });
+            else calSec.scrollIntoView({ behavior: 'smooth' });
+          }
+        }
+        openEventModal(ev);
+        return true;
+      }
+      window.__dam2OpenTask = (id) => openTaskById(id, true);
+      window.__dam2ScrollTo = (el) => {
+        if (!el) return;
+        if (lenisInst) lenisInst.scrollTo(el, { offset: -54 });
+        else el.scrollIntoView({ behavior: 'smooth' });
+      };
+
+      function handleDeepLinkTask() {
+        try {
+          const sp = new URLSearchParams(window.location.search);
+          const tid = sp.get('tarea') || sp.get('ev');
+          if (tid) openTaskById(tid, true);
+        } catch {}
+      }
+
+      const calExportIcsBtn = document.getElementById('cal-export-ics');
+      if (calExportIcsBtn) {
+        calExportIcsBtn.addEventListener('click', () => {
+          if (!officialEvents.length) return;
+          downloadIcs('cuaderno-dam2-calendario.ics', officialEvents);
+          const orig = calExportIcsBtn.textContent;
+          calExportIcsBtn.textContent = `✓ ${officialEvents.length} FECHAS (.ICS)`;
+          setTimeout(() => { calExportIcsBtn.textContent = orig; }, 2200);
+        });
+      }
+
+      const evmExportIcsBtn = document.getElementById('evm-export-ics');
+      if (evmExportIcsBtn) {
+        evmExportIcsBtn.addEventListener('click', () => {
+          if (!curModalEv) return;
+          const slug = String(curModalEv.id || 'tarea-dam2').replace(/[^a-z0-9_-]/gi, '-');
+          downloadIcs(`${slug}.ics`, [curModalEv]);
+          const orig = evmExportIcsBtn.textContent;
+          evmExportIcsBtn.textContent = '✓ .ICS DESCARGADO';
+          setTimeout(() => { evmExportIcsBtn.textContent = orig; }, 2000);
+        });
+      }
+
+      const evmCopyLinkBtn = document.getElementById('evm-copy-link');
+      if (evmCopyLinkBtn) {
+        evmCopyLinkBtn.addEventListener('click', () => {
+          if (!curModalEv) return;
+          const link = getTaskDirectUrl(curModalEv.id);
+          const doneFeedback = () => {
+            const orig = evmCopyLinkBtn.textContent;
+            evmCopyLinkBtn.textContent = '✓ ENLACE COPIADO';
+            setTimeout(() => { evmCopyLinkBtn.textContent = orig; }, 2000);
+          };
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(link).then(doneFeedback).catch(() => {
+              window.prompt('Copia este enlace directo a la tarea:', link);
+            });
+          } else {
+            window.prompt('Copia este enlace directo a la tarea:', link);
+          }
+        });
       }
 
       function openEventModal(ev) {
@@ -3042,27 +3350,121 @@ Repo: https://github.com/TypingRandomCode/DAM-estudios</textarea>
         subCards.forEach(c => c.classList.toggle('hidden-card', cat !== 'all' && c.dataset.cat !== cat));
       }));
       const LS_TOPICS = 'dam2_topics_done_v1';
+      const LS_RA_DONE = 'dam2_ra_topics_done_v1';
+      const LS_RECENT = 'dam2_recent_v1';
       let doneTopics = {};
       try { doneTopics = JSON.parse(localStorage.getItem(LS_TOPICS) || '{}'); } catch { doneTopics = {}; }
       const chips = Array.from(document.querySelectorAll('.t-chip'));
+
+      function getRealProgressStats() {
+        const catalog = window.DAM2_ASIGNATURAS || {};
+        let doneMap = {};
+        try { doneMap = JSON.parse(localStorage.getItem(LS_RA_DONE) || '{}'); } catch { doneMap = {}; }
+        let total = 0, done = 0;
+        const perSub = {};
+        for (const [k, s] of Object.entries(catalog)) {
+          const ras = Array.isArray(s.ras) ? s.ras : [];
+          const topics = ras.flatMap(r => r.topics || []);
+          const sDone = topics.filter(t => Boolean(doneMap[t.id])).length;
+          perSub[k] = { ras: ras.length, topics: topics.length, done: sDone, pct: topics.length ? Math.round((sDone / topics.length) * 100) : 0 };
+          total += topics.length;
+          done += sDone;
+        }
+        return { total, done, pct: total ? Math.round((done / total) * 100) : 0, perSub, doneMap };
+      }
+
+      function relTimeShort(ts) {
+        if (!ts) return 'RECIENTE';
+        const mins = Math.max(0, Math.round((Date.now() - ts) / 60000));
+        if (mins < 2) return 'AHORA';
+        if (mins < 60) return `HACE ${mins} MIN`;
+        const hrs = Math.round(mins / 60);
+        if (hrs < 24) return `HACE ${hrs} H`;
+        const days = Math.round(hrs / 24);
+        return days === 1 ? 'AYER' : `HACE ${days} D`;
+      }
+
+      function renderContinueStrip() {
+        const body = document.getElementById('continue-body');
+        const progPill = document.getElementById('continue-prog-pill');
+        const clrBtn = document.getElementById('continue-clear');
+        if (!body) return;
+        const st = getRealProgressStats();
+        if (progPill) progPill.textContent = `PROGRESO REAL: ${st.done} / ${st.total} TEMAS (${st.pct}%)`;
+
+        let recent = [];
+        try { recent = JSON.parse(localStorage.getItem(LS_RECENT) || '[]'); } catch { recent = []; }
+        recent = Array.isArray(recent) ? recent.filter(x => x && x.href).slice(0, 3) : [];
+
+        if (clrBtn) clrBtn.style.display = recent.length ? 'inline-block' : 'none';
+
+        if (!recent.length) {
+          body.innerHTML = `
+            <div class="continue-empty">
+              <span>Aún no has abierto ningún tema. Entra a cualquier lección o pulsa <strong>CTRL + K</strong> y aquí aparecerán tus últimos 3 temas para retomarlos al instante.</span>
+              <a class="ev-fbtn" href="./asignatura.html?id=ad" style="text-decoration:none;">EMPEZAR POR ACCESO A DATOS →</a>
+            </div>`;
+          return;
+        }
+
+        body.innerHTML = `<div class="continue-grid">${recent.map(r => {
+          const isDone = Boolean(r.id && st.doneMap[r.id]);
+          return `
+            <a class="cont-card" href="${escHtml(r.href)}">
+              <div>
+                <div class="cont-card-top">
+                  <span class="cont-sub">${escHtml(r.subShort || 'DAM2')} · ${escHtml(r.raId || 'TEMA')}</span>
+                  <span class="cont-when">${escHtml(relTimeShort(r.ts))}</span>
+                </div>
+                <div class="cont-title">${escHtml(r.title)}</div>
+              </div>
+              <div class="cont-foot">
+                <span>${isDone ? '[✓] ESTUDIADO' : 'EN CURSO'}</span>
+                <span>RETOMAR →</span>
+              </div>
+            </a>`;
+        }).join('')}</div>`;
+      }
+
+      const continueClearBtn = document.getElementById('continue-clear');
+      if (continueClearBtn) {
+        continueClearBtn.addEventListener('click', () => {
+          try { localStorage.removeItem(LS_RECENT); } catch {}
+          renderContinueStrip();
+        });
+      }
+
       function refreshTopics() {
-        let done = 0;
         chips.forEach(ch => {
-          const isDone = Boolean(doneTopics[ch.dataset.tid]); if (isDone) done++;
+          const isDone = Boolean(doneTopics[ch.dataset.tid]);
           ch.classList.toggle('checked', isDone);
           ch.textContent = (isDone ? '[✓] ' : '[ ] ') + ch.textContent.replace(/^\[.?\]\s*/, '');
         });
-        const pct = Math.round((done / chips.length) * 100);
-        document.getElementById('sub-global-fill').style.width = pct + '%';
-        document.getElementById('sub-global-pct').textContent = pct + '%';
+        const real = getRealProgressStats();
+        document.getElementById('sub-global-fill').style.width = real.pct + '%';
+        document.getElementById('sub-global-pct').textContent = `${real.done}/${real.total} (${real.pct}%)`;
         const vsP = document.getElementById('vs-prog');
-        if (vsP) vsP.textContent = pct + '%';
+        if (vsP) vsP.textContent = `${real.pct}%`;
+        document.querySelectorAll('[data-sub-count]').forEach(el => {
+          const s = real.perSub[el.dataset.subCount];
+          if (!s || !s.ras) {
+            el.textContent = 'PRÓXIMAMENTE · POR RAs';
+          } else {
+            el.textContent = `${s.ras} ${s.ras === 1 ? 'RA' : 'RAs'} · ${s.done}/${s.topics} TEMAS (${s.pct}%)`;
+          }
+        });
+        renderContinueStrip();
       }
       chips.forEach(ch => ch.addEventListener('click', () => {
         doneTopics[ch.dataset.tid] = !doneTopics[ch.dataset.tid];
         try { localStorage.setItem(LS_TOPICS, JSON.stringify(doneTopics)); } catch {}
         refreshTopics();
       }));
+      window.addEventListener('storage', (e) => {
+        if (e.key === LS_RA_DONE || e.key === LS_RECENT) refreshTopics();
+      });
+      window.addEventListener('pageshow', refreshTopics);
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshTopics(); });
       refreshTopics();
 
       const modSteps = [
@@ -3148,12 +3550,7 @@ Repo: https://github.com/TypingRandomCode/DAM-estudios</textarea>
         const topics = ras.reduce((acc, r) => acc + ((r.topics || []).length), 0);
         return { ras: ras.length, topics };
       }
-      document.querySelectorAll('[data-sub-count]').forEach(el => {
-        const st = getSubjectStats(el.dataset.subCount);
-        el.textContent = st.ras
-          ? `${st.ras} ${st.ras === 1 ? 'RA' : 'RAs'} · ${st.topics} TEMAS`
-          : 'PRÓXIMAMENTE · POR RAs';
-      });
+      refreshTopics();
       function openSubjectTab(key) {
         if (!subResources[key]) return;
         const target = `./asignatura.html?id=${encodeURIComponent(key)}`;
@@ -5093,8 +5490,14 @@ Repo: https://github.com/TypingRandomCode/DAM-estudios</textarea>
         if (ev.origin !== window.location.origin || !ev.data) return;
         if (ev.data.type === 'DAM2_STAGE_HOME') {
           closeStageToHome(ev.data.hash || '', true);
+          if (ev.data.taskId) {
+            setTimeout(() => openTaskById(ev.data.taskId, true), 80);
+          }
+          refreshTopics();
         } else if (ev.data.type === 'DAM2_THEME' && ev.data.theme) {
           setTheme(ev.data.theme);
+        } else if (ev.data.type === 'DAM2_PROGRESS_SYNC') {
+          refreshTopics();
         }
       });
 
@@ -6984,5 +7387,6 @@ Repo: https://github.com/TypingRandomCode/DAM-estudios</textarea>
       setInterval(tickVsClock, 1000);
     })();
   </script>
+  <script defer src="./dam2-cmdk.js"></script>
 </body>
 </html>

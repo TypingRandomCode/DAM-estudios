@@ -1293,3 +1293,112 @@ html[data-dam2-theme="minimal"] .viz-pill { border-radius: 4px !important; borde
 html[data-dam2-theme="minimal"] .viz-pill.ok { background: rgba(63, 185, 80, 0.2) !important; color: #3fb950 !important; border-color: #3fb950 !important; }
 html[data-dam2-theme="minimal"] .viz-pill.hi { background: rgba(88, 166, 255, 0.2) !important; color: #58a6ff !important; border-color: #58a6ff !important; }
 html[data-dam2-theme="minimal"] .viz-pill.err { background: rgba(248, 81, 73, 0.2) !important; color: #f85149 !important; border-color: #f85149 !important; }
+
+/* ===== CONTROLES DE PROGRESO + BUSCADOR CTRL+K EN BARRA Y PIE DE TEMA ===== */
+.dam2-nb-right {
+  display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap;
+}
+.dam2-nb-study,
+.dam2-nb-search {
+  display: inline-flex; align-items: center; gap: 0.3rem;
+  background: #23232a; color: #ffffff;
+  border: 2px solid #ffffff;
+  padding: 0.24rem 0.56rem;
+  font-family: 'Space Mono', monospace; font-size: 0.66rem; font-weight: 800;
+  cursor: pointer; transition: background 90ms ease, color 90ms ease, transform 90ms ease;
+}
+.dam2-nb-study:hover,
+.dam2-nb-search:hover {
+  background: var(--nb-accent); color: #111111; border-color: #111111;
+}
+.dam2-nb-study.is-done {
+  background: var(--nb-accent); color: #111111; border-color: #111111;
+  box-shadow: 2px 2px 0 var(--nb-accent-2);
+}
+
+.dam2-study-foot {
+  margin-top: 2rem;
+  margin-bottom: 1.5rem;
+  padding: 1.15rem 1.25rem;
+  background: var(--nb-surface);
+  color: var(--nb-ink);
+  border: 3px solid var(--nb-border);
+  box-shadow: var(--nb-shadow-md);
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+}
+.dam2-study-foot.is-done {
+  border-color: var(--nb-border);
+  background: var(--nb-surface-alt);
+}
+.dsf-left { display: flex; flex-direction: column; gap: 0.25rem; min-width: 0; flex: 1 1 260px; }
+.dsf-kicker {
+  align-self: flex-start;
+  background: var(--nb-accent); color: var(--nb-accent-ink);
+  border: 2px solid var(--nb-border);
+  padding: 0.1rem 0.45rem;
+  font-family: 'Space Mono', monospace; font-size: 0.64rem; font-weight: 800;
+}
+.dsf-title {
+  font-family: 'Archivo Black', 'Syne', sans-serif;
+  font-size: 1.05rem; line-height: 1.2; color: var(--nb-ink);
+}
+.dsf-meta {
+  font-family: 'Space Mono', monospace; font-size: 0.7rem; color: var(--nb-muted);
+}
+.dsf-acts { display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap; }
+.dsf-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--nb-surface-alt); color: var(--nb-ink);
+  border: 2.5px solid var(--nb-border); box-shadow: 3px 3px 0 var(--nb-border);
+  padding: 0.52rem 0.85rem;
+  font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 800;
+  text-decoration: none; cursor: pointer;
+  transition: transform 90ms ease, background 100ms ease;
+}
+.dsf-btn:hover { background: var(--nb-accent); color: var(--nb-accent-ink); transform: translate(-1px, -1px); }
+.dsf-btn.primary {
+  background: #111111; color: var(--nb-accent);
+  box-shadow: 3px 3px 0 var(--nb-accent-2);
+}
+.dsf-btn.primary:hover,
+.dsf-btn.primary.is-done {
+  background: var(--nb-accent); color: #111111;
+  box-shadow: 3px 3px 0 var(--nb-border);
+}
+
+html[data-dam2-theme="minimal"] .dam2-nb-study,
+html[data-dam2-theme="minimal"] .dam2-nb-search {
+  background: #1c2128; color: #e6edf3; border: 1px solid #2d333b; border-radius: 6px;
+  font-family: 'IBM Plex Mono', monospace; box-shadow: none;
+}
+html[data-dam2-theme="minimal"] .dam2-nb-study:hover,
+html[data-dam2-theme="minimal"] .dam2-nb-search:hover {
+  background: #58a6ff; color: #0d1117; border-color: #58a6ff;
+}
+html[data-dam2-theme="minimal"] .dam2-nb-study.is-done {
+  background: rgba(63, 185, 80, 0.2); color: #3fb950; border-color: #3fb950; box-shadow: none;
+}
+html[data-dam2-theme="minimal"] .dam2-study-foot {
+  background: #1c2128; border: 1px solid #2d333b; border-radius: 8px; box-shadow: none;
+}
+html[data-dam2-theme="minimal"] .dsf-kicker {
+  background: #1d2d44; color: #58a6ff; border: 1px solid #30496b; border-radius: 4px;
+  font-family: 'IBM Plex Mono', monospace;
+}
+html[data-dam2-theme="minimal"] .dsf-title { font-family: 'IBM Plex Sans', system-ui, sans-serif; font-weight: 700; }
+html[data-dam2-theme="minimal"] .dsf-meta { font-family: 'IBM Plex Mono', monospace; }
+html[data-dam2-theme="minimal"] .dsf-btn {
+  background: #22272f; color: #e6edf3; border: 1px solid #2d333b; border-radius: 6px; box-shadow: none;
+  font-family: 'IBM Plex Mono', monospace;
+}
+html[data-dam2-theme="minimal"] .dsf-btn.primary {
+  background: #58a6ff; color: #0d1117; border-color: #58a6ff;
+}
+html[data-dam2-theme="minimal"] .dsf-btn.primary.is-done {
+  background: rgba(63, 185, 80, 0.2); color: #3fb950; border-color: #3fb950;
+}
+@media (max-width: 680px) {
+  .dam2-study-foot { padding: 0.9rem; }
+  .dsf-acts { width: 100%; }
+  .dsf-btn { flex: 1 1 auto; }
+}

@@ -524,11 +524,14 @@
           <a class="sw-pill" href="./asignatura.html?id=sge">SGE</a>
         </nav>
       </div>
-      <div class="theme-switch" role="group" aria-label="Cambiar paleta">
-        <button class="th-btn active" data-th="acid" type="button">ÁCIDO</button>
-        <button class="th-btn" data-th="editorial" type="button">EDITORIAL</button>
-        <button class="th-btn" data-th="dark" type="button">DARK</button>
-        <button class="th-btn" data-th="minimal" type="button">MINIMAL</button>
+      <div style="display:flex;align-items:center;gap:0.55rem;flex-wrap:wrap;">
+        <button class="sw-pill" data-cmdk-open type="button" title="Buscador global (Ctrl + K)">BUSCAR [CTRL+K]</button>
+        <div class="theme-switch" role="group" aria-label="Cambiar paleta">
+          <button class="th-btn active" data-th="acid" type="button">ÁCIDO</button>
+          <button class="th-btn" data-th="editorial" type="button">EDITORIAL</button>
+          <button class="th-btn" data-th="dark" type="button">DARK</button>
+          <button class="th-btn" data-th="minimal" type="button">MINIMAL</button>
+        </div>
       </div>
     </div>
   </header>
@@ -1008,5 +1011,6 @@
     })();
   </script>
   <script defer src="./radio-dock.js"></script>
+  <script defer src="./dam2-cmdk.js"></script>
 </body>
 </html>
