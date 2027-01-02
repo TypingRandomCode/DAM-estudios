@@ -57,5 +57,41 @@
         "type": "file"
       }
     ]
+  },
+  {
+    "id": "kotlin-ra1-examen-d1",
+    "date": "2027-01-28",
+    "type": "examen",
+    "sub": "KOTLIN",
+    "ra": "RA-1",
+    "title": "Examen práctico RA-1 (Día 1 de 2)",
+    "desc": "Primera sesión del examen práctico de Kotlin RA-1 (28 y 29 de enero).\nContenidos: fundamentos de desarrollo móvil, sintaxis moderna de Kotlin, null-safety, colecciones, POO e interfaz inicial con Jetpack Compose."
+  },
+  {
+    "id": "kotlin-ra1-examen-d2",
+    "date": "2027-01-29",
+    "type": "examen",
+    "sub": "KOTLIN",
+    "ra": "RA-1",
+    "title": "Examen práctico RA-1 (Día 2 de 2)",
+    "desc": "Segunda sesión del examen práctico de Kotlin RA-1 (continuación del día 28).\nContenidos: fundamentos de desarrollo móvil, sintaxis moderna de Kotlin, null-safety, colecciones, POO e interfaz inicial con Jetpack Compose."
+  },
+  {
+    "id": "kotlin-ra2-examen-d1",
+    "date": "2027-02-11",
+    "type": "examen",
+    "sub": "KOTLIN",
+    "ra": "RA-2",
+    "title": "Examen práctico RA-2 (Día 1 de 2)",
+    "desc": "Primera sesión del examen práctico de Kotlin RA-2 (11 y 12 de febrero).\nContenidos: arquitectura Android/MVVM, Jetpack Compose, gestión de estado, hilos y corrutinas, StateFlow y persistencia con Room."
+  },
+  {
+    "id": "kotlin-ra2-examen-d2",
+    "date": "2027-02-12",
+    "type": "examen",
+    "sub": "KOTLIN",
+    "ra": "RA-2",
+    "title": "Examen práctico RA-2 (Día 2 de 2)",
+    "desc": "Segunda sesión del examen práctico de Kotlin RA-2 (continuación del día 11).\nContenidos: arquitectura Android/MVVM, Jetpack Compose, gestión de estado, hilos y corrutinas, StateFlow y persistencia con Room."
   }
 ]
