@@ -344,8 +344,34 @@
     body[data-theme="minimal"] .todo-tag { background: #1d2d44; color: #58a6ff; border: 1px solid #30496b; border-radius: 4px; }
     body[data-theme="minimal"] .note-pad { background: #0f1217; color: #d2dbe5; }
     body[data-theme="minimal"] .radio-now { background: #0f1217; color: #e6edf3; }
+    body[data-theme="minimal"] .radio-now .toy-btn,
+    body[data-theme="minimal"] .radio-search-row .toy-btn {
+      background: #1c2128; color: #e6edf3; border: 1px solid #2d333b !important;
+      border-radius: 6px; box-shadow: none !important; font-family: 'IBM Plex Mono', monospace;
+    }
+    body[data-theme="minimal"] .radio-now .toy-btn:hover,
+    body[data-theme="minimal"] .radio-search-row .toy-btn:hover {
+      background: #22272f; color: #58a6ff; border-color: #58a6ff !important; transform: none;
+    }
+    body[data-theme="minimal"] #radio-play {
+      background: #58a6ff !important; color: #0d1117 !important; border-color: #58a6ff !important;
+    }
+    body[data-theme="minimal"] #radio-play:hover { background: #79c0ff !important; color: #0d1117 !important; }
+    body[data-theme="minimal"] .radio-search-row .todo-in {
+      background: #0f1217; color: #e6edf3; border: 1px solid #2d333b !important;
+      border-radius: 6px; font-family: 'IBM Plex Mono', monospace;
+    }
     body[data-theme="minimal"] .radio-eq.on i { animation: none; height: 14px; }
-    body[data-theme="minimal"] .radio-row.active { background: #1d2d44; border-color: #58a6ff !important; }
+    body[data-theme="minimal"] .radio-row.active {
+      background: #1d2d44; color: #e6edf3 !important; border-color: #58a6ff !important;
+    }
+    body[data-theme="minimal"] .radio-row.active .radio-row-sub { color: #9cc7ff; opacity: 0.95; }
+    body[data-theme="minimal"] .radio-row.active .ev-fbtn {
+      background: #14171c; color: #e6edf3; border-color: #30496b !important;
+    }
+    body[data-theme="minimal"] .radio-row.active .ev-fbtn.active {
+      background: #58a6ff; color: #0d1117; border-color: #58a6ff !important;
+    }
     body[data-theme="minimal"] .dam2-rbar { background: #101318; color: #e6edf3; border-top: 1px solid #2d333b; font-family: 'IBM Plex Mono', monospace; }
     body[data-theme="minimal"] .rbar-btn { background: #1c2128; color: #e6edf3; border: 1px solid #2d333b; border-radius: 5px; }
     body[data-theme="minimal"] .rbar-btn.primary { background: #58a6ff; color: #0d1117; border-color: #58a6ff; }
