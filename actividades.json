@@ -37,5 +37,25 @@
         "type": "file"
       }
     ]
+  },
+  {
+    "id": "ad-ut4-festival-basex",
+    "date": "2027-01-27",
+    "type": "entrega",
+    "sub": "AD",
+    "ra": "RA-4",
+    "title": "BaseX · Práctica 2: Festival de cine CineVerso",
+    "desc": "Cierre: miércoles 27 de enero de 2027 a las 23:00.\nConstruir la aplicación en Java con BaseX 12.4 embebido/servidor (puerto 1985) y consultas/actualizaciones en XQuery con bind bajo arquitectura en capas (Controlador–Servicio–Repositorio–DTO/Mapper).\n- Datos XML: las ediciones 2025/2026 y ficheros para publicar ya vienen dentro del .zip en datos/xml/festival/.\n- Entrega: módulo Maven completo en .zip SIN las carpetas target/ ni datos/basex/ + texto de valoración del apartado 10.\n- Defensa oral: explicar tus consultas XQuery y realizar modificaciones en directo.",
+    "files": [
+      {
+        "label": "Enunciado oficial · Práctica 2 Festival de cine BaseX (PDF)",
+        "url": "./adjuntos/ad-ut4-practica-festival-basex.pdf"
+      },
+      {
+        "label": "Material de partida · modulo-basex-festival-ut4practica-base.zip",
+        "url": "./adjuntos/modulo-basex-festival-ut4practica-base.zip",
+        "type": "file"
+      }
+    ]
   }
 ]
