@@ -351,6 +351,11 @@
     body[data-theme="minimal"] .jwt-out { background: #0f1217; color: #d2dbe5; border: 1px solid #2d333b; border-radius: 6px; }
     body[data-theme="minimal"] .rx-mark { background: #1d2d44; color: #58a6ff; border-bottom: 1px solid #58a6ff; }
     body[data-theme="minimal"] .wcag-badge { background: #162b1f; color: #3fb950; border: 1px solid #238636; border-radius: 4px; }
+    body[data-theme="minimal"] .ev-files-badge { background: #1d2d44; color: #58a6ff; border: 1px solid #30496b; border-radius: 4px; }
+    body[data-theme="minimal"] .evm-desc,
+    body[data-theme="minimal"] .evm-file,
+    body[data-theme="minimal"] .evm-pdf-wrap { background: #14171c; border: 1px solid #2d333b; border-radius: 6px; box-shadow: none; }
+    body[data-theme="minimal"] .evm-ftype { background: #1d2d44; color: #58a6ff; border: 1px solid #30496b; border-radius: 4px; }
     body[data-theme="minimal"] .lb-pod.r1 { background: #1d2d44; color: #e6edf3; border: 1px solid #58a6ff; box-shadow: none; }
     body[data-theme="minimal"] .vs-bar { background: #101318; border-top: 1px solid #2d333b; }
     body[data-theme="minimal"] .vs-item.branch { background: #1d2d44; color: #58a6ff; border-right: 1px solid #2d333b; }
@@ -840,7 +845,8 @@
     body[data-theme="dark"] .ev-fbtn.active { background: var(--accent); color: var(--accent-ink); border-color: var(--border); }
 
     .ev-list { display: flex; flex-direction: column; gap: 0.65rem; max-height: 410px; overflow-y: auto; padding-right: 0.2rem; }
-    .ev-item { background: var(--surface); border: 3px solid var(--border); box-shadow: 4px 4px 0 var(--border); padding: 0.82rem 0.95rem; display: flex; justify-content: space-between; align-items: center; gap: 0.7rem; }
+    .ev-item { background: var(--surface); border: 3px solid var(--border); box-shadow: 4px 4px 0 var(--border); padding: 0.82rem 0.95rem; display: flex; justify-content: space-between; align-items: center; gap: 0.7rem; cursor: pointer; transition: transform 90ms ease, background 110ms ease; }
+    .ev-item:hover { transform: translate(-2px, -2px); background: var(--surface-alt); }
     .ev-item.done { opacity: 0.58; }
     .ev-item.done .ev-title { text-decoration: line-through; }
     .ev-meta { display: flex; gap: 0.4rem; flex-wrap: wrap; align-items: center; margin-bottom: 0.28rem; }
@@ -850,7 +856,9 @@
     .ev-badge.presentacion { background: #a78bfa; color: #111111; }
     .ev-sub { font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 700; background: var(--ink); color: var(--bg); padding: 0.14rem 0.45rem; }
     .ev-due { font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 700; color: var(--accent-2); }
+    .ev-files-badge { font-family: 'Space Mono', monospace; font-size: 0.62rem; font-weight: 800; padding: 0.1rem 0.42rem; border: 2px solid var(--border); background: var(--accent-5); color: #111111; }
     .ev-title { font-weight: 700; font-size: 0.92rem; }
+    .ev-hint { font-family: 'Space Mono', monospace; font-size: 0.62rem; font-weight: 700; color: var(--ink-muted); margin-top: 0.2rem; }
     .ev-act { background: var(--bg); color: var(--ink); border: 2px solid var(--border); padding: 0.32rem 0.58rem; font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 700; white-space: nowrap; }
     .ev-act:hover { background: var(--accent); color: var(--accent-ink); }
 
@@ -1438,6 +1446,42 @@
       padding: 0.16rem 0.5rem; border: 2px solid var(--border); background: var(--accent); color: #111111;
     }
     .modal-res { background: var(--bg); border: 2.5px solid var(--border); box-shadow: 4px 4px 0 var(--border); padding: 0.78rem 1rem; display: flex; justify-content: space-between; align-items: center; gap: 0.7rem; font-weight: 700; font-size: 0.9rem; }
+
+    /* Modal Detalle de Tarea del Calendario + Visor PDF */
+    .evm-box { max-width: 780px; }
+    .evm-desc {
+      background: var(--bg); border: 2.5px solid var(--border); padding: 0.9rem 1rem;
+      font-size: 0.88rem; line-height: 1.55; white-space: pre-line; margin-bottom: 1rem;
+    }
+    .evm-sec-lbl {
+      font-family: 'Space Mono', monospace; font-size: 0.7rem; font-weight: 800;
+      letter-spacing: 0.04em; color: var(--ink-muted); margin-bottom: 0.5rem; display: block;
+    }
+    .evm-files { display: flex; flex-direction: column; gap: 0.55rem; margin-bottom: 1rem; }
+    .evm-file {
+      background: var(--surface-alt); border: 2.5px solid var(--border); box-shadow: 4px 4px 0 var(--border);
+      padding: 0.68rem 0.85rem; display: flex; justify-content: space-between; align-items: center; gap: 0.65rem; flex-wrap: wrap;
+    }
+    .evm-file-left { display: flex; align-items: center; gap: 0.5rem; min-width: 0; flex: 1; }
+    .evm-ftype {
+      font-family: 'Space Mono', monospace; font-size: 0.62rem; font-weight: 800;
+      padding: 0.14rem 0.42rem; border: 2px solid var(--border); background: var(--accent-2); color: var(--accent-2-ink); flex-shrink: 0;
+    }
+    .evm-ftype.file { background: var(--accent-4); color: #111111; }
+    .evm-ftype.link { background: var(--accent-5); color: #111111; }
+    .evm-fname { font-weight: 700; font-size: 0.86rem; word-break: break-word; }
+    .evm-file-acts { display: inline-flex; gap: 0.35rem; flex-wrap: wrap; }
+    .evm-pdf-wrap {
+      display: none; flex-direction: column; gap: 0.5rem; margin-bottom: 1rem;
+      background: var(--bg); border: 2.5px solid var(--border); padding: 0.65rem;
+    }
+    .evm-pdf-wrap.open { display: flex; }
+    .evm-pdf-head { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; font-family: 'Space Mono', monospace; font-size: 0.7rem; font-weight: 800; }
+    .evm-pdf-frame { width: 100%; height: 420px; border: 2px solid var(--border); background: #ffffff; display: block; }
+    .evm-foot { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; flex-wrap: wrap; padding-top: 0.85rem; border-top: 2px dashed var(--border); }
+    @media (max-width: 680px) {
+      .evm-pdf-frame { height: 300px; }
+    }
 
     .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem; }
     @media (max-width: 520px) { .form-grid { grid-template-columns: 1fr; } }
@@ -2529,6 +2573,41 @@ Repo: https://github.com/TypingRandomCode/DAM-estudios</textarea>
     </div>
   </div>
 
+  <!-- MODAL POPUP DE DETALLE DE TAREA + ARCHIVOS PDF DEL CALENDARIO -->
+  <div class="modal-bg" id="ev-modal" role="dialog" aria-modal="true" aria-labelledby="evm-title">
+    <div class="modal-box evm-box" data-lenis-prevent>
+      <div class="modal-top">
+        <div>
+          <div class="ev-meta" id="evm-meta" style="margin-bottom:0.45rem;"></div>
+          <h3 id="evm-title">Detalle de la actividad</h3>
+        </div>
+        <button class="modal-x" id="evm-close" type="button" aria-label="Cerrar ventana">CERRAR ×</button>
+      </div>
+
+      <span class="evm-sec-lbl">INFORMACIÓN DE LA TAREA</span>
+      <div class="evm-desc" id="evm-desc"></div>
+
+      <span class="evm-sec-lbl" id="evm-files-lbl">ARCHIVOS Y RECURSOS ADJUNTOS</span>
+      <div class="evm-files" id="evm-files"></div>
+
+      <div class="evm-pdf-wrap" id="evm-pdf-wrap">
+        <div class="evm-pdf-head">
+          <span id="evm-pdf-title">VISOR PDF</span>
+          <div style="display:flex;gap:0.35rem;flex-wrap:wrap;">
+            <a class="ev-fbtn" id="evm-pdf-open" href="#" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">PANTALLA COMPLETA ↗</a>
+            <button class="ev-fbtn" id="evm-pdf-close" type="button">OCULTAR VISOR</button>
+          </div>
+        </div>
+        <iframe class="evm-pdf-frame" id="evm-pdf-frame" title="Visor PDF adjunto"></iframe>
+      </div>
+
+      <div class="evm-foot">
+        <button class="btn-brutal" id="evm-go-sub" type="button" style="padding:0.55rem 0.95rem;font-size:0.74rem;">IR AL TEMARIO →</button>
+        <button class="ev-act" id="evm-toggle-done" type="button" style="padding:0.52rem 0.85rem;">MARCAR COMO HECHO</button>
+      </div>
+    </div>
+  </div>
+
   <!-- EASTER EGG: MATRIX VISUAL SYNTHESIZER OVERLAY -->
   <div class="matrix-ov" id="matrix-ov" aria-label="Visuales Matrix DAM2">
     <canvas id="matrix-canvas"></canvas>
@@ -2734,6 +2813,149 @@ Repo: https://github.com/TypingRandomCode/DAM-estudios</textarea>
         }
       }
 
+      function getEventFiles(e) {
+        const out = [];
+        if (Array.isArray(e.files)) {
+          e.files.forEach(f => {
+            if (f && f.url) out.push({ label: f.label || 'Archivo adjunto', url: f.url, type: f.type || '' });
+          });
+        }
+        if (e.pdf && typeof e.pdf === 'string') {
+          if (!out.some(f => f.url === e.pdf)) {
+            out.push({ label: e.pdfLabel || 'Enunciado / Material (PDF)', url: e.pdf, type: 'pdf' });
+          }
+        }
+        return out;
+      }
+
+      function isPdfFile(f) {
+        return (f.type || '').toLowerCase() === 'pdf' || /\.pdf(\?.*)?$/i.test(f.url || '');
+      }
+
+      function isLocalFile(url) {
+        return !/^https?:\/\//i.test(url || '');
+      }
+
+      const evModal = document.getElementById('ev-modal');
+      const evmMeta = document.getElementById('evm-meta');
+      const evmTitle = document.getElementById('evm-title');
+      const evmDesc = document.getElementById('evm-desc');
+      const evmFiles = document.getElementById('evm-files');
+      const evmFilesLbl = document.getElementById('evm-files-lbl');
+      const evmPdfWrap = document.getElementById('evm-pdf-wrap');
+      const evmPdfTitle = document.getElementById('evm-pdf-title');
+      const evmPdfOpen = document.getElementById('evm-pdf-open');
+      const evmPdfFrame = document.getElementById('evm-pdf-frame');
+      const evmGoSub = document.getElementById('evm-go-sub');
+      const evmToggleDone = document.getElementById('evm-toggle-done');
+      let curModalEv = null;
+
+      function hidePdfViewer() {
+        evmPdfWrap.classList.remove('open');
+        evmPdfFrame.src = 'about:blank';
+      }
+
+      function showPdfInModal(file) {
+        evmPdfTitle.textContent = `VISOR PDF · ${file.label}`;
+        evmPdfOpen.href = file.url;
+        evmPdfFrame.src = file.url;
+        evmPdfWrap.classList.add('open');
+        evmPdfWrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+
+      function closeEventModal() {
+        evModal.classList.remove('open');
+        hidePdfViewer();
+        curModalEv = null;
+      }
+
+      function openEventModal(ev) {
+        if (!ev) return;
+        curModalEv = ev;
+        hidePdfViewer();
+
+        const files = getEventFiles(ev);
+        const isDone = Boolean(personalDone[ev.id]);
+        const raPill = ev.ra ? `<span class="ev-sub" style="background:var(--accent);color:#111;">${escHtml(ev.ra)}</span>` : '';
+
+        evmMeta.innerHTML = `
+          <span class="ev-badge ${escHtml(ev.type || 'entrega')}">${escHtml(typeLabel[ev.type] || 'ACTIVIDAD')}</span>
+          <span class="ev-sub">${escHtml(ev.sub || 'DAM2')}</span>
+          ${raPill}
+          <span class="ev-due">${escHtml(ev.date)} · ${escHtml(dueText(ev.date))}</span>`;
+
+        evmTitle.textContent = ev.title || 'Actividad';
+        evmDesc.textContent = (ev.desc || ev.notes || '').trim()
+          || `Actividad programada para ${ev.sub || '2.º DAM'} el ${ev.date}. Consulta los apuntes del temario o los archivos adjuntos abajo.`;
+
+        evmFilesLbl.textContent = files.length
+          ? `ARCHIVOS Y RECURSOS NECESARIOS (${files.length})`
+          : 'ARCHIVOS Y RECURSOS NECESARIOS';
+
+        if (!files.length) {
+          evmFiles.innerHTML = '<div style="padding:0.75rem;border:2px dashed var(--border);font-family:Space Mono,monospace;font-size:0.74rem;color:var(--ink-muted);">Esta actividad no tiene archivos adjuntos todavía.</div>';
+        } else {
+          evmFiles.innerHTML = files.map((f, idx) => {
+            const pdf = isPdfFile(f);
+            const local = isLocalFile(f.url);
+            const badgeCls = pdf ? '' : (local ? 'file' : 'link');
+            const badgeTxt = pdf ? 'PDF' : (local ? 'ARCHIVO' : 'ENLACE');
+            return `
+              <div class="evm-file">
+                <div class="evm-file-left">
+                  <span class="evm-ftype ${badgeCls}">${badgeTxt}</span>
+                  <span class="evm-fname">${escHtml(f.label)}</span>
+                </div>
+                <div class="evm-file-acts">
+                  ${pdf ? `<button class="toy-btn" data-vpdf="${idx}" type="button">VER AQUÍ</button>` : ''}
+                  <a class="ev-fbtn" href="${escHtml(f.url)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">ABRIR ↗</a>
+                  ${local ? `<a class="ev-fbtn" href="${escHtml(f.url)}" download style="text-decoration:none;">DESCARGAR ↓</a>` : ''}
+                </div>
+              </div>`;
+          }).join('');
+
+          evmFiles.querySelectorAll('[data-vpdf]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const file = files[Number(btn.dataset.vpdf)];
+              if (file) showPdfInModal(file);
+            });
+          });
+        }
+
+        const subKey = subToKey[(ev.sub || '').toUpperCase()] || null;
+        if (subKey && subResources[subKey]) {
+          evmGoSub.style.display = 'inline-flex';
+          evmGoSub.textContent = ev.ra
+            ? `IR A ${ev.sub} (${ev.ra}) →`
+            : `IR AL TEMARIO DE ${ev.sub} →`;
+          evmGoSub.onclick = () => {
+            const target = `./asignatura.html?id=${encodeURIComponent(subKey)}${ev.ra ? '#' + encodeURIComponent(ev.ra) : ''}`;
+            closeEventModal();
+            if (typeof window.__dam2Nav === 'function') window.__dam2Nav(target);
+            else window.location.href = target;
+          };
+        } else {
+          evmGoSub.style.display = 'none';
+        }
+
+        evmToggleDone.textContent = isDone ? '✓ MARCADO COMO HECHO' : 'MARCAR COMO HECHO';
+        evModal.classList.add('open');
+      }
+
+      document.getElementById('evm-close').addEventListener('click', closeEventModal);
+      document.getElementById('evm-pdf-close').addEventListener('click', hidePdfViewer);
+      evModal.addEventListener('click', (e) => { if (e.target === evModal) closeEventModal(); });
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && evModal.classList.contains('open')) closeEventModal();
+      });
+      evmToggleDone.addEventListener('click', () => {
+        if (!curModalEv) return;
+        personalDone[curModalEv.id] = !personalDone[curModalEv.id];
+        try { localStorage.setItem(LS_PERSONAL_DONE, JSON.stringify(personalDone)); } catch {}
+        evmToggleDone.textContent = personalDone[curModalEv.id] ? '✓ MARCADO COMO HECHO' : 'MARCAR COMO HECHO';
+        renderEventList();
+      });
+
       function renderEventList() {
         const list = document.getElementById('ev-list');
         let items = [...officialEvents].sort((a, b) => a.date.localeCompare(b.date));
@@ -2746,22 +2968,44 @@ Repo: https://github.com/TypingRandomCode/DAM-estudios</textarea>
           list.innerHTML = `<div style="padding:1rem;border:2px dashed var(--border);font-family:Space Mono,monospace;font-size:0.78rem;">${officialEvents.length ? 'No hay actividades para este filtro' + (filterDate ? ' (' + filterDate + ')' : '') + '.' : 'Todavía no hay exámenes, entregas ni presentaciones publicadas.'}</div>`;
           return;
         }
-        list.innerHTML = items.map(e => {
+        list.innerHTML = items.map((e, idx) => {
           const isDone = Boolean(personalDone[e.id]);
+          const files = getEventFiles(e);
+          const pdfCnt = files.filter(isPdfFile).length;
+          const fileBadge = files.length
+            ? `<span class="ev-files-badge">${pdfCnt === files.length ? (pdfCnt === 1 ? '1 PDF' : `${pdfCnt} PDFs`) : `${files.length} ADJ.`}</span>`
+            : '';
           return `
-            <div class="ev-item ${isDone ? 'done' : ''}">
+            <div class="ev-item ${isDone ? 'done' : ''}" data-eidx="${idx}" role="button" tabindex="0" title="Haz clic para ver detalles y archivos adjuntos">
               <div>
                 <div class="ev-meta">
-                  <span class="ev-badge ${e.type}">${typeLabel[e.type]}</span>
-                  <span class="ev-sub">${e.sub}</span>
-                  <span class="ev-due">${e.date} · ${dueText(e.date)}</span>
+                  <span class="ev-badge ${escHtml(e.type)}">${escHtml(typeLabel[e.type] || 'EVENTO')}</span>
+                  <span class="ev-sub">${escHtml(e.sub)}</span>
+                  <span class="ev-due">${escHtml(e.date)} · ${escHtml(dueText(e.date))}</span>
+                  ${fileBadge}
                 </div>
-                <div class="ev-title">${e.title}</div>
+                <div class="ev-title">${escHtml(e.title)}</div>
+                <div class="ev-hint">${files.length ? 'Ver instrucciones y archivos →' : 'Ver detalles de la tarea →'}</div>
               </div>
-              <button class="ev-act" data-id="${e.id}" type="button">${isDone ? '✓ LISTO' : 'MARCAR MÍO'}</button>
+              <button class="ev-act" data-id="${escHtml(e.id)}" type="button">${isDone ? '✓ LISTO' : 'MARCAR MÍO'}</button>
             </div>`;
         }).join('');
-        list.querySelectorAll('.ev-act').forEach(btn => btn.addEventListener('click', () => {
+
+        list.querySelectorAll('.ev-item').forEach(card => {
+          const ev = items[Number(card.dataset.eidx)];
+          card.addEventListener('click', (e) => {
+            if (e.target.closest('.ev-act')) return;
+            openEventModal(ev);
+          });
+          card.addEventListener('keydown', (e) => {
+            if ((e.key === 'Enter' || e.key === ' ') && !e.target.closest('.ev-act')) {
+              e.preventDefault();
+              openEventModal(ev);
+            }
+          });
+        });
+        list.querySelectorAll('.ev-act').forEach(btn => btn.addEventListener('click', (e) => {
+          e.stopPropagation();
           personalDone[btn.dataset.id] = !personalDone[btn.dataset.id];
           try { localStorage.setItem(LS_PERSONAL_DONE, JSON.stringify(personalDone)); } catch {}
           renderEventList();
@@ -2961,14 +3205,22 @@ Repo: https://github.com/TypingRandomCode/DAM-estudios</textarea>
         document.getElementById('cd-cta-txt').textContent = st.ras
           ? `→ ABRIR TEMARIO ${ev.sub} (${st.ras} RAs · ${st.topics} TEMAS)`
           : `→ ABRIR PÁGINA DE ${ev.sub} (POR RAs)`;
-        if (subEntry && Array.isArray(subEntry.ras) && subEntry.ras.length) {
-          document.getElementById('cd-quick').innerHTML = subEntry.ras.slice(0, 3).map(ra =>
-            `<a class="cd-qlink" href="./asignatura.html?id=${encodeURIComponent(nextEvSubKey)}#${encodeURIComponent(ra.id)}">${ra.id} →</a>`
-          ).join('');
-          document.querySelectorAll('#cd-quick .cd-qlink').forEach(a => a.addEventListener('click', e => e.stopPropagation()));
-        } else {
-          document.getElementById('cd-quick').innerHTML = `<span class="cd-qlink" style="pointer-events:none;">TEMARIO POR RAs EN CONSTRUCCIÓN</span>`;
+        const evFiles = getEventFiles(ev);
+        const quickParts = [];
+        if (evFiles.length || (ev.desc && ev.desc.trim())) {
+          quickParts.push(`<button class="cd-qlink" id="cd-open-detail" type="button" style="background:var(--accent);color:#111;border-color:var(--accent);cursor:pointer;">${evFiles.length ? `VER TAREA & ARCHIVOS (${evFiles.length})` : 'VER DETALLES DE TAREA'}</button>`);
         }
+        if (subEntry && Array.isArray(subEntry.ras) && subEntry.ras.length) {
+          subEntry.ras.slice(0, 3).forEach(ra => {
+            quickParts.push(`<a class="cd-qlink" href="./asignatura.html?id=${encodeURIComponent(nextEvSubKey)}#${encodeURIComponent(ra.id)}">${ra.id} →</a>`);
+          });
+        }
+        document.getElementById('cd-quick').innerHTML = quickParts.length
+          ? quickParts.join('')
+          : `<span class="cd-qlink" style="pointer-events:none;">TEMARIO POR RAs EN CONSTRUCCIÓN</span>`;
+        document.querySelectorAll('#cd-quick .cd-qlink').forEach(a => a.addEventListener('click', e => e.stopPropagation()));
+        const cdDetBtn = document.getElementById('cd-open-detail');
+        if (cdDetBtn) cdDetBtn.addEventListener('click', (e) => { e.stopPropagation(); openEventModal(ev); });
         tickCountdown();
       }
 
