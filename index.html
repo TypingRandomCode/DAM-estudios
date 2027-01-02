@@ -555,35 +555,36 @@
     /* ================= 2. NAVBAR ================= */
     .nav-wrap { border-bottom: 3px solid var(--border); background: var(--surface); }
     .nav-in {
-      max-width: 1260px; margin: 0 auto; padding: 0.85rem 1.4rem;
-      display: flex; align-items: center; justify-content: space-between; gap: 1.15rem; flex-wrap: wrap;
+      max-width: 1320px; margin: 0 auto; padding: 0.68rem 1.25rem;
+      display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;
     }
-    .brand { display: flex; align-items: center; gap: 0.65rem; text-decoration: none; color: var(--ink); }
+    .brand { display: flex; align-items: center; gap: 0.55rem; text-decoration: none; color: var(--ink); flex-shrink: 0; }
     .brand-box {
-      font-family: 'Archivo Black', 'Syne', sans-serif; font-size: 1.15rem; letter-spacing: -0.02em;
+      font-family: 'Archivo Black', 'Syne', sans-serif; font-size: 1.06rem; letter-spacing: -0.02em;
       background: var(--accent); color: var(--accent-ink);
       border: 3px solid var(--border); box-shadow: 4px 4px 0 var(--border);
-      padding: 0.25rem 0.75rem; transform: rotate(-1.5deg); transition: transform 140ms ease;
+      padding: 0.22rem 0.65rem; transform: rotate(-1.5deg); transition: transform 140ms ease; white-space: nowrap;
     }
     .brand:hover .brand-box { transform: rotate(0deg); }
-    .brand-sub { font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 700; color: var(--ink-muted); }
+    .brand-sub { font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 700; color: var(--ink-muted); white-space: nowrap; }
+    @media (max-width: 1240px) { .brand-sub { display: none; } }
 
-    .nav-links { display: flex; align-items: center; gap: 0.62rem; flex-wrap: wrap; }
+    .nav-links { display: flex; align-items: center; gap: 0.44rem; flex-wrap: wrap; }
     .nav-pill {
       background: var(--surface-alt); color: var(--ink);
       border: 2.5px solid var(--border); box-shadow: 3px 3px 0 var(--border);
-      padding: 0.36rem 0.68rem; font-family: 'Space Mono', monospace; font-size: 0.71rem; font-weight: 700;
-      text-decoration: none; transition: transform 90ms ease, box-shadow 90ms ease, background 120ms ease;
+      padding: 0.32rem 0.55rem; font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 700;
+      text-decoration: none; white-space: nowrap; transition: transform 90ms ease, box-shadow 90ms ease, background 120ms ease;
     }
     .nav-pill:hover { background: var(--accent); color: var(--accent-ink); transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--border); }
     .nav-pill.in-view { background: var(--ink); color: var(--accent); border-color: var(--border); }
     body[data-theme="dark"] .nav-pill.in-view { background: var(--accent); color: var(--accent-ink); border-color: var(--border); }
     .nav-pill:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--border); }
 
-    .theme-switch { display: flex; align-items: center; gap: 0.28rem; background: var(--bg); border: 2.5px solid var(--border); padding: 0.18rem; }
-    .nav-links .theme-switch { margin-left: 0.85rem; position: relative; }
+    .theme-switch { display: flex; align-items: center; gap: 0.2rem; background: var(--bg); border: 2.5px solid var(--border); padding: 0.14rem; flex-shrink: 0; }
+    .nav-links .theme-switch { margin-left: 0.55rem; position: relative; }
     .nav-links .theme-switch::before {
-      content: ''; position: absolute; left: -0.78rem; top: 15%; bottom: 15%;
+      content: ''; position: absolute; left: -0.45rem; top: 15%; bottom: 15%;
       width: 2px; background: var(--border); opacity: 0.35;
     }
     @media (max-width: 1080px) {
@@ -592,7 +593,7 @@
     }
     .th-btn {
       border: 2px solid transparent; background: transparent; color: var(--ink);
-      padding: 0.25rem 0.48rem; font-family: 'Space Mono', monospace; font-size: 0.66rem; font-weight: 700;
+      padding: 0.22rem 0.42rem; font-family: 'Space Mono', monospace; font-size: 0.64rem; font-weight: 700;
     }
     .th-btn.active { background: var(--ink); color: var(--bg); border-color: var(--border); }
 
@@ -1765,7 +1766,7 @@
         <a class="nav-pill" href="#asignaturas">ASIGNATURAS</a>
         <a class="nav-pill" href="#aimlab">AIM LAB</a>
         <a class="nav-pill" href="#geek">TOOLS &amp; GEEK</a>
-        <button class="nav-pill nav-cmdk" data-cmdk-open type="button" title="Buscador global (Ctrl + K)">BUSCAR [CTRL+K]</button>
+        <button class="nav-pill nav-cmdk" data-cmdk-open type="button" title="Buscador global (Ctrl + K)" aria-label="Buscador global (Ctrl + K)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>CTRL+K</button>
         <div class="theme-switch" role="group" aria-label="Cambiar paleta">
           <button class="th-btn active" data-th="acid" type="button">ÁCIDO</button>
           <button class="th-btn" data-th="editorial" type="button">EDITORIAL</button>
