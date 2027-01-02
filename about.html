@@ -5,6 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Sobre el Proyecto — Cuaderno DAM2</title>
   <meta name="description" content="Misión, autoría, creación asistida por IA, arquitectura interactiva y aviso de uso estrictamente educativo y no comercial de Cuaderno DAM2." />
+  <meta name="theme-color" content="#c6ff00" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Cuaderno DAM2" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=2" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -716,6 +721,7 @@
             </p>
             <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:auto;padding-top:0.4rem;">
               <a class="cta-link" href="./index.html#asignaturas">VOLVER AL TEMARIO →</a>
+              <button class="cta-link" data-dam2-data-modal type="button" style="background:var(--accent);color:var(--accent-ink);box-shadow:4px 4px 0 var(--border);">BACKUP &amp; OFFLINE (PWA)</button>
               <button class="cta-link" id="open-report-btn" type="button" style="background:var(--surface-alt);color:var(--ink);box-shadow:4px 4px 0 var(--border);">REPORTAR ERROR / SUGERENCIA</button>
             </div>
           </div>
@@ -1012,5 +1018,6 @@
   </script>
   <script defer src="./radio-dock.js"></script>
   <script defer src="./dam2-cmdk.js"></script>
+  <script defer src="./dam2-pwa.js"></script>
 </body>
 </html>

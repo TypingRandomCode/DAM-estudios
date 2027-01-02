@@ -4,6 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#c6ff00" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Cuaderno DAM2" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=2" />
   <title>Cuaderno DAM2 // Multiplataforma — Apuntes, Agenda y Zona Geek</title>
   <script defer src="./firebase-config.js"></script>
@@ -2685,6 +2689,8 @@ Repo: https://github.com/TypingRandomCode/DAM-estudios</textarea>
       <a class="vs-item btn" href="#aimlab" id="vs-aim-link">AIM #1: <span id="vs-aim">---</span></a>
     </div>
     <div class="vs-grp">
+      <button class="vs-item btn" data-pwa-install type="button" style="display:none;" title="Instalar Cuaderno DAM2 como app">INSTALAR APP</button>
+      <button class="vs-item btn" data-dam2-data-modal type="button" title="Exportar/importar backup local (.json) y guardar temario offline">BACKUP &amp; OFFLINE</button>
       <button class="vs-item btn" id="vs-theme" type="button" title="Cambiar paleta">TEMA: ÁCIDO</button>
       <span class="vs-item vs-hide-mob">UTF-8 · GSAP+LENIS</span>
       <span class="vs-item" id="vs-clock">00:00:00</span>
@@ -7388,5 +7394,6 @@ Repo: https://github.com/TypingRandomCode/DAM-estudios</textarea>
     })();
   </script>
   <script defer src="./dam2-cmdk.js"></script>
+  <script defer src="./dam2-pwa.js"></script>
 </body>
 </html>

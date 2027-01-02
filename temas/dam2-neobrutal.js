@@ -486,6 +486,19 @@
       cs.src = '../../dam2-cmdk.js';
       document.body.appendChild(cs);
     }
+    if (!document.querySelector('link[rel="manifest"]')) {
+      const ml = document.createElement('link');
+      ml.rel = 'manifest';
+      ml.href = '../../manifest.webmanifest';
+      (document.head || document.documentElement).appendChild(ml);
+    }
+    if (!document.getElementById('dam2-pwa-js')) {
+      const ps = document.createElement('script');
+      ps.id = 'dam2-pwa-js';
+      ps.defer = true;
+      ps.src = '../../dam2-pwa.js';
+      document.body.appendChild(ps);
+    }
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountBar);

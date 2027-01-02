@@ -44,6 +44,17 @@
       return;
     }
 
+    if (item.kind === 'dataModal') {
+      if (typeof window.__dam2OpenDataModal === 'function') window.__dam2OpenDataModal();
+      return;
+    }
+
+    if (item.kind === 'pwaInstall') {
+      if (typeof window.__dam2InstallPwa === 'function') window.__dam2InstallPwa();
+      else if (typeof window.__dam2OpenDataModal === 'function') window.__dam2OpenDataModal();
+      return;
+    }
+
     if (item.kind === 'task') {
       if (isHomePage && typeof window.__dam2OpenTask === 'function') {
         window.__dam2OpenTask(item.taskId);
@@ -473,6 +484,8 @@
       { badge: 'JUEGO', title: 'Aim Lab // DAM Gridshot', sub: 'Ranking global Firestore y entrenamiento de puntería', kind: 'homeHash', hash: '#aimlab', kws: 'aim lab gridshot juego ranking' },
       { badge: 'SHELL', title: 'Terminal Interactiva y Matrix Visual Engine', sub: 'Comandos rápidos y visuales ASCII Matrix', kind: 'homeHash', hash: '#terminal', kws: 'terminal shell consola matrix easter egg' },
       { badge: 'INFO', title: 'Sobre el Proyecto · Cuaderno DAM2', sub: 'Misión, autoría, stack y reportar errores a GitHub', href: './about.html', kws: 'about sobre proyecto autor github issue reportar error' },
+      { badge: 'BACKUP', title: 'Backup local (.JSON) y Lectura Offline (PWA)', sub: 'Exportar/importar tu progreso y guardar los 39 temas sin internet', kind: 'dataModal', kws: 'backup exportar importar json copia seguridad offline cache pwa sin internet' },
+      { badge: 'APP', title: 'Instalar Cuaderno DAM2 como App (PWA)', sub: 'Añade un acceso directo en móvil o escritorio en modo ventana', kind: 'pwaInstall', kws: 'instalar app pwa movil escritorio pantalla inicio' },
       { badge: 'TEMA', title: 'Cambiar paleta → ÁCIDO (Lima brutalista)', sub: 'Tema principal con acento lima #c6ff00', kind: 'theme', theme: 'acid', kws: 'tema paleta color acido lima claro' },
       { badge: 'TEMA', title: 'Cambiar paleta → EDITORIAL (Papel cálido)', sub: 'Tema claro editorial con amarillo y rojo', kind: 'theme', theme: 'editorial', kws: 'tema paleta color editorial papel claro' },
       { badge: 'TEMA', title: 'Cambiar paleta → DARK (Alto contraste)', sub: 'Modo oscuro brutalista con lima eléctrico', kind: 'theme', theme: 'dark', kws: 'tema paleta color dark oscuro noche' },
