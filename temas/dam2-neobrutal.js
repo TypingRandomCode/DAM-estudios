@@ -243,10 +243,12 @@
         </div>
         <div class="dsf-acts">
           <button class="dsf-btn primary" id="dsf-toggle" type="button">[ ] MARCAR COMO ESTUDIADO</button>
+          <button class="dsf-btn" id="dsf-print" type="button" title="Imprimir o guardar este tema en PDF limpio">PDF / IMPRIMIR</button>
           <a class="dsf-btn" href="${backHref}">VER TODOS LOS RAs →</a>
         </div>
       `;
       box.querySelector('#dsf-toggle').addEventListener('click', toggleCurrentTopicDone);
+      box.querySelector('#dsf-print').addEventListener('click', () => triggerCleanPrint(false, true));
     }
     if (box.parentNode !== container) {
       container.appendChild(box);
@@ -337,11 +339,68 @@
     document.head.appendChild(sc);
   }
 
+  // ===== IMPRESIÓN / EXPORTAR A PDF LIMPIO =====
+  let printDetailsOpened = [];
+
+  function ensurePrintHeader(modeAll) {
+    let hdr = document.getElementById('dam2-print-header');
+    if (!hdr) {
+      hdr = document.createElement('div');
+      hdr.id = 'dam2-print-header';
+      hdr.className = 'dam2-print-header';
+      document.body.prepend(hdr);
+    }
+    const nowStr = new Date().toLocaleDateString('es-ES', { year: 'numeric', month: '2-digit', day: '2-digit' });
+    const subTitle = modeAll
+      ? `${tagLabel} · RA COMPLETO`
+      : (currentTopic ? `${currentTopic.subShort} · ${currentTopic.raId} · ${currentTopic.title}` : `${tagLabel} · ${document.title.replace(/\s*[—|·]\s*Cuaderno DAM2.*$/i, '')}`);
+    hdr.innerHTML = `
+      <div class="dph-left">
+        <strong>CUADERNO DAM2 // APUNTES LIMPIOS</strong>
+        <span>${subTitle}</span>
+      </div>
+      <div class="dph-right">
+        <div>Exportado: ${nowStr}</div>
+        <div>dam.cuaderno-estudios.workers.dev</div>
+      </div>
+    `;
+  }
+
+  function cleanupAfterPrint() {
+    root.classList.remove('dam2-print-all', 'dam2-print-solutions');
+    printDetailsOpened.forEach(d => { try { d.open = false; } catch {} });
+    printDetailsOpened = [];
+  }
+
+  window.addEventListener('afterprint', cleanupAfterPrint);
+
+  function triggerCleanPrint(allViews, includeSolutions) {
+    const pop = document.getElementById('dam2-print-pop');
+    if (pop) pop.classList.remove('open');
+
+    cleanupAfterPrint();
+    if (allViews) root.classList.add('dam2-print-all');
+    if (includeSolutions) {
+      root.classList.add('dam2-print-solutions');
+      document.querySelectorAll('details:not([open])').forEach(d => {
+        d.open = true;
+        printDetailsOpened.push(d);
+      });
+    }
+    ensurePrintHeader(Boolean(allViews));
+    setTimeout(() => {
+      window.print();
+      // Respaldo por si algún navegador no dispara afterprint tras cancelar
+      setTimeout(cleanupAfterPrint, 1200);
+    }, 60);
+  }
+
   function mountBar() {
     if (document.getElementById('dam2-nb-bar')) return;
     const bar = document.createElement('div');
     bar.id = 'dam2-nb-bar';
     bar.className = 'dam2-nb-bar';
+    const hasMultiViews = document.querySelectorAll('section.view').length > 1;
     bar.innerHTML = `
       <div class="dam2-nb-left">
         <a class="dam2-nb-back" href="${backHref}" title="${backLabel}"><span class="nb-lbl-full">${backLabel}</span><span class="nb-lbl-short">${shortBackLabel}</span></a>
@@ -350,6 +409,16 @@
       </div>
       <div class="dam2-nb-right">
         <button class="dam2-nb-study" id="dam2-nb-done" type="button" style="display:none;">[ ] MARCAR TEMA</button>
+        <div class="dam2-nb-print-wrap">
+          <button class="dam2-nb-print" id="dam2-nb-print-btn" type="button" title="Imprimir o guardar en PDF limpio"><span class="nb-lbl-full">PDF / IMPRIMIR</span><span class="nb-lbl-short">PDF</span></button>
+          <div class="dam2-print-pop" id="dam2-print-pop" role="dialog" aria-label="Opciones de exportación PDF">
+            <div class="dpp-head"><span>EXPORTAR A PDF LIMPIO</span><button type="button" id="dpp-close" style="background:none;border:0;color:inherit;font:inherit;cursor:pointer;">×</button></div>
+            <button class="dpp-opt" id="dpp-cur" type="button">${hasMultiViews ? 'ESTE MÓDULO ACTUAL' : 'ESTA PÁGINA COMPLETA'}<span>Fondo blanco, sin barras y código sin cortes.</span></button>
+            ${hasMultiViews ? '<button class="dpp-opt" id="dpp-all" type="button">TODO EL RA COMPLETO<span>Exporta todos los módulos de esta guía en un solo PDF.</span></button>' : ''}
+            <label class="dpp-chk"><input type="checkbox" id="dpp-sol" checked /><span>Incluir soluciones y respuestas desplegables</span></label>
+            <div class="dpp-hint">En el diálogo del navegador elige <strong>Guardar como PDF</strong> (A4 vertical).</div>
+          </div>
+        </div>
         <button class="dam2-nb-search" id="dam2-nb-cmdk" data-cmdk-open type="button" title="Buscador global (Ctrl + K)"><span class="nb-lbl-full">BUSCAR [CTRL+K]</span><span class="nb-lbl-short">BUSCAR</span></button>
         <div class="dam2-nb-themes" role="group" aria-label="Cambiar paleta DAM2">
           <button class="dam2-nb-th" data-th="acid" type="button">ÁCIDO</button>
@@ -377,6 +446,23 @@
       cmdkBtn.addEventListener('click', () => {
         if (typeof window.__dam2OpenCmdk === 'function') window.__dam2OpenCmdk();
       });
+    }
+    const printBtn = document.getElementById('dam2-nb-print-btn');
+    const printPop = document.getElementById('dam2-print-pop');
+    const dppSol = document.getElementById('dpp-sol');
+    const dppCur = document.getElementById('dpp-cur');
+    const dppAll = document.getElementById('dpp-all');
+    const dppClose = document.getElementById('dpp-close');
+    if (printBtn && printPop) {
+      printBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        printPop.classList.toggle('open');
+      });
+      printPop.addEventListener('click', (e) => e.stopPropagation());
+      document.addEventListener('click', () => printPop.classList.remove('open'));
+      if (dppClose) dppClose.addEventListener('click', () => printPop.classList.remove('open'));
+      if (dppCur) dppCur.addEventListener('click', () => triggerCleanPrint(false, Boolean(dppSol && dppSol.checked)));
+      if (dppAll) dppAll.addEventListener('click', () => triggerCleanPrint(true, Boolean(dppSol && dppSol.checked)));
     }
     // Re-aplica tras los scripts internos de la guía para que gane siempre la paleta global DAM2
     const current = localStorage.getItem(LS_THEME) || 'acid';

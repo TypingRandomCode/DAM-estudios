@@ -438,6 +438,26 @@
       .ra-block { padding: 1.05rem; }
       .topic-card { padding: 1rem; }
     }
+
+    @media print {
+      @page { size: A4 portrait; margin: 14mm 12mm; }
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; box-shadow: none !important; }
+      body { background: #ffffff !important; background-image: none !important; color: #111111 !important; font-size: 10pt !important; }
+      .nav-wrap, .ra-toolbar-wrap, .mini-foot, .tc-open, .cmdk-backdrop, #dam2-rbar { display: none !important; }
+      .sub-hero { background: #f8fafc !important; color: #111111 !important; border-bottom: 2px solid #111111 !important; padding: 10pt 0 !important; }
+      .sub-hero h1, .sub-hero-desc, .sub-tagline { color: #111111 !important; border-color: #64748b !important; }
+      .sub-kicker { background: #e2e8f0 !important; color: #111111 !important; border: 1px solid #64748b !important; }
+      .hero-prog-card, .p-stat { background: #ffffff !important; border: 1px solid #94a3b8 !important; color: #111111 !important; }
+      .p-stat strong, .p-stat span, .prog-note { color: #111111 !important; }
+      .prog-bar-wrap { border: 1px solid #64748b !important; background: #e2e8f0 !important; }
+      .prog-bar-fill { background: #111111 !important; }
+      .ra-block { border: 1px solid #94a3b8 !important; padding: 10pt !important; background: #ffffff !important; break-inside: avoid-page; }
+      .ra-head { border-bottom: 1.5px solid #cbd5e1 !important; }
+      .ra-id, .tc-tag { background: #e2e8f0 !important; color: #111111 !important; border: 1px solid #64748b !important; }
+      .topics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8pt !important; }
+      .topic-card { border: 1px solid #cbd5e1 !important; background: #ffffff !important; padding: 8pt !important; break-inside: avoid !important; }
+      .tc-check, .tc-kw, .ra-count { background: #f8fafc !important; color: #111111 !important; border: 1px solid #94a3b8 !important; }
+    }
   </style>
 </head>
 <body data-theme="acid">
@@ -491,7 +511,10 @@
         <div class="ra-pills" id="ra-pills">
           <button class="ra-fbtn active" data-ra="all" type="button">TODOS LOS RA</button>
         </div>
-        <input class="ra-search" id="ra-search" type="search" placeholder="Buscar RA, tema o concepto..." aria-label="Buscar tema" />
+        <div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;">
+          <input class="ra-search" id="ra-search" type="search" placeholder="Buscar RA, tema o concepto..." aria-label="Buscar tema" />
+          <button class="ra-fbtn" id="ra-print-btn" type="button" title="Imprimir o guardar el índice de RAs en PDF limpio">PDF / IMPRIMIR</button>
+        </div>
       </div>
     </div>
   </div>
@@ -693,6 +716,8 @@
         searchTerm = e.target.value;
         renderContent();
       });
+      const raPrintBtn = document.getElementById('ra-print-btn');
+      if (raPrintBtn) raPrintBtn.addEventListener('click', () => window.print());
 
       function reloadDoneMap() {
         try { doneMap = JSON.parse(localStorage.getItem(LS_RA_DONE) || '{}'); } catch { doneMap = {}; }

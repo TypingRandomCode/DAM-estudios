@@ -1402,3 +1402,458 @@ html[data-dam2-theme="minimal"] .dsf-btn.primary.is-done {
   .dsf-acts { width: 100%; }
   .dsf-btn { flex: 1 1 auto; }
 }
+
+/* ===== BOTÓN Y POPOVER DE IMPRESIÓN / EXPORTAR A PDF LIMPIO ===== */
+.dam2-nb-print-wrap { position: relative; display: inline-flex; align-items: center; }
+.dam2-nb-print {
+  display: inline-flex; align-items: center; gap: 0.3rem;
+  background: #23232a; color: #ffffff;
+  border: 2px solid #ffffff;
+  padding: 0.24rem 0.56rem;
+  font-family: 'Space Mono', monospace; font-size: 0.66rem; font-weight: 800;
+  cursor: pointer; transition: background 90ms ease, color 90ms ease;
+}
+.dam2-nb-print:hover { background: var(--nb-accent); color: #111111; border-color: #111111; }
+
+.dam2-print-pop {
+  position: absolute; top: calc(100% + 8px); right: 0; z-index: 260;
+  width: 280px; max-width: calc(100vw - 1.5rem);
+  background: var(--nb-surface); color: var(--nb-ink);
+  border: 3px solid var(--nb-border); box-shadow: var(--nb-shadow-md);
+  padding: 0.8rem; display: none; flex-direction: column; gap: 0.55rem;
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+}
+.dam2-print-pop.open { display: flex; }
+.dpp-head {
+  display: flex; justify-content: space-between; align-items: center; gap: 0.4rem;
+  font-family: 'Space Mono', monospace; font-size: 0.66rem; font-weight: 800;
+  padding-bottom: 0.4rem; border-bottom: 2px solid var(--nb-border);
+}
+.dpp-opt {
+  width: 100%; text-align: left;
+  background: var(--nb-surface-alt); color: var(--nb-ink);
+  border: 2px solid var(--nb-border); box-shadow: 3px 3px 0 var(--nb-border);
+  padding: 0.48rem 0.62rem;
+  font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 800;
+  cursor: pointer; transition: background 90ms ease, transform 90ms ease;
+}
+.dpp-opt:hover { background: var(--nb-accent); color: var(--nb-accent-ink); transform: translate(-1px, -1px); }
+.dpp-opt span { display: block; font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 0.72rem; font-weight: 500; opacity: 0.82; margin-top: 0.12rem; }
+.dpp-chk {
+  display: flex; align-items: center; gap: 0.45rem;
+  font-size: 0.75rem; font-weight: 600; cursor: pointer;
+  padding: 0.3rem 0.15rem 0.1rem; user-select: none;
+}
+.dpp-chk input { accent-color: var(--nb-accent-2); width: 15px; height: 15px; }
+.dpp-hint { font-family: 'Space Mono', monospace; font-size: 0.61rem; color: var(--nb-muted); line-height: 1.35; }
+
+html[data-dam2-theme="minimal"] .dam2-nb-print {
+  background: #1c2128; color: #e6edf3; border: 1px solid #2d333b; border-radius: 6px;
+  font-family: 'IBM Plex Mono', monospace;
+}
+html[data-dam2-theme="minimal"] .dam2-nb-print:hover {
+  background: #58a6ff; color: #0d1117; border-color: #58a6ff;
+}
+html[data-dam2-theme="minimal"] .dam2-print-pop {
+  background: #1c2128; color: #e6edf3; border: 1px solid #2d333b; border-radius: 8px;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+}
+html[data-dam2-theme="minimal"] .dpp-head { border-bottom: 1px solid #2d333b; font-family: 'IBM Plex Mono', monospace; }
+html[data-dam2-theme="minimal"] .dpp-opt {
+  background: #22272f; color: #e6edf3; border: 1px solid #2d333b; border-radius: 6px; box-shadow: none;
+  font-family: 'IBM Plex Mono', monospace;
+}
+html[data-dam2-theme="minimal"] .dpp-opt:hover { background: #58a6ff; color: #0d1117; border-color: #58a6ff; transform: none; }
+
+/* Cabecera exclusiva para impresión (oculta en pantalla) */
+.dam2-print-header { display: none; }
+
+/* =========================================================================
+   @MEDIA PRINT — PDF LIMPIO, SIN BARRAS, CÓDIGO LEGIBLE Y FONDO BLANCO
+   Funciona igual de limpio desde ÁCIDO, EDITORIAL, DARK o MINIMAL
+   ========================================================================= */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 14mm 12mm 15mm 12mm;
+  }
+
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+
+  html, body {
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #111111 !important;
+    font-family: 'Space Grotesk', 'IBM Plex Sans', system-ui, -apple-system, sans-serif !important;
+    font-size: 10.5pt !important;
+    line-height: 1.48 !important;
+    overflow: visible !important;
+    height: auto !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  /* Ocultar navegación, barras, botones interactivos y overlays */
+  .dam2-nb-bar,
+  .dam2-print-pop,
+  #dam2-study-foot,
+  #dam2-cmdk-modal,
+  .cmdk-backdrop,
+  .topbar,
+  .rail,
+  .sidebar,
+  .mobile-menu,
+  .drawer,
+  .mod-footer,
+  .nav-bar,
+  .nav-btns,
+  .filter-panel,
+  .filter-bar,
+  .search-box,
+  .search-input,
+  .done-btn,
+  .check-pill,
+  .copy-btn,
+  .copy-mini,
+  .copy-sol,
+  .ex-actions,
+  .prog-line,
+  .prog-track,
+  .viz-ctrls,
+  .viz-btns,
+  .sim-ctrls,
+  .lab-ctrls,
+  .toast,
+  #dam2-rbar,
+  #btn-theme {
+    display: none !important;
+  }
+
+  /* Cabecera de hoja impresa */
+  .dam2-print-header {
+    display: flex !important;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 12pt;
+    padding-bottom: 8pt;
+    margin-bottom: 14pt;
+    border-bottom: 2px solid #111111;
+    color: #111111 !important;
+  }
+  .dph-left strong {
+    display: block;
+    font-family: 'Archivo Black', 'IBM Plex Sans', sans-serif;
+    font-size: 13pt;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+  }
+  .dph-left span,
+  .dph-right {
+    font-family: 'JetBrains Mono', 'IBM Plex Mono', monospace;
+    font-size: 8pt;
+    color: #475569 !important;
+  }
+  .dph-right { text-align: right; }
+
+  /* Colapsar layout lateral a una columna limpia */
+  .app-frame,
+  .layout,
+  .shell,
+  .main-col,
+  .stage,
+  .stage-inner,
+  .wrap,
+  main {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    height: auto !important;
+    position: static !important;
+  }
+
+  /* Modo "Todo el RA completo": muestra todas las secciones de contenido en secuencia */
+  html.dam2-print-all section.view {
+    display: block !important;
+    break-before: page;
+    page-break-before: always;
+  }
+  html.dam2-print-all section.view#view-home {
+    display: none !important;
+  }
+  html.dam2-print-all section.view:first-of-type,
+  html.dam2-print-all section.view#view-home + section.view {
+    break-before: auto;
+    page-break-before: auto;
+  }
+
+  /* Hero de módulo: limpio, sin bloque negro macizo que gaste tinta */
+  .hero,
+  .hero-panel {
+    background: #f8fafc !important;
+    color: #111111 !important;
+    border: 1.5px solid #111111 !important;
+    border-left: 5px solid #111111 !important;
+    border-radius: 4px !important;
+    padding: 12pt 14pt !important;
+    margin-bottom: 12pt !important;
+    break-inside: avoid;
+  }
+  .hero h1,
+  .hero-panel h1 {
+    color: #111111 !important;
+    font-size: 16pt !important;
+    margin: 4pt 0 6pt !important;
+  }
+  .hero p,
+  .hero-panel p {
+    color: #334155 !important;
+    font-size: 10pt !important;
+    margin: 0 !important;
+  }
+  .hero .chip,
+  .hero-panel .chip,
+  .chunk-kicker,
+  .chunk .kicker,
+  .ex-badge,
+  .viz-tag {
+    background: #e2e8f0 !important;
+    color: #111111 !important;
+    border: 1px solid #64748b !important;
+    border-radius: 3px !important;
+    font-size: 7.5pt !important;
+    padding: 1.5pt 5pt !important;
+  }
+
+  /* Bloques de contenido y ejercicios */
+  .chunk,
+  .ex-card,
+  .card,
+  .bento-tile,
+  .bento-card,
+  .cmp-card,
+  .rule-card,
+  .tip-box,
+  .alert,
+  .callout,
+  .call,
+  .level-banner,
+  .studio-card,
+  .lab-card {
+    background: #ffffff !important;
+    color: #111111 !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 4px !important;
+    padding: 10pt 12pt !important;
+    margin-bottom: 10pt !important;
+  }
+  .chunk-head,
+  .chunk-top {
+    border-bottom: 1.5px solid #cbd5e1 !important;
+    padding-bottom: 5pt !important;
+    margin-bottom: 7pt !important;
+    break-after: avoid;
+  }
+  h1, h2, h3, h4, .chunk-title {
+    color: #111111 !important;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  p, li, td, th, span, strong, em, label, summary, div {
+    color: #111111 !important;
+  }
+  .alert, .callout, .call, .tip-box, .sr-ref {
+    background: #f8fafc !important;
+    border-left: 3.5px solid #334155 !important;
+    break-inside: avoid;
+  }
+  .sr-ref, .sr-ref a {
+    font-size: 8pt !important;
+    color: #475569 !important;
+  }
+
+  /* Grids de 2-3 columnas a layout seguro en A4 */
+  .g2, .grid-2, .viz-grid-2, .bento {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8pt !important;
+  }
+  .g3, .grid-3, .viz-grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8pt !important;
+  }
+
+  /* Código en bloques: papel claro, borde limpio, SIN cortes horizontales */
+  .code-block,
+  .code-win,
+  .code-wrap,
+  .ide-box,
+  .sol-box,
+  .sim-out,
+  .lab-out,
+  .sim-log,
+  .bs-log,
+  .phone-log,
+  .fill-box,
+  .starter-pre,
+  .bug-code,
+  .oral-out,
+  .viz-stage,
+  .viz-box,
+  .compose-stage,
+  .arr-stage {
+    background: #f8fafc !important;
+    color: #111111 !important;
+    border: 1px solid #94a3b8 !important;
+    border-radius: 4px !important;
+    overflow: visible !important;
+    max-height: none !important;
+    break-inside: avoid;
+  }
+  .code-bar,
+  .code-head,
+  .ide-bar,
+  .sol-bar {
+    background: #e2e8f0 !important;
+    color: #111111 !important;
+    border-bottom: 1px solid #94a3b8 !important;
+    padding: 3pt 8pt !important;
+    font-size: 8pt !important;
+  }
+  pre {
+    background: #f8fafc !important;
+    color: #0f172a !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 4px !important;
+    padding: 7pt 9pt !important;
+    margin: 5pt 0 !important;
+    font-family: 'JetBrains Mono', 'IBM Plex Mono', monospace !important;
+    font-size: 8.3pt !important;
+    line-height: 1.42 !important;
+    white-space: pre-wrap !important;
+    word-break: break-word !important;
+    overflow-wrap: anywhere !important;
+    overflow: visible !important;
+    max-height: none !important;
+  }
+  .code-block pre,
+  .code-win pre,
+  .code-wrap pre,
+  .ide-box pre,
+  .sol-box pre {
+    border: none !important;
+    margin: 0 !important;
+  }
+  pre code,
+  pre span {
+    color: #0f172a !important;
+    background: transparent !important;
+  }
+  code:not(pre code) {
+    background: #f1f5f9 !important;
+    color: #0f172a !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 3px !important;
+    padding: 0.5pt 3pt !important;
+    font-size: 8.8pt !important;
+  }
+
+  /* Tablas con cabeceras repetibles y filas sin partir */
+  .tbl-wrap, .table-wrap { overflow: visible !important; }
+  table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    font-size: 9pt !important;
+    margin: 6pt 0 !important;
+  }
+  thead { display: table-header-group !important; }
+  tr { break-inside: avoid !important; page-break-inside: avoid !important; }
+  th {
+    background: #e2e8f0 !important;
+    color: #111111 !important;
+    border: 1px solid #64748b !important;
+    padding: 5pt 6pt !important;
+    font-size: 8pt !important;
+  }
+  td {
+    background: #ffffff !important;
+    color: #111111 !important;
+    border: 1px solid #cbd5e1 !important;
+    padding: 4.5pt 6pt !important;
+    vertical-align: top !important;
+  }
+
+  /* Flashcards 3D convertidas a tarjetas apiladas (Pregunta + Respuesta visibles) */
+  .fc-grid, .flash-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8pt !important;
+  }
+  .fc, .flash-card, .fc-card {
+    display: block !important;
+    height: auto !important;
+    min-height: 0 !important;
+    perspective: none !important;
+    background: #ffffff !important;
+    border: 1px solid #94a3b8 !important;
+    border-radius: 4px !important;
+    padding: 0 !important;
+    text-align: left !important;
+    break-inside: avoid !important;
+  }
+  .fc-inner, .flash-inner {
+    display: block !important;
+    position: static !important;
+    transform: none !important;
+    height: auto !important;
+  }
+  .fc-face, .flash-face {
+    position: static !important;
+    transform: none !important;
+    backface-visibility: visible !important;
+    height: auto !important;
+    border: none !important;
+    padding: 6pt 8pt !important;
+    background: #ffffff !important;
+  }
+  .fc-front, .flash-front {
+    border-bottom: 1px dashed #94a3b8 !important;
+    background: #f8fafc !important;
+  }
+  .fc-back, .flash-back {
+    background: #ffffff !important;
+  }
+  .fc-tag { font-size: 7pt !important; color: #475569 !important; }
+
+  /* Soluciones y respuestas desplegables: opcionales según el toggle del popover */
+  html.dam2-print-solutions .sol-box,
+  html.dam2-print-solutions .oral-a,
+  html.dam2-print-solutions .ex-sol {
+    display: block !important;
+  }
+
+  /* Quizzes y SVGs legibles */
+  .quiz-box, .q-box, .q-card {
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    padding: 8pt !important;
+    break-inside: avoid;
+  }
+  .q-opt, .opt-btn {
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    padding: 4pt 7pt !important;
+    font-size: 9pt !important;
+  }
+  svg { max-width: 100% !important; height: auto !important; break-inside: avoid; }
+  a { color: #111111 !important; text-decoration: none !important; }
+}
