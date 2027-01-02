@@ -39,6 +39,21 @@
     ]
   },
   {
+    "id": "ad-ut4-test-mongodb",
+    "date": "2027-01-25",
+    "type": "test",
+    "sub": "AD",
+    "ra": "RA-4",
+    "title": "Test · Práctica 1 MongoDB (Clubes de visionado)",
+    "desc": "Test evaluable sobre la Práctica 1 de MongoDB (Clubes de visionado de CineVerso): arquitectura por capas, validador $jsonSchema, índices multiclave y explain(), operadores $elemMatch/$addToSet/$, agregaciones ($unwind/$lookup) y transacciones con ClientSession.",
+    "files": [
+      {
+        "label": "Enunciado de referencia · Práctica 1 Clubes MongoDB (PDF)",
+        "url": "./adjuntos/ad-ut4-practica-clubes-mongodb.pdf"
+      }
+    ]
+  },
+  {
     "id": "ad-ut4-festival-basex",
     "date": "2027-01-27",
     "type": "entrega",
@@ -57,6 +72,30 @@
         "type": "file"
       }
     ]
+  },
+  {
+    "id": "ad-ut4-test-basex",
+    "date": "2027-01-27",
+    "type": "test",
+    "sub": "AD",
+    "ra": "RA-4",
+    "title": "Test · Práctica 2 BaseX (Festival de cine)",
+    "desc": "Test evaluable sobre la Práctica 2 de BaseX (Festival de cine CineVerso): LocalSession vs ClientSession, comandos de colección, XPath, FLWOR con group by, XQuery Update (insert/replace/delete node), PUT/DELETE de documentos XML y construcción de palmarés.",
+    "files": [
+      {
+        "label": "Enunciado de referencia · Práctica 2 Festival BaseX (PDF)",
+        "url": "./adjuntos/ad-ut4-practica-festival-basex.pdf"
+      }
+    ]
+  },
+  {
+    "id": "ad-ra4-examen",
+    "date": "2027-01-28",
+    "type": "examen",
+    "sub": "AD",
+    "ra": "RA-4",
+    "title": "Examen RA-4 · Bases de Datos Documentales (MongoDB + BaseX)",
+    "desc": "Examen oficial del bloque UT4 / RA5 de Acceso a Datos: bases de datos documentales nativas, MongoDB 8.0 + Java Sync Driver 5.x (CRUD, índices, agregaciones, transacciones) y BaseX 12.4 + XPath/XQuery 3.1/Update."
   },
   {
     "id": "kotlin-ra1-examen-d1",

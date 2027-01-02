@@ -160,6 +160,8 @@
     body[data-theme="minimal"] .ev-badge.examen { background: rgba(248, 81, 73, 0.16); color: #f85149; border-color: #f85149; }
     body[data-theme="minimal"] .news-pill.presentacion,
     body[data-theme="minimal"] .ev-badge.presentacion { background: rgba(88, 166, 255, 0.16); color: #58a6ff; border-color: #58a6ff; }
+    body[data-theme="minimal"] .news-pill.test,
+    body[data-theme="minimal"] .ev-badge.test { background: rgba(57, 197, 207, 0.16); color: #39c5cf; border-color: #39c5cf; }
     body[data-theme="minimal"] .news-ctrl { background: #1c2128; color: #9198a1; border-left: 1px solid #2d333b; font-family: 'IBM Plex Mono', monospace; }
     body[data-theme="minimal"] .news-ctrl:hover { background: #58a6ff; color: #0d1117; }
     body[data-theme="minimal"] .nav-wrap { border-bottom-width: 1px; background: rgba(20, 23, 28, 0.94); backdrop-filter: blur(8px); }
@@ -537,6 +539,7 @@
     .news-pill.examen { background: #ff4d1c; color: #ffffff; }
     .news-pill.entrega { background: #c6ff00; color: #111111; }
     .news-pill.presentacion { background: #a78bfa; color: #111111; }
+    .news-pill.test { background: #2dd4bf; color: #111111; }
     .news-sep { color: var(--accent); opacity: 0.65; }
     .news-ctrl {
       background: #1c1c1c; color: #ffffff; border: none; border-left: 3px solid var(--border);
@@ -829,6 +832,7 @@
     .cal-dot.examen { background: #ff4d1c; }
     .cal-dot.entrega { background: #c6ff00; }
     .cal-dot.presentacion { background: #a78bfa; }
+    .cal-dot.test { background: #2dd4bf; }
 
     .cal-legend { display: flex; gap: 0.85rem; flex-wrap: wrap; margin-top: 1rem; font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 700; }
     .cal-leg-item { display: inline-flex; align-items: center; gap: 0.38rem; }
@@ -854,6 +858,7 @@
     .ev-badge.examen { background: #ff4d1c; color: #ffffff; }
     .ev-badge.entrega { background: #c6ff00; color: #111111; }
     .ev-badge.presentacion { background: #a78bfa; color: #111111; }
+    .ev-badge.test { background: #2dd4bf; color: #111111; }
     .ev-sub { font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 700; background: var(--ink); color: var(--bg); padding: 0.14rem 0.45rem; }
     .ev-due { font-family: 'Space Mono', monospace; font-size: 0.68rem; font-weight: 700; color: var(--accent-2); }
     .ev-files-badge { font-family: 'Space Mono', monospace; font-size: 0.62rem; font-weight: 800; padding: 0.1rem 0.42rem; border: 2px solid var(--border); background: var(--accent-5); color: #111111; }
@@ -1888,6 +1893,7 @@ public class Maraton {
               <span class="cal-leg-item"><span class="cal-dot examen"></span>EXAMEN</span>
               <span class="cal-leg-item"><span class="cal-dot entrega"></span>TRABAJO / ENTREGA</span>
               <span class="cal-leg-item"><span class="cal-dot presentacion"></span>PRESENTACIÓN</span>
+              <span class="cal-leg-item"><span class="cal-dot test"></span>TEST</span>
               <span style="opacity:0.75;">· Toca un día para filtrar sus fechas</span>
             </div>
           </div>
@@ -1906,6 +1912,7 @@ public class Maraton {
               <button class="ev-fbtn" data-ef="examen" type="button">EXÁMENES</button>
               <button class="ev-fbtn" data-ef="entrega" type="button">ENTREGAS</button>
               <button class="ev-fbtn" data-ef="presentacion" type="button">PRESENTACIONES</button>
+              <button class="ev-fbtn" data-ef="test" type="button">TESTS</button>
               <button class="ev-fbtn" id="clear-day-filter" style="display:none;background:var(--accent-2);color:#fff;" type="button">QUITAR DÍA ×</button>
             </div>
 
@@ -2773,7 +2780,7 @@ Repo: https://github.com/TypingRandomCode/DAM-estudios</textarea>
       let viewYear = today.getFullYear(), viewMonth = today.getMonth();
       let filterType = 'all', filterDate = null;
       const monthNames = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
-      const typeLabel = { examen: 'EXAMEN', entrega: 'ENTREGA', presentacion: 'PRESENTACIÓN' };
+      const typeLabel = { examen: 'EXAMEN', entrega: 'ENTREGA', presentacion: 'PRESENTACIÓN', test: 'TEST' };
 
       function diffDays(iso) { const p = iso.split('-').map(Number); return Math.round((new Date(p[0], p[1] - 1, p[2]) - today) / 86400000); }
       function dueText(iso) { const d = diffDays(iso); if (d < 0) return `HACE ${Math.abs(d)}D`; if (d === 0) return 'HOY'; if (d === 1) return 'MAÑANA'; return `EN ${d} DÍAS`; }
